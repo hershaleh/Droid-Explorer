@@ -130,6 +130,6 @@ jobs:
             --arg url "https://github.com/${GITHUB_REPOSITORY}/releases/download/latest/droid-explorer.apk" \
             --arg sha "$sha" --arg notes "$notes" \
             '{versionCode:$code, versionName:$name, apkUrl:$url, sha256:$sha, notes:$notes}' > version.json
-          gh release delete latest --cleanup-tag --yes || true
-          gh release create latest droid-explorer.apk version.json --target "$GITHUB_SHA" \
+          gh release delete latest -R "$GITHUB_REPOSITORY" --cleanup-tag --yes || true
+          gh release create latest -R "$GITHUB_REPOSITORY" droid-explorer.apk version.json --target "$GITHUB_SHA" \
             --title "Droid Explorer 0.1.${{ github.run_number }}" --notes "$notes"
