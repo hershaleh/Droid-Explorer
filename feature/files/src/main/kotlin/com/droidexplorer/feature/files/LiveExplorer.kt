@@ -120,6 +120,9 @@ fun LiveExplorerScreen(
         }
     }
 
+    LaunchedEffect(controller, controller.query) {
+        if (controller.query.isNotBlank()) { delay(1500); controller.rememberSearch() }
+    }
     LaunchedEffect(controller, controller.currentPath, controller.refreshTick, controller.query, controller.showHidden) {
         if (controller.query.isNotBlank()) delay(300) // let the person finish typing before walking the tree
         withContext(Dispatchers.IO) { controller.load { isActive } }
@@ -456,6 +459,12 @@ fun LiveExplorerScreen(
         query = controller.query,
         onQuery = controller::updateQuery,
         searchHint = searchHint,
+        savedSearches = controller.savedSearches,
+        recentSearches = controller.recentSearches,
+        searchSaved = controller.isCurrentSearchSaved,
+        onToggleSaveSearch = controller::toggleSavedSearch,
+        onApplySearch = controller::applySearch,
+        onRemoveSavedSearch = controller::removeSavedSearch,
         renamingPath = controller.renamingPath,
         onRenameCommit = ::commitRename,
         onRenameCancel = controller::cancelRename,

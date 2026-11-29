@@ -93,4 +93,18 @@ class SearchQueryTest {
         assertTrue(SearchQuery.hasFilter("a size:>10mb", "size", ">10mb"))
         assertFalse(SearchQuery.hasFilter("a size:>10mb", "size", ">100mb"))
     }
+
+    @Test fun contentFilterIsParsedAndNeverMatchesFolders() {
+        val query = q("content:budget תוכן:\"two words\" ext:txt")
+        assertEquals(listOf("budget", "two words"), query.contentTerms)
+        assertTrue(query.needsContent)
+        assertFalse(q("content:x").matches(file("d", dir = true)))
+        assertTrue(q("content:x").matches(file("a.txt")))
+        assertFalse(q("content:x").isEmpty)
+    }
+
+    @Test fun plainWordsBecomeContentSearch() {
+        assertEquals("content:\"hello\" content:\"big cat\" -no kind:text", SearchQuery.asContentSearch("hello \"big cat\" -no kind:text"))
+        assertEquals(listOf("hello"), q(SearchQuery.asContentSearch("hello")).contentTerms)
+    }
 }

@@ -269,6 +269,37 @@ class ExplorerController(
     }
     fun updateQuery(text: String) { query = text }
 
+    // ---- Saved and recent searches (stored as "folder<TAB>query")
+    var savedSearches by mutableStateOf(settings.list("savedSearches")); private set
+    var recentSearches by mutableStateOf(settings.list("recentSearches")); private set
+    private fun searchEntry() = "$currentPath\t${query.trim()}"
+    val isCurrentSearchSaved: Boolean get() = query.isNotBlank() && searchEntry() in savedSearches
+
+    fun toggleSavedSearch() {
+        if (query.isBlank()) return
+        val e = searchEntry()
+        savedSearches = if (e in savedSearches) savedSearches - e else savedSearches + e
+        settings.putList("savedSearches", savedSearches)
+    }
+
+    fun removeSavedSearch(entry: String) { savedSearches = savedSearches - entry; settings.putList("savedSearches", savedSearches) }
+
+    /** Remembers the current search as a recent one (the screen calls this once typing has paused). */
+    fun rememberSearch() {
+        if (query.isBlank()) return
+        val e = searchEntry()
+        recentSearches = (listOf(e) + recentSearches.filter { it != e }).take(8)
+        settings.putList("recentSearches", recentSearches)
+    }
+
+    /** Runs a stored "folder<TAB>query" entry: goes to its folder and puts the query in the search box. */
+    fun applySearch(entry: String) {
+        val folder = entry.substringBefore('\t')
+        val q = entry.substringAfter('\t', "")
+        navigate(folder)
+        query = q
+    }
+
     // ---- Undo (Windows "Undo": rename, new folder, copy, move)
     private val undoStack = mutableStateListOf<UndoOp>()
     val lastUndo: UndoOp? get() = undoStack.lastOrNull()
@@ -336,6 +367,9 @@ class ExplorerController(
     }
 
     /** Breadth-first search of [root] and everything below it for items matching [query] (see [SearchQuery]), at most 2000 hits. */
+    /** Runs the current search synchronously (tests). */
+    internal fun searchNow(): List<StorageItem> = search(currentPath, SearchQuery.parse(query)) { true }
+
     private fun search(root: String, query: SearchQuery, isActive: () -> Boolean): List<StorageItem> {
         val hits = mutableListOf<StorageItem>()
         val queue = ArrayDeque(listOf(root))
@@ -343,7 +377,7 @@ class ExplorerController(
             val folder = queue.removeFirst()
             val children = try { provider.list(folder, showHidden) } catch (_: Exception) { continue }
             for (child in children) {
-                if (query.matches(child)) hits += child
+                if (query.matches(child) && (!query.needsContent || ContentSearch.containsAll(child, query.contentTerms, isActive))) hits += child
                 if (child.isDirectory) queue.addLast(child.path)
             }
         }

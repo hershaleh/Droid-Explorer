@@ -96,7 +96,7 @@ fun ExplorerToolbar(
                 onValueChange = actions.onQuery,
                 placeholder = hint,
                 modifier = Modifier.weight(1f).focusRequester(focus).testTag("search-input"),
-                trailing = { SearchOptionsButton(actions.query, actions.onQuery) },
+                trailing = { SearchOptionsButton(actions) },
             )
         }
         return
@@ -122,7 +122,7 @@ fun ExplorerToolbar(
                 onValueChange = actions.onQuery,
                 placeholder = hint,
                 modifier = Modifier.width(280.dp).testTag("search-input"),
-                trailing = { SearchOptionsButton(actions.query, actions.onQuery) },
+                trailing = { SearchOptionsButton(actions) },
             )
         } else {
             ToolbarIconButton(FluentIcons.Search, true, stringResource(R.string.search)) { searchOpen = true }
@@ -367,7 +367,9 @@ fun ExplorerCommandBar(
  * (written into the box as `kind:image`, `modified:today`, `size:>10mb`, which can also be typed by hand).
  */
 @Composable
-private fun SearchOptionsButton(query: String, onQuery: (String) -> Unit) {
+private fun SearchOptionsButton(actions: ExplorerActions) {
+    val query = actions.query
+    val onQuery = actions.onQuery
     var open by remember { mutableStateOf(false) }
     val c = FluentTheme.colors
     val label = stringResource(R.string.search_options)
@@ -404,12 +406,40 @@ private fun SearchOptionsButton(query: String, onQuery: (String) -> Unit) {
                 filter(stringResource(R.string.sf_size_big), "size", ">10mb")
                 filter(stringResource(R.string.sf_size_huge), "size", ">100mb")
                 FluentMenuDivider()
+                FluentMenuItem(stringResource(R.string.sf_in_contents), {
+                    onQuery(SearchQuery.asContentSearch(query)); open = false
+                })
+                if (query.isNotBlank()) {
+                    FluentMenuItem(
+                        stringResource(if (actions.searchSaved) R.string.sf_unsave else R.string.sf_save),
+                        { actions.onToggleSaveSearch(); open = false },
+                    )
+                }
+                if (actions.savedSearches.isNotEmpty()) {
+                    FluentMenuDivider()
+                    actions.savedSearches.forEach { e ->
+                        FluentMenuItem(searchLabel(e), { actions.onApplySearch(e); open = false })
+                    }
+                }
+                if (actions.recentSearches.isNotEmpty()) {
+                    FluentMenuDivider()
+                    actions.recentSearches.forEach { e ->
+                        FluentMenuItem(searchLabel(e), { actions.onApplySearch(e); open = false })
+                    }
+                }
+                FluentMenuDivider()
                 FluentMenuItem(stringResource(R.string.sf_clear), {
-                    onQuery(listOf("kind", "modified", "size", "ext").fold(query) { q, k -> SearchQuery.withFilter(q, k, null) })
+                    onQuery(listOf("kind", "modified", "size", "ext", "content").fold(query) { q, k -> SearchQuery.withFilter(q, k, null) })
                     open = false
                 })
             }
         }
         FluentIcon(FluentIcons.Search, tint = c.textSecondary)
     }
+}
+
+/** "folder<TAB>query" shown as `query  —  folder name`. */
+private fun searchLabel(entry: String): String {
+    val folder = entry.substringBefore('\t').trimEnd('/').substringAfterLast('/')
+    return entry.substringAfter('\t', "") + (if (folder.isNotEmpty()) "  —  $folder" else "")
 }

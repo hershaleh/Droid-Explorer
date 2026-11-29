@@ -13,6 +13,7 @@ import java.util.Locale
  *  - `kind:` folder, image, video, audio, document, pdf, text, archive, app
  *  - `ext:` a file extension, for example `ext:txt`
  *  - `size:` `>10mb`, `<500kb`, or a Windows size name: tiny small medium large huge gigantic
+ *  - `content:` words that must appear inside the file (text files, Word .docx and .odt), for example `content:"budget"`
  *  - `modified:` (or `date:`) today, yesterday, thisweek, lastweek, thismonth, lastmonth, thisyear, lastyear,
  *    a date such as `2026-11-29`, or `>2026-01-01` / `<2026-06-30`
  * The same words in Hebrew work as well (סוג, גודל, שונה, סיומת, תמונה, היום...).
@@ -26,13 +27,18 @@ class SearchQuery private constructor(
     private val maxSize: Long?,
     private val from: Long?,
     private val until: Long?,
+    /** Words that must all appear inside the file (`content:`); checked separately by [ContentSearch]. */
+    val contentTerms: List<String> = emptyList(),
 ) {
+    val needsContent: Boolean get() = contentTerms.isNotEmpty()
+
     val isEmpty: Boolean
         get() = clauses.isEmpty() && excluded.isEmpty() && kinds == null && extensions == null &&
-            minSize == null && maxSize == null && from == null && until == null
+            minSize == null && maxSize == null && from == null && until == null && contentTerms.isEmpty()
 
     fun matches(item: StorageItem): Boolean {
         val name = item.name
+        if (contentTerms.isNotEmpty() && item.isDirectory) return false
         if (excluded.any { name.contains(it, ignoreCase = true) }) return false
         if (!clauses.all { alternatives -> alternatives.any { name.contains(it, ignoreCase = true) } }) return false
         kinds?.let { tests -> if (tests.none { it(item) }) return false }
@@ -55,9 +61,10 @@ class SearchQuery private constructor(
             "size" to "size", "גודל" to "size",
             "modified" to "modified", "date" to "modified", "datemodified" to "modified", "שונה" to "modified", "תאריך" to "modified",
             "ext" to "ext", "extension" to "ext", "סיומת" to "ext",
+            "content" to "content", "contents" to "content", "תוכן" to "content",
         )
 
-        private val textExtensions = setOf("txt", "md", "log", "csv", "json", "xml", "html", "htm", "css", "js", "kt", "java", "py", "c", "cpp", "h", "sh", "ini", "yml", "yaml")
+        val textExtensions = setOf("txt", "md", "log", "csv", "json", "xml", "html", "htm", "css", "js", "kt", "java", "py", "c", "cpp", "h", "sh", "ini", "yml", "yaml")
 
         private fun tokens(text: String) = tokenPattern.findAll(text).map { it.value }.toList()
 
@@ -80,6 +87,13 @@ class SearchQuery private constructor(
         fun hasFilter(text: String, key: String, value: String) =
             tokens(text).any { keyOf(it) == key && unquote(it.substringAfter(':')).equals(value, ignoreCase = true) }
 
+        /** Turns every plain word of [text] into a `content:` search (the "search in file contents" menu item). */
+        fun asContentSearch(text: String): String =
+            tokens(text).joinToString(" ") { t ->
+                if (keyOf(t) != null || t.startsWith("-") || t.equals("OR", true) || t == "או") t
+                else "content:" + (if (t.startsWith("\"")) t else "\"$t\"")
+            }
+
         fun parse(text: String, now: Long = System.currentTimeMillis(), zone: ZoneId = ZoneId.systemDefault()): SearchQuery {
             val clauses = mutableListOf<MutableList<String>>()
             val excluded = mutableListOf<String>()
@@ -89,6 +103,7 @@ class SearchQuery private constructor(
             var maxSize: Long? = null
             var from: Long? = null
             var until: Long? = null
+            val content = mutableListOf<String>()
             var orNext = false
             for (token in tokens(text)) {
                 if (token.equals("OR", ignoreCase = true) || token == "או") { orNext = clauses.isNotEmpty(); continue }
@@ -97,6 +112,7 @@ class SearchQuery private constructor(
                 when {
                     token.startsWith("-") && token.length > 1 && key == null -> excluded += unquote(token.substring(1))
                     key == "kind" -> (kinds ?: mutableListOf<(StorageItem) -> Boolean>().also { kinds = it }) += kindTest(value)
+                    key == "content" -> if (value.isNotEmpty()) content += value
                     key == "ext" -> (extensions ?: mutableSetOf<String>().also { extensions = it }) += value.trimStart('.').lowercase()
                     key == "size" -> sizeRange(value)?.let { (lo, hi) -> minSize = lo; maxSize = hi }
                     key == "modified" -> dateRange(value, now, zone)?.let { (a, b) -> from = a; until = b }
@@ -108,7 +124,7 @@ class SearchQuery private constructor(
                     }
                 }
             }
-            return SearchQuery(clauses, excluded, kinds, extensions, minSize, maxSize, from, until)
+            return SearchQuery(clauses, excluded, kinds, extensions, minSize, maxSize, from, until, content)
         }
 
         private fun kindTest(value: String): (StorageItem) -> Boolean {

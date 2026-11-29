@@ -254,4 +254,7 @@
     <string name="sf_size_big">גודל: מעל 10 MB</string>
     <string name="sf_size_huge">גודל: מעל 100 MB</string>
     <string name="sf_clear">נקה מסננים</string>
+    <string name="sf_in_contents">חפש בתוך תוכן הקבצים</string>
+    <string name="sf_save">שמור חיפוש זה</string>
+    <string name="sf_unsave">הסר מהחיפושים השמורים</string>
 </resources>

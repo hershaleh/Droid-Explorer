@@ -181,4 +181,32 @@ class ExplorerControllerTest {
         c2.toggleFavorite(dir)
         assertFalse(c2.isFavorite(dir))
     }
+
+    @Test fun contentSearchFindsOnlyFilesWithTheWords() {
+        File(root, "a/b/notes.txt").writeText("the secret plan")
+        File(root, "a/other.txt").writeText("nothing here")
+        val c = controller()
+        c.updateQuery("content:secret")
+        val hits = c.searchNow()
+        assertEquals(listOf("notes.txt"), hits.map { it.name })
+    }
+
+    @Test fun savedAndRecentSearchesPersist() {
+        val settings = InMemorySettings()
+        val c = ExplorerController(LocalStorageProvider(), root.path, settings = settings)
+        c.updateQuery("kind:image")
+        c.rememberSearch(); c.rememberSearch()
+        assertEquals(1, c.recentSearches.size)
+        c.toggleSavedSearch()
+        assertTrue(c.isCurrentSearchSaved)
+        val c2 = ExplorerController(LocalStorageProvider(), root.path, settings = settings)
+        assertEquals(c.savedSearches, c2.savedSearches)
+        assertEquals(c.recentSearches, c2.recentSearches)
+        c2.navigate(File(root, "a").path)
+        c2.applySearch(c2.savedSearches.first())
+        assertEquals(root.path, c2.currentPath)
+        assertEquals("kind:image", c2.query)
+        c2.toggleSavedSearch()
+        assertTrue(c2.savedSearches.isEmpty())
+    }
 }
