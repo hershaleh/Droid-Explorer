@@ -24,6 +24,7 @@ import com.droidexplorer.storage.api.NameRules
 import com.droidexplorer.storage.api.SortOrder
 import com.droidexplorer.storage.api.TransferListener
 import com.droidexplorer.storage.api.TransferProgress
+import com.droidexplorer.storage.api.TransferResult
 import com.droidexplorer.ui.design.controls.FluentCheckBox
 import com.droidexplorer.ui.design.controls.FluentProgressBar
 import java.io.File

@@ -107,18 +107,23 @@ class ZipArchiveTest {
     }
 
     @Test fun damagedContentIsDetectedByCrc() {
-        // A stored (uncompressed) entry whose bytes were changed after the checksum was written.
+        // A stored (uncompressed) entry; one content byte is changed afterwards, so the checksum no longer matches.
         val zip = File(dir, "bad.zip")
         val data = "hello world".toByteArray()
         ZipOutputStream(zip.outputStream()).use { z ->
             z.putNextEntry(ZipEntry("f.txt").apply {
                 method = ZipEntry.STORED; size = data.size.toLong(); compressedSize = data.size.toLong()
-                crc = CRC32().apply { update("different".toByteArray()) }.value
+                crc = CRC32().apply { update(data) }.value
             })
             z.write(data); z.closeEntry()
         }
+        val bytes = zip.readBytes()
+        val at = String(bytes, Charsets.ISO_8859_1).indexOf("hello world")
+        bytes[at] = 'J'.code.toByte()
+        zip.writeBytes(bytes)
         expect(ArchiveError.CORRUPT) { ZipArchive.extract(zip, File(dir, "o")) }
         assertFalse(File(dir, "o/f.txt").exists())
+        assertFalse(File(dir, "o/f.txt.part").exists())
     }
 
     @Test fun notAZipIsReportedAsCorrupt() {
