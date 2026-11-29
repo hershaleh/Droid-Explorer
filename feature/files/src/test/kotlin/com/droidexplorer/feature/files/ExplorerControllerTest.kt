@@ -134,4 +134,51 @@ class ExplorerControllerTest {
         assertEquals("a (2)", c.uniqueName("a"))
         assertEquals("new", c.uniqueName("new"))
     }
+
+    @Test fun undoRenameRestoresOldName() {
+        val c = controller()
+        val old = File(root, "a/f.txt").path
+        c.navigate(File(root, "a").path); c.load()
+        assertEquals(null, c.renameTo(old, "g.txt"))
+        assertTrue(File(root, "a/g.txt").exists())
+        assertEquals(null, c.undo())
+        assertTrue(File(root, "a/f.txt").exists())
+        assertFalse(File(root, "a/g.txt").exists())
+        assertEquals(null, c.lastUndo)
+    }
+
+    @Test fun undoCopyDeletesCopiesAndUndoMoveBringsBack() {
+        val c = controller()
+        c.navigate(File(root, "a").path); c.load()
+        val f = File(root, "a/f.txt").path
+        c.toggleSelect(f); c.copySelection()
+        c.navigate(File(root, "a/b").path); c.load()
+        assertTrue(c.pasteWith(object : com.droidexplorer.storage.api.TransferListener {}).isSuccess)
+        assertTrue(File(root, "a/b/f.txt").exists())
+        c.undo()
+        assertFalse(File(root, "a/b/f.txt").exists())
+        assertTrue(File(root, "a/f.txt").exists())
+
+        c.toggleSelect(f); c.cutSelection()
+        c.pasteWith(object : com.droidexplorer.storage.api.TransferListener {})
+        assertFalse(File(root, "a/f.txt").exists())
+        c.undo()
+        assertTrue(File(root, "a/f.txt").exists())
+        assertFalse(File(root, "a/b/f.txt").exists())
+    }
+
+    @Test fun favoritesAndSettingsPersist() {
+        val settings = InMemorySettings()
+        val c1 = ExplorerController(LocalStorageProvider(), root.path, settings = settings)
+        val dir = File(root, "a").path
+        c1.toggleFavorite(dir)
+        c1.changeShowHidden(true)
+        c1.chooseViewMode(ViewMode.Tiles)
+        val c2 = ExplorerController(LocalStorageProvider(), root.path, settings = settings)
+        assertTrue(c2.isFavorite(dir))
+        assertTrue(c2.showHidden)
+        assertEquals(ViewMode.Tiles, c2.viewMode)
+        c2.toggleFavorite(dir)
+        assertFalse(c2.isFavorite(dir))
+    }
 }

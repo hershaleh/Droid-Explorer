@@ -185,4 +185,11 @@
     <string name="transfer_resume">Resume</string>
     <string name="compare_window">File Conflict</string>
     <string name="compare_skip_identical">Skip files with the same date and size</string>
+    <string name="undo">Undo</string>
+    <string name="undo_rename">Undo Rename</string>
+    <string name="undo_new_folder">Undo New Folder</string>
+    <string name="undo_copy">Undo Copy</string>
+    <string name="undo_move">Undo Move</string>
+    <string name="fav_add">Add to Favorites</string>
+    <string name="fav_remove">Remove from Favorites</string>
 </resources>

@@ -76,7 +76,8 @@ fun LiveExplorerScreen(
     /** Null when no terminal app is installed. */
     onOpenTerminal: ((String) -> Unit)? = null,
 ) {
-    val controller = remember(provider, rootPath, volumes) { ExplorerController(provider, rootPath, volumes = volumes) }
+    val settings = remember { PrefsSettings(androidx.compose.ui.platform.LocalContext.current) }
+    val controller = remember(provider, rootPath, volumes) { ExplorerController(provider, rootPath, volumes = volumes, settings = settings) }
     val scope = rememberCoroutineScope()
     val context = androidx.compose.ui.platform.LocalContext.current
     val tree = remember(provider) { NavTreeState(provider) }
@@ -128,6 +129,10 @@ fun LiveExplorerScreen(
         QuickEntry(stringResource(R.string.nav_videos), FluentIcons.Video, "Movies"),
     ).map { it.copy(path = rootPath.trimEnd('/') + "/" + it.path) }
     val newFolderName = stringResource(R.string.new_folder_name)
+    val undoRename = stringResource(R.string.undo_rename)
+    val undoNewFolder = stringResource(R.string.undo_new_folder)
+    val undoCopy = stringResource(R.string.undo_copy)
+    val undoMove = stringResource(R.string.undo_move)
 
     fun runOp(op: () -> String?) {
         scope.launch {
@@ -191,7 +196,10 @@ fun LiveExplorerScreen(
         scope.launch {
             val result = withContext(Dispatchers.IO) { runCatching { provider.rename(path, name) } }
             controller.cancelRename()
-            result.onSuccess { controller.refresh(); controller.selectAndReveal(listOf(it.path)) }
+            result.onSuccess {
+                controller.recordUndo(UndoOp.Renamed(path, it.path))
+                controller.refresh(); controller.selectAndReveal(listOf(it.path))
+            }
             result.exceptionOrNull()?.let { e ->
                 dialog = Dialog.Error(if (e.message.orEmpty().startsWith("Already exists")) errExists else e.message ?: errInvalid)
             }
@@ -249,6 +257,7 @@ fun LiveExplorerScreen(
                 val name = controller.uniqueName(newFolderName)
                 val created = withContext(Dispatchers.IO) { runCatching { provider.createFolder(controller.currentPath, name) } }
                 created.onSuccess {
+                    controller.recordUndo(UndoOp.CreatedFolder(it.path))
                     controller.refresh()
                     controller.selectAndReveal(listOf(it.path))
                     controller.startRename(it.path)
@@ -287,6 +296,25 @@ fun LiveExplorerScreen(
         hideExtensions = controller.hideExtensions,
         onHideExtensions = controller::changeHideExtensions,
         onOptions = { dialog = Dialog.Options },
+        undoLabel = controller.lastUndo?.let {
+            when (it) {
+                is UndoOp.Renamed -> undoRename
+                is UndoOp.CreatedFolder -> undoNewFolder
+                is UndoOp.Copied -> undoCopy
+                is UndoOp.Moved -> undoMove
+            }
+        },
+        onUndo = {
+            scope.launch {
+                val error = withContext(Dispatchers.IO) { controller.undo() }
+                controller.refresh()
+                if (error != null) dialog = Dialog.Error(error)
+            }
+        },
+        selectedIsFavorite = controller.selection.singleOrNull()
+            ?.takeIf { p -> controller.items.firstOrNull { it.path == p }?.isDirectory == true }
+            ?.let { controller.isFavorite(it) },
+        onToggleFavorite = { controller.selection.singleOrNull()?.let(controller::toggleFavorite) },
         onSelectAll = controller::selectAll,
         onSelectNone = controller::clearSelection,
         onInvertSelection = controller::invertSelection,
@@ -307,6 +335,7 @@ fun LiveExplorerScreen(
         nav = NavPaneModel(
             tree = tree,
             quick = quick,
+            favorites = controller.favorites,
             volumes = controller.volumes,
             currentPath = controller.currentPath,
             volumeFor = controller::volumeFor,

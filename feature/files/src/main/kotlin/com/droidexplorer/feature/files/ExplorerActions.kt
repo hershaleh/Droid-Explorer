@@ -35,6 +35,12 @@ data class ExplorerActions(
     val hideExtensions: Boolean = false,
     val onHideExtensions: (Boolean) -> Unit = {},
     val onOptions: () -> Unit = {},
+    /** Text of the Undo command ("Undo Rename"), or null when there is nothing to undo. */
+    val undoLabel: String? = null,
+    val onUndo: () -> Unit = {},
+    /** Whether the single selected folder is a favorite; null when the selection is not a single folder. */
+    val selectedIsFavorite: Boolean? = null,
+    val onToggleFavorite: () -> Unit = {},
     val onSelectAll: () -> Unit = {},
     val onSelectNone: () -> Unit = {},
     val onInvertSelection: () -> Unit = {},

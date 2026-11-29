@@ -160,6 +160,8 @@ class NavTreeState(private val provider: StorageProvider) {
 data class NavPaneModel(
     val tree: NavTreeState,
     val quick: List<QuickEntry>,
+    /** Favorite folders (full paths), shown under Quick access. */
+    val favorites: List<String> = emptyList(),
     val volumes: List<VolumeInfo>,
     val currentPath: String,
     val volumeFor: (String) -> VolumeInfo?,
@@ -223,6 +225,15 @@ private fun LiveNavPane(model: NavPaneModel, modifier: Modifier) {
                     depth = 1,
                     selected = model.currentPath == q.path,
                     onClick = { model.onNavigate(q.path) },
+                )
+            }
+            model.favorites.forEach { path ->
+                NavTreeItem(
+                    path.substringAfterLast('/'),
+                    { FolderGlyph() },
+                    depth = 1,
+                    selected = model.currentPath == path,
+                    onClick = { model.onNavigate(path) },
                 )
             }
         }

@@ -61,6 +61,7 @@ fun ExplorerContextMenu(kind: ContextKind, expanded: Boolean, onDismiss: () -> U
                     FluentMenuItem(stringResource(R.string.refresh), run(actions.onRefresh))
                     FluentMenuDivider()
                     FluentMenuItem(stringResource(R.string.cmd_paste), run(actions.onPaste), enabled = actions.canPaste, icon = FluentIcons.Paste)
+                    FluentMenuItem(actions.undoLabel ?: stringResource(R.string.undo), run(actions.onUndo), enabled = actions.undoLabel != null, icon = FluentIcons.Undo)
                     FluentMenuItem(stringResource(R.string.select_all), run(actions.onSelectAll))
                     actions.onOpenTerminal?.let { FluentMenuItem(stringResource(R.string.ctx_terminal), run(it)) }
                     FluentMenuDivider()
@@ -72,6 +73,9 @@ fun ExplorerContextMenu(kind: ContextKind, expanded: Boolean, onDismiss: () -> U
                     if (single) FluentMenuItem(stringResource(R.string.ctx_open), run(actions.onOpenSelected), bold = true)
                     if (single && !actions.singleIsFolder) FluentMenuItem(stringResource(R.string.ctx_open_with), run(actions.onOpenWith))
                     FluentMenuItem(stringResource(R.string.ctx_copy_path), run(actions.onCopyPath))
+                    actions.selectedIsFavorite?.let {
+                        FluentMenuItem(stringResource(if (it) R.string.fav_remove else R.string.fav_add), run(actions.onToggleFavorite))
+                    }
                     FluentMenuItem(stringResource(R.string.cmd_share), run(actions.onShare), icon = FluentIcons.Share, enabled = !actions.singleIsFolder || !single)
                     FluentMenuDivider()
                     FluentMenuItem(stringResource(R.string.cmd_cut), run(actions.onCut), icon = FluentIcons.Cut)
@@ -83,7 +87,12 @@ fun ExplorerContextMenu(kind: ContextKind, expanded: Boolean, onDismiss: () -> U
                     FluentMenuItem(stringResource(R.string.ctx_properties), run(actions.onProperties))
                 }
                 ContextKind.More -> {
+                    FluentMenuItem(actions.undoLabel ?: stringResource(R.string.undo), run(actions.onUndo), enabled = actions.undoLabel != null, icon = FluentIcons.Undo)
+                    FluentMenuDivider()
                     if (hasSel) {
+                        actions.selectedIsFavorite?.let {
+                            FluentMenuItem(stringResource(if (it) R.string.fav_remove else R.string.fav_add), run(actions.onToggleFavorite))
+                        }
                         if (single && !actions.singleIsFolder) FluentMenuItem(stringResource(R.string.ctx_open_with), run(actions.onOpenWith))
                         FluentMenuItem(stringResource(R.string.ctx_copy_path), run(actions.onCopyPath))
                         FluentMenuDivider()

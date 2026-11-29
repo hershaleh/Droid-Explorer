@@ -1,6 +1,7 @@
 package com.droidexplorer.feature.files
 
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.droidexplorer.storage.api.SortOrder
@@ -97,21 +98,27 @@ class ExplorerController(
     val rootPath: String,
     startPath: String = rootPath,
     val volumes: List<VolumeInfo> = listOf(VolumeInfo("", rootPath)),
+    private val settings: ExplorerSettings = InMemorySettings(),
 ) {
     var currentPath by mutableStateOf(startPath); private set
     var items by mutableStateOf<List<StorageItem>>(emptyList()); private set
     var selection by mutableStateOf<Set<String>>(emptySet()); private set
     var error by mutableStateOf<String?>(null); private set
-    var sort by mutableStateOf(SortOrder()); private set
+    var sort by mutableStateOf(
+        SortOrder(
+            runCatching { SortKey.valueOf(settings.text("sortKey").orEmpty()) }.getOrDefault(SortKey.NAME),
+            settings.bool("sortAsc", true),
+        ),
+    ); private set
     var refreshTick by mutableStateOf(0); private set
 
     var clipboard by mutableStateOf<List<String>>(emptyList()); private set
     var clipboardIsCut by mutableStateOf(false); private set
     var revealPath by mutableStateOf<String?>(null); private set
-    var viewMode by mutableStateOf(ViewMode.Details); private set
+    var viewMode by mutableStateOf(runCatching { ViewMode.valueOf(settings.text("viewMode").orEmpty()) }.getOrDefault(ViewMode.Details)); private set
     /** null = automatic: grouped by date in Downloads, ungrouped elsewhere, as in Windows. */
-    var groupBy by mutableStateOf<GroupBy?>(null); private set
-    var showHidden by mutableStateOf(false); private set
+    var groupBy by mutableStateOf<GroupBy?>(runCatching { GroupBy.valueOf(settings.text("groupBy").orEmpty()) }.getOrNull()); private set
+    var showHidden by mutableStateOf(settings.bool("showHidden", false)); private set
     var query by mutableStateOf(""); private set
     /** The item whose name is being edited in place, as in Windows (F2 or right after New folder). */
     var renamingPath by mutableStateOf<String?>(null); private set
@@ -155,6 +162,7 @@ class ExplorerController(
 
     fun changeSort(order: SortOrder) {
         sort = order
+        settings.putText("sortKey", order.key.name); settings.putBool("sortAsc", order.ascending)
         items = Sorting.sort(items, order)
     }
 
@@ -166,8 +174,20 @@ class ExplorerController(
 
     /** Pastes the clipboard here with progress and conflict questions reported to [listener]. Blocking. */
     fun pasteWith(listener: TransferListener): Result<TransferResult> = runCatching {
-        val result = provider.transfer(clipboard, currentPath, clipboardIsCut, listener)
-        if (clipboardIsCut && !result.cancelled) clipboard = emptyList()
+        val sources = clipboard
+        val moving = clipboardIsCut
+        val result = provider.transfer(sources, currentPath, moving, listener)
+        if (result.created.isNotEmpty()) {
+            if (!moving) recordUndo(UndoOp.Copied(result.created))
+            else {
+                // A moved item can be put back only if it kept its name; renamed ("keep both") ones are left alone.
+                val pairs = result.created.mapNotNull { new ->
+                    sources.firstOrNull { it.substringAfterLast('/') == new.substringAfterLast('/') }?.let { it to new }
+                }
+                if (pairs.isNotEmpty()) recordUndo(UndoOp.Moved(pairs))
+            }
+        }
+        if (moving && !result.cancelled) clipboard = emptyList()
         result
     }
 
@@ -213,13 +233,13 @@ class ExplorerController(
 
     fun selectAll() { selection = items.map { it.path }.toSet() }
     fun invertSelection() { selection = items.map { it.path }.toSet() - selection }
-    fun chooseViewMode(mode: ViewMode) { viewMode = mode }
-    fun chooseGroupBy(mode: GroupBy) { groupBy = mode }
-    fun changeShowHidden(value: Boolean) { showHidden = value }
+    fun chooseViewMode(mode: ViewMode) { viewMode = mode; settings.putText("viewMode", mode.name) }
+    fun chooseGroupBy(mode: GroupBy) { groupBy = mode; settings.putText("groupBy", mode.name) }
+    fun changeShowHidden(value: Boolean) { showHidden = value; settings.putBool("showHidden", value) }
 
     /** Folder Options > View > "Hide extensions for known file types". */
-    var hideExtensions by mutableStateOf(false); private set
-    fun changeHideExtensions(value: Boolean) { hideExtensions = value }
+    var hideExtensions by mutableStateOf(settings.bool("hideExt", false)); private set
+    fun changeHideExtensions(value: Boolean) { hideExtensions = value; settings.putBool("hideExt", value) }
 
     /** Rename [path] to [newName] right away (Properties window). Blocking; returns an error message or null. */
     fun renameTo(path: String, newName: String): String? {
@@ -227,10 +247,42 @@ class ExplorerController(
         if (name.isEmpty() || name == path.substringAfterLast('/')) return null
         var renamed: String? = null
         val error = attempt { renamed = provider.rename(path, name).path }
-        renamed?.let { new -> if (path in selection) selection = selection - path + new }
+        renamed?.let { new ->
+            recordUndo(UndoOp.Renamed(path, new))
+            if (path in selection) selection = selection - path + new
+        }
         return error
     }
     fun updateQuery(text: String) { query = text }
+
+    // ---- Undo (Windows "Undo": rename, new folder, copy, move)
+    private val undoStack = mutableStateListOf<UndoOp>()
+    val lastUndo: UndoOp? get() = undoStack.lastOrNull()
+    fun recordUndo(op: UndoOp) { undoStack.add(op); if (undoStack.size > 20) undoStack.removeAt(0) }
+
+    /** Reverses the last recorded action. Blocking; returns an error message or null. */
+    fun undo(): String? {
+        val op = undoStack.removeLastOrNull() ?: return null
+        return attempt {
+            when (op) {
+                is UndoOp.Renamed -> provider.rename(op.to, op.from.substringAfterLast('/'))
+                is UndoOp.CreatedFolder -> provider.delete(op.path)
+                is UndoOp.Copied -> op.created.forEach { provider.delete(it) }
+                is UndoOp.Moved -> op.pairs.forEach { (orig, now) ->
+                    provider.transfer(listOf(now), orig.substringBeforeLast('/'), true, object : TransferListener {})
+                }
+            }
+            selection = emptySet()
+        }
+    }
+
+    // ---- Favorites (the "Add to favorites" star): folders shown under Quick access
+    var favorites by mutableStateOf(settings.list("favorites")); private set
+    fun isFavorite(path: String) = path in favorites
+    fun toggleFavorite(path: String) {
+        favorites = if (path in favorites) favorites - path else favorites + path
+        settings.putList("favorites", favorites)
+    }
 
     /** Breadcrumb paths from the containing volume's root to [currentPath] (empty on the "This device" page). */
     fun crumbPaths(): List<String> {
