@@ -247,6 +247,8 @@ class LiveExplorerInteractionTest {
         rule.onNodeWithContentDescription("See more").performClick()
         rule.waitUntil(5000) { rule.onAllNodesWithTextCount("Options") > 0 }
         rule.onNodeWithText("Options").performClick()
+        rule.waitUntil(5000) { rule.onAllNodesWithTextCount("Open File Manager to:") > 0 }
+        rule.onAllNodesWithText("View").onLast().performClick()
         rule.waitUntil(5000) { rule.onAllNodesWithTextCount("Hide extensions for known file types") > 0 }
         rule.onNodeWithText("Hide extensions for known file types").performClick()
         rule.onNodeWithText("OK").performClick()
@@ -297,7 +299,7 @@ class LiveExplorerInteractionTest {
         rule.waitUntil(5000) { rule.onAllNodesWithTextCount("Options") > 0 }
         rule.onNodeWithText("Options").performClick()
         rule.waitUntil(5000) { rule.onAllNodesWithTextCount("Open File Manager to:") > 0 }
-        rule.onNodeWithText("View").performClick()
+        rule.onAllNodesWithText("View").onLast().performClick()
         rule.waitUntil(5000) { rule.onAllNodesWithTextCount("Show status bar") > 0 }
         rule.onNodeWithText("Show status bar").performClick()
         rule.onNodeWithText("OK").performClick()
