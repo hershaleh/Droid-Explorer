@@ -294,7 +294,7 @@ class LiveExplorerInteractionTest {
     }
 
     @Test fun folderOptionsHasGeneralAndViewTabs() {
-        rule.waitUntil(5000) { rule.onAllNodesWithTextCount("Sub") > 0 }
+        rule.waitUntil(5000) { rule.onAllNodesWithTextCount("1 item") > 0 }
         rule.onNodeWithContentDescription("See more").performClick()
         rule.waitUntil(5000) { rule.onAllNodesWithTextCount("Options") > 0 }
         rule.onNodeWithText("Options").performClick()
@@ -304,7 +304,8 @@ class LiveExplorerInteractionTest {
         rule.onNodeWithText("Show status bar").performClick()
         rule.onNodeWithText("OK").performClick()
         rule.waitUntil(5000) { rule.onAllNodesWithTextCount("Show status bar") == 0 }
-        rule.onNodeWithText("Sub").assertExists()
+        // The status bar's item count ("1 item") is gone with the setting turned off.
+        assertEquals(0, rule.onAllNodesWithTextCount("1 item"))
     }
 
     private fun androidx.compose.ui.test.SemanticsNodeInteraction.isDisplayedSafe() =
