@@ -33,7 +33,7 @@ class HttpAppUpdater(context: Context, private val manifestUrl: String) : AppUpd
 
     override suspend fun check(): UpdateCheck = withContext(Dispatchers.IO) {
         try {
-            val text = open(manifestUrl).inputStream().use { it.readBytes().take(65_536).toByteArray().decodeToString() }
+            val text = open(manifestUrl).inputStream.use { it.readBytes().take(65_536).toByteArray().decodeToString() }
             val info = UpdateManifest.parse(text) ?: return@withContext UpdateCheck.Failed
             if (UpdateManifest.isNewer(info, installedCode)) UpdateCheck.Available(info) else UpdateCheck.UpToDate
         } catch (e: java.io.IOException) {
