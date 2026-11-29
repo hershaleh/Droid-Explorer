@@ -314,9 +314,9 @@ class ExplorerController(
     /** Blocking; call from an IO dispatcher. [isActive] lets a long search stop when the query changes. */
     fun load(isActive: () -> Boolean = { true }) {
         val path = currentPath
-        val q = query.trim()
-        if (q.isNotEmpty() && path != THIS_DEVICE) {
-            val found = search(path, q, isActive)
+        val parsed = SearchQuery.parse(query)
+        if (!parsed.isEmpty && path != THIS_DEVICE) {
+            val found = search(path, parsed, isActive)
             if (isActive()) { items = Sorting.sort(found, sort); error = null }
             return
         }
@@ -335,15 +335,15 @@ class ExplorerController(
         }
     }
 
-    /** Breadth-first search of [root] and everything below it by name (case-insensitive), at most 2000 hits. */
-    private fun search(root: String, text: String, isActive: () -> Boolean): List<StorageItem> {
+    /** Breadth-first search of [root] and everything below it for items matching [query] (see [SearchQuery]), at most 2000 hits. */
+    private fun search(root: String, query: SearchQuery, isActive: () -> Boolean): List<StorageItem> {
         val hits = mutableListOf<StorageItem>()
         val queue = ArrayDeque(listOf(root))
         while (queue.isNotEmpty() && hits.size < 2000 && isActive()) {
             val folder = queue.removeFirst()
             val children = try { provider.list(folder, showHidden) } catch (_: Exception) { continue }
             for (child in children) {
-                if (child.name.contains(text, ignoreCase = true)) hits += child
+                if (query.matches(child)) hits += child
                 if (child.isDirectory) queue.addLast(child.path)
             }
         }

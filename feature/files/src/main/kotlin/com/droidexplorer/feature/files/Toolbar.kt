@@ -96,7 +96,7 @@ fun ExplorerToolbar(
                 onValueChange = actions.onQuery,
                 placeholder = hint,
                 modifier = Modifier.weight(1f).focusRequester(focus).testTag("search-input"),
-                trailing = { FluentIcon(FluentIcons.Search, tint = FluentTheme.colors.textSecondary) },
+                trailing = { SearchOptionsButton(actions.query, actions.onQuery) },
             )
         }
         return
@@ -122,7 +122,7 @@ fun ExplorerToolbar(
                 onValueChange = actions.onQuery,
                 placeholder = hint,
                 modifier = Modifier.width(280.dp).testTag("search-input"),
-                trailing = { FluentIcon(FluentIcons.Search, tint = FluentTheme.colors.textSecondary) },
+                trailing = { SearchOptionsButton(actions.query, actions.onQuery) },
             )
         } else {
             ToolbarIconButton(FluentIcons.Search, true, stringResource(R.string.search)) { searchOpen = true }
@@ -359,5 +359,57 @@ fun ExplorerCommandBar(
         ViewMenu(actions, showLabel = !compact)
         CommandDivider()
         MoreMenu(actions)
+    }
+}
+
+/**
+ * "Search options" like Windows: a drop-down inside the search box that adds kind, date and size filters
+ * (written into the box as `kind:image`, `modified:today`, `size:>10mb`, which can also be typed by hand).
+ */
+@Composable
+private fun SearchOptionsButton(query: String, onQuery: (String) -> Unit) {
+    var open by remember { mutableStateOf(false) }
+    val c = FluentTheme.colors
+    val label = stringResource(R.string.search_options)
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        androidx.compose.foundation.layout.Box {
+            androidx.compose.foundation.layout.Box(
+                Modifier.size(24.dp)
+                    .clickable { open = true }
+                    .semantics { contentDescription = label }
+                    .testTag("search-options"),
+                contentAlignment = Alignment.Center,
+            ) { FluentIcon(FluentIcons.ChevronDown, size = 10.dp, tint = c.textSecondary) }
+            FluentDropdownMenu(open, { open = false }) {
+                @Composable
+                fun filter(text: String, key: String, value: String) {
+                    val on = SearchQuery.hasFilter(query, key, value)
+                    FluentMenuItem(text, { onQuery(SearchQuery.withFilter(query, key, if (on) null else value)); open = false }, checked = on)
+                }
+                filter(stringResource(R.string.sf_kind_folder), "kind", "folder")
+                filter(stringResource(R.string.sf_kind_image), "kind", "image")
+                filter(stringResource(R.string.sf_kind_video), "kind", "video")
+                filter(stringResource(R.string.sf_kind_audio), "kind", "audio")
+                filter(stringResource(R.string.sf_kind_document), "kind", "document")
+                filter(stringResource(R.string.sf_kind_text), "kind", "text")
+                filter(stringResource(R.string.sf_kind_archive), "kind", "archive")
+                filter(stringResource(R.string.sf_kind_app), "kind", "app")
+                FluentMenuDivider()
+                filter(stringResource(R.string.sf_date_today), "modified", "today")
+                filter(stringResource(R.string.sf_date_week), "modified", "thisweek")
+                filter(stringResource(R.string.sf_date_month), "modified", "thismonth")
+                filter(stringResource(R.string.sf_date_year), "modified", "thisyear")
+                FluentMenuDivider()
+                filter(stringResource(R.string.sf_size_small), "size", "<1mb")
+                filter(stringResource(R.string.sf_size_big), "size", ">10mb")
+                filter(stringResource(R.string.sf_size_huge), "size", ">100mb")
+                FluentMenuDivider()
+                FluentMenuItem(stringResource(R.string.sf_clear), {
+                    onQuery(listOf("kind", "modified", "size", "ext").fold(query) { q, k -> SearchQuery.withFilter(q, k, null) })
+                    open = false
+                })
+            }
+        }
+        FluentIcon(FluentIcons.Search, tint = c.textSecondary)
     }
 }

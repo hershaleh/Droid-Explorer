@@ -237,4 +237,21 @@
     <string name="arch_err_corrupt">הארכיון פגום או שאינו קובץ ZIP תקין.</string>
     <string name="arch_err_unreadable">לא ניתן לקרוא או לכתוב את הקובץ. בדוק את הנתיב וההרשאות.</string>
     <string name="arch_err_readonly">אי אפשר לשנות את תוכן הארכיון מבפנים. אפשר לדפדף בו ולהעתיק ממנו.</string>
+    <string name="search_options">אפשרויות חיפוש</string>
+    <string name="sf_kind_folder">סוג: תיקיות</string>
+    <string name="sf_kind_image">סוג: תמונות</string>
+    <string name="sf_kind_video">סוג: סרטונים</string>
+    <string name="sf_kind_audio">סוג: מוזיקה</string>
+    <string name="sf_kind_document">סוג: מסמכים</string>
+    <string name="sf_kind_text">סוג: טקסט וקוד</string>
+    <string name="sf_kind_archive">סוג: ארכיונים</string>
+    <string name="sf_kind_app">סוג: אפליקציות</string>
+    <string name="sf_date_today">שונה: היום</string>
+    <string name="sf_date_week">שונה: השבוע</string>
+    <string name="sf_date_month">שונה: החודש</string>
+    <string name="sf_date_year">שונה: השנה</string>
+    <string name="sf_size_small">גודל: מתחת ל-1 MB</string>
+    <string name="sf_size_big">גודל: מעל 10 MB</string>
+    <string name="sf_size_huge">גודל: מעל 100 MB</string>
+    <string name="sf_clear">נקה מסננים</string>
 </resources>

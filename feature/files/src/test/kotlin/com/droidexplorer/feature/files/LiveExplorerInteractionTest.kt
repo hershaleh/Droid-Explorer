@@ -348,6 +348,18 @@ class LiveExplorerInteractionTest {
         staging.deleteRecursively()
     }
 
+    @Test fun searchOptionsMenuAddsAFilterThatNarrowsTheResults() {
+        File(root, "Sub/pic.jpg").writeText("x")
+        File(root, "Sub/doc.txt").writeText("y")
+        rule.waitUntil(5000) { rule.onAllNodesWithTextCount("Sub") > 0 }
+        rule.onNodeWithTag("search-options").performClick()
+        rule.waitUntil(5000) { rule.onAllNodesWithTextCount("Kind: Pictures") > 0 }
+        rule.onNodeWithText("Kind: Pictures").performClick()
+        rule.waitUntil(8000) { rule.onAllNodesWithTextCount("pic.jpg") > 0 }
+        assertEquals(0, rule.onAllNodesWithTextCount("doc.txt"))
+        assertEquals(0, rule.onAllNodesWithTextCount("note.txt"))
+    }
+
     private fun androidx.compose.ui.test.SemanticsNodeInteraction.isDisplayedSafe() =
         try { assertExists(); true } catch (_: AssertionError) { false }
 }
