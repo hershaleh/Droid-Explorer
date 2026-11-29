@@ -272,6 +272,7 @@ class LiveExplorerInteractionTest {
         rule.waitUntil(5000) { rule.onAllNodesWithTag("tab-1").fetchSemanticsNodes().isEmpty() }
     }
 
+    @OptIn(androidx.compose.ui.test.ExperimentalTestApi::class)
     @Test fun menuKeyOpensTheContextMenu() {
         rule.waitUntil(5000) { rule.onAllNodesWithTextCount("Sub") > 0 }
         rule.onRoot().performKeyInput { pressKey(Key.Menu) }
