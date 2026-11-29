@@ -1,6 +1,8 @@
 package com.droidexplorer.feature.files
 
 import android.content.Context
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 
 /** Where the file manager keeps the person's choices (view, sort, hidden items, favorites) between runs. */
 interface ExplorerSettings {
