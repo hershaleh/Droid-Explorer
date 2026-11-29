@@ -218,4 +218,22 @@
     <string name="options_hidden_yes">Show hidden files, folders, and drives</string>
     <string name="options_group_window">Window</string>
     <string name="options_status_bar">Show status bar</string>
+    <string name="cmd_compress">Compress to ZIP file</string>
+    <string name="cmd_extract">Extract All...</string>
+    <string name="xfer_verb_zip_one">Compressing 1 item</string>
+    <string name="xfer_verb_zip_many">Compressing %1$d items</string>
+    <string name="xfer_verb_extract_one">Extracting 1 item</string>
+    <string name="xfer_verb_extract_many">Extracting %1$d items</string>
+    <string name="extract_title">Extract Compressed (Zipped) Folders</string>
+    <string name="extract_heading">Select a Destination and Extract Files</string>
+    <string name="extract_to">Files from %1$s will be extracted to this folder:</string>
+    <string name="extract_button">Extract</string>
+    <string name="extract_show">Show extracted files when complete</string>
+    <string name="arch_err_unsafe">The archive contains an unsafe path that tries to leave the destination folder, so nothing was extracted.</string>
+    <string name="arch_err_too_many">The archive has too many files, so it was not extracted.</string>
+    <string name="arch_err_too_large">The archive is too large to extract safely.</string>
+    <string name="arch_err_bomb">The archive looks like a compression bomb (a small file that expands to a huge size), so extraction was stopped.</string>
+    <string name="arch_err_no_space">There is not enough free space to extract the archive.</string>
+    <string name="arch_err_corrupt">The archive is damaged or is not a valid ZIP file.</string>
+    <string name="arch_err_unreadable">The file could not be read or written. Check the path and permissions.</string>
 </resources>

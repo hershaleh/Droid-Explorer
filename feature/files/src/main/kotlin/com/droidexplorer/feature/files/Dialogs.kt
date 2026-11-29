@@ -122,9 +122,13 @@ fun DeleteConfirmDialog(items: List<StorageItem>, onYes: () -> Unit, onNo: () ->
 
 /** "Copying N items from [A] to [B]" with the folder names in link colour, as in the Windows copy windows. */
 @Composable
-private fun transferHeading(moving: Boolean, count: Int, from: String, to: String): AnnotatedString {
+private fun transferHeading(moving: Boolean, count: Int, from: String, to: String, kind: OpKind = OpKind.Copy): AnnotatedString {
     val link = SpanStyle(color = FluentTheme.colors.accent)
     val verb = when {
+        kind == OpKind.Compress && count == 1 -> stringResource(R.string.xfer_verb_zip_one)
+        kind == OpKind.Compress -> stringResource(R.string.xfer_verb_zip_many, count)
+        kind == OpKind.Extract && count == 1 -> stringResource(R.string.xfer_verb_extract_one)
+        kind == OpKind.Extract -> stringResource(R.string.xfer_verb_extract_many, count)
         moving && count == 1 -> stringResource(R.string.xfer_verb_move_one)
         moving -> stringResource(R.string.xfer_verb_move_many, count)
         count == 1 -> stringResource(R.string.xfer_verb_copy_one)
@@ -200,7 +204,7 @@ fun TransferProgressDialog(ui: TransferUi, paused: Boolean, onTogglePause: () ->
     }
     ExplorerDialog(title = stringResource(R.string.transfer_title, percent), onDismissRequest = onCancel) {
         Text(
-            transferHeading(ui.moving, p.totalItems, ui.from, ui.to),
+            transferHeading(ui.moving, p.totalItems, ui.from, ui.to, ui.kind),
             style = FluentTheme.typography.body, color = c.textPrimary,
         )
         Row(verticalAlignment = Alignment.CenterVertically) {

@@ -76,6 +76,8 @@ fun ExplorerContextMenu(kind: ContextKind, expanded: Boolean, onDismiss: () -> U
                     actions.selectedIsFavorite?.let {
                         FluentMenuItem(stringResource(if (it) R.string.fav_remove else R.string.fav_add), run(actions.onToggleFavorite))
                     }
+                    FluentMenuItem(stringResource(R.string.cmd_compress), run(actions.onCompress))
+                    if (actions.canExtract) FluentMenuItem(stringResource(R.string.cmd_extract), run(actions.onExtract))
                     FluentMenuItem(stringResource(R.string.cmd_share), run(actions.onShare), icon = FluentIcons.Share, enabled = !actions.singleIsFolder || !single)
                     FluentMenuDivider()
                     FluentMenuItem(stringResource(R.string.cmd_cut), run(actions.onCut), icon = FluentIcons.Cut)
@@ -94,6 +96,8 @@ fun ExplorerContextMenu(kind: ContextKind, expanded: Boolean, onDismiss: () -> U
                             FluentMenuItem(stringResource(if (it) R.string.fav_remove else R.string.fav_add), run(actions.onToggleFavorite))
                         }
                         if (single && !actions.singleIsFolder) FluentMenuItem(stringResource(R.string.ctx_open_with), run(actions.onOpenWith))
+                        FluentMenuItem(stringResource(R.string.cmd_compress), run(actions.onCompress))
+                        if (actions.canExtract) FluentMenuItem(stringResource(R.string.cmd_extract), run(actions.onExtract))
                         FluentMenuItem(stringResource(R.string.ctx_copy_path), run(actions.onCopyPath))
                         FluentMenuDivider()
                     } else {

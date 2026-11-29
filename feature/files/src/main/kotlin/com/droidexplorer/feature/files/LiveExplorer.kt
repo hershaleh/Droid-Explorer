@@ -14,6 +14,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.ui.unit.dp
+import com.droidexplorer.storage.archive.ArchiveError
+import com.droidexplorer.storage.archive.ArchiveException
+import com.droidexplorer.storage.archive.ZipArchive
 import com.droidexplorer.storage.api.Conflict
 import com.droidexplorer.storage.api.ConflictChoice
 import com.droidexplorer.storage.api.ConflictDecision
@@ -41,6 +44,7 @@ private sealed interface Dialog {
     data object Delete : Dialog
     data object Properties : Dialog
     data object Options : Dialog
+    data class Extract(val zipPath: String) : Dialog
     /** About and updates; [initial] is the result of the automatic check, if that is what opened it. */
     data class Update(val initial: UpdateCheck?) : Dialog
     /** File operation problems: shown in the classic File Explorer style. */
@@ -51,6 +55,9 @@ private sealed interface Dialog {
 }
 
 /** A running copy/move as shown in the progress dialog. */
+/** What the progress window is describing. */
+enum class OpKind { Copy, Compress, Extract }
+
 data class TransferUi(
     val progress: TransferProgress,
     val moving: Boolean,
@@ -58,6 +65,7 @@ data class TransferUi(
     val to: String,
     /** Recent speeds (bytes/s), newest last, for the speed graph. */
     val speeds: List<Long> = emptyList(),
+    val kind: OpKind = OpKind.Copy,
 )
 
 /** A conflict waiting for the user; the transfer thread blocks on [answer]. */
@@ -176,12 +184,35 @@ fun LiveExplorerScreen(
     val pauseFlag = remember { AtomicBoolean(false) }
     var paused by remember { mutableStateOf(false) }
 
-    fun startPaste() {
-        if (controller.clipboard.isEmpty() || transferUi != null) return
-        val moving = controller.clipboardIsCut
-        val count = controller.clipboard.size
-        val from = File(controller.clipboard.first()).parentFile?.name.orEmpty()
-        val to = File(controller.currentPath).name
+    val archUnsafe = stringResource(R.string.arch_err_unsafe)
+    val archTooMany = stringResource(R.string.arch_err_too_many)
+    val archTooLarge = stringResource(R.string.arch_err_too_large)
+    val archBomb = stringResource(R.string.arch_err_bomb)
+    val archNoSpace = stringResource(R.string.arch_err_no_space)
+    val archCorrupt = stringResource(R.string.arch_err_corrupt)
+    val archUnreadable = stringResource(R.string.arch_err_unreadable)
+    fun archiveText(e: Throwable): String = if (e is ArchiveException) {
+        when (e.error) {
+            ArchiveError.UNSAFE_PATH -> archUnsafe
+            ArchiveError.TOO_MANY_ENTRIES -> archTooMany
+            ArchiveError.TOO_LARGE -> archTooLarge
+            ArchiveError.BOMB -> archBomb
+            ArchiveError.NO_SPACE -> archNoSpace
+            ArchiveError.CORRUPT -> archCorrupt
+            ArchiveError.UNREADABLE, ArchiveError.MISSING_SOURCE, ArchiveError.TARGET_EXISTS -> archUnreadable
+        }
+    } else e.message ?: "error"
+
+    /** Runs a long operation with the Windows-style progress window (shown only when it is not instant). */
+    fun startOp(
+        kind: OpKind,
+        moving: Boolean,
+        from: String,
+        to: String,
+        work: (TransferListener) -> Result<TransferResult>,
+        after: (TransferResult?) -> Unit,
+    ) {
+        if (transferUi != null) return
         cancelFlag.set(false)
         pauseFlag.set(false)
         paused = false
@@ -192,7 +223,7 @@ fun LiveExplorerScreen(
                 val slow = System.nanoTime() - startedAt > 700_000_000L
                 if (slow || transferUi != null) {
                     val old = transferUi?.speeds.orEmpty()
-                    transferUi = TransferUi(progress, moving, from, to, (old + progress.bytesPerSecond).takeLast(60))
+                    transferUi = TransferUi(progress, moving, from, to, (old + progress.bytesPerSecond).takeLast(60), kind)
                 }
             }
             override fun onConflict(conflict: Conflict): ConflictDecision? {
@@ -204,14 +235,51 @@ fun LiveExplorerScreen(
             override fun isPaused() = pauseFlag.get()
         }
         scope.launch {
-            val outcome = withContext(Dispatchers.IO) { controller.pasteWith(listener) }
+            val outcome = withContext(Dispatchers.IO) { work(listener) }
             transferUi = null
             pending = null
-            val result = outcome.getOrNull()
+            after(outcome.getOrNull())
+            controller.refresh()
+            outcome.exceptionOrNull()?.let { dialog = Dialog.Error(archiveText(it)) }
+        }
+    }
+
+    fun startPaste() {
+        if (controller.clipboard.isEmpty() || transferUi != null) return
+        val moving = controller.clipboardIsCut
+        val from = File(controller.clipboard.first()).parentFile?.name.orEmpty()
+        val to = File(controller.currentPath).name
+        startOp(OpKind.Copy, moving, from, to, { controller.pasteWith(it) }) { result ->
             if (result != null && result.created.isNotEmpty()) controller.selectAndReveal(result.created)
             else controller.clearSelection()
-            controller.refresh()
-            outcome.exceptionOrNull()?.let { dialog = Dialog.Error(it.message ?: "error") }
+        }
+    }
+
+    fun startCompress() {
+        val sources = controller.selection.map { File(it) }
+        if (sources.isEmpty() || transferUi != null) return
+        val first = sources.first()
+        val base = if (first.isDirectory) first.name else first.nameWithoutExtension.ifEmpty { first.name }
+        val taken = controller.items.map { it.name }.toSet()
+        var name = "$base.zip"
+        var n = 2
+        while (name in taken) name = "$base ($n).zip".also { n++ }
+        val target = File(controller.currentPath, name)
+        startOp(OpKind.Compress, false, File(controller.currentPath).name, name, { l -> runCatching { ZipArchive.create(sources, target, listener = l) } }) { result ->
+            if (result != null && !result.cancelled) {
+                // Like Windows: the new archive is selected with its name open for editing.
+                controller.refresh()
+                controller.selectAndReveal(listOf(target.path))
+                controller.startRename(target.path)
+            } else controller.clearSelection()
+        }
+    }
+
+    fun startExtract(zip: File, destination: File, showFiles: Boolean) {
+        if (transferUi != null) return
+        startOp(OpKind.Extract, false, zip.name, destination.name, { l -> runCatching { ZipArchive.extract(zip, destination, l) } }) { result ->
+            if (result != null && !result.cancelled && showFiles) controller.navigate(destination.path)
+            else controller.clearSelection()
         }
     }
 
@@ -324,6 +392,9 @@ fun LiveExplorerScreen(
         onHideExtensions = controller::changeHideExtensions,
         onOptions = { dialog = Dialog.Options },
         showStatusBar = controller.showStatusBar,
+        onCompress = ::startCompress,
+        canExtract = controller.selection.singleOrNull()?.let { it.endsWith(".zip", ignoreCase = true) && File(it).isFile } == true,
+        onExtract = { controller.selection.singleOrNull()?.let { dialog = Dialog.Extract(it) } },
         onAbout = updater?.let { { dialog = Dialog.Update(null) } },
         tabTitles = tabs.map { t ->
             when {
@@ -428,6 +499,17 @@ fun LiveExplorerScreen(
             onApply = { o ->
                 controller.changeStartPage(o.startPage); controller.changeShowHidden(o.showHidden)
                 controller.changeHideExtensions(o.hideExtensions); controller.changeShowStatusBar(o.showStatusBar)
+            },
+            onClose = { dialog = null },
+        )
+        is Dialog.Extract -> ExtractDialog(
+            zipName = File(d.zipPath).name,
+            defaultDestination = File(File(d.zipPath).parentFile, File(d.zipPath).nameWithoutExtension).path,
+            onExtract = { dest, show ->
+                dialog = null
+                val destination = File(dest.trim())
+                if (!destination.isAbsolute) dialog = Dialog.Error(archUnreadable)
+                else startExtract(File(d.zipPath), destination, show)
             },
             onClose = { dialog = null },
         )

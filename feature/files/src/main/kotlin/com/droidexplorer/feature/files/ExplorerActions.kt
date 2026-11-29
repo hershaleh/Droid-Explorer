@@ -35,6 +35,10 @@ data class ExplorerActions(
     val hideExtensions: Boolean = false,
     val onHideExtensions: (Boolean) -> Unit = {},
     val onOptions: () -> Unit = {},
+    val onCompress: () -> Unit = {},
+    /** True when the single selected file is a .zip, which can be extracted. */
+    val canExtract: Boolean = false,
+    val onExtract: () -> Unit = {},
     val showStatusBar: Boolean = true,
     /** Opens "About and updates"; null hides the menu item (previews). */
     val onAbout: (() -> Unit)? = null,

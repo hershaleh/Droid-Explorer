@@ -308,6 +308,26 @@ class LiveExplorerInteractionTest {
         assertEquals(0, rule.onAllNodesWithTextCount("1 item"))
     }
 
+    @Test fun compressCreatesAZipWithItsNameOpenForEditingAndExtractAllRestoresIt() {
+        openSub()
+        rule.onNodeWithText("note.txt").performTouchInput { longClick() }
+        rule.onNodeWithContentDescription("See more").performClick()
+        rule.waitUntil(5000) { rule.onAllNodesWithTextCount("Compress to ZIP file") > 0 }
+        rule.onNodeWithText("Compress to ZIP file").performClick()
+        rule.waitUntil(5000) { File(root, "Sub/note.zip").isFile }
+        rule.waitUntil(5000) { rule.onAllNodesWithTag("rename-input").fetchSemanticsNodes().isNotEmpty() }
+        rule.onNodeWithTag("rename-input").performImeAction()
+        // Now extract it somewhere else through the dialog.
+        rule.onNodeWithContentDescription("See more").performClick()
+        rule.waitUntil(5000) { rule.onAllNodesWithTextCount("Extract All...") > 0 }
+        rule.onNodeWithText("Extract All...").performClick()
+        rule.waitUntil(5000) { rule.onAllNodesWithTag("extract-destination").fetchSemanticsNodes().isNotEmpty() }
+        rule.onNodeWithTag("extract-destination").performTextReplacement(File(root, "Out").path)
+        rule.onNodeWithText("Extract").performClick()
+        rule.waitUntil(5000) { File(root, "Out/note.txt").isFile }
+        assertEquals("hello", File(root, "Out/note.txt").readText())
+    }
+
     private fun androidx.compose.ui.test.SemanticsNodeInteraction.isDisplayedSafe() =
         try { assertExists(); true } catch (_: AssertionError) { false }
 }
