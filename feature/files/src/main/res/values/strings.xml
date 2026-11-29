@@ -193,4 +193,19 @@
     <string name="fav_add">הוסף למועדפים</string>
     <string name="fav_remove">הסר מהמועדפים</string>
     <string name="props_readonly_failed">אנדרואיד לא מאפשר לשנות את תכונת "לקריאה בלבד" עבור פריט זה.</string>
+    <string name="update_title">אודות ועדכונים</string>
+    <string name="update_version">גרסה %1$s</string>
+    <string name="update_check">בדוק עדכונים</string>
+    <string name="update_checking">בודק עדכונים…</string>
+    <string name="update_uptodate">האפליקציה מעודכנת.</string>
+    <string name="update_available">גרסה חדשה זמינה: %1$s</string>
+    <string name="update_install">הורד והתקן</string>
+    <string name="update_downloading">מוריד… %1$d%%</string>
+    <string name="update_later">אחר כך</string>
+    <string name="update_close">סגור</string>
+    <string name="update_failed">לא ניתן לבדוק עדכונים כרגע. בדוק את החיבור לאינטרנט.</string>
+    <string name="update_dl_failed">ההורדה נכשלה. נסה שוב.</string>
+    <string name="update_corrupt">הקובץ שהורד פגום ולכן לא הותקן. נסה שוב.</string>
+    <string name="update_permission">כדי להתקין עדכון צריך לאשר באנדרואיד התקנת אפליקציות מ-Droid Explorer. אשר, חזור לכאן ולחץ שוב.</string>
+    <string name="update_started">ההתקנה נפתחה. אשר אותה במסך שיופיע.</string>
 </resources>

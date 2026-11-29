@@ -108,6 +108,7 @@ fun ExplorerContextMenu(kind: ContextKind, expanded: Boolean, onDismiss: () -> U
                     FluentMenuDivider()
                     FluentMenuItem(stringResource(R.string.ctx_properties), run(actions.onProperties))
                     FluentMenuItem(stringResource(R.string.ctx_options), run(actions.onOptions), icon = FluentIcons.Settings)
+                    actions.onAbout?.let { FluentMenuItem(stringResource(R.string.update_title), run(it)) }
                 }
             }
         }

@@ -12,8 +12,9 @@ android {
         applicationId = "com.droidexplorer"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
-        versionName = "0.0.1"
+        // CI passes the run number as versionCode so every build is newer than the last one (needed for updates).
+        versionCode = (project.findProperty("versionCode") as String?)?.toIntOrNull() ?: 1
+        versionName = (project.findProperty("versionName") as String?) ?: "0.0.1"
     }
 
     // A fixed debug key (not a secret) so every CI build is signed identically and installs as an update.

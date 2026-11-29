@@ -35,6 +35,8 @@ data class ExplorerActions(
     val hideExtensions: Boolean = false,
     val onHideExtensions: (Boolean) -> Unit = {},
     val onOptions: () -> Unit = {},
+    /** Opens "About and updates"; null hides the menu item (previews). */
+    val onAbout: (() -> Unit)? = null,
     /** Tab titles of the window; null shows a single static tab (previews). */
     val tabTitles: List<String>? = null,
     val selectedTab: Int = 0,

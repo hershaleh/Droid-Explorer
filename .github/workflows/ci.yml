@@ -18,6 +18,10 @@ jobs:
     timeout-minutes: 30
     permissions:
       contents: write   # only used to publish the build log of a failed run to the ci-logs branch
+    env:
+      # Every build is newer than the one before, so it installs over the previous one as an update.
+      ORG_GRADLE_PROJECT_versionCode: ${{ github.run_number }}
+      ORG_GRADLE_PROJECT_versionName: 0.1.${{ github.run_number }}
     steps:
       - uses: actions/checkout@v4
 
@@ -99,3 +103,33 @@ jobs:
           fi
           git commit -m "Build result for ${GITHUB_SHA}"
           git push --force origin ci-logs
+
+  # Publishes the APK of every green build on main as the "latest" release, which the app checks for updates.
+  release:
+    needs: build
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      COMMIT_MESSAGE: ${{ github.event.head_commit.message }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: droid-explorer-debug-apk
+          path: apk
+      - name: Publish release
+        shell: bash
+        run: |
+          set -euo pipefail
+          cp apk/*.apk droid-explorer.apk
+          sha=$(sha256sum droid-explorer.apk | cut -d' ' -f1)
+          notes=$(printf '%s' "$COMMIT_MESSAGE" | head -n1)
+          jq -n --argjson code "${{ github.run_number }}" --arg name "0.1.${{ github.run_number }}" \
+            --arg url "https://github.com/${GITHUB_REPOSITORY}/releases/download/latest/droid-explorer.apk" \
+            --arg sha "$sha" --arg notes "$notes" \
+            '{versionCode:$code, versionName:$name, apkUrl:$url, sha256:$sha, notes:$notes}' > version.json
+          gh release delete latest --cleanup-tag --yes || true
+          gh release create latest droid-explorer.apk version.json --target "$GITHUB_SHA" \
+            --title "Droid Explorer 0.1.${{ github.run_number }}" --notes "$notes"

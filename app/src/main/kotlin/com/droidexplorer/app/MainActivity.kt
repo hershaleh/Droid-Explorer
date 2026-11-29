@@ -44,6 +44,9 @@ import com.droidexplorer.ui.design.FluentTheme
 import com.droidexplorer.ui.design.controls.ButtonStyle
 import com.droidexplorer.ui.design.controls.FluentButton
 
+/** Every build on main is published here by CI; see .github/workflows/ci.yml. */
+private const val UPDATE_MANIFEST_URL = "https://github.com/hershaleh/Droid-Explorer/releases/download/latest/version.json"
+
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -61,6 +64,7 @@ class MainActivity : ComponentActivity() {
                         onShare = { context.shareFiles(it) },
                         onOpenWith = { context.openWith(it) },
                         onOpenTerminal = if (context.hasTermux()) { folder -> context.openTermux(folder) } else null,
+                        updater = remember { HttpAppUpdater(context, UPDATE_MANIFEST_URL) },
                     )
                 }
             }

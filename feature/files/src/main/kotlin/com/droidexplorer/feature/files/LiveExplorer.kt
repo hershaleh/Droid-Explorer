@@ -41,6 +41,8 @@ private sealed interface Dialog {
     data object Delete : Dialog
     data object Properties : Dialog
     data object Options : Dialog
+    /** About and updates; [initial] is the result of the automatic check, if that is what opened it. */
+    data class Update(val initial: UpdateCheck?) : Dialog
     /** File operation problems: shown in the classic File Explorer style. */
     data class Error(val message: String) : Dialog
     /** Address bar problems: shown in the Windows 11 Settings style. */
@@ -75,6 +77,8 @@ fun LiveExplorerScreen(
     onOpenWith: (String) -> Unit = {},
     /** Null when no terminal app is installed. */
     onOpenTerminal: ((String) -> Unit)? = null,
+    /** Null when the build has no update source (previews, tests). */
+    updater: AppUpdater? = null,
 ) {
     val appContext = androidx.compose.ui.platform.LocalContext.current
     val settings = remember { PrefsSettings(appContext) }
@@ -88,6 +92,19 @@ fun LiveExplorerScreen(
     val tree = remember(provider) { NavTreeState(provider) }
     LaunchedEffect(controller.refreshTick) { tree.invalidate() }
     var dialog by remember { mutableStateOf<Dialog?>(null) }
+    // Quiet automatic check, at most every 12 hours; a new version is announced only once.
+    LaunchedEffect(updater) {
+        val u = updater ?: return@LaunchedEffect
+        val now = System.currentTimeMillis()
+        val last = settings.text("updateChecked")?.toLongOrNull() ?: 0L
+        if (now - last < 12 * 3600_000L) return@LaunchedEffect
+        settings.putText("updateChecked", now.toString())
+        val r = u.check()
+        if (r is UpdateCheck.Available && settings.text("updateAnnounced") != r.info.versionCode.toString()) {
+            settings.putText("updateAnnounced", r.info.versionCode.toString())
+            if (dialog == null) dialog = Dialog.Update(r)
+        }
+    }
 
     LaunchedEffect(controller, controller.currentPath, controller.refreshTick, controller.query, controller.showHidden) {
         if (controller.query.isNotBlank()) delay(300) // let the person finish typing before walking the tree
@@ -302,6 +319,7 @@ fun LiveExplorerScreen(
         hideExtensions = controller.hideExtensions,
         onHideExtensions = controller::changeHideExtensions,
         onOptions = { dialog = Dialog.Options },
+        onAbout = updater?.let { { dialog = Dialog.Update(null) } },
         tabTitles = tabs.map { t ->
             when {
                 t.currentPath == THIS_DEVICE -> device
@@ -406,6 +424,7 @@ fun LiveExplorerScreen(
             onApply = { hidden, hideExt -> controller.changeShowHidden(hidden); controller.changeHideExtensions(hideExt) },
             onClose = { dialog = null },
         )
+        is Dialog.Update -> updater?.let { UpdateDialog(it, d.initial) { dialog = null } }
         Dialog.Delete -> DeleteConfirmDialog(
             items = controller.items.filter { it.path in controller.selection },
             onYes = { dialog = null; runOp(controller::deleteSelected) },
