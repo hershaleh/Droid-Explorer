@@ -53,7 +53,7 @@ class LiveExplorerInteractionTest {
         rule.setContent {
             DroidExplorerTheme {
                 LiveExplorerScreen(
-                    provider = LocalStorageProvider(),
+                    provider = com.droidexplorer.storage.archive.ArchiveAwareProvider(LocalStorageProvider()),
                     rootPath = root.path,
                     volumes = listOf(VolumeInfo("Internal", root.path), VolumeInfo("SD card", sd.path, true)),
                     onOpenFile = { opened = it },
@@ -326,6 +326,26 @@ class LiveExplorerInteractionTest {
         rule.onNodeWithText("Extract").performClick()
         rule.waitUntil(5000) { File(root, "Out/note.txt").isFile }
         assertEquals("hello", File(root, "Out/note.txt").readText())
+    }
+
+    @Test fun zipOpensLikeAFolderAndItsFilesOpenFromTheArchive() {
+        val staging = Files.createTempDirectory("zstage").toFile()
+        File(staging, "zsrc/zdocs").mkdirs()
+        File(staging, "zsrc/zdocs/readme.txt").writeText("hi")
+        com.droidexplorer.storage.archive.ZipArchive.create(listOf(File(staging, "zsrc")), File(root, "Sub/pack.zip"))
+        openSub()
+        rule.onAllNodesWithText("pack.zip").onLast().performClick()
+        rule.waitUntil(5000) { rule.onAllNodesWithTextCount("zsrc") > 0 }
+        rule.onAllNodesWithText("zsrc").onLast().performClick()
+        rule.waitUntil(5000) { rule.onAllNodesWithTextCount("zdocs") > 0 }
+        rule.onAllNodesWithText("zdocs").onLast().performClick()
+        rule.waitUntil(5000) { rule.onAllNodesWithTextCount("readme.txt") > 0 }
+        rule.onAllNodesWithText("readme.txt").onLast().performClick()
+        rule.waitUntil(8000) { opened != null }
+        assertEquals("hi", File(opened!!).readText())
+        // Inside an archive the editing commands are greyed out.
+        rule.onNodeWithText("New").assertIsNotEnabled()
+        staging.deleteRecursively()
     }
 
     private fun androidx.compose.ui.test.SemanticsNodeInteraction.isDisplayedSafe() =

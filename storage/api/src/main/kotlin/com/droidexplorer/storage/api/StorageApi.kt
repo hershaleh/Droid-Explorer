@@ -31,6 +31,9 @@ interface StorageProvider {
     fun move(path: String, targetFolder: String): StorageItem
     fun delete(path: String)
 
+    /** True when [path] is somewhere nothing can be changed (for example inside an archive). */
+    fun isReadOnly(path: String): Boolean = false
+
     /**
      * Copies or moves [sources] into [targetFolder] with progress, cancellation and Windows-style conflict
      * questions. Copying into the same folder never asks: it creates "name - עותק". Folders are merged.

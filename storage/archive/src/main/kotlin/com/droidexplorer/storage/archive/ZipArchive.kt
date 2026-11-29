@@ -156,8 +156,35 @@ object ZipArchive {
         throw ArchiveException(ArchiveError.CORRUPT, zip.name, e)
     }
 
+    /** One item directly inside an archive folder. */
+    data class ArchiveChild(val name: String, val isDirectory: Boolean, val size: Long, val time: Long)
+
+    /** The items directly inside folder [inner] of the archive ("" is the top level), with implied folders included. */
+    fun list(zip: File, inner: String): List<ArchiveChild> {
+        val prefix = if (inner.trim('/').isEmpty()) "" else inner.trim('/') + "/"
+        val found = LinkedHashMap<String, ArchiveChild>()
+        openZip(zip).use { z ->
+            for (e in z.entries()) {
+                val n = e.name.replace('\\', '/').trimStart('/')
+                if (!n.startsWith(prefix) || n.length == prefix.length) continue
+                val rest = n.substring(prefix.length)
+                val first = rest.substringBefore('/')
+                if (first.isEmpty()) continue
+                val isDir = rest.contains('/') || e.isDirectory
+                val old = found[first]
+                if (isDir) {
+                    if (old == null || !old.isDirectory) found[first] = ArchiveChild(first, true, 0, e.time)
+                } else if (old == null) {
+                    found[first] = ArchiveChild(first, false, e.size.coerceAtLeast(0), e.time)
+                }
+            }
+        }
+        return found.values.toList()
+    }
+
     /**
-     * Extracts everything into [destDir] (created if needed), keeping the folder structure.
+     * Extracts into [destDir] (created if needed), keeping the folder structure. With [select] (paths inside the
+     * archive) only those files and folders are extracted, each under its own name.
      * All names are checked before anything is written; sizes are checked against [limits] and the free space;
      * every file's CRC is verified. Name clashes ask [listener] like a copy does.
      */
@@ -166,12 +193,22 @@ object ZipArchive {
         destDir: File,
         listener: TransferListener = object : TransferListener {},
         limits: ArchiveLimits = ArchiveLimits(),
+        select: List<String>? = null,
     ): TransferResult {
+        val picked = select?.map { it.trim('/') }
+        fun mapName(raw: String): String? {
+            if (picked == null) return raw
+            val n = raw.replace('\\', '/').trimStart('/')
+            val hit = picked.firstOrNull { n.trimEnd('/') == it || n.startsWith("$it/") } ?: return null
+            return hit.substringAfterLast('/') + n.removePrefix(hit)
+        }
         openZip(zip).use { z ->
-            val entries = z.entries().toList()
-            if (entries.size > limits.maxEntries) throw ArchiveException(ArchiveError.TOO_MANY_ENTRIES, entries.size.toString())
-            val targets = entries.associateWith { e ->
-                safeTarget(destDir, e.name) ?: throw ArchiveException(ArchiveError.UNSAFE_PATH, e.name)
+            val all = z.entries().toList()
+            if (all.size > limits.maxEntries) throw ArchiveException(ArchiveError.TOO_MANY_ENTRIES, all.size.toString())
+            val chosen = all.mapNotNull { e -> mapName(e.name)?.let { e to it } }
+            val entries = chosen.map { it.first }
+            val targets = chosen.associate { (e, mapped) ->
+                e to (safeTarget(destDir, mapped) ?: throw ArchiveException(ArchiveError.UNSAFE_PATH, e.name))
             }
             val total = entries.filter { !it.isDirectory }.sumOf { it.size.coerceAtLeast(0) }
             if (total > limits.maxTotalBytes) throw ArchiveException(ArchiveError.TOO_LARGE, total.toString())
@@ -185,6 +222,7 @@ object ZipArchive {
             var skipIdentical = false
             var skipped = 0
             val buf = ByteArray(BUFFER)
+            val topNames = chosen.map { it.second }
             for (entry in entries) {
                 var target = targets.getValue(entry)
                 if (entry.isDirectory) { target.mkdirs(); continue }
@@ -221,7 +259,7 @@ object ZipArchive {
                                 if (written > limits.ratioCheckFrom && entry.compressedSize > 0 &&
                                     written / entry.compressedSize > limits.maxRatio
                                 ) throw ArchiveException(ArchiveError.BOMB, entry.name)
-                                if (!meter.tick()) { part.delete(); return TransferResult(topLevel(entries, destDir), skipped, true) }
+                                if (!meter.tick()) { part.delete(); return TransferResult(topLevel(topNames, destDir), skipped, true) }
                             }
                         }
                     }
@@ -240,12 +278,12 @@ object ZipArchive {
                 meter.tick()
             }
             meter.tick(force = true)
-            return TransferResult(topLevel(entries, destDir), skipped, false)
+            return TransferResult(topLevel(topNames, destDir), skipped, false)
         }
     }
 
-    private fun topLevel(entries: List<ZipEntry>, destDir: File): List<String> =
-        entries.map { it.name.replace('\\', '/').trimStart('/').substringBefore('/') }
+    private fun topLevel(names: List<String>, destDir: File): List<String> =
+        names.map { it.replace('\\', '/').trimStart('/').substringBefore('/') }
             .filter { it.isNotEmpty() }.distinct().map { File(destDir, it).path }
 
     private fun ZipEntry.toItem(target: File) =

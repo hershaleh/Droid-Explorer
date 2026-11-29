@@ -129,6 +129,8 @@ class ExplorerController(
     /** Where a new window or tab opens: "internal" storage or "device" (the list of volumes), like Windows' "Open File Explorer to". */
     var startPage by mutableStateOf(settings.text("startPage") ?: "internal"); private set
     fun changeStartPage(value: String) { startPage = value; settings.putText("startPage", value) }
+    /** True inside an archive: it can be browsed and copied from, but not changed. */
+    val readOnlyHere: Boolean get() = provider.isReadOnly(currentPath)
     var showStatusBar by mutableStateOf(settings.bool("statusBar", true)); private set
     fun changeShowStatusBar(value: Boolean) { showStatusBar = value; settings.putBool("statusBar", value) }
     var query by mutableStateOf(""); private set

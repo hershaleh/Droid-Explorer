@@ -10,4 +10,5 @@ kotlin {
 dependencies {
     api(project(":storage:api"))
     testImplementation(libs.junit)
+    testImplementation(project(":storage:local"))
 }

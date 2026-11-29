@@ -236,4 +236,5 @@
     <string name="arch_err_no_space">There is not enough free space to extract the archive.</string>
     <string name="arch_err_corrupt">The archive is damaged or is not a valid ZIP file.</string>
     <string name="arch_err_unreadable">The file could not be read or written. Check the path and permissions.</string>
+    <string name="arch_err_readonly">The inside of an archive cannot be changed. You can browse it and copy from it.</string>
 </resources>

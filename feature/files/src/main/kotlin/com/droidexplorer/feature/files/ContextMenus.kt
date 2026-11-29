@@ -65,7 +65,7 @@ fun ExplorerContextMenu(kind: ContextKind, expanded: Boolean, onDismiss: () -> U
                     FluentMenuItem(stringResource(R.string.select_all), run(actions.onSelectAll))
                     actions.onOpenTerminal?.let { FluentMenuItem(stringResource(R.string.ctx_terminal), run(it)) }
                     FluentMenuDivider()
-                    FluentMenuItem(stringResource(R.string.dlg_new_folder), run(actions.onNewFolder), icon = FluentIcons.Add)
+                    FluentMenuItem(stringResource(R.string.dlg_new_folder), run(actions.onNewFolder), enabled = !actions.readOnly, icon = FluentIcons.Add)
                     FluentMenuDivider()
                     FluentMenuItem(stringResource(R.string.ctx_properties), run(actions.onProperties))
                 }
@@ -76,15 +76,15 @@ fun ExplorerContextMenu(kind: ContextKind, expanded: Boolean, onDismiss: () -> U
                     actions.selectedIsFavorite?.let {
                         FluentMenuItem(stringResource(if (it) R.string.fav_remove else R.string.fav_add), run(actions.onToggleFavorite))
                     }
-                    FluentMenuItem(stringResource(R.string.cmd_compress), run(actions.onCompress))
+                    FluentMenuItem(stringResource(R.string.cmd_compress), run(actions.onCompress), enabled = !actions.readOnly)
                     if (actions.canExtract) FluentMenuItem(stringResource(R.string.cmd_extract), run(actions.onExtract))
                     FluentMenuItem(stringResource(R.string.cmd_share), run(actions.onShare), icon = FluentIcons.Share, enabled = !actions.singleIsFolder || !single)
                     FluentMenuDivider()
-                    FluentMenuItem(stringResource(R.string.cmd_cut), run(actions.onCut), icon = FluentIcons.Cut)
+                    FluentMenuItem(stringResource(R.string.cmd_cut), run(actions.onCut), enabled = !actions.readOnly, icon = FluentIcons.Cut)
                     FluentMenuItem(stringResource(R.string.cmd_copy), run(actions.onCopy), icon = FluentIcons.Copy)
                     FluentMenuDivider()
-                    FluentMenuItem(stringResource(R.string.cmd_delete), run(actions.onDelete), icon = FluentIcons.Delete)
-                    if (single) FluentMenuItem(stringResource(R.string.cmd_rename), run(actions.onRename), icon = FluentIcons.Rename)
+                    FluentMenuItem(stringResource(R.string.cmd_delete), run(actions.onDelete), enabled = !actions.readOnly, icon = FluentIcons.Delete)
+                    if (single) FluentMenuItem(stringResource(R.string.cmd_rename), run(actions.onRename), enabled = !actions.readOnly, icon = FluentIcons.Rename)
                     FluentMenuDivider()
                     FluentMenuItem(stringResource(R.string.ctx_properties), run(actions.onProperties))
                 }
@@ -96,14 +96,14 @@ fun ExplorerContextMenu(kind: ContextKind, expanded: Boolean, onDismiss: () -> U
                             FluentMenuItem(stringResource(if (it) R.string.fav_remove else R.string.fav_add), run(actions.onToggleFavorite))
                         }
                         if (single && !actions.singleIsFolder) FluentMenuItem(stringResource(R.string.ctx_open_with), run(actions.onOpenWith))
-                        FluentMenuItem(stringResource(R.string.cmd_compress), run(actions.onCompress))
+                        FluentMenuItem(stringResource(R.string.cmd_compress), run(actions.onCompress), enabled = !actions.readOnly)
                         if (actions.canExtract) FluentMenuItem(stringResource(R.string.cmd_extract), run(actions.onExtract))
                         FluentMenuItem(stringResource(R.string.ctx_copy_path), run(actions.onCopyPath))
                         FluentMenuDivider()
                     } else {
                         FluentMenuItem(stringResource(R.string.refresh), run(actions.onRefresh))
                         actions.onOpenTerminal?.let { FluentMenuItem(stringResource(R.string.ctx_terminal), run(it)) }
-                        FluentMenuItem(stringResource(R.string.dlg_new_folder), run(actions.onNewFolder), icon = FluentIcons.Add)
+                        FluentMenuItem(stringResource(R.string.dlg_new_folder), run(actions.onNewFolder), enabled = !actions.readOnly, icon = FluentIcons.Add)
                         FluentMenuDivider()
                     }
                     FluentMenuItem(stringResource(R.string.select_all), run(actions.onSelectAll), icon = FluentIcons.Check)

@@ -14,6 +14,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.ui.unit.dp
+import com.droidexplorer.storage.archive.ARCHIVE_READ_ONLY
 import com.droidexplorer.storage.archive.ArchiveError
 import com.droidexplorer.storage.archive.ArchiveException
 import com.droidexplorer.storage.archive.ZipArchive
@@ -192,7 +193,8 @@ fun LiveExplorerScreen(
     val archNoSpace = stringResource(R.string.arch_err_no_space)
     val archCorrupt = stringResource(R.string.arch_err_corrupt)
     val archUnreadable = stringResource(R.string.arch_err_unreadable)
-    fun archiveText(e: Throwable): String = if (e is ArchiveException) {
+    val archReadOnly = stringResource(R.string.arch_err_readonly)
+    fun archiveText(e: Throwable): String = if (e.message == ARCHIVE_READ_ONLY) archReadOnly else if (e is ArchiveException) {
         when (e.error) {
             ArchiveError.UNSAFE_PATH -> archUnsafe
             ArchiveError.TOO_MANY_ENTRIES -> archTooMany
@@ -284,6 +286,21 @@ fun LiveExplorerScreen(
         }
     }
 
+    /** Opens a file: a .zip opens like a folder; a file inside an archive is extracted to a temporary place first. */
+    fun openFile(path: String) {
+        when {
+            controller.readOnlyHere -> {
+                val tmp = File(System.getProperty("java.io.tmpdir") ?: ".", "archive-open")
+                tmp.deleteRecursively(); tmp.mkdirs()
+                startOp(OpKind.Extract, false, File(controller.currentPath).name, tmp.name, { l -> runCatching { provider.transfer(listOf(path), tmp.path, false, l) } }) { r ->
+                    r?.created?.firstOrNull()?.let(onOpenFile)
+                }
+            }
+            path.endsWith(".zip", ignoreCase = true) && File(path).isFile -> controller.navigate(path)
+            else -> onOpenFile(path)
+        }
+    }
+
     val errEmpty = stringResource(R.string.rename_err_empty)
     val errInvalid = stringResource(R.string.rename_err_invalid)
     val errExists = stringResource(R.string.rename_err_exists)
@@ -297,7 +314,7 @@ fun LiveExplorerScreen(
                 controller.refresh(); controller.selectAndReveal(listOf(it.path))
             }
             result.exceptionOrNull()?.let { e ->
-                dialog = Dialog.Error(if (e.message.orEmpty().startsWith("Already exists")) errExists else e.message ?: errInvalid)
+                dialog = Dialog.Error(if (e.message.orEmpty().startsWith("Already exists")) errExists else if (e.message == ARCHIVE_READ_ONLY) archReadOnly else e.message ?: errInvalid)
             }
         }
     }
@@ -328,7 +345,7 @@ fun LiveExplorerScreen(
             when {
                 controller.selection.isNotEmpty() -> controller.toggleSelect(row.path)
                 row.kind == ItemKind.Folder -> controller.navigate(row.path)
-                else -> onOpenFile(row.path)
+                else -> openFile(row.path)
             }
         },
         onToggleSelect = { controller.toggleSelect(it.path) },
@@ -344,7 +361,7 @@ fun LiveExplorerScreen(
                 if (ok) controller.navigate(target) else dialog = Dialog.PathError(notFound)
             }
         },
-        canPaste = controller.clipboard.isNotEmpty(),
+        canPaste = controller.clipboard.isNotEmpty() && !controller.readOnlyHere,
         sortKey = controller.sort.key,
         sortAscending = controller.sort.ascending,
         onNewFolder = {
@@ -358,7 +375,7 @@ fun LiveExplorerScreen(
                     controller.selectAndReveal(listOf(it.path))
                     controller.startRename(it.path)
                 }
-                created.exceptionOrNull()?.let { e -> dialog = Dialog.Error(e.message ?: "error") }
+                created.exceptionOrNull()?.let { e -> dialog = Dialog.Error(archiveText(e)) }
             }
         },
         // Leaving selection mode after Cut/Copy lets a tap open folders again, so the person can go and paste.
@@ -370,7 +387,7 @@ fun LiveExplorerScreen(
         onOpenSelected = {
             controller.selection.singleOrNull()?.let { p ->
                 val item = controller.items.firstOrNull { it.path == p }
-                if (item?.isDirectory == true) controller.navigate(p) else onOpenFile(p)
+                if (item?.isDirectory == true) controller.navigate(p) else openFile(p)
             }
         },
         onOpenWith = { controller.selection.singleOrNull()?.let(onOpenWith) },
@@ -393,6 +410,7 @@ fun LiveExplorerScreen(
         onHideExtensions = controller::changeHideExtensions,
         onOptions = { dialog = Dialog.Options },
         showStatusBar = controller.showStatusBar,
+        readOnly = controller.readOnlyHere,
         onCompress = ::startCompress,
         canExtract = controller.selection.singleOrNull()?.let { it.endsWith(".zip", ignoreCase = true) && File(it).isFile } == true,
         onExtract = { controller.selection.singleOrNull()?.let { dialog = Dialog.Extract(it) } },

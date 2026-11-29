@@ -35,6 +35,8 @@ data class ExplorerActions(
     val hideExtensions: Boolean = false,
     val onHideExtensions: (Boolean) -> Unit = {},
     val onOptions: () -> Unit = {},
+    /** The current folder cannot be changed (inside an archive): editing commands are greyed out. */
+    val readOnly: Boolean = false,
     val onCompress: () -> Unit = {},
     /** True when the single selected file is a .zip, which can be extracted. */
     val canExtract: Boolean = false,

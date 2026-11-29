@@ -54,5 +54,6 @@ dependencies {
     implementation(project(":feature:files"))
     implementation(project(":storage:api"))
     implementation(project(":storage:local"))
+    implementation(project(":storage:archive"))
     implementation(libs.androidx.activity.compose)
 }

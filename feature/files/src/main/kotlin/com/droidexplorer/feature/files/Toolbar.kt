@@ -346,14 +346,14 @@ fun ExplorerCommandBar(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(2.dp),
     ) {
-        CommandLabeled(FluentIcons.Add, stringResource(R.string.cmd_new), showLabel = true, chevron = false, enabled = interactive, onClick = actions.onNewFolder)
+        CommandLabeled(FluentIcons.Add, stringResource(R.string.cmd_new), showLabel = true, chevron = false, enabled = interactive && !actions.readOnly, onClick = actions.onNewFolder)
         CommandDivider()
-        CommandIcon(FluentIcons.Cut, hasSelection, stringResource(R.string.cmd_cut), actions.onCut)
+        CommandIcon(FluentIcons.Cut, hasSelection && !actions.readOnly, stringResource(R.string.cmd_cut), actions.onCut)
         CommandIcon(FluentIcons.Copy, hasSelection, stringResource(R.string.cmd_copy), actions.onCopy)
         CommandIcon(FluentIcons.Paste, actions.canPaste, stringResource(R.string.cmd_paste), actions.onPaste)
-        CommandIcon(FluentIcons.Rename, singleSelection && hasSelection, stringResource(R.string.cmd_rename), actions.onRename)
+        CommandIcon(FluentIcons.Rename, singleSelection && hasSelection && !actions.readOnly, stringResource(R.string.cmd_rename), actions.onRename)
         CommandIcon(FluentIcons.Share, hasSelection, stringResource(R.string.cmd_share), actions.onShare)
-        CommandIcon(FluentIcons.Delete, hasSelection, stringResource(R.string.cmd_delete), actions.onDelete)
+        CommandIcon(FluentIcons.Delete, hasSelection && !actions.readOnly, stringResource(R.string.cmd_delete), actions.onDelete)
         CommandDivider()
         SortMenu(actions, showLabel = !compact)
         ViewMenu(actions, showLabel = !compact)

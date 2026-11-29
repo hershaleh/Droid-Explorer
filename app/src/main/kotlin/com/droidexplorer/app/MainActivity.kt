@@ -38,6 +38,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import com.droidexplorer.feature.files.LiveExplorerScreen
 import com.droidexplorer.feature.files.VolumeInfo
+import com.droidexplorer.storage.archive.ArchiveAwareProvider
 import com.droidexplorer.storage.local.LocalStorageProvider
 import com.droidexplorer.ui.design.DroidExplorerTheme
 import com.droidexplorer.ui.design.FluentTheme
@@ -53,7 +54,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             DroidExplorerTheme {
                 StorageGate {
-                    val provider = remember { LocalStorageProvider() }
+                    val provider = remember { ArchiveAwareProvider(LocalStorageProvider()) }
                     val context = LocalContext.current
                     val volumes = remember { context.storageVolumes() }
                     LiveExplorerScreen(
