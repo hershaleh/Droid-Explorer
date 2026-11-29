@@ -35,6 +35,12 @@ data class ExplorerActions(
     val hideExtensions: Boolean = false,
     val onHideExtensions: (Boolean) -> Unit = {},
     val onOptions: () -> Unit = {},
+    /** Tab titles of the window; null shows a single static tab (previews). */
+    val tabTitles: List<String>? = null,
+    val selectedTab: Int = 0,
+    val onSelectTab: (Int) -> Unit = {},
+    val onCloseTab: (Int) -> Unit = {},
+    val onNewTab: () -> Unit = {},
     /** Text of the Undo command ("Undo Rename"), or null when there is nothing to undo. */
     val undoLabel: String? = null,
     val onUndo: () -> Unit = {},

@@ -25,6 +25,8 @@ import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.layout.boundsInWindow
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.ImeAction
@@ -32,6 +34,9 @@ import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
 import com.droidexplorer.ui.design.FluentShapes
 import com.droidexplorer.ui.design.FluentTheme
+
+/** Where the open name editor is on screen, so a tap anywhere else can confirm it (as in Windows). */
+val LocalRenameBounds = androidx.compose.runtime.compositionLocalOf<androidx.compose.runtime.MutableState<androidx.compose.ui.geometry.Rect?>?> { null }
 
 /**
  * The in-place name editor of Windows File Explorer: the name is selected when it opens (without the
@@ -59,6 +64,8 @@ fun InlineRenameField(
         onCommit(value.text)
     }
     LaunchedEffect(Unit) { focus.requestFocus() }
+    val bounds = LocalRenameBounds.current
+    androidx.compose.runtime.DisposableEffect(Unit) { onDispose { bounds?.value = null } }
     CompositionLocalProvider(
         LocalTextSelectionColors provides TextSelectionColors(c.accent, c.accent.copy(alpha = 0.55f)),
     ) {
@@ -75,6 +82,7 @@ fun InlineRenameField(
                 .border(1.dp, c.accent, FluentShapes.control)
                 .padding(horizontal = 4.dp, vertical = 2.dp)
                 .focusRequester(focus)
+                .onGloballyPositioned { bounds?.value = it.boundsInWindow() }
                 .onFocusChanged { st ->
                     if (st.isFocused) hadFocus = true else if (hadFocus) commit()
                 }

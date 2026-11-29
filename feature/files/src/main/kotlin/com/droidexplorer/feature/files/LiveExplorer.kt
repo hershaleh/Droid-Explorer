@@ -78,14 +78,18 @@ fun LiveExplorerScreen(
 ) {
     val appContext = androidx.compose.ui.platform.LocalContext.current
     val settings = remember { PrefsSettings(appContext) }
-    val controller = remember(provider, rootPath, volumes) { ExplorerController(provider, rootPath, volumes = volumes, settings = settings) }
+    val sharedClipboard = remember { ClipboardState() }
+    fun newController() = ExplorerController(provider, rootPath, volumes = volumes, settings = settings, sharedClipboard = sharedClipboard)
+    val tabs = remember(provider, rootPath, volumes) { androidx.compose.runtime.mutableStateListOf(newController()) }
+    var tabIndex by remember(tabs) { mutableStateOf(0) }
+    val controller = tabs[tabIndex.coerceIn(0, tabs.lastIndex)]
     val scope = rememberCoroutineScope()
     val context = androidx.compose.ui.platform.LocalContext.current
     val tree = remember(provider) { NavTreeState(provider) }
     LaunchedEffect(controller.refreshTick) { tree.invalidate() }
     var dialog by remember { mutableStateOf<Dialog?>(null) }
 
-    LaunchedEffect(controller.currentPath, controller.refreshTick, controller.query, controller.showHidden) {
+    LaunchedEffect(controller, controller.currentPath, controller.refreshTick, controller.query, controller.showHidden) {
         if (controller.query.isNotBlank()) delay(300) // let the person finish typing before walking the tree
         withContext(Dispatchers.IO) { controller.load { isActive } }
     }
@@ -130,6 +134,7 @@ fun LiveExplorerScreen(
         QuickEntry(stringResource(R.string.nav_videos), FluentIcons.Video, "Movies"),
     ).map { it.copy(path = rootPath.trimEnd('/') + "/" + it.path) }
     val newFolderName = stringResource(R.string.new_folder_name)
+    val readOnlyFailed = stringResource(R.string.props_readonly_failed)
     val undoRename = stringResource(R.string.undo_rename)
     val undoNewFolder = stringResource(R.string.undo_new_folder)
     val undoCopy = stringResource(R.string.undo_copy)
@@ -297,6 +302,22 @@ fun LiveExplorerScreen(
         hideExtensions = controller.hideExtensions,
         onHideExtensions = controller::changeHideExtensions,
         onOptions = { dialog = Dialog.Options },
+        tabTitles = tabs.map { t ->
+            when {
+                t.currentPath == THIS_DEVICE -> device
+                t.crumbPaths().size <= 1 -> t.volumeFor(t.currentPath)?.label?.ifEmpty { internal } ?: internal
+                else -> t.currentPath.substringAfterLast('/')
+            }
+        },
+        selectedTab = tabs.indexOf(controller),
+        onSelectTab = { tabIndex = it },
+        onNewTab = { tabs.add(newController()); tabIndex = tabs.lastIndex },
+        onCloseTab = { i ->
+            if (tabs.size > 1) {
+                tabs.removeAt(i)
+                tabIndex = if (i < tabIndex) tabIndex - 1 else tabIndex.coerceAtMost(tabs.lastIndex)
+            }
+        },
         undoLabel = controller.lastUndo?.let {
             when (it) {
                 is UndoOp.Renamed -> undoRename
@@ -366,8 +387,12 @@ fun LiveExplorerScreen(
             onApply = { path, newName, readOnly ->
                 scope.launch {
                     val error = withContext(Dispatchers.IO) {
-                        readOnly?.let { File(path).setWritable(!it) }
-                        newName?.let { controller.renameTo(path, it) }
+                        // Android may refuse (system folders, some storage); say so instead of pretending it worked.
+                        val roFailed = readOnly?.let { ro ->
+                            File(path).setWritable(!ro)
+                            File(path).canWrite() == ro
+                        } ?: false
+                        newName?.let { controller.renameTo(path, it) } ?: if (roFailed) readOnlyFailed else null
                     }
                     controller.refresh()
                     if (error != null) dialog = Dialog.Error(error)

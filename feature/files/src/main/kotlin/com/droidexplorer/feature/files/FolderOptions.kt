@@ -1,5 +1,6 @@
 package com.droidexplorer.feature.files
 
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -10,7 +11,6 @@ import androidx.compose.ui.res.stringResource
 import com.droidexplorer.ui.design.FluentTheme
 import com.droidexplorer.ui.design.controls.ExplorerDialog
 import com.droidexplorer.ui.design.controls.ExplorerDialogButton
-import com.droidexplorer.ui.design.controls.ExplorerTabs
 import com.droidexplorer.ui.design.controls.FluentCheckBox
 
 /**
@@ -33,6 +33,7 @@ fun FolderOptionsDialog(
     fun apply() { onApply(hidden, hideExt); appliedHidden = hidden; appliedExt = hideExt }
     ExplorerDialog(
         title = stringResource(R.string.options_title),
+        modifier = androidx.compose.ui.Modifier.fillMaxWidth(),
         onDismissRequest = onClose,
         buttons = {
             ExplorerDialogButton(stringResource(R.string.dlg_ok), { apply(); onClose() }, isDefault = true)
@@ -40,11 +41,10 @@ fun FolderOptionsDialog(
             ExplorerDialogButton(stringResource(R.string.props_apply), { apply() }, enabled = dirty)
         },
     ) {
-        ExplorerTabs(listOf(stringResource(R.string.options_view)), 0, {}) {
-            Text(stringResource(R.string.options_advanced), style = FluentTheme.typography.body, color = FluentTheme.colors.textPrimary)
-            FluentCheckBox(checked = hidden, onCheckedChange = { hidden = it }, label = stringResource(R.string.show_hidden))
-            FluentCheckBox(checked = hideExt, onCheckedChange = { hideExt = it }, label = stringResource(R.string.options_hide_ext))
-            ExplorerDialogButton(stringResource(R.string.options_restore), { hidden = false; hideExt = false })
-        }
+        // Windows has General, View and Search tabs. Only the View settings exist here, so no lone tab is shown.
+        Text(stringResource(R.string.options_advanced), style = FluentTheme.typography.body, color = FluentTheme.colors.textPrimary)
+        FluentCheckBox(checked = hidden, onCheckedChange = { hidden = it }, label = stringResource(R.string.show_hidden))
+        FluentCheckBox(checked = hideExt, onCheckedChange = { hideExt = it }, label = stringResource(R.string.options_hide_ext))
+        ExplorerDialogButton(stringResource(R.string.options_restore), { hidden = false; hideExt = false })
     }
 }

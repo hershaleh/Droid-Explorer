@@ -1,6 +1,9 @@
 package com.droidexplorer.feature.files
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.ui.platform.testTag
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -33,6 +36,9 @@ fun ExplorerTabStrip(
     titles: List<String>,
     selectedIndex: Int,
     modifier: Modifier = Modifier,
+    onSelect: (Int) -> Unit = {},
+    onClose: (Int) -> Unit = {},
+    onNew: () -> Unit = {},
 ) {
     val c = FluentTheme.colors
     Row(
@@ -43,6 +49,11 @@ fun ExplorerTabStrip(
         verticalAlignment = Alignment.Bottom,
         horizontalArrangement = Arrangement.spacedBy(2.dp),
     ) {
+        Row(
+            Modifier.weight(1f, fill = false).horizontalScroll(androidx.compose.foundation.rememberScrollState()),
+            verticalAlignment = Alignment.Bottom,
+            horizontalArrangement = Arrangement.spacedBy(2.dp),
+        ) {
         titles.forEachIndexed { index, title ->
             val selected = index == selectedIndex
             Row(
@@ -53,6 +64,8 @@ fun ExplorerTabStrip(
                         if (selected) c.layer else androidx.compose.ui.graphics.Color.Transparent,
                         RoundedCornerShape(topStart = 8.dp, topEnd = 8.dp),
                     )
+                    .clickable { onSelect(index) }
+                    .testTag("tab-$index")
                     .padding(start = 12.dp, end = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -67,14 +80,20 @@ fun ExplorerTabStrip(
                     modifier = Modifier.weight(1f, fill = false),
                 )
                 Spacer(Modifier.width(8.dp))
-                FluentIcon(FluentIcons.Close, tint = c.textSecondary, size = 12.dp)
+                if (titles.size > 1) {
+                    androidx.compose.foundation.layout.Box(
+                        Modifier.size(24.dp).clickable { onClose(index) }.testTag("tab-close-$index"),
+                        contentAlignment = Alignment.Center,
+                    ) { FluentIcon(FluentIcons.Close, tint = c.textSecondary, size = 12.dp) }
+                }
             }
         }
+        }
         FluentButton(
-            onClick = {},
+            onClick = onNew,
             style = ButtonStyle.Subtle,
             contentPadding = androidx.compose.foundation.layout.PaddingValues(8.dp),
-            modifier = Modifier.size(32.dp).padding(bottom = 0.dp),
+            modifier = Modifier.size(32.dp).testTag("tab-new"),
         ) {
             FluentIcon(FluentIcons.Add, size = 14.dp)
         }

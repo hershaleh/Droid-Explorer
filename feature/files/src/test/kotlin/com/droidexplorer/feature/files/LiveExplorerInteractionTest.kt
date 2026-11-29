@@ -13,6 +13,10 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performImeAction
+import androidx.compose.ui.test.performKeyInput
+import androidx.compose.ui.test.pressKey
+import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.performTouchInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -247,6 +251,31 @@ class LiveExplorerInteractionTest {
         rule.onNodeWithText("Hide extensions for known file types").performClick()
         rule.onNodeWithText("OK").performClick()
         rule.waitUntil(5000) { rule.onAllNodesWithTextCount("renamed") > 0 && rule.onAllNodesWithTextCount("renamed.txt") == 0 }
+    }
+
+    @Test fun newFolderKeepsItsDefaultNameWhenTappingElsewhere() {
+        rule.waitUntil(5000) { rule.onAllNodesWithTextCount("Sub") > 0 }
+        rule.onNodeWithText("New").performClick()
+        rule.waitUntil(5000) { rule.onAllNodesWithTag("rename-input").fetchSemanticsNodes().isNotEmpty() }
+        rule.onNodeWithTag("tab-0").performClick()
+        rule.waitUntil(5000) { rule.onAllNodesWithTag("rename-input").fetchSemanticsNodes().isEmpty() }
+        assertTrue(File(root, "New folder").isDirectory)
+    }
+
+    @Test fun newTabOpensAndCloses() {
+        rule.waitUntil(5000) { rule.onAllNodesWithTextCount("Sub") > 0 }
+        rule.onNodeWithTag("tab-new").performClick()
+        rule.waitUntil(5000) { rule.onAllNodesWithTag("tab-1").fetchSemanticsNodes().isNotEmpty() }
+        // The new tab loads its own folder.
+        rule.waitUntil(5000) { rule.onAllNodesWithTextCount("Sub") > 0 }
+        rule.onNodeWithTag("tab-close-1").performClick()
+        rule.waitUntil(5000) { rule.onAllNodesWithTag("tab-1").fetchSemanticsNodes().isEmpty() }
+    }
+
+    @Test fun menuKeyOpensTheContextMenu() {
+        rule.waitUntil(5000) { rule.onAllNodesWithTextCount("Sub") > 0 }
+        rule.onRoot().performKeyInput { pressKey(Key.Menu) }
+        rule.waitUntil(5000) { rule.onAllNodesWithTextCount("Select all") > 0 }
     }
 
     private fun androidx.compose.ui.test.SemanticsNodeInteraction.isDisplayedSafe() =

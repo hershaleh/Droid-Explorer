@@ -135,13 +135,18 @@ fun PropertiesDialog(
     val shown = info
     var name by remember(shown?.path) { mutableStateOf(shown?.name.orEmpty()) }
     var readOnly by remember(shown?.path) { mutableStateOf(shown?.readOnly ?: false) }
-    val dirty = shown != null && shown.single && (name.trim() != shown.name || readOnly != shown.readOnly)
+    var hidden by remember(shown?.path) { mutableStateOf(shown?.hidden ?: false) }
+    val dirty = shown != null && shown.single && (name.trim() != shown.name || readOnly != shown.readOnly || hidden != shown.hidden)
     fun apply() {
         val s = shown ?: return
         if (!s.single) return
-        onApply(s.path, name.trim().takeIf { it.isNotEmpty() && it != s.name }, readOnly.takeIf { it != s.readOnly && !s.isFolder })
+        // "Hidden" on Android is a leading dot in the name, so changing it is a rename.
+        val typed = name.trim().ifEmpty { s.name }
+        val finalName = if (hidden) "." + typed.trimStart('.') else typed.trimStart('.').ifEmpty { typed }
+        onApply(s.path, finalName.takeIf { it != s.name }, readOnly.takeIf { it != s.readOnly })
     }
     ExplorerDialog(
+        modifier = Modifier.fillMaxWidth(),
         title = stringResource(R.string.props_title, shown?.let { if (it.single) it.name else stringResource(R.string.props_multi, it.count) } ?: ""),
         onDismissRequest = onClose,
         buttons = {
@@ -156,9 +161,9 @@ fun PropertiesDialog(
             val labels = if (shown.single) listOf(
                 stringResource(R.string.props_general), stringResource(R.string.props_security), stringResource(R.string.props_details),
             ) else listOf(stringResource(R.string.props_general))
-            ExplorerTabs(labels, tab.coerceAtMost(labels.lastIndex), { tab = it }, Modifier.testTag("props-tabs")) {
+            ExplorerTabs(labels, tab.coerceAtMost(labels.lastIndex), { tab = it }, Modifier.testTag("props-tabs"), minPanelHeight = 330.dp) {
                 when {
-                    tab == 0 || !shown.single -> General(shown, name, { name = it }, readOnly, { readOnly = it })
+                    tab == 0 || !shown.single -> General(shown, name, { name = it }, readOnly, { readOnly = it }, hidden, { hidden = it })
                     tab == 1 -> Security(shown)
                     else -> Details(shown)
                 }
@@ -185,7 +190,7 @@ private fun Divider() {
 private fun sizeText(bytes: Long) = stringResource(R.string.props_bytes, formatBytes(bytes), "%,d".format(bytes))
 
 @Composable
-private fun General(p: PropertiesInfo, name: String, onName: (String) -> Unit, readOnly: Boolean, onReadOnly: (Boolean) -> Unit) {
+private fun General(p: PropertiesInfo, name: String, onName: (String) -> Unit, readOnly: Boolean, onReadOnly: (Boolean) -> Unit, hidden: Boolean, onHidden: (Boolean) -> Unit) {
     val c = FluentTheme.colors
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         if (p.isFolder) FolderGlyph(glyphSize = 40.dp) else FileGlyph(p.kind, glyphSize = 40.dp)
@@ -207,8 +212,8 @@ private fun General(p: PropertiesInfo, name: String, onName: (String) -> Unit, r
         Divider()
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(stringResource(R.string.props_attrs), style = FluentTheme.typography.body, color = c.textSecondary, modifier = Modifier.width(110.dp))
-            FluentCheckBox(checked = readOnly, onCheckedChange = onReadOnly, enabled = !p.isFolder, label = stringResource(R.string.props_readonly))
-            FluentCheckBox(checked = p.hidden, onCheckedChange = {}, enabled = false, label = stringResource(R.string.props_hidden))
+            FluentCheckBox(checked = readOnly, onCheckedChange = onReadOnly, label = stringResource(R.string.props_readonly))
+            FluentCheckBox(checked = hidden, onCheckedChange = onHidden, label = stringResource(R.string.props_hidden))
         }
     }
 }

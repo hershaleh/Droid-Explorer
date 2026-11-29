@@ -100,6 +100,7 @@ class ExplorerController(
     startPath: String = rootPath,
     val volumes: List<VolumeInfo> = listOf(VolumeInfo("", rootPath)),
     private val settings: ExplorerSettings = InMemorySettings(),
+    private val sharedClipboard: ClipboardState = ClipboardState(),
 ) {
     var currentPath by mutableStateOf(startPath); private set
     var items by mutableStateOf<List<StorageItem>>(emptyList()); private set
@@ -113,8 +114,12 @@ class ExplorerController(
     ); private set
     var refreshTick by mutableStateOf(0); private set
 
-    var clipboard by mutableStateOf<List<String>>(emptyList()); private set
-    var clipboardIsCut by mutableStateOf(false); private set
+    var clipboard: List<String>
+        get() = sharedClipboard.paths
+        private set(value) { sharedClipboard.paths = value }
+    var clipboardIsCut: Boolean
+        get() = sharedClipboard.isCut
+        private set(value) { sharedClipboard.isCut = value }
     var revealPath by mutableStateOf<String?>(null); private set
     var viewMode by mutableStateOf(runCatching { ViewMode.valueOf(settings.text("viewMode").orEmpty()) }.getOrDefault(ViewMode.Details)); private set
     /** null = automatic: grouped by date in Downloads, ungrouped elsewhere, as in Windows. */

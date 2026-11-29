@@ -21,6 +21,17 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.foundation.focusable
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.isAltPressed
+import androidx.compose.ui.input.key.isCtrlPressed
+import androidx.compose.ui.input.key.isShiftPressed
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onKeyEvent
+import androidx.compose.ui.input.key.type
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -46,7 +57,34 @@ fun ExplorerScreen(
 ) {
     val c = FluentTheme.colors
     var navOpen by remember { mutableStateOf(false) }
-    BoxWithConstraints(modifier.fillMaxSize().background(c.windowBackground)) {
+    val renameBounds = remember { mutableStateOf<androidx.compose.ui.geometry.Rect?>(null) }
+    var rootOrigin by remember { mutableStateOf(androidx.compose.ui.geometry.Offset.Zero) }
+    val rootFocus = remember { androidx.compose.ui.focus.FocusRequester() }
+    var keyMenu by remember { mutableStateOf<ContextKind?>(null) }
+    androidx.compose.runtime.LaunchedEffect(Unit) { runCatching { rootFocus.requestFocus() } }
+    androidx.compose.runtime.CompositionLocalProvider(LocalRenameBounds provides renameBounds) {
+    BoxWithConstraints(
+        modifier
+            .fillMaxSize()
+            .background(c.windowBackground)
+            .onGloballyPositioned { rootOrigin = it.positionInWindow() }
+            // A tap outside the open name editor confirms it, like clicking elsewhere in Windows.
+            .pointerInput(Unit) {
+                awaitPointerEventScope {
+                    while (true) {
+                        val e = awaitPointerEvent(androidx.compose.ui.input.pointer.PointerEventPass.Initial)
+                        val b = renameBounds.value
+                        if (b != null && e.type == androidx.compose.ui.input.pointer.PointerEventType.Press) {
+                            val p = e.changes.first().position + rootOrigin
+                            if (!b.contains(p)) runCatching { rootFocus.requestFocus() }
+                        }
+                    }
+                }
+            }
+            .focusRequester(rootFocus)
+            .focusable()
+            .onKeyEvent { ev -> handleExplorerKey(ev, actions.copy(selectedCount = items.count { it.selected })) { keyMenu = it } },
+    ) {
         val layout = when {
             maxWidth >= 840.dp -> ExplorerLayout.Wide
             maxWidth >= 600.dp -> ExplorerLayout.Medium
@@ -57,7 +95,13 @@ fun ExplorerScreen(
         @Suppress("NAME_SHADOWING") val actions = derived
         val toolbarActions = if (nav != null && layout != ExplorerLayout.Wide) actions.copy(onMenu = { navOpen = true }) else actions
         Column(Modifier.fillMaxSize()) {
-            ExplorerTabStrip(titles = listOf(title ?: stringResource(R.string.nav_downloads)), selectedIndex = 0)
+            ExplorerTabStrip(
+                titles = actions.tabTitles ?: listOf(title ?: stringResource(R.string.nav_downloads)),
+                selectedIndex = actions.selectedTab,
+                onSelect = actions.onSelectTab,
+                onClose = actions.onCloseTab,
+                onNew = actions.onNewTab,
+            )
             Column(
                 Modifier
                     .weight(1f)
@@ -86,6 +130,11 @@ fun ExplorerScreen(
                         } else {
                             ExplorerGridList(items, actions.viewMode, Modifier.fillMaxSize(), actions, emptyText, revealPath, onRevealed)
                         }
+                        keyMenu?.let { kind ->
+                            Box(Modifier.offset(x = 24.dp, y = 24.dp)) {
+                                ExplorerContextMenu(kind, true, { keyMenu = null }, actions)
+                            }
+                        }
                         emptyMenuAt?.let { at ->
                             Box(Modifier.offset { at }) {
                                 ExplorerContextMenu(ContextKind.EmptyArea, true, { emptyMenuAt = null }, actions)
@@ -108,5 +157,34 @@ fun ExplorerScreen(
                 model = nav.copy(onNavigate = { navOpen = false; nav.onNavigate(it) }),
             )
         }
+    }
+    }
+}
+
+/** Keyboard use on tablets and desktops, as in Windows: the Menu key or Shift+F10 opens the context menu, plus the usual file keys. */
+private fun handleExplorerKey(
+    ev: androidx.compose.ui.input.key.KeyEvent,
+    actions: ExplorerActions,
+    openMenu: (ContextKind) -> Unit,
+): Boolean {
+    if (ev.type != androidx.compose.ui.input.key.KeyEventType.KeyDown) return false
+    val hasSel = actions.selectedCount > 0
+    val ctrl = ev.isCtrlPressed
+    return when {
+        ev.key == Key.Menu || (ev.isShiftPressed && ev.key == Key.F10) ->
+            { openMenu(if (hasSel) ContextKind.Item else ContextKind.EmptyArea); true }
+        ev.key == Key.F2 && actions.selectedCount == 1 -> { actions.onRename(); true }
+        ev.key == Key.F5 -> { actions.onRefresh(); true }
+        ev.key == Key.Delete && hasSel -> { actions.onDelete(); true }
+        ev.isAltPressed && ev.key == Key.DirectionLeft -> { actions.onBack(); true }
+        ev.isAltPressed && ev.key == Key.DirectionRight -> { actions.onForward(); true }
+        ev.isAltPressed && ev.key == Key.DirectionUp -> { actions.onUp(); true }
+        ctrl && ev.key == Key.C && hasSel -> { actions.onCopy(); true }
+        ctrl && ev.key == Key.X && hasSel -> { actions.onCut(); true }
+        ctrl && ev.key == Key.V -> { actions.onPaste(); true }
+        ctrl && ev.key == Key.A -> { actions.onSelectAll(); true }
+        ctrl && ev.key == Key.T -> { actions.onNewTab(); true }
+        ctrl && ev.key == Key.W && (actions.tabTitles?.size ?: 1) > 1 -> { actions.onCloseTab(actions.selectedTab); true }
+        else -> false
     }
 }

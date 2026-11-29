@@ -192,4 +192,5 @@
     <string name="undo_move">בטל העברה</string>
     <string name="fav_add">הוסף למועדפים</string>
     <string name="fav_remove">הסר מהמועדפים</string>
+    <string name="props_readonly_failed">אנדרואיד לא מאפשר לשנות את תכונת "לקריאה בלבד" עבור פריט זה.</string>
 </resources>

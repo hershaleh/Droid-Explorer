@@ -192,4 +192,5 @@
     <string name="undo_move">Undo Move</string>
     <string name="fav_add">Add to Favorites</string>
     <string name="fav_remove">Remove from Favorites</string>
+    <string name="props_readonly_failed">Android does not allow changing the Read-only attribute for this item.</string>
 </resources>

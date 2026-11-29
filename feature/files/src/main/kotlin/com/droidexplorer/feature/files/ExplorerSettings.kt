@@ -35,6 +35,12 @@ class PrefsSettings(context: Context) : ExplorerSettings {
     override fun putList(key: String, value: List<String>) { prefs.edit().putString(key, value.joinToString("\n")).apply() }
 }
 
+/** Cut or copied items; shared by all tabs, as the Windows clipboard is. */
+class ClipboardState {
+    var paths by androidx.compose.runtime.mutableStateOf<List<String>>(emptyList())
+    var isCut by androidx.compose.runtime.mutableStateOf(false)
+}
+
 /** An action the Undo command can reverse. Delete is not here: there is no recycle bin to restore from. */
 sealed interface UndoOp {
     data class Renamed(val from: String, val to: String) : UndoOp

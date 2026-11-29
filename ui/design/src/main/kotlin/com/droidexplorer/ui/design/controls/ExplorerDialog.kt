@@ -109,27 +109,30 @@ fun ExplorerTabs(
     selected: Int,
     onSelect: (Int) -> Unit,
     modifier: Modifier = Modifier,
+    minPanelHeight: androidx.compose.ui.unit.Dp = 0.dp,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val c = FluentTheme.colors
     Column(modifier.fillMaxWidth()) {
-        Row(Modifier.padding(horizontal = 4.dp)) {
+        Row(Modifier.padding(horizontal = 4.dp), verticalAlignment = Alignment.Bottom) {
             labels.forEachIndexed { i, label ->
                 val on = i == selected
                 Box(
                     Modifier
+                        // The selected tab stands 3dp taller; the row keeps one fixed height so nothing jumps.
+                        .padding(top = if (on) 0.dp else 3.dp)
                         .clip(androidx.compose.foundation.shape.RoundedCornerShape(topStart = 4.dp, topEnd = 4.dp))
                         .background(if (on) c.flyoutFill else c.windowBackground)
                         .border(1.dp, c.surfaceStroke, androidx.compose.foundation.shape.RoundedCornerShape(topStart = 4.dp, topEnd = 4.dp))
                         .clickable { onSelect(i) }
-                        .padding(horizontal = 14.dp, vertical = if (on) 8.dp else 5.dp),
+                        .padding(horizontal = 14.dp, vertical = 6.dp),
                 ) {
                     Text(label, style = FluentTheme.typography.body, color = c.textPrimary, maxLines = 1)
                 }
             }
         }
         Column(
-            Modifier.fillMaxWidth().border(1.dp, c.surfaceStroke).background(c.flyoutFill).padding(14.dp),
+            Modifier.fillMaxWidth().defaultMinSize(minHeight = minPanelHeight).border(1.dp, c.surfaceStroke).background(c.flyoutFill).padding(14.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
             content = content,
         )
