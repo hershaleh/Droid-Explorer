@@ -76,7 +76,8 @@ fun LiveExplorerScreen(
     /** Null when no terminal app is installed. */
     onOpenTerminal: ((String) -> Unit)? = null,
 ) {
-    val settings = remember { PrefsSettings(androidx.compose.ui.platform.LocalContext.current) }
+    val appContext = androidx.compose.ui.platform.LocalContext.current
+    val settings = remember { PrefsSettings(appContext) }
     val controller = remember(provider, rootPath, volumes) { ExplorerController(provider, rootPath, volumes = volumes, settings = settings) }
     val scope = rememberCoroutineScope()
     val context = androidx.compose.ui.platform.LocalContext.current

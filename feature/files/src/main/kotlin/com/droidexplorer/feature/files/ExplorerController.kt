@@ -4,6 +4,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import com.droidexplorer.storage.api.SortKey
 import com.droidexplorer.storage.api.SortOrder
 import com.droidexplorer.storage.api.Sorting
 import com.droidexplorer.storage.api.StorageItem
