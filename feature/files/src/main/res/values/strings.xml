@@ -170,7 +170,6 @@
     <string name="perm_others">אחרים</string>
     <string name="options_title">אפשרויות תיקייה</string>
     <string name="options_view">תצוגה</string>
-    <string name="options_advanced">הגדרות מתקדמות:</string>
     <string name="options_hide_ext">הסתר סיומות של סוגי קבצים מוכרים</string>
     <string name="options_restore">שחזר ברירות מחדל</string>
     <string name="ctx_options">אפשרויות</string>
@@ -208,4 +207,15 @@
     <string name="update_corrupt">הקובץ שהורד פגום ולכן לא הותקן. נסה שוב.</string>
     <string name="update_permission">כדי להתקין עדכון צריך לאשר באנדרואיד התקנת אפליקציות מ-Droid Explorer. אשר, חזור לכאן ולחץ שוב.</string>
     <string name="update_started">ההתקנה נפתחה. אשר אותה במסך שיופיע.</string>
+    <string name="options_general">כללי</string>
+    <string name="options_open_to">פתח את מנהל הקבצים ב:</string>
+    <string name="options_open_internal">אחסון פנימי</string>
+    <string name="options_open_device">מכשיר זה</string>
+    <string name="options_open_to_note">חל על חלון חדש ועל לשונית חדשה.</string>
+    <string name="options_settings">הגדרות:</string>
+    <string name="options_group_files">קבצים ותיקיות</string>
+    <string name="options_hidden_no">אל תציג קבצים, תיקיות וכוננים מוסתרים</string>
+    <string name="options_hidden_yes">הצג קבצים, תיקיות וכוננים מוסתרים</string>
+    <string name="options_group_window">חלון</string>
+    <string name="options_status_bar">הצג שורת מצב</string>
 </resources>

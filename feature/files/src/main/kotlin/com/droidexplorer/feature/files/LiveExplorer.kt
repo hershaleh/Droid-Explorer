@@ -83,7 +83,11 @@ fun LiveExplorerScreen(
     val appContext = androidx.compose.ui.platform.LocalContext.current
     val settings = remember { PrefsSettings(appContext) }
     val sharedClipboard = remember { ClipboardState() }
-    fun newController() = ExplorerController(provider, rootPath, volumes = volumes, settings = settings, sharedClipboard = sharedClipboard)
+    fun newController() = ExplorerController(
+        provider, rootPath,
+        startPath = if (settings.text("startPage") == "device") THIS_DEVICE else rootPath,
+        volumes = volumes, settings = settings, sharedClipboard = sharedClipboard,
+    )
     val tabs = remember(provider, rootPath, volumes) { androidx.compose.runtime.mutableStateListOf(newController()) }
     var tabIndex by remember(tabs) { mutableStateOf(0) }
     val controller = tabs[tabIndex.coerceIn(0, tabs.lastIndex)]
@@ -319,6 +323,7 @@ fun LiveExplorerScreen(
         hideExtensions = controller.hideExtensions,
         onHideExtensions = controller::changeHideExtensions,
         onOptions = { dialog = Dialog.Options },
+        showStatusBar = controller.showStatusBar,
         onAbout = updater?.let { { dialog = Dialog.Update(null) } },
         tabTitles = tabs.map { t ->
             when {
@@ -419,9 +424,11 @@ fun LiveExplorerScreen(
             onClose = { dialog = null },
         )
         Dialog.Options -> FolderOptionsDialog(
-            showHidden = controller.showHidden,
-            hideExtensions = controller.hideExtensions,
-            onApply = { hidden, hideExt -> controller.changeShowHidden(hidden); controller.changeHideExtensions(hideExt) },
+            current = FolderOptions(controller.startPage, controller.showHidden, controller.hideExtensions, controller.showStatusBar),
+            onApply = { o ->
+                controller.changeStartPage(o.startPage); controller.changeShowHidden(o.showHidden)
+                controller.changeHideExtensions(o.hideExtensions); controller.changeShowStatusBar(o.showStatusBar)
+            },
             onClose = { dialog = null },
         )
         is Dialog.Update -> updater?.let { UpdateDialog(it, d.initial) { dialog = null } }

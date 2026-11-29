@@ -170,7 +170,6 @@
     <string name="perm_others">Others</string>
     <string name="options_title">Folder Options</string>
     <string name="options_view">View</string>
-    <string name="options_advanced">Advanced settings:</string>
     <string name="options_hide_ext">Hide extensions for known file types</string>
     <string name="options_restore">Restore Defaults</string>
     <string name="ctx_options">Options</string>
@@ -208,4 +207,15 @@
     <string name="update_corrupt">The downloaded file is damaged, so it was not installed. Try again.</string>
     <string name="update_permission">To install an update, allow Droid Explorer to install apps in Android settings, then come back and tap again.</string>
     <string name="update_started">The installer was opened. Confirm it on the screen that appears.</string>
+    <string name="options_general">General</string>
+    <string name="options_open_to">Open File Manager to:</string>
+    <string name="options_open_internal">Internal storage</string>
+    <string name="options_open_device">This device</string>
+    <string name="options_open_to_note">Applies to a new window and a new tab.</string>
+    <string name="options_settings">Settings:</string>
+    <string name="options_group_files">Files and Folders</string>
+    <string name="options_hidden_no">Don\'t show hidden files, folders, or drives</string>
+    <string name="options_hidden_yes">Show hidden files, folders, and drives</string>
+    <string name="options_group_window">Window</string>
+    <string name="options_status_bar">Show status bar</string>
 </resources>

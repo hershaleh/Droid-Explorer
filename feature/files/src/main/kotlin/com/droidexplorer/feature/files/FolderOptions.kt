@@ -1,39 +1,51 @@
 package com.droidexplorer.feature.files
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import com.droidexplorer.ui.design.FluentTheme
+import com.droidexplorer.ui.design.controls.ExplorerComboBox
 import com.droidexplorer.ui.design.controls.ExplorerDialog
 import com.droidexplorer.ui.design.controls.ExplorerDialogButton
+import com.droidexplorer.ui.design.controls.ExplorerRadioButton
+import com.droidexplorer.ui.design.controls.ExplorerTabs
 import com.droidexplorer.ui.design.controls.FluentCheckBox
 
+/** Everything Folder Options can change. [startPage] is "internal" or "device". */
+data class FolderOptions(
+    val startPage: String = "internal",
+    val showHidden: Boolean = false,
+    val hideExtensions: Boolean = false,
+    val showStatusBar: Boolean = true,
+)
+
 /**
- * Folder Options as in Windows, with the tabs that have something real to control today (View).
- * General and Search tabs are added when the features behind them exist (see docs/windows-explorer-dialogs.md).
- * OK and Apply write the settings; Cancel drops them; Restore Defaults resets the boxes.
+ * Folder Options as in Windows: General and View tabs holding the settings this app really has.
+ * Windows also lists many more (per-folder views, search indexing, privacy history); those are added when the
+ * features behind them exist, and the Search tab with them (see docs/windows-explorer-dialogs.md).
+ * OK and Apply write the settings; Cancel drops them; Restore Defaults resets the current tab.
  */
 @Composable
-fun FolderOptionsDialog(
-    showHidden: Boolean,
-    hideExtensions: Boolean,
-    onApply: (showHidden: Boolean, hideExtensions: Boolean) -> Unit,
-    onClose: () -> Unit,
-) {
-    var hidden by remember { mutableStateOf(showHidden) }
-    var hideExt by remember { mutableStateOf(hideExtensions) }
-    var appliedHidden by remember { mutableStateOf(showHidden) }
-    var appliedExt by remember { mutableStateOf(hideExtensions) }
-    val dirty = hidden != appliedHidden || hideExt != appliedExt
-    fun apply() { onApply(hidden, hideExt); appliedHidden = hidden; appliedExt = hideExt }
+fun FolderOptionsDialog(current: FolderOptions, onApply: (FolderOptions) -> Unit, onClose: () -> Unit) {
+    var o by remember { mutableStateOf(current) }
+    var applied by remember { mutableStateOf(current) }
+    var tab by remember { mutableStateOf(0) }
+    val dirty = o != applied
+    fun apply() { onApply(o); applied = o }
+    val c = FluentTheme.colors
     ExplorerDialog(
         title = stringResource(R.string.options_title),
-        modifier = androidx.compose.ui.Modifier.fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth(),
         onDismissRequest = onClose,
         buttons = {
             ExplorerDialogButton(stringResource(R.string.dlg_ok), { apply(); onClose() }, isDefault = true)
@@ -41,10 +53,38 @@ fun FolderOptionsDialog(
             ExplorerDialogButton(stringResource(R.string.props_apply), { apply() }, enabled = dirty)
         },
     ) {
-        // Windows has General, View and Search tabs. Only the View settings exist here, so no lone tab is shown.
-        Text(stringResource(R.string.options_advanced), style = FluentTheme.typography.body, color = FluentTheme.colors.textPrimary)
-        FluentCheckBox(checked = hidden, onCheckedChange = { hidden = it }, label = stringResource(R.string.show_hidden))
-        FluentCheckBox(checked = hideExt, onCheckedChange = { hideExt = it }, label = stringResource(R.string.options_hide_ext))
-        ExplorerDialogButton(stringResource(R.string.options_restore), { hidden = false; hideExt = false })
+        ExplorerTabs(
+            listOf(stringResource(R.string.options_general), stringResource(R.string.options_view)),
+            tab, { tab = it }, minPanelHeight = 250.dp,
+        ) {
+            if (tab == 0) {
+                Text(stringResource(R.string.options_open_to), style = FluentTheme.typography.body, color = c.textPrimary)
+                val choices = listOf(stringResource(R.string.options_open_internal), stringResource(R.string.options_open_device))
+                ExplorerComboBox(
+                    value = choices[if (o.startPage == "device") 1 else 0],
+                    options = choices,
+                    onSelect = { o = o.copy(startPage = if (it == 1) "device" else "internal") },
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                Text(stringResource(R.string.options_open_to_note), style = FluentTheme.typography.caption, color = c.textSecondary)
+            } else {
+                Text(stringResource(R.string.options_settings), style = FluentTheme.typography.body, color = c.textPrimary)
+                Column(Modifier.padding(start = 4.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text(stringResource(R.string.options_group_files), style = FluentTheme.typography.bodyStrong, color = c.textPrimary)
+                    ExplorerRadioButton(!o.showHidden, { o = o.copy(showHidden = false) }, stringResource(R.string.options_hidden_no))
+                    ExplorerRadioButton(o.showHidden, { o = o.copy(showHidden = true) }, stringResource(R.string.options_hidden_yes))
+                    FluentCheckBox(o.hideExtensions, { o = o.copy(hideExtensions = it) }, label = stringResource(R.string.options_hide_ext))
+                    Text(stringResource(R.string.options_group_window), style = FluentTheme.typography.bodyStrong, color = c.textPrimary, modifier = Modifier.padding(top = 8.dp))
+                    FluentCheckBox(o.showStatusBar, { o = o.copy(showStatusBar = it) }, label = stringResource(R.string.options_status_bar))
+                }
+            }
+        }
+        ExplorerDialogButton(
+            stringResource(R.string.options_restore),
+            {
+                o = if (tab == 0) o.copy(startPage = "internal")
+                else o.copy(showHidden = false, hideExtensions = false, showStatusBar = true)
+            },
+        )
     }
 }

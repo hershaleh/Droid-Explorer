@@ -142,7 +142,7 @@ fun ExplorerScreen(
                         }
                     }
                 }
-                ExplorerStatusBar(items, actions.viewMode, actions.onViewMode)
+                if (actions.showStatusBar) ExplorerStatusBar(items, actions.viewMode, actions.onViewMode)
             }
         }
         if (navOpen && nav != null && layout != ExplorerLayout.Wide) {

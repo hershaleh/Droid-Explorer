@@ -29,6 +29,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
@@ -75,7 +76,7 @@ private fun GridCell(item: ExplorerItem, mode: ViewMode, actions: ExplorerAction
                 maxLines = lines,
                 overflow = TextOverflow.Ellipsis,
                 textAlign = align,
-                modifier = mod,
+                modifier = mod.alpha(if (item.hidden) 0.5f else 1f),
             )
         }
     }
@@ -96,12 +97,12 @@ private fun GridCell(item: ExplorerItem, mode: ViewMode, actions: ExplorerAction
         ExplorerContextMenu(ContextKind.Item, menuOpen, { menuOpen = false }, actions)
         when (mode) {
             ViewMode.List -> Row(Modifier.align(Alignment.CenterStart).padding(horizontal = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-                FileGlyph(item.kind)
+                Box(Modifier.alpha(if (item.hidden) 0.5f else 1f)) { FileGlyph(item.kind) }
                 Spacer(Modifier.width(8.dp))
                 name(Modifier, 1, TextAlign.Start)
             }
             ViewMode.Tiles -> Row(Modifier.align(Alignment.CenterStart).padding(horizontal = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-                FileGlyph(item.kind, glyphSize = 36.dp)
+                Box(Modifier.alpha(if (item.hidden) 0.5f else 1f)) { FileGlyph(item.kind, glyphSize = 36.dp) }
                 Spacer(Modifier.width(10.dp))
                 Column {
                     name(Modifier, 1, TextAlign.Start)
@@ -114,7 +115,7 @@ private fun GridCell(item: ExplorerItem, mode: ViewMode, actions: ExplorerAction
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(6.dp),
             ) {
-                FileGlyph(item.kind, glyphSize = 56.dp)
+                Box(Modifier.alpha(if (item.hidden) 0.5f else 1f)) { FileGlyph(item.kind, glyphSize = 56.dp) }
                 name(Modifier, 2, TextAlign.Center)
             }
         }

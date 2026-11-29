@@ -138,3 +138,43 @@ fun ExplorerTabs(
         )
     }
 }
+
+/** Classic round radio button with its label, as in Windows property sheets. */
+@Composable
+fun ExplorerRadioButton(selected: Boolean, onClick: () -> Unit, label: String, modifier: Modifier = Modifier) {
+    val c = FluentTheme.colors
+    Row(
+        modifier.clickable(role = androidx.compose.ui.semantics.Role.RadioButton, onClick = onClick),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Box(
+            Modifier.size(20.dp).border(1.dp, if (selected) c.accent else c.controlStrongStroke, androidx.compose.foundation.shape.CircleShape),
+            contentAlignment = Alignment.Center,
+        ) {
+            if (selected) Box(Modifier.size(10.dp).background(c.accent, androidx.compose.foundation.shape.CircleShape))
+        }
+        Text(label, style = FluentTheme.typography.body, color = c.textPrimary, modifier = Modifier.padding(vertical = 4.dp))
+    }
+}
+
+/** Classic drop-down list: a box showing the current choice; tapping it lists the choices. */
+@Composable
+fun ExplorerComboBox(value: String, options: List<String>, onSelect: (Int) -> Unit, modifier: Modifier = Modifier) {
+    val c = FluentTheme.colors
+    var open by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
+    Box(modifier) {
+        Row(
+            Modifier.fillMaxWidth().defaultMinSize(minHeight = 28.dp)
+                .border(1.dp, c.controlStrongStroke, androidx.compose.foundation.shape.RoundedCornerShape(4.dp))
+                .clickable { open = true }.padding(horizontal = 10.dp, vertical = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(value, style = FluentTheme.typography.body, color = c.textPrimary, modifier = Modifier.weight(1f))
+            FluentIcon(FluentIcons.ChevronDown, size = 12.dp, tint = c.textSecondary)
+        }
+        FluentDropdownMenu(open, { open = false }) {
+            options.forEachIndexed { i, o -> FluentMenuItem(o, { open = false; onSelect(i) }) }
+        }
+    }
+}

@@ -19,6 +19,8 @@ data class ExplorerItem(
     val selected: Boolean = false,
     val path: String = name,
     val location: String? = null,
+    /** Hidden items (a leading dot) are shown faded when "show hidden" is on, as in Windows. */
+    val hidden: Boolean = false,
 )
 
 @Composable

@@ -25,6 +25,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
@@ -141,7 +142,7 @@ private fun ItemRow(item: ExplorerItem, layout: ExplorerLayout, actions: Explore
             )
         }
         Row(Modifier.fillMaxWidth().align(Alignment.CenterStart), verticalAlignment = Alignment.CenterVertically) {
-            Row(Modifier.weight(1f).padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.weight(1f).alpha(if (item.hidden) 0.5f else 1f).padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                 FileGlyph(item.kind)
                 Spacer(Modifier.width(10.dp))
                 if (actions.renamingPath == item.path) {

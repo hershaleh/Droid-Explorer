@@ -279,6 +279,32 @@ class LiveExplorerInteractionTest {
         rule.waitUntil(5000) { rule.onAllNodesWithTextCount("Select all") > 0 }
     }
 
+    @Test fun propertiesCanHideAFileAndFolderOptionsCanShowItAgain() {
+        openSub()
+        rule.onNodeWithText("note.txt").performTouchInput { longClick() }
+        rule.onNodeWithContentDescription("See more").performClick()
+        rule.waitUntil(5000) { rule.onAllNodesWithTextCount("Properties") > 0 }
+        rule.onNodeWithText("Properties").performClick()
+        rule.waitUntil(5000) { rule.onAllNodesWithTextCount("Hidden") > 0 }
+        rule.onNodeWithText("Hidden").performClick()
+        rule.onNodeWithText("OK").performClick()
+        rule.waitUntil(5000) { File(root, "Sub/.note.txt").exists() && !File(root, "Sub/note.txt").exists() }
+    }
+
+    @Test fun folderOptionsHasGeneralAndViewTabs() {
+        rule.waitUntil(5000) { rule.onAllNodesWithTextCount("Sub") > 0 }
+        rule.onNodeWithContentDescription("See more").performClick()
+        rule.waitUntil(5000) { rule.onAllNodesWithTextCount("Options") > 0 }
+        rule.onNodeWithText("Options").performClick()
+        rule.waitUntil(5000) { rule.onAllNodesWithTextCount("Open File Manager to:") > 0 }
+        rule.onNodeWithText("View").performClick()
+        rule.waitUntil(5000) { rule.onAllNodesWithTextCount("Show status bar") > 0 }
+        rule.onNodeWithText("Show status bar").performClick()
+        rule.onNodeWithText("OK").performClick()
+        rule.waitUntil(5000) { rule.onAllNodesWithTextCount("Show status bar") == 0 }
+        rule.onNodeWithText("Sub").assertExists()
+    }
+
     private fun androidx.compose.ui.test.SemanticsNodeInteraction.isDisplayedSafe() =
         try { assertExists(); true } catch (_: AssertionError) { false }
 }

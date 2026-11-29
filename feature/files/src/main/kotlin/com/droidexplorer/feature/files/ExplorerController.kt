@@ -81,6 +81,7 @@ object ItemMapping {
         group = bounds.groupOf(item.modifiedMillis),
         selected = selected,
         path = item.path,
+        hidden = item.isHidden,
     )
 }
 
@@ -125,6 +126,11 @@ class ExplorerController(
     /** null = automatic: grouped by date in Downloads, ungrouped elsewhere, as in Windows. */
     var groupBy by mutableStateOf<GroupBy?>(runCatching { GroupBy.valueOf(settings.text("groupBy").orEmpty()) }.getOrNull()); private set
     var showHidden by mutableStateOf(settings.bool("showHidden", false)); private set
+    /** Where a new window or tab opens: "internal" storage or "device" (the list of volumes), like Windows' "Open File Explorer to". */
+    var startPage by mutableStateOf(settings.text("startPage") ?: "internal"); private set
+    fun changeStartPage(value: String) { startPage = value; settings.putText("startPage", value) }
+    var showStatusBar by mutableStateOf(settings.bool("statusBar", true)); private set
+    fun changeShowStatusBar(value: Boolean) { showStatusBar = value; settings.putBool("statusBar", value) }
     var query by mutableStateOf(""); private set
     /** The item whose name is being edited in place, as in Windows (F2 or right after New folder). */
     var renamingPath by mutableStateOf<String?>(null); private set
