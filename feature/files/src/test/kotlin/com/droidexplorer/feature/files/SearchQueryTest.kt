@@ -107,4 +107,11 @@ class SearchQueryTest {
         assertEquals("content:\"hello\" content:\"big cat\" -no kind:text", SearchQuery.asContentSearch("hello \"big cat\" -no kind:text"))
         assertEquals(listOf("hello"), q(SearchQuery.asContentSearch("hello")).contentTerms)
     }
+
+    @Test fun suggestionsOfferEarlierSearchesContainingTheTypedText() {
+        val entries = listOf("/a\tholiday photos", "/b\tHoliday photos", "/a\tmy holiday", "/a\tbudget", "/a\tholiday")
+        assertEquals(listOf("/a\tholiday photos", "/a\tmy holiday"), SearchQuery.suggestions("holiday", entries))
+        assertEquals(emptyList<String>(), SearchQuery.suggestions("  ", entries))
+        assertEquals(1, SearchQuery.suggestions("holiday", entries, limit = 1).size)
+    }
 }

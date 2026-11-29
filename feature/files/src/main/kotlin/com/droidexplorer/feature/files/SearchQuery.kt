@@ -87,6 +87,19 @@ class SearchQuery private constructor(
         fun hasFilter(text: String, key: String, value: String) =
             tokens(text).any { keyOf(it) == key && unquote(it.substringAfter(':')).equals(value, ignoreCase = true) }
 
+        /**
+         * Earlier searches ("folder<TAB>query" entries) worth offering while [text] is being typed: their query contains
+         * what was typed but is not identical to it. Each query appears once, best (earliest in [entries]) first.
+         */
+        fun suggestions(text: String, entries: List<String>, limit: Int = 5): List<String> {
+            val typed = text.trim()
+            if (typed.isEmpty()) return emptyList()
+            return entries.filter { e ->
+                val q = e.substringAfter('\t', "").trim()
+                q.contains(typed, ignoreCase = true) && !q.equals(typed, ignoreCase = true)
+            }.distinctBy { it.substringAfter('\t', "").trim().lowercase() }.take(limit)
+        }
+
         /** Turns every plain word of [text] into a `content:` search (the "search in file contents" menu item). */
         fun asContentSearch(text: String): String =
             tokens(text).joinToString(" ") { t ->

@@ -373,8 +373,38 @@ private fun SearchOptionsButton(actions: ExplorerActions) {
     var open by remember { mutableStateOf(false) }
     val c = FluentTheme.colors
     val label = stringResource(R.string.search_options)
+    // Suggestions from earlier searches appear under the box while typing; picking one runs it.
+    var dismissedFor by remember { mutableStateOf<String?>(null) }
+    val suggestions = remember(query, actions.savedSearches, actions.recentSearches) {
+        SearchQuery.suggestions(query, actions.savedSearches + actions.recentSearches)
+    }
     Row(verticalAlignment = Alignment.CenterVertically) {
         androidx.compose.foundation.layout.Box {
+            if (suggestions.isNotEmpty() && dismissedFor != query && !open) {
+                androidx.compose.ui.window.Popup(
+                    alignment = Alignment.BottomEnd,
+                    onDismissRequest = { dismissedFor = query },
+                    properties = androidx.compose.ui.window.PopupProperties(focusable = false),
+                ) {
+                    androidx.compose.foundation.layout.Column(
+                        Modifier.width(260.dp).padding(top = 8.dp)
+                            .background(c.layer, FluentShapes.overlay)
+                            .border(1.dp, c.cardStroke, FluentShapes.overlay)
+                            .testTag("search-suggestions"),
+                    ) {
+                        suggestions.forEach { e ->
+                            Text(
+                                searchLabel(e),
+                                color = c.textPrimary,
+                                maxLines = 1,
+                                modifier = Modifier.fillMaxWidth()
+                                    .clickable { dismissedFor = e.substringAfter('\t', ""); actions.onApplySearch(e) }
+                                    .padding(horizontal = 12.dp, vertical = 8.dp),
+                            )
+                        }
+                    }
+                }
+            }
             androidx.compose.foundation.layout.Box(
                 Modifier.size(24.dp)
                     .clickable { open = true }
