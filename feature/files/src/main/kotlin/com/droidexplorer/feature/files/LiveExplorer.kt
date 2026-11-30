@@ -97,7 +97,7 @@ fun LiveExplorerScreen(
     fun newController() = ExplorerController(
         provider, rootPath,
         startPath = if (settings.text("startPage") == "device") THIS_DEVICE else rootPath,
-        volumes = volumes, settings = settings, sharedClipboard = sharedClipboard, index = nameIndex,
+        volumes = volumes, settings = settings, sharedClipboard = sharedClipboard, nameIndex = nameIndex,
     )
     val tabs = remember(provider, rootPath, volumes) { androidx.compose.runtime.mutableStateListOf(newController()) }
     var tabIndex by remember(tabs) { mutableStateOf(0) }
