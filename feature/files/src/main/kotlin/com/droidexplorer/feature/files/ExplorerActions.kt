@@ -25,6 +25,9 @@ data class ExplorerActions(
     val onRename: () -> Unit = {},
     val onShare: () -> Unit = {},
     val onDelete: () -> Unit = {},
+    /** Null when this screen cannot split; otherwise toggles the second pane. */
+    val onToggleSplit: (() -> Unit)? = null,
+    val splitOn: Boolean = false,
     /** Shift+Delete: delete for good, skipping the recycle bin. */
     val onDeletePermanent: () -> Unit = {},
     /** True while the Recycle Bin itself is open: the command bar then offers Restore and Empty. */

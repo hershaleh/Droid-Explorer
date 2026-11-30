@@ -98,10 +98,14 @@ fun LiveExplorerScreen(
     updater: AppUpdater? = null,
     /** Null when the build has no recycle bin (previews, tests); deleting is then permanent. */
     bin: RecycleBin? = null,
+    /** Shared between the two panes so Copy in one and Paste in the other works. */
+    clipboard: ClipboardState? = null,
+    onToggleSplit: (() -> Unit)? = null,
+    splitOn: Boolean = false,
 ) {
     val appContext = androidx.compose.ui.platform.LocalContext.current
     val settings = remember { PrefsSettings(appContext) }
-    val sharedClipboard = remember { ClipboardState() }
+    val sharedClipboard = clipboard ?: remember { ClipboardState() }
     val nameIndex = remember { runCatching { SqliteNameIndex(appContext) }.getOrNull() }
     fun newController() = ExplorerController(
         provider, rootPath,
@@ -432,6 +436,8 @@ fun LiveExplorerScreen(
             // To the recycle bin at once (Undo or Restore brings it back); a confirmation only when it would be for good.
             if (controller.canUseBin) runOp { controller.deleteSelected() } else dialog = Dialog.Delete(permanent = true)
         },
+        onToggleSplit = onToggleSplit,
+        splitOn = splitOn,
         onDeletePermanent = { if (!controller.readOnlyHere || inBin) dialog = Dialog.Delete(permanent = true) },
         inBin = inBin,
         onRestore = { runOp(controller::restoreSelected) },

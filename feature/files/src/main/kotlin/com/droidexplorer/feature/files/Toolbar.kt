@@ -309,6 +309,9 @@ private fun ViewMenu(actions: ExplorerActions, showLabel: Boolean) {
                 { open = false; actions.onShowHidden(!actions.showHidden) },
                 checked = actions.showHidden,
             )
+            actions.onToggleSplit?.let { toggle ->
+                FluentMenuItem(stringResource(R.string.split_view), { open = false; toggle() }, checked = actions.splitOn)
+            }
         }
     }
 }

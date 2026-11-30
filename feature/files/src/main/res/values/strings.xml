@@ -294,4 +294,5 @@
     <string name="pdf_zoom_in">הגדל</string>
     <string name="pdf_zoom_out">הקטן</string>
     <string name="pdf_cannot_open">לא ניתן לפתוח את הקובץ (ייתכן שהוא מוגן בסיסמה או פגום)</string>
+    <string name="split_view">תצוגה מפוצלת</string>
 </resources>

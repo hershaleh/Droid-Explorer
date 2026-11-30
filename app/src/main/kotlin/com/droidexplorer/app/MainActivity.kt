@@ -36,7 +36,7 @@ import androidx.core.content.FileProvider
 import java.io.File
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
-import com.droidexplorer.feature.files.LiveExplorerScreen
+import com.droidexplorer.feature.files.SplitExplorerScreen
 import com.droidexplorer.feature.files.VolumeInfo
 import com.droidexplorer.storage.archive.ArchiveAwareProvider
 import com.droidexplorer.storage.local.LocalRecycleBin
@@ -58,7 +58,7 @@ class MainActivity : ComponentActivity() {
                     val provider = remember { ArchiveAwareProvider(LocalStorageProvider()) }
                     val context = LocalContext.current
                     val volumes = remember { context.storageVolumes() }
-                    LiveExplorerScreen(
+                    SplitExplorerScreen(
                         provider = provider,
                         rootPath = volumes.first().path,
                         volumes = volumes,
