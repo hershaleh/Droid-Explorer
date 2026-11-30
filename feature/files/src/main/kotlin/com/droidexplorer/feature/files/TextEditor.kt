@@ -140,7 +140,6 @@ fun TextEditor(path: String, onClose: () -> Unit) {
                         cursorBrush = SolidColor(c.textPrimary),
                         modifier = Modifier.weight(1f).then(if (wrap) Modifier else Modifier.horizontalScroll(rememberScrollState()))
                             .padding(8.dp).testTag("editor-text"),
-                        softWrap = wrap,
                     )
                 }
                 Text(
