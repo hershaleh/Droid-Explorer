@@ -20,7 +20,6 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -77,8 +76,10 @@ fun ImageViewer(
     var offset by remember(path) { mutableStateOf(Offset.Zero) }
     var box by remember { mutableStateOf(androidx.compose.ui.unit.IntSize.Zero) }
     // The result carries its path so a slow load of the previous picture is never shown for the current one.
-    val result by produceState<Pair<String, LoadedImage?>?>(null, path) {
-        value = path to withContext(Dispatchers.IO) { ImageLoading.load(path) }
+    var result by remember { mutableStateOf<Pair<String, LoadedImage?>?>(null) }
+    LaunchedEffect(path) {
+        val image = withContext(Dispatchers.IO) { ImageLoading.load(path) }
+        result = path to image
     }
     val loaded = result?.takeIf { it.first == path }?.second
     val shown = remember(loaded, turns) {
