@@ -76,10 +76,11 @@ fun ImageViewer(
     var scale by remember(path) { mutableFloatStateOf(1f) }
     var offset by remember(path) { mutableStateOf(Offset.Zero) }
     var box by remember { mutableStateOf(androidx.compose.ui.unit.IntSize.Zero) }
-    val loaded by produceState<LoadedImage?>(null, path) {
-        value = null
-        value = withContext(Dispatchers.IO) { ImageLoading.load(path) }
+    // The result carries its path so a slow load of the previous picture is never shown for the current one.
+    val result by produceState<Pair<String, LoadedImage?>?>(null, path) {
+        value = path to withContext(Dispatchers.IO) { ImageLoading.load(path) }
     }
+    val loaded = result?.takeIf { it.first == path }?.second
     val shown = remember(loaded, turns) {
         loaded?.let { l -> if (turns % 4 == 0) l.bitmap else ImageLoading.rotate(l.bitmap, 90 * (turns % 4)) }
     }
@@ -125,7 +126,7 @@ fun ImageViewer(
                         .graphicsLayer(scaleX = scale, scaleY = scale, translationX = offset.x, translationY = offset.y),
                 )
             }
-            val info = loaded?.let { "${it.width} × ${it.height}" } ?: stringResource(R.string.viewer_cannot_open)
+            val info = if (result?.first != path) "" else loaded?.let { "${it.width} × ${it.height}" } ?: stringResource(R.string.viewer_cannot_open)
             Row(
                 Modifier.fillMaxWidth().background(Color(0x99000000)).padding(horizontal = 8.dp, vertical = 6.dp),
                 verticalAlignment = Alignment.CenterVertically,
