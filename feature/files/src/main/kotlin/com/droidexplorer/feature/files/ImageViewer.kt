@@ -1,0 +1,171 @@
+package com.droidexplorer.feature.files
+
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.detectTransformGestures
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
+import com.droidexplorer.ui.design.icons.FluentIcon
+import com.droidexplorer.ui.design.icons.FluentIcons
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import java.io.File
+
+/**
+ * The built-in picture viewer: the picture in the middle on black, a top bar with the name and position, and a bottom
+ * bar with previous/next, rotate, fit/100% and delete. Pinch or double-tap to zoom, drag to move when zoomed.
+ * Arrow keys move between pictures and Esc closes. [onDelete] is only offered when [canDelete] says it can be undone.
+ */
+@Composable
+fun ImageViewer(
+    images: List<String>,
+    startIndex: Int,
+    canDelete: Boolean,
+    onDelete: (String) -> Unit,
+    onClose: () -> Unit,
+) {
+    val list = remember(images) { mutableStateListOf<String>().also { it.addAll(images) } }
+    var index by remember { mutableIntStateOf(startIndex.coerceIn(0, (images.size - 1).coerceAtLeast(0))) }
+    if (list.isEmpty()) { LaunchedEffect(Unit) { onClose() }; return }
+    index = index.coerceIn(0, list.lastIndex)
+    val path = list[index]
+
+    var turns by remember(path) { mutableIntStateOf(0) }       // quarter turns clockwise added by the person
+    var scale by remember(path) { mutableFloatStateOf(1f) }
+    var offset by remember(path) { mutableStateOf(Offset.Zero) }
+    var box by remember { mutableStateOf(androidx.compose.ui.unit.IntSize.Zero) }
+    val loaded by produceState<LoadedImage?>(null, path) {
+        value = null
+        value = withContext(Dispatchers.IO) { ImageLoading.load(path) }
+    }
+    val shown = remember(loaded, turns) {
+        loaded?.let { l -> if (turns % 4 == 0) l.bitmap else ImageLoading.rotate(l.bitmap, 90 * (turns % 4)) }
+    }
+
+    fun go(delta: Int) { if (list.size > 1) index = (index + delta + list.size) % list.size }
+    val focus = remember { FocusRequester() }
+    LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
+
+    Dialog(
+        onDismissRequest = onClose,
+        properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false),
+    ) {
+        Box(
+            Modifier.fillMaxSize().background(Color.Black).testTag("image-viewer")
+                .focusRequester(focus)
+                .onPreviewKeyEvent { ev ->
+                    if (ev.type != KeyEventType.KeyDown) false else when (ev.key) {
+                        Key.Escape -> { onClose(); true }
+                        Key.DirectionRight -> { go(1); true }
+                        Key.DirectionLeft -> { go(-1); true }
+                        else -> false
+                    }
+                }
+                .onSizeChanged { box = it },
+        ) {
+            shown?.let { bmp ->
+                Image(
+                    bitmap = bmp.asImageBitmap(),
+                    contentDescription = File(path).name,
+                    contentScale = ContentScale.Fit,
+                    modifier = Modifier.fillMaxSize()
+                        .pointerInput(path) {
+                            detectTapGestures(onDoubleTap = {
+                                if (scale > 1f) { scale = 1f; offset = Offset.Zero } else scale = 2.5f
+                            })
+                        }
+                        .pointerInput(path) {
+                            detectTransformGestures { _, pan, zoom, _ ->
+                                scale = (scale * zoom).coerceIn(1f, 16f)
+                                offset = if (scale <= 1f) Offset.Zero else offset + pan
+                            }
+                        }
+                        .graphicsLayer(scaleX = scale, scaleY = scale, translationX = offset.x, translationY = offset.y),
+                )
+            }
+            val info = loaded?.let { "${it.width} × ${it.height}" } ?: stringResource(R.string.viewer_cannot_open)
+            Row(
+                Modifier.fillMaxWidth().background(Color(0x99000000)).padding(horizontal = 8.dp, vertical = 6.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                ViewerButton(FluentIcons.Close, stringResource(R.string.viewer_close), onClose)
+                Text(File(path).name, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                Text("${index + 1} / ${list.size}  ·  $info", color = Color(0xFFCCCCCC), maxLines = 1)
+            }
+            Row(
+                Modifier.align(Alignment.BottomCenter).fillMaxWidth().background(Color(0x99000000)).padding(8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterHorizontally),
+            ) {
+                ViewerButton(FluentIcons.Back, stringResource(R.string.viewer_previous), { go(-1) }, enabled = list.size > 1)
+                ViewerButton(FluentIcons.Forward, stringResource(R.string.viewer_next), { go(1) }, enabled = list.size > 1)
+                ViewerButton(FluentIcons.Undo, stringResource(R.string.viewer_rotate_left), { turns = (turns + 3) % 4 })
+                ViewerButton(FluentIcons.Refresh, stringResource(R.string.viewer_rotate_right), { turns = (turns + 1) % 4 })
+                ViewerButton(FluentIcons.View, stringResource(if (scale > 1f) R.string.viewer_fit else R.string.viewer_zoom), {
+                    if (scale > 1f) { scale = 1f; offset = Offset.Zero } else scale = 2.5f
+                })
+                if (canDelete) {
+                    ViewerButton(FluentIcons.Delete, stringResource(R.string.cmd_delete), {
+                        val gone = path
+                        onDelete(gone)
+                        list.remove(gone)
+                    })
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ViewerButton(icon: FluentIcons, label: String, onClick: () -> Unit, enabled: Boolean = true) {
+    Box(
+        Modifier.size(44.dp)
+            .clickable(enabled = enabled, onClick = onClick)
+            .semantics { contentDescription = label }
+            .testTag("viewer-" + label),
+        contentAlignment = Alignment.Center,
+    ) { FluentIcon(icon, size = 20.dp, tint = if (enabled) Color.White else Color(0x66FFFFFF)) }
+}

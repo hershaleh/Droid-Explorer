@@ -47,6 +47,7 @@ private sealed interface Dialog {
     /** [permanent]: the person chose to skip the recycle bin (Shift+Delete) or none applies here. */
     data class Delete(val permanent: Boolean) : Dialog
     data object EmptyBin : Dialog
+    data class Viewer(val images: List<String>, val start: Int) : Dialog
     data object Properties : Dialog
     data object Options : Dialog
     data class Extract(val zipPath: String) : Dialog
@@ -311,6 +312,11 @@ fun LiveExplorerScreen(
                 }
             }
             path.endsWith(".zip", ignoreCase = true) && File(path).isFile -> controller.navigate(path)
+            ImageLoading.isViewable(path) && File(path).isFile -> {
+                // The built-in viewer shows every picture of this folder, starting from the one opened.
+                val pics = controller.items.filter { !it.isDirectory && ImageLoading.isViewable(it.name) }.map { it.path }
+                if (path in pics) dialog = Dialog.Viewer(pics, pics.indexOf(path)) else dialog = Dialog.Viewer(listOf(path), 0)
+            }
             else -> onOpenFile(path)
         }
     }
@@ -575,6 +581,13 @@ fun LiveExplorerScreen(
         Dialog.EmptyBin -> ClassicQuestionDialog(
             stringResource(R.string.empty_bin_title), stringResource(R.string.empty_bin_q),
             { dialog = null; runOp(controller::emptyBin) }, { dialog = null },
+        )
+        is Dialog.Viewer -> ImageViewer(
+            images = d.images,
+            startIndex = d.start,
+            canDelete = controller.canBin(d.images.take(1)),
+            onDelete = { p -> scope.launch { withContext(Dispatchers.IO) { controller.deletePaths(listOf(p)) }; controller.refresh() } },
+            onClose = { dialog = null },
         )
         is Dialog.Error -> ClassicMessageDialog(stringResource(R.string.dlg_error_title), d.message) { dialog = null }
         is Dialog.PathError -> FluentContentDialog(

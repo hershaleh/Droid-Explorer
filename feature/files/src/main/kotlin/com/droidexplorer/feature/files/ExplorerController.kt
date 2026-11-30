@@ -248,16 +248,22 @@ class ExplorerController(
     val hasBin: Boolean get() = bin != null
     fun originalFolderOf(path: String): String? = binEntries[path]?.originalPath?.substringBeforeLast('/')
 
+    /** True when every one of [paths] can be moved to the recycle bin. */
+    fun canBin(paths: List<String>): Boolean = bin != null && !inBin && paths.isNotEmpty() && paths.all { bin.supports(it) }
+
     /** Moves the selection to the recycle bin, or deletes it for good when [permanent] or when no bin applies. */
-    fun deleteSelected(permanent: Boolean = false): String? = attempt {
+    fun deleteSelected(permanent: Boolean = false): String? = deletePaths(selection.toList(), permanent)
+
+    /** Like [deleteSelected] for any [paths] (used by the image viewer). */
+    fun deletePaths(paths: List<String>, permanent: Boolean = false): String? = attempt {
         val b = bin
         if (inBin) {
-            selection.forEach { path -> b?.deletePermanently(binEntries[path]?.id ?: error("Missing: $path")) }
-        } else if (!permanent && canUseBin && b != null) {
-            val ids = selection.map { b.moveToBin(it) }
+            paths.forEach { path -> b?.deletePermanently(binEntries[path]?.id ?: error("Missing: $path")) }
+        } else if (!permanent && canBin(paths) && b != null) {
+            val ids = paths.map { b.moveToBin(it) }
             recordUndo(UndoOp.Deleted(ids))
         } else {
-            selection.forEach { provider.delete(it) }
+            paths.forEach { provider.delete(it) }
         }
     }
 

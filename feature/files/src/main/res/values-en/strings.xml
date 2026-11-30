@@ -269,4 +269,12 @@
     <string name="undo_delete">Undo Delete</string>
     <string name="empty_bin_title">Delete Items</string>
     <string name="empty_bin_q">Are you sure you want to permanently delete all the items in the Recycle Bin?</string>
+    <string name="viewer_close">Close</string>
+    <string name="viewer_previous">Previous</string>
+    <string name="viewer_next">Next</string>
+    <string name="viewer_rotate_left">Rotate left</string>
+    <string name="viewer_rotate_right">Rotate right</string>
+    <string name="viewer_zoom">Zoom in</string>
+    <string name="viewer_fit">Fit to screen</string>
+    <string name="viewer_cannot_open">Cannot display this picture</string>
 </resources>

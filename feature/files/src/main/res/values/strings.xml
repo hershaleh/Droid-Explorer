@@ -269,4 +269,12 @@
     <string name="undo_delete">בטל מחיקה</string>
     <string name="empty_bin_title">מחיקת פריטים</string>
     <string name="empty_bin_q">האם אתה בטוח שברצונך למחוק לצמיתות את כל הפריטים בסל המיחזור?</string>
+    <string name="viewer_close">סגור</string>
+    <string name="viewer_previous">הקודמת</string>
+    <string name="viewer_next">הבאה</string>
+    <string name="viewer_rotate_left">סובב שמאלה</string>
+    <string name="viewer_rotate_right">סובב ימינה</string>
+    <string name="viewer_zoom">הגדל</string>
+    <string name="viewer_fit">התאם למסך</string>
+    <string name="viewer_cannot_open">לא ניתן להציג את התמונה</string>
 </resources>
