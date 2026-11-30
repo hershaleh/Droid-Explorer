@@ -257,4 +257,10 @@
     <string name="sf_in_contents">חפש בתוך תוכן הקבצים</string>
     <string name="sf_save">שמור חיפוש זה</string>
     <string name="sf_unsave">הסר מהחיפושים השמורים</string>
+    <string name="options_search">חיפוש</string>
+    <string name="options_use_index">השתמש באינדקס שמות להאצת חיפוש</string>
+    <string name="options_index_note">האינדקס נבנה בהדרגה מתיקיות שנפתחו או נחפשו, ונשמר רק במכשיר.</string>
+    <string name="options_index_count">שמות שנשמרו באינדקס: %1$d</string>
+    <string name="options_clear_index">נקה אינדקס</string>
+    <string name="options_clear_history">נקה חיפושים אחרונים</string>
 </resources>

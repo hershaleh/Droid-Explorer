@@ -257,4 +257,10 @@
     <string name="sf_in_contents">Search in file contents</string>
     <string name="sf_save">Save this search</string>
     <string name="sf_unsave">Remove from saved searches</string>
+    <string name="options_search">Search</string>
+    <string name="options_use_index">Use the name index to speed up searches</string>
+    <string name="options_index_note">The index is built gradually from folders you open or search, and stays on this device only.</string>
+    <string name="options_index_count">Names in the index: %1$d</string>
+    <string name="options_clear_index">Clear index</string>
+    <string name="options_clear_history">Clear recent searches</string>
 </resources>

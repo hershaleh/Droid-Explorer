@@ -524,10 +524,14 @@ fun LiveExplorerScreen(
             onClose = { dialog = null },
         )
         Dialog.Options -> FolderOptionsDialog(
-            current = FolderOptions(controller.startPage, controller.showHidden, controller.hideExtensions, controller.showStatusBar),
+            current = FolderOptions(controller.startPage, controller.showHidden, controller.hideExtensions, controller.showStatusBar, controller.useIndex),
+            indexCount = remember { controller.indexSize() },
+            onClearIndex = controller::clearIndex,
+            onClearHistory = controller::clearRecentSearches,
             onApply = { o ->
                 controller.changeStartPage(o.startPage); controller.changeShowHidden(o.showHidden)
                 controller.changeHideExtensions(o.hideExtensions); controller.changeShowStatusBar(o.showStatusBar)
+                controller.changeUseIndex(o.useIndex)
             },
             onClose = { dialog = null },
         )

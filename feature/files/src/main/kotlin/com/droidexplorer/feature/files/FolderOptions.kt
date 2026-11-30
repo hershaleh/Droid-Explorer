@@ -27,6 +27,7 @@ data class FolderOptions(
     val showHidden: Boolean = false,
     val hideExtensions: Boolean = false,
     val showStatusBar: Boolean = true,
+    val useIndex: Boolean = true,
 )
 
 /**
@@ -36,7 +37,16 @@ data class FolderOptions(
  * OK and Apply write the settings; Cancel drops them; Restore Defaults resets the current tab.
  */
 @Composable
-fun FolderOptionsDialog(current: FolderOptions, onApply: (FolderOptions) -> Unit, onClose: () -> Unit) {
+fun FolderOptionsDialog(
+    current: FolderOptions,
+    onApply: (FolderOptions) -> Unit,
+    onClose: () -> Unit,
+    indexCount: Long = 0,
+    onClearIndex: () -> Unit = {},
+    onClearHistory: () -> Unit = {},
+) {
+    var remembered by remember { mutableStateOf(indexCount) }
+    var historyCleared by remember { mutableStateOf(false) }
     var o by remember { mutableStateOf(current) }
     var applied by remember { mutableStateOf(current) }
     var tab by remember { mutableStateOf(0) }
@@ -54,7 +64,7 @@ fun FolderOptionsDialog(current: FolderOptions, onApply: (FolderOptions) -> Unit
         },
     ) {
         ExplorerTabs(
-            listOf(stringResource(R.string.options_general), stringResource(R.string.options_view)),
+            listOf(stringResource(R.string.options_general), stringResource(R.string.options_view), stringResource(R.string.options_search)),
             tab, { tab = it }, minPanelHeight = 250.dp,
         ) {
             if (tab == 0) {
@@ -67,6 +77,14 @@ fun FolderOptionsDialog(current: FolderOptions, onApply: (FolderOptions) -> Unit
                     modifier = Modifier.fillMaxWidth(),
                 )
                 Text(stringResource(R.string.options_open_to_note), style = FluentTheme.typography.caption, color = c.textSecondary)
+            } else if (tab == 2) {
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    FluentCheckBox(o.useIndex, { o = o.copy(useIndex = it) }, label = stringResource(R.string.options_use_index))
+                    Text(stringResource(R.string.options_index_note), style = FluentTheme.typography.caption, color = c.textSecondary)
+                    Text(stringResource(R.string.options_index_count, remembered), style = FluentTheme.typography.body, color = c.textPrimary)
+                    ExplorerDialogButton(stringResource(R.string.options_clear_index), { onClearIndex(); remembered = 0 }, enabled = remembered > 0)
+                    ExplorerDialogButton(stringResource(R.string.options_clear_history), { onClearHistory(); historyCleared = true }, enabled = !historyCleared)
+                }
             } else {
                 Text(stringResource(R.string.options_settings), style = FluentTheme.typography.body, color = c.textPrimary)
                 Column(Modifier.padding(start = 4.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -83,6 +101,7 @@ fun FolderOptionsDialog(current: FolderOptions, onApply: (FolderOptions) -> Unit
             stringResource(R.string.options_restore),
             {
                 o = if (tab == 0) o.copy(startPage = "internal")
+                else if (tab == 2) o.copy(useIndex = true)
                 else o.copy(showHidden = false, hideExtensions = false, showStatusBar = true)
             },
         )

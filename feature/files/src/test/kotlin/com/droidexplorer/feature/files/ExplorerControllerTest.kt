@@ -221,7 +221,7 @@ class ExplorerControllerTest {
 
     @Test fun listingsFeedTheIndexAndIndexedHitsAppearAtOnce() {
         val ix = FakeIndex()
-        val c = ExplorerController(LocalStorageProvider(), root.path, index = ix)
+        val c = ExplorerController(LocalStorageProvider(), root.path, nameIndex = ix)
         c.load()
         assertTrue(ix.folders.containsKey(root.path))
         // The index knows a file that exists; it is offered before the real scan, which then agrees.
@@ -230,5 +230,23 @@ class ExplorerControllerTest {
         c.updateQuery("f.txt")
         c.load()
         assertEquals(listOf(real.path), c.items.map { it.path })
+    }
+
+    @Test fun indexCanBeSwitchedOffClearedAndRecentSearchesForgotten() {
+        val ix = FakeIndex()
+        val settings = InMemorySettings()
+        val c = ExplorerController(LocalStorageProvider(), root.path, settings = settings, nameIndex = ix)
+        c.changeUseIndex(false)
+        c.load()
+        assertTrue(ix.folders.isEmpty())
+        assertFalse(ExplorerController(LocalStorageProvider(), root.path, settings = settings).useIndex)
+        c.changeUseIndex(true)
+        c.load()
+        assertEquals(1, ix.folders.size)
+        c.clearIndex()
+        assertEquals(0, ix.folders.size)
+        c.updateQuery("x"); c.rememberSearch()
+        c.clearRecentSearches()
+        assertTrue(c.recentSearches.isEmpty())
     }
 }

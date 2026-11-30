@@ -102,8 +102,16 @@ class ExplorerController(
     val volumes: List<VolumeInfo> = listOf(VolumeInfo("", rootPath)),
     private val settings: ExplorerSettings = InMemorySettings(),
     private val sharedClipboard: ClipboardState = ClipboardState(),
-    private val index: NameIndex? = null,
+    private val nameIndex: NameIndex? = null,
 ) {
+    // ---- Name index options (Folder Options > Search)
+    var useIndex by mutableStateOf(settings.bool("useIndex", true)); private set
+    fun changeUseIndex(value: Boolean) { useIndex = value; settings.putBool("useIndex", value) }
+    private val index: NameIndex? get() = if (useIndex) nameIndex else null
+    fun indexSize(): Long = nameIndex?.size() ?: 0
+    fun clearIndex() { nameIndex?.clear() }
+    fun clearRecentSearches() { recentSearches = emptyList(); settings.putList("recentSearches", recentSearches) }
+
     var currentPath by mutableStateOf(startPath); private set
     var items by mutableStateOf<List<StorageItem>>(emptyList()); private set
     var selection by mutableStateOf<Set<String>>(emptySet()); private set
@@ -349,8 +357,9 @@ class ExplorerController(
         val parsed = SearchQuery.parse(query)
         if (!parsed.isEmpty && path != THIS_DEVICE) {
             // Show what the index already knows at once; the real scan below replaces it.
-            if (index != null && !parsed.needsContent) {
-                val quick = index.search(path, parsed, 2000).filter { (showHidden || !it.isHidden) && java.io.File(it.path).exists() }
+            val idx = index
+            if (idx != null && !parsed.needsContent) {
+                val quick = idx.search(path, parsed, 2000).filter { (showHidden || !it.isHidden) && java.io.File(it.path).exists() }
                 if (quick.isNotEmpty() && isActive()) { items = Sorting.sort(quick, sort); error = null }
             }
             val found = search(path, parsed, isActive)
