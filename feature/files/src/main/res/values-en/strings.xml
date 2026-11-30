@@ -288,4 +288,7 @@
     <string name="editor_cannot_open">This file cannot be opened</string>
     <string name="editor_unsaved_title">Save changes</string>
     <string name="editor_unsaved_q">Do you want to save changes to %1$s?</string>
+    <string name="player_play">Play</string>
+    <string name="player_pause">Pause</string>
+    <string name="player_cannot_play">This file cannot be played</string>
 </resources>
