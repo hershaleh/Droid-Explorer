@@ -102,6 +102,7 @@ class ExplorerController(
     val volumes: List<VolumeInfo> = listOf(VolumeInfo("", rootPath)),
     private val settings: ExplorerSettings = InMemorySettings(),
     private val sharedClipboard: ClipboardState = ClipboardState(),
+    private val index: NameIndex? = null,
 ) {
     var currentPath by mutableStateOf(startPath); private set
     var items by mutableStateOf<List<StorageItem>>(emptyList()); private set
@@ -347,6 +348,11 @@ class ExplorerController(
         val path = currentPath
         val parsed = SearchQuery.parse(query)
         if (!parsed.isEmpty && path != THIS_DEVICE) {
+            // Show what the index already knows at once; the real scan below replaces it.
+            if (index != null && !parsed.needsContent) {
+                val quick = index.search(path, parsed, 2000).filter { (showHidden || !it.isHidden) && java.io.File(it.path).exists() }
+                if (quick.isNotEmpty() && isActive()) { items = Sorting.sort(quick, sort); error = null }
+            }
             val found = search(path, parsed, isActive)
             if (isActive()) { items = Sorting.sort(found, sort); error = null }
             return
@@ -359,6 +365,7 @@ class ExplorerController(
         try {
             val listed = Sorting.sort(provider.list(path, showHidden), sort)
             items = listed
+            if (!provider.isReadOnly(path)) index?.replaceFolder(path, listed)
             error = null
         } catch (e: Exception) {
             items = emptyList()
@@ -376,6 +383,7 @@ class ExplorerController(
         while (queue.isNotEmpty() && hits.size < 2000 && isActive()) {
             val folder = queue.removeFirst()
             val children = try { provider.list(folder, showHidden) } catch (_: Exception) { continue }
+            if (!provider.isReadOnly(folder)) index?.replaceFolder(folder, children)
             for (child in children) {
                 if (query.matches(child) && (!query.needsContent || ContentSearch.containsAll(child, query.contentTerms, isActive))) hits += child
                 if (child.isDirectory) queue.addLast(child.path)

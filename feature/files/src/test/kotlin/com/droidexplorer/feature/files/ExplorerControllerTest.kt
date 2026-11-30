@@ -209,4 +209,26 @@ class ExplorerControllerTest {
         c2.toggleSavedSearch()
         assertTrue(c2.savedSearches.isEmpty())
     }
+
+    private class FakeIndex : NameIndex {
+        val folders = mutableMapOf<String, List<StorageItem>>()
+        var canned: List<StorageItem> = emptyList()
+        override fun replaceFolder(folder: String, items: List<StorageItem>) { folders[folder] = items }
+        override fun search(root: String, query: SearchQuery, limit: Int) = canned.filter { query.matches(it) }
+        override fun clear() { folders.clear() }
+        override fun size() = folders.values.sumOf { it.size }.toLong()
+    }
+
+    @Test fun listingsFeedTheIndexAndIndexedHitsAppearAtOnce() {
+        val ix = FakeIndex()
+        val c = ExplorerController(LocalStorageProvider(), root.path, index = ix)
+        c.load()
+        assertTrue(ix.folders.containsKey(root.path))
+        // The index knows a file that exists; it is offered before the real scan, which then agrees.
+        val real = File(root, "a/f.txt")
+        ix.canned = listOf(StorageItem(real.path, real.name, false, 1, 1, false), StorageItem("/gone/f.txt", "f.txt", false, 1, 1, false))
+        c.updateQuery("f.txt")
+        c.load()
+        assertEquals(listOf(real.path), c.items.map { it.path })
+    }
 }

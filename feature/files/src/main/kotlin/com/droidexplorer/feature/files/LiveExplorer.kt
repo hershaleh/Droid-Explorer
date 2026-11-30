@@ -93,10 +93,11 @@ fun LiveExplorerScreen(
     val appContext = androidx.compose.ui.platform.LocalContext.current
     val settings = remember { PrefsSettings(appContext) }
     val sharedClipboard = remember { ClipboardState() }
+    val nameIndex = remember { runCatching { SqliteNameIndex(appContext) }.getOrNull() }
     fun newController() = ExplorerController(
         provider, rootPath,
         startPath = if (settings.text("startPage") == "device") THIS_DEVICE else rootPath,
-        volumes = volumes, settings = settings, sharedClipboard = sharedClipboard,
+        volumes = volumes, settings = settings, sharedClipboard = sharedClipboard, index = nameIndex,
     )
     val tabs = remember(provider, rootPath, volumes) { androidx.compose.runtime.mutableStateListOf(newController()) }
     var tabIndex by remember(tabs) { mutableStateOf(0) }
