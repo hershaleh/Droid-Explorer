@@ -263,4 +263,10 @@
     <string name="options_index_count">Names in the index: %1$d</string>
     <string name="options_clear_index">Clear index</string>
     <string name="options_clear_history">Clear recent searches</string>
+    <string name="nav_recycle_bin">Recycle Bin</string>
+    <string name="cmd_restore">Restore</string>
+    <string name="cmd_empty_bin">Empty Recycle Bin</string>
+    <string name="undo_delete">Undo Delete</string>
+    <string name="empty_bin_title">Delete Items</string>
+    <string name="empty_bin_q">Are you sure you want to permanently delete all the items in the Recycle Bin?</string>
 </resources>

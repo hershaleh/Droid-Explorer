@@ -4,12 +4,14 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import com.droidexplorer.storage.api.RecycleBin
 import com.droidexplorer.storage.api.SortKey
 import com.droidexplorer.storage.api.SortOrder
 import com.droidexplorer.storage.api.Sorting
 import com.droidexplorer.storage.api.StorageItem
 import com.droidexplorer.storage.api.StorageProvider
 import com.droidexplorer.storage.api.TransferListener
+import com.droidexplorer.storage.api.TrashedItem
 import com.droidexplorer.storage.api.TransferResult
 import java.text.SimpleDateFormat
 import java.util.Calendar
@@ -91,6 +93,9 @@ data class VolumeInfo(val label: String, val path: String, val removable: Boolea
 /** Virtual location listing all volumes, like "This PC" in Windows. */
 const val THIS_DEVICE = "::this-device"
 
+/** Virtual location listing the recycle bin. */
+const val RECYCLE_BIN = "::recycle-bin"
+
 /**
  * Navigation state of one Explorer tab: current folder, back/forward history, selection and sort.
  * Listing is done by the caller off the main thread via [load].
@@ -103,6 +108,7 @@ class ExplorerController(
     private val settings: ExplorerSettings = InMemorySettings(),
     private val sharedClipboard: ClipboardState = ClipboardState(),
     private val nameIndex: NameIndex? = null,
+    private val bin: RecycleBin? = null,
 ) {
     // ---- Name index options (Folder Options > Search)
     var useIndex by mutableStateOf(settings.bool("useIndex", true)); private set
@@ -139,7 +145,7 @@ class ExplorerController(
     var startPage by mutableStateOf(settings.text("startPage") ?: "internal"); private set
     fun changeStartPage(value: String) { startPage = value; settings.putText("startPage", value) }
     /** True inside an archive: it can be browsed and copied from, but not changed. */
-    val readOnlyHere: Boolean get() = provider.isReadOnly(currentPath)
+    val readOnlyHere: Boolean get() = currentPath == RECYCLE_BIN || provider.isReadOnly(currentPath)
     var showStatusBar by mutableStateOf(settings.bool("statusBar", true)); private set
     fun changeShowStatusBar(value: Boolean) { showStatusBar = value; settings.putBool("statusBar", value) }
     var query by mutableStateOf(""); private set
@@ -232,9 +238,36 @@ class ExplorerController(
         provider.rename(path, newName)
     }
 
-    fun deleteSelected(): String? = attempt {
-        selection.forEach { provider.delete(it) }
+    // ---- Recycle bin
+    val inBin: Boolean get() = currentPath == RECYCLE_BIN
+    private var binEntries: Map<String, TrashedItem> = emptyMap()
+
+    /** True when deleting the selection can be undone from the bin (nothing selected inside the bin or an archive). */
+    val canUseBin: Boolean
+        get() = bin != null && !inBin && selection.isNotEmpty() && selection.all { bin.supports(it) }
+    val hasBin: Boolean get() = bin != null
+    fun originalFolderOf(path: String): String? = binEntries[path]?.originalPath?.substringBeforeLast('/')
+
+    /** Moves the selection to the recycle bin, or deletes it for good when [permanent] or when no bin applies. */
+    fun deleteSelected(permanent: Boolean = false): String? = attempt {
+        val b = bin
+        if (inBin) {
+            selection.forEach { path -> b?.deletePermanently(binEntries[path]?.id ?: error("Missing: $path")) }
+        } else if (!permanent && canUseBin && b != null) {
+            val ids = selection.map { b.moveToBin(it) }
+            recordUndo(UndoOp.Deleted(ids))
+        } else {
+            selection.forEach { provider.delete(it) }
+        }
     }
+
+    /** Puts the selected recycle-bin items back where they were. */
+    fun restoreSelected(): String? = attempt {
+        val b = bin ?: error("No recycle bin")
+        selection.forEach { path -> b.restore(binEntries[path]?.id ?: error("Missing: $path")) }
+    }
+
+    fun emptyBin(): String? = attempt { bin?.empty() }
 
     /** "New folder", then "New folder (2)", "New folder (3)" as Windows does. */
     fun uniqueName(base: String): String {
@@ -325,6 +358,7 @@ class ExplorerController(
                 is UndoOp.Moved -> op.pairs.forEach { (orig, now) ->
                     provider.transfer(listOf(now), orig.substringBeforeLast('/'), true, object : TransferListener {})
                 }
+                is UndoOp.Deleted -> op.ids.forEach { bin?.restore(it) }
             }
             selection = emptySet()
         }
@@ -340,7 +374,7 @@ class ExplorerController(
 
     /** Breadcrumb paths from the containing volume's root to [currentPath] (empty on the "This device" page). */
     fun crumbPaths(): List<String> {
-        if (currentPath == THIS_DEVICE) return emptyList()
+        if (currentPath == THIS_DEVICE || currentPath == RECYCLE_BIN) return emptyList()
         val root = volumeFor(currentPath)?.path ?: rootPath
         val result = mutableListOf(root)
         val rest = currentPath.removePrefix(root).trim('/')
@@ -355,6 +389,13 @@ class ExplorerController(
     fun load(isActive: () -> Boolean = { true }) {
         val path = currentPath
         val parsed = SearchQuery.parse(query)
+        if (path == RECYCLE_BIN) {
+            val entries = bin?.list().orEmpty()
+            binEntries = entries.associateBy { it.item.path }
+            items = Sorting.sort(entries.map { it.item }, sort)
+            error = null
+            return
+        }
         if (!parsed.isEmpty && path != THIS_DEVICE) {
             // Show what the index already knows at once; the real scan below replaces it.
             val idx = index

@@ -175,7 +175,7 @@ private fun handleExplorerKey(
             { openMenu(if (hasSel) ContextKind.Item else ContextKind.EmptyArea); true }
         ev.key == Key.F2 && actions.selectedCount == 1 -> { actions.onRename(); true }
         ev.key == Key.F5 -> { actions.onRefresh(); true }
-        ev.key == Key.Delete && hasSel -> { actions.onDelete(); true }
+        ev.key == Key.Delete && hasSel -> { if (ev.isShiftPressed) actions.onDeletePermanent() else actions.onDelete(); true }
         ev.isAltPressed && ev.key == Key.DirectionLeft -> { actions.onBack(); true }
         ev.isAltPressed && ev.key == Key.DirectionRight -> { actions.onForward(); true }
         ev.isAltPressed && ev.key == Key.DirectionUp -> { actions.onUp(); true }

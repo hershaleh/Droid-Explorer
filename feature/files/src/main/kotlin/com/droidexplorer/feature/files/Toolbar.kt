@@ -346,6 +346,17 @@ fun ExplorerCommandBar(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(2.dp),
     ) {
+        if (actions.inBin) {
+            // The Recycle Bin: only what makes sense there, as in Windows (Restore, Empty, delete for good).
+            CommandLabeled(FluentIcons.Undo, stringResource(R.string.cmd_restore), showLabel = true, chevron = false, enabled = hasSelection, onClick = actions.onRestore)
+            CommandLabeled(FluentIcons.Delete, stringResource(R.string.cmd_empty_bin), showLabel = true, chevron = false, onClick = actions.onEmptyBin)
+            CommandDivider()
+            CommandIcon(FluentIcons.Delete, hasSelection, stringResource(R.string.cmd_delete), actions.onDelete)
+            CommandDivider()
+            SortMenu(actions, showLabel = !compact)
+            ViewMenu(actions, showLabel = !compact)
+            return@Row
+        }
         CommandLabeled(FluentIcons.Add, stringResource(R.string.cmd_new), showLabel = true, chevron = false, enabled = interactive && !actions.readOnly, onClick = actions.onNewFolder)
         CommandDivider()
         CommandIcon(FluentIcons.Cut, hasSelection && !actions.readOnly, stringResource(R.string.cmd_cut), actions.onCut)

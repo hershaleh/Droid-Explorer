@@ -14,6 +14,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.ui.unit.dp
+import com.droidexplorer.storage.api.RecycleBin
 import com.droidexplorer.storage.archive.ARCHIVE_READ_ONLY
 import com.droidexplorer.storage.archive.ArchiveError
 import com.droidexplorer.storage.archive.ArchiveException
@@ -43,7 +44,9 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 private sealed interface Dialog {
-    data object Delete : Dialog
+    /** [permanent]: the person chose to skip the recycle bin (Shift+Delete) or none applies here. */
+    data class Delete(val permanent: Boolean) : Dialog
+    data object EmptyBin : Dialog
     data object Properties : Dialog
     data object Options : Dialog
     data class Extract(val zipPath: String) : Dialog
@@ -89,6 +92,8 @@ fun LiveExplorerScreen(
     onOpenTerminal: ((String) -> Unit)? = null,
     /** Null when the build has no update source (previews, tests). */
     updater: AppUpdater? = null,
+    /** Null when the build has no recycle bin (previews, tests); deleting is then permanent. */
+    bin: RecycleBin? = null,
 ) {
     val appContext = androidx.compose.ui.platform.LocalContext.current
     val settings = remember { PrefsSettings(appContext) }
@@ -97,7 +102,7 @@ fun LiveExplorerScreen(
     fun newController() = ExplorerController(
         provider, rootPath,
         startPath = if (settings.text("startPage") == "device") THIS_DEVICE else rootPath,
-        volumes = volumes, settings = settings, sharedClipboard = sharedClipboard, nameIndex = nameIndex,
+        volumes = volumes, settings = settings, sharedClipboard = sharedClipboard, nameIndex = nameIndex, bin = bin,
     )
     val tabs = remember(provider, rootPath, volumes) { androidx.compose.runtime.mutableStateListOf(newController()) }
     var tabIndex by remember(tabs) { mutableStateOf(0) }
@@ -133,13 +138,15 @@ fun LiveExplorerScreen(
 
     // Grouping boundaries and rows are computed once per listing, not on every recomposition.
     val atDevice = controller.currentPath == THIS_DEVICE
-    val searching = controller.query.isNotBlank() && !atDevice
-    val baseRows = remember(controller.items, atDevice, searching) {
+    val inBin = controller.inBin
+    val searching = controller.query.isNotBlank() && !atDevice && !inBin
+    val baseRows = remember(controller.items, atDevice, searching, inBin) {
         val bounds = ItemMapping.GroupBounds(System.currentTimeMillis())
         controller.items.map {
             val row = ItemMapping.toRow(it, bounds, selected = false)
             when {
                 atDevice -> row.copy(modified = "")
+                inBin -> row.copy(location = controller.originalFolderOf(it.path))
                 searching -> row.copy(location = it.path.removePrefix(controller.currentPath).removeSuffix("/" + it.name).trim('/').ifEmpty { null })
                 else -> row
             }
@@ -153,8 +160,9 @@ fun LiveExplorerScreen(
     val device = stringResource(R.string.addr_this_device)
     val paths = remember(controller.currentPath) { controller.crumbPaths() }
     val volumeLabel = controller.volumeFor(controller.currentPath)?.label?.ifEmpty { internal } ?: internal
-    val crumbs = remember(paths, volumeLabel, device) {
-        listOf(device) + paths.mapIndexed { i, p -> if (i == 0) volumeLabel else p.substringAfterLast('/') }
+    val binLabel = stringResource(R.string.nav_recycle_bin)
+    val crumbs = remember(paths, volumeLabel, device, inBin, binLabel) {
+        if (inBin) listOf(device, binLabel) else listOf(device) + paths.mapIndexed { i, p -> if (i == 0) volumeLabel else p.substringAfterLast('/') }
     }
     val isDownloads = !atDevice && controller.currentPath.substringAfterLast('/') == "Download"
     val effectiveGroup = controller.groupBy ?: if (isDownloads && !searching) GroupBy.Date else GroupBy.None
@@ -167,13 +175,15 @@ fun LiveExplorerScreen(
         QuickEntry(stringResource(R.string.nav_pictures), FluentIcons.Picture, "Pictures"),
         QuickEntry(stringResource(R.string.nav_music), FluentIcons.Music, "Music"),
         QuickEntry(stringResource(R.string.nav_videos), FluentIcons.Video, "Movies"),
-    ).map { it.copy(path = rootPath.trimEnd('/') + "/" + it.path) }
+    ).map { it.copy(path = rootPath.trimEnd('/') + "/" + it.path) } +
+        (if (bin != null) listOf(QuickEntry(binLabel, FluentIcons.Delete, RECYCLE_BIN)) else emptyList())
     val newFolderName = stringResource(R.string.new_folder_name)
     val readOnlyFailed = stringResource(R.string.props_readonly_failed)
     val undoRename = stringResource(R.string.undo_rename)
     val undoNewFolder = stringResource(R.string.undo_new_folder)
     val undoCopy = stringResource(R.string.undo_copy)
     val undoMove = stringResource(R.string.undo_move)
+    val undoDelete = stringResource(R.string.undo_delete)
 
     fun runOp(op: () -> String?) {
         scope.launch {
@@ -347,6 +357,7 @@ fun LiveExplorerScreen(
         onRefresh = controller::refresh,
         onOpen = { row ->
             when {
+                inBin -> {} // like Windows: items in the Recycle Bin are restored first, not opened
                 controller.selection.isNotEmpty() -> controller.toggleSelect(row.path)
                 row.kind == ItemKind.Folder -> controller.navigate(row.path)
                 else -> openFile(row.path)
@@ -357,7 +368,7 @@ fun LiveExplorerScreen(
         onCrumb = { i ->
             if (i == 0) controller.navigate(THIS_DEVICE) else paths.getOrNull(i - 1)?.let(controller::navigate)
         },
-        editablePath = if (atDevice) null else controller.currentPath,
+        editablePath = if (atDevice || inBin) null else controller.currentPath,
         onPathSubmit = { text ->
             scope.launch {
                 val target = text.trimEnd('/').ifEmpty { "/" }
@@ -402,7 +413,14 @@ fun LiveExplorerScreen(
         },
         onProperties = { dialog = Dialog.Properties },
         onOpenTerminal = onOpenTerminal?.let { open -> { open(controller.currentPath) } },
-        onDelete = { dialog = Dialog.Delete },
+        onDelete = {
+            // To the recycle bin at once (Undo or Restore brings it back); a confirmation only when it would be for good.
+            if (controller.canUseBin) runOp { controller.deleteSelected() } else dialog = Dialog.Delete(permanent = true)
+        },
+        onDeletePermanent = { if (!controller.readOnlyHere || inBin) dialog = Dialog.Delete(permanent = true) },
+        inBin = inBin,
+        onRestore = { runOp(controller::restoreSelected) },
+        onEmptyBin = { dialog = Dialog.EmptyBin },
         onSort = { key, asc -> controller.changeSort(SortOrder(key, asc)) },
         viewMode = controller.viewMode,
         onViewMode = controller::chooseViewMode,
@@ -422,6 +440,7 @@ fun LiveExplorerScreen(
         tabTitles = tabs.map { t ->
             when {
                 t.currentPath == THIS_DEVICE -> device
+                t.currentPath == RECYCLE_BIN -> binLabel
                 t.crumbPaths().size <= 1 -> t.volumeFor(t.currentPath)?.label?.ifEmpty { internal } ?: internal
                 else -> t.currentPath.substringAfterLast('/')
             }
@@ -441,6 +460,7 @@ fun LiveExplorerScreen(
                 is UndoOp.CreatedFolder -> undoNewFolder
                 is UndoOp.Copied -> undoCopy
                 is UndoOp.Moved -> undoMove
+                is UndoOp.Deleted -> undoDelete
             }
         },
         onUndo = {
@@ -547,10 +567,14 @@ fun LiveExplorerScreen(
             onClose = { dialog = null },
         )
         is Dialog.Update -> updater?.let { UpdateDialog(it, d.initial) { dialog = null } }
-        Dialog.Delete -> DeleteConfirmDialog(
+        is Dialog.Delete -> DeleteConfirmDialog(
             items = controller.items.filter { it.path in controller.selection },
-            onYes = { dialog = null; runOp(controller::deleteSelected) },
+            onYes = { dialog = null; runOp { controller.deleteSelected(permanent = true) } },
             onNo = { dialog = null },
+        )
+        Dialog.EmptyBin -> ClassicQuestionDialog(
+            stringResource(R.string.empty_bin_title), stringResource(R.string.empty_bin_q),
+            { dialog = null; runOp(controller::emptyBin) }, { dialog = null },
         )
         is Dialog.Error -> ClassicMessageDialog(stringResource(R.string.dlg_error_title), d.message) { dialog = null }
         is Dialog.PathError -> FluentContentDialog(

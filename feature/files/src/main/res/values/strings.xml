@@ -263,4 +263,10 @@
     <string name="options_index_count">שמות שנשמרו באינדקס: %1$d</string>
     <string name="options_clear_index">נקה אינדקס</string>
     <string name="options_clear_history">נקה חיפושים אחרונים</string>
+    <string name="nav_recycle_bin">סל המיחזור</string>
+    <string name="cmd_restore">שחזר</string>
+    <string name="cmd_empty_bin">רוקן את סל המיחזור</string>
+    <string name="undo_delete">בטל מחיקה</string>
+    <string name="empty_bin_title">מחיקת פריטים</string>
+    <string name="empty_bin_q">האם אתה בטוח שברצונך למחוק לצמיתות את כל הפריטים בסל המיחזור?</string>
 </resources>

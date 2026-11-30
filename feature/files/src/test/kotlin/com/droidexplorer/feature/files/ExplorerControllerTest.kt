@@ -249,4 +249,46 @@ class ExplorerControllerTest {
         c.clearRecentSearches()
         assertTrue(c.recentSearches.isEmpty())
     }
+
+    private fun binController() = ExplorerController(LocalStorageProvider(), root.path, bin = com.droidexplorer.storage.local.LocalRecycleBin(listOf(root.path)))
+
+    @Test fun deleteGoesToTheBinAndUndoOrRestoreBringsItBack() {
+        val f = File(root, "a/f.txt")
+        val c = binController()
+        c.navigate(File(root, "a").path); c.load()
+        c.toggleSelect(f.path)
+        assertTrue(c.canUseBin)
+        assertEquals(null, c.deleteSelected())
+        assertFalse(f.exists())
+        assertTrue(c.lastUndo is UndoOp.Deleted)
+        assertEquals(null, c.undo())
+        assertTrue(f.exists())
+        // delete again, then restore from the bin view
+        c.toggleSelect(f.path); c.deleteSelected()
+        c.navigate(RECYCLE_BIN); c.load()
+        assertEquals(listOf("f.txt"), c.items.map { it.name })
+        assertEquals(File(root, "a").path, c.originalFolderOf(c.items.single().path))
+        c.toggleSelect(c.items.single().path)
+        assertEquals(null, c.restoreSelected())
+        assertTrue(f.exists())
+    }
+
+    @Test fun permanentDeleteAndEmptyBinRemoveForGood() {
+        val f = File(root, "a/f.txt")
+        val c = binController()
+        c.navigate(File(root, "a").path); c.load()
+        c.toggleSelect(f.path)
+        assertEquals(null, c.deleteSelected(permanent = true))
+        assertFalse(f.exists())
+        c.navigate(RECYCLE_BIN); c.load()
+        assertTrue(c.items.isEmpty())
+        // a second file, binned and then emptied
+        File(root, "a/g.txt").writeText("g")
+        c.navigate(File(root, "a").path); c.load()
+        c.toggleSelect(File(root, "a/g.txt").path); c.deleteSelected()
+        c.navigate(RECYCLE_BIN); c.load()
+        assertEquals(1, c.items.size)
+        assertEquals(null, c.emptyBin()); c.load()
+        assertTrue(c.items.isEmpty())
+    }
 }

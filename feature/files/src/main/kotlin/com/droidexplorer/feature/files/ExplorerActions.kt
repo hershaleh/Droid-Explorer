@@ -25,6 +25,12 @@ data class ExplorerActions(
     val onRename: () -> Unit = {},
     val onShare: () -> Unit = {},
     val onDelete: () -> Unit = {},
+    /** Shift+Delete: delete for good, skipping the recycle bin. */
+    val onDeletePermanent: () -> Unit = {},
+    /** True while the Recycle Bin itself is open: the command bar then offers Restore and Empty. */
+    val inBin: Boolean = false,
+    val onRestore: () -> Unit = {},
+    val onEmptyBin: () -> Unit = {},
     val onSort: (com.droidexplorer.storage.api.SortKey, Boolean) -> Unit = { _, _ -> },
     val viewMode: ViewMode = ViewMode.Details,
     val onViewMode: (ViewMode) -> Unit = {},

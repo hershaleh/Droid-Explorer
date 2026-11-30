@@ -41,7 +41,7 @@ class LocalRecycleBin(private val volumeRoots: List<String>, private val now: ()
             entry.deleteRecursively()
             throw StorageException("Cannot move to the recycle bin: $path")
         }
-        return id
+        return entry.path
     }
 
     override fun list(): List<TrashedItem> = roots.flatMap { root ->

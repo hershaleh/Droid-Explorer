@@ -43,10 +43,11 @@ class ClipboardState {
     var isCut by androidx.compose.runtime.mutableStateOf(false)
 }
 
-/** An action the Undo command can reverse. Delete is not here: there is no recycle bin to restore from. */
+/** An action the Undo command can reverse. [Deleted] holds recycle-bin entry ids; permanent deletes cannot be undone. */
 sealed interface UndoOp {
     data class Renamed(val from: String, val to: String) : UndoOp
     data class CreatedFolder(val path: String) : UndoOp
     data class Copied(val created: List<String>) : UndoOp
     data class Moved(val pairs: List<Pair<String, String>>) : UndoOp
+    data class Deleted(val ids: List<String>) : UndoOp
 }
