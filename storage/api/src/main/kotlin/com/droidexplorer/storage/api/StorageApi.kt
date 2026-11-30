@@ -161,3 +161,24 @@ object NameRules {
         else -> null
     }
 }
+
+/** An item in the recycle bin. [item].path is where the item sits now (inside the bin); [originalPath] is where it was. */
+data class TrashedItem(val id: String, val item: StorageItem, val originalPath: String, val deletedMillis: Long)
+
+/**
+ * A recycle bin. Only places that can really restore items support it ([supports]); elsewhere the UI says up front
+ * that deleting is permanent and never offers a restore.
+ */
+interface RecycleBin {
+    /** True when [path] can be moved to the bin (and so restored later). */
+    fun supports(path: String): Boolean
+
+    /** Moves [path] to the bin; returns the id of the new entry. Throws [StorageException] when it cannot. */
+    fun moveToBin(path: String): String
+    fun list(): List<TrashedItem>
+
+    /** Puts the item back where it was; if that name is taken it gets a "(2)" style name. Returns the restored item. */
+    fun restore(id: String): StorageItem
+    fun deletePermanently(id: String)
+    fun empty()
+}
