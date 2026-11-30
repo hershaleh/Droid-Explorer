@@ -291,4 +291,7 @@
     <string name="player_play">Play</string>
     <string name="player_pause">Pause</string>
     <string name="player_cannot_play">This file cannot be played</string>
+    <string name="pdf_zoom_in">Zoom in</string>
+    <string name="pdf_zoom_out">Zoom out</string>
+    <string name="pdf_cannot_open">This file cannot be opened (it may be password protected or damaged)</string>
 </resources>

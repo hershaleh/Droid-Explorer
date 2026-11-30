@@ -1,0 +1,138 @@
+package com.droidexplorer.feature.files
+
+import android.graphics.Bitmap
+import android.graphics.Color as AndroidColor
+import android.graphics.pdf.PdfRenderer
+import android.os.ParcelFileDescriptor
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
+import com.droidexplorer.ui.design.icons.FluentIcon
+import com.droidexplorer.ui.design.icons.FluentIcons
+import java.io.File
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
+
+/** Page sizes of an opened PDF are read once; pages are drawn on demand (one at a time: PdfRenderer allows no more). */
+private class PdfDoc(val renderer: PdfRenderer, val fd: ParcelFileDescriptor) {
+    val lock = Mutex()
+    val sizes: List<Pair<Int, Int>> = (0 until renderer.pageCount).map { i -> renderer.openPage(i).use { it.width to it.height } }
+    fun close() { runCatching { renderer.close() }; runCatching { fd.close() } }
+}
+
+/**
+ * The built-in PDF viewer (spec 6.4's basics) on Android's own PdfRenderer: pages in a scrolling column,
+ * zoom in/out, page position. Password-protected or damaged files show a message instead.
+ */
+@Composable
+fun PdfViewer(path: String, onClose: () -> Unit) {
+    var doc by remember(path) { mutableStateOf<PdfDoc?>(null) }
+    var failed by remember(path) { mutableStateOf(false) }
+    var zoom by remember(path) { mutableFloatStateOf(1f) }
+    LaunchedEffect(path) {
+        val opened = withContext(Dispatchers.IO) {
+            try {
+                val fd = ParcelFileDescriptor.open(File(path), ParcelFileDescriptor.MODE_READ_ONLY)
+                try { PdfDoc(PdfRenderer(fd), fd) } catch (e: Exception) { fd.close(); null }
+            } catch (_: Exception) { null }
+        }
+        if (opened == null) failed = true else doc = opened
+    }
+    DisposableEffect(path) { onDispose { doc?.close() } }
+
+    Dialog(onDismissRequest = onClose, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
+        Column(Modifier.fillMaxSize().background(Color(0xFF3A3A3A)).testTag("pdf-viewer")) {
+            Row(
+                Modifier.fillMaxWidth().background(Color(0xCC000000)).padding(horizontal = 8.dp, vertical = 6.dp),
+                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                PdfButton(FluentIcons.Close, stringResource(R.string.viewer_close), onClose)
+                Text(File(path).name, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                doc?.let { Text("${it.sizes.size}", color = Color(0xFFCCCCCC)) }
+                PdfButton(FluentIcons.Remove, stringResource(R.string.pdf_zoom_out), { zoom = (zoom / 1.25f).coerceAtLeast(0.5f) })
+                PdfButton(FluentIcons.Add, stringResource(R.string.pdf_zoom_in), { zoom = (zoom * 1.25f).coerceAtMost(4f) })
+            }
+            val d = doc
+            when {
+                failed -> Text(stringResource(R.string.pdf_cannot_open), color = Color.White, modifier = Modifier.padding(24.dp))
+                d == null -> Unit
+                else -> BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
+                    val density = LocalDensity.current
+                    val pageWidth = maxWidth * zoom
+                    // Draw at screen density, capped so a zoomed page never needs an enormous bitmap.
+                    val pixelWidth = with(density) { pageWidth.toPx() }.toInt().coerceIn(200, 2400)
+                    Box(Modifier.fillMaxSize().horizontalScroll(rememberScrollState())) {
+                        LazyColumn(Modifier.width(pageWidth).padding(vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            itemsIndexed(d.sizes) { i, (w, h) ->
+                                var bmp by remember(d, i, pixelWidth) { mutableStateOf<Bitmap?>(null) }
+                                LaunchedEffect(d, i, pixelWidth) {
+                                    bmp = withContext(Dispatchers.IO) {
+                                        d.lock.withLock {
+                                            runCatching {
+                                                val ph = (pixelWidth.toLong() * h / w).toInt().coerceAtLeast(1)
+                                                val b = Bitmap.createBitmap(pixelWidth, ph, Bitmap.Config.ARGB_8888).apply { eraseColor(AndroidColor.WHITE) }
+                                                d.renderer.openPage(i).use { it.render(b, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY) }
+                                                b
+                                            }.getOrNull()
+                                        }
+                                    }
+                                }
+                                Box(Modifier.fillMaxWidth().aspectRatio(w.toFloat() / h).background(Color.White)) {
+                                    bmp?.let { Image(it.asImageBitmap(), "${i + 1}", Modifier.fillMaxSize(), contentScale = ContentScale.FillWidth) }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun PdfButton(icon: FluentIcons, label: String, onClick: () -> Unit) {
+    Box(
+        Modifier.size(40.dp).clickable(onClick = onClick).semantics { contentDescription = label }.testTag("pdf-" + label),
+        contentAlignment = Alignment.Center,
+    ) { FluentIcon(icon, size = 20.dp, tint = Color.White) }
+}

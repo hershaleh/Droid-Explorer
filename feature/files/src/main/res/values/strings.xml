@@ -291,4 +291,7 @@
     <string name="player_play">נגן</string>
     <string name="player_pause">השהה</string>
     <string name="player_cannot_play">לא ניתן להפעיל את הקובץ</string>
+    <string name="pdf_zoom_in">הגדל</string>
+    <string name="pdf_zoom_out">הקטן</string>
+    <string name="pdf_cannot_open">לא ניתן לפתוח את הקובץ (ייתכן שהוא מוגן בסיסמה או פגום)</string>
 </resources>

@@ -27,7 +27,7 @@ enum class FluentIcons(val mirrorsInRtl: Boolean = false) {
     Back(true), Forward(true), Up, Refresh, Search, ChevronRight(true), ChevronDown, Close, Add,
     Cut, Copy, Paste, Rename, Share, Delete, Sort, View, List, More,
     Home, Download, Document, Picture, Music, Video, Drive, Cloud, Network, Settings, Menu, Check,
-    Undo, Compare, Pause, Play,
+    Undo, Compare, Pause, Play, Remove,
 }
 
 private class Pen(val scope: DrawScope, val color: Color, val width: Float) {
@@ -111,6 +111,7 @@ private fun drawIcon(scope: DrawScope, tint: Color, icon: FluentIcons, sw: Float
         FluentIcons.ChevronRight -> p.poly(7.5f, 4.5f, 13f, 10f, 7.5f, 15.5f)
         FluentIcons.ChevronDown -> p.poly(4.5f, 7.5f, 10f, 13f, 15.5f, 7.5f)
         FluentIcons.Close -> { p.line(5f, 5f, 15f, 15f); p.line(15f, 5f, 5f, 15f) }
+        FluentIcons.Remove -> p.line(3.5f, 10f, 16.5f, 10f)
         FluentIcons.Add -> { p.line(10f, 3.5f, 10f, 16.5f); p.line(3.5f, 10f, 16.5f, 10f) }
         FluentIcons.Cut -> {
             p.circle(6f, 15f, 2.3f); p.circle(14f, 15f, 2.3f)
