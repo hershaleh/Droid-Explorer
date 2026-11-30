@@ -34,11 +34,21 @@ jobs:
         with:
           gradle-version: "8.10.2"
 
+      # Robolectric downloads its Android jars from Maven Central; keep them so a slow download cannot fail the build.
+      - uses: actions/cache@v4
+        with:
+          path: ~/.m2/repository/org/robolectric
+          key: robolectric-${{ hashFiles('gradle/libs.versions.toml') }}
+
       - name: Build, unit tests and lint
         shell: bash
         run: |
           set -o pipefail
-          gradle assembleDebug testDebugUnitTest :core:capabilities:test :storage:api:test :storage:local:test :storage:archive:test lintDebug --stacktrace --console=plain 2>&1 | tee build.log
+          run_build() {
+            gradle assembleDebug testDebugUnitTest :core:capabilities:test :storage:api:test :storage:local:test :storage:archive:test lintDebug --stacktrace --console=plain 2>&1 | tee build.log
+          }
+          # One automatic retry, only when the failure was the Robolectric jar download (not a real test failure).
+          run_build || { grep -q MavenArtifactFetcher build.log && echo "Retrying after Robolectric download failure" && run_build; }
 
       - name: Render component screenshots
         id: shots
