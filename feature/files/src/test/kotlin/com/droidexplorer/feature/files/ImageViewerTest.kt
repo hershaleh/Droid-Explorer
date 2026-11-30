@@ -95,9 +95,11 @@ class ImageViewerTest {
     @Test fun deleteButtonOnlyAppearsWithARecycleBinAndMovesThePictureThere() {
         content(withBin = false)
         rule.waitUntil(5000) { count("a.png") > 0 }
+        fun deletes() = rule.onAllNodes(androidx.compose.ui.test.hasContentDescription("Delete")).fetchSemanticsNodes().size
+        val inToolbar = deletes() // the Explorer's own Delete command
         rule.onNodeWithText("a.png").performClick()
         rule.waitUntil(5000) { count("1 / 3") > 0 }
-        assertEquals(0, rule.onAllNodes(androidx.compose.ui.test.hasContentDescription("Delete")).fetchSemanticsNodes().size)
+        assertEquals(inToolbar, deletes())
     }
 
     @Test fun deleteInViewerGoesToTheBin() {
