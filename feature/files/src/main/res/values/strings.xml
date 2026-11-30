@@ -277,4 +277,15 @@
     <string name="viewer_zoom">הגדל</string>
     <string name="viewer_fit">התאם למסך</string>
     <string name="viewer_cannot_open">לא ניתן להציג את התמונה</string>
+    <string name="editor_save">שמור</string>
+    <string name="editor_save_failed">השמירה נכשלה</string>
+    <string name="editor_redo">בצע שוב</string>
+    <string name="editor_find">חפש</string>
+    <string name="editor_wrap">גלישת שורות</string>
+    <string name="editor_replace_with">החלף ב…</string>
+    <string name="editor_next">הבא</string>
+    <string name="editor_replace_all">החלף הכול</string>
+    <string name="editor_cannot_open">לא ניתן לפתוח את הקובץ</string>
+    <string name="editor_unsaved_title">שמירת שינויים</string>
+    <string name="editor_unsaved_q">האם לשמור את השינויים ב-%1$s?</string>
 </resources>

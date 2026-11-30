@@ -48,6 +48,7 @@ private sealed interface Dialog {
     data class Delete(val permanent: Boolean) : Dialog
     data object EmptyBin : Dialog
     data class Viewer(val images: List<String>, val start: Int) : Dialog
+    data class Editor(val path: String) : Dialog
     data object Properties : Dialog
     data object Options : Dialog
     data class Extract(val zipPath: String) : Dialog
@@ -317,6 +318,7 @@ fun LiveExplorerScreen(
                 val pics = controller.items.filter { !it.isDirectory && ImageLoading.isViewable(it.name) }.map { it.path }
                 if (path in pics) dialog = Dialog.Viewer(pics, pics.indexOf(path)) else dialog = Dialog.Viewer(listOf(path), 0)
             }
+            TextFile.canEdit(File(path)) -> dialog = Dialog.Editor(path)
             else -> onOpenFile(path)
         }
     }
@@ -589,6 +591,7 @@ fun LiveExplorerScreen(
             onDelete = { p -> scope.launch { withContext(Dispatchers.IO) { controller.deletePaths(listOf(p)) }; controller.refresh() } },
             onClose = { dialog = null },
         )
+        is Dialog.Editor -> TextEditor(d.path) { dialog = null; controller.refresh() }
         is Dialog.Error -> ClassicMessageDialog(stringResource(R.string.dlg_error_title), d.message) { dialog = null }
         is Dialog.PathError -> FluentContentDialog(
             title = stringResource(R.string.dlg_error_title),

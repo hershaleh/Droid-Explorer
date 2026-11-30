@@ -277,4 +277,15 @@
     <string name="viewer_zoom">Zoom in</string>
     <string name="viewer_fit">Fit to screen</string>
     <string name="viewer_cannot_open">Cannot display this picture</string>
+    <string name="editor_save">Save</string>
+    <string name="editor_save_failed">Saving failed</string>
+    <string name="editor_redo">Redo</string>
+    <string name="editor_find">Find</string>
+    <string name="editor_wrap">Word wrap</string>
+    <string name="editor_replace_with">Replace with…</string>
+    <string name="editor_next">Next</string>
+    <string name="editor_replace_all">Replace all</string>
+    <string name="editor_cannot_open">This file cannot be opened</string>
+    <string name="editor_unsaved_title">Save changes</string>
+    <string name="editor_unsaved_q">Do you want to save changes to %1$s?</string>
 </resources>

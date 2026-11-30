@@ -1,0 +1,171 @@
+package com.droidexplorer.feature.files
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextRange
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.ui.text.style.TextDirection
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
+import com.droidexplorer.ui.design.FluentTheme
+import com.droidexplorer.ui.design.controls.ExplorerDialogButton
+import com.droidexplorer.ui.design.controls.FluentTextBox
+import com.droidexplorer.ui.design.icons.FluentIcon
+import com.droidexplorer.ui.design.icons.FluentIcons
+import java.io.File
+
+/**
+ * A small built-in text editor (spec 6.5): edit and save, undo/redo, find and replace, line numbers (when not wrapping),
+ * a wrap switch, and a warning before closing with unsaved changes. The file keeps its own encoding and line ends.
+ */
+@Composable
+fun TextEditor(path: String, onClose: () -> Unit) {
+    val file = remember(path) { File(path) }
+    val doc = remember(path) { runCatching { TextFile.read(file) }.getOrNull() }
+    var value by remember(path) { mutableStateOf(TextFieldValue(doc?.text ?: "")) }
+    var saved by remember(path) { mutableStateOf(doc?.text ?: "") }
+    var error by remember { mutableStateOf<String?>(null) }
+    var wrap by remember { mutableStateOf(false) }
+    var findOpen by remember { mutableStateOf(false) }
+    var find by remember { mutableStateOf("") }
+    var replace by remember { mutableStateOf("") }
+    var askClose by remember { mutableStateOf(false) }
+    val undo = remember(path) { mutableStateListOf<String>() }
+    val redo = remember(path) { mutableStateListOf<String>() }
+    var lastPush by remember { mutableStateOf(0L) }
+    val dirty = value.text != saved
+    val c = FluentTheme.colors
+    val saveFailed = stringResource(R.string.editor_save_failed)
+
+    fun edit(new: TextFieldValue) {
+        if (new.text != value.text) {
+            val now = System.currentTimeMillis()
+            if (undo.isEmpty() || now - lastPush > 800) { undo.add(value.text); if (undo.size > 200) undo.removeAt(0); lastPush = now }
+            redo.clear()
+        }
+        value = new
+    }
+    fun save() {
+        val d = doc ?: return
+        try { TextFile.write(file, value.text, d); saved = value.text; error = null } catch (_: Exception) { error = saveFailed }
+    }
+    fun close() { if (dirty) askClose = true else onClose() }
+    fun selectMatch() {
+        val i = TextFile.findNext(value.text, find, value.selection.max)
+        if (i >= 0) value = value.copy(selection = TextRange(i, i + find.length))
+    }
+
+    Dialog(onDismissRequest = ::close, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
+        Column(Modifier.fillMaxSize().background(c.windowBackground).testTag("text-editor")) {
+            Row(
+                Modifier.fillMaxWidth().background(c.windowBackgroundSecondary).padding(horizontal = 8.dp, vertical = 4.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                EditorButton(FluentIcons.Close, stringResource(R.string.viewer_close), ::close)
+                Text(
+                    file.name + if (dirty) " *" else "",
+                    color = c.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f),
+                )
+                EditorButton(FluentIcons.Undo, stringResource(R.string.undo), {
+                    undo.removeLastOrNull()?.let { prev -> redo.add(value.text); value = TextFieldValue(prev, TextRange(prev.length)); lastPush = 0 }
+                }, enabled = undo.isNotEmpty())
+                EditorButton(FluentIcons.Refresh, stringResource(R.string.editor_redo), {
+                    redo.removeLastOrNull()?.let { next -> undo.add(value.text); value = TextFieldValue(next, TextRange(next.length)); lastPush = 0 }
+                }, enabled = redo.isNotEmpty())
+                EditorButton(FluentIcons.Search, stringResource(R.string.editor_find), { findOpen = !findOpen })
+                EditorButton(FluentIcons.List, stringResource(R.string.editor_wrap), { wrap = !wrap })
+                ExplorerDialogButton(stringResource(R.string.editor_save), ::save, enabled = dirty && doc != null)
+            }
+            if (findOpen) {
+                Row(Modifier.fillMaxWidth().padding(8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    FluentTextBox(find, { find = it }, placeholder = stringResource(R.string.editor_find), modifier = Modifier.weight(1f).testTag("editor-find"))
+                    FluentTextBox(replace, { replace = it }, placeholder = stringResource(R.string.editor_replace_with), modifier = Modifier.weight(1f).testTag("editor-replace"))
+                    ExplorerDialogButton(stringResource(R.string.editor_next), { selectMatch() }, enabled = find.isNotEmpty())
+                    ExplorerDialogButton(stringResource(R.string.editor_replace_all), {
+                        val (text, _) = TextFile.replaceAll(value.text, find, replace)
+                        edit(TextFieldValue(text, TextRange(0)))
+                    }, enabled = find.isNotEmpty())
+                }
+            }
+            error?.let { Text(it, color = c.textSecondary, modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp)) }
+            if (doc == null) {
+                Text(stringResource(R.string.editor_cannot_open), color = c.textPrimary, modifier = Modifier.padding(16.dp))
+            } else {
+                val style = TextStyle(color = c.textPrimary, fontFamily = FontFamily.Monospace, fontSize = 14.sp, textDirection = TextDirection.Content)
+                val lines = value.text.count { it == '\n' } + 1
+                Row(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState())) {
+                    if (!wrap) {
+                        Text(
+                            (1..lines).joinToString("\n"),
+                            style = style.copy(color = c.textSecondary, textDirection = TextDirection.Ltr),
+                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 8.dp),
+                        )
+                    }
+                    BasicTextField(
+                        value = value,
+                        onValueChange = ::edit,
+                        textStyle = style,
+                        cursorBrush = SolidColor(c.textPrimary),
+                        modifier = Modifier.weight(1f).then(if (wrap) Modifier else Modifier.horizontalScroll(rememberScrollState()))
+                            .padding(8.dp).testTag("editor-text"),
+                        softWrap = wrap,
+                    )
+                }
+                Text(
+                    "${doc.charsetName}  ·  ${if (doc.crlf) "CRLF" else "LF"}  ·  $lines",
+                    color = c.textSecondary, style = FluentTheme.typography.caption,
+                    modifier = Modifier.fillMaxWidth().background(c.windowBackgroundSecondary).padding(horizontal = 12.dp, vertical = 4.dp),
+                )
+            }
+        }
+        if (askClose) {
+            ClassicQuestionDialog(
+                stringResource(R.string.editor_unsaved_title), stringResource(R.string.editor_unsaved_q, file.name),
+                onYes = { save(); if (value.text == saved) { askClose = false; onClose() } else askClose = false },
+                onNo = { askClose = false; onClose() },
+            )
+        }
+    }
+}
+
+@Composable
+private fun EditorButton(icon: FluentIcons, label: String, onClick: () -> Unit, enabled: Boolean = true) {
+    val c = FluentTheme.colors
+    Box(
+        Modifier.size(40.dp).clickable(enabled = enabled, onClick = onClick)
+            .semantics { contentDescription = label }.testTag("editor-" + label),
+        contentAlignment = Alignment.Center,
+    ) { FluentIcon(icon, size = 18.dp, tint = if (enabled) c.textPrimary else c.textDisabled) }
+}

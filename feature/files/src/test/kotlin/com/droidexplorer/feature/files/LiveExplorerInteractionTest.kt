@@ -73,11 +73,11 @@ class LiveExplorerInteractionTest {
     private fun androidx.compose.ui.test.junit4.ComposeContentTestRule.onAllNodesWithTextCount(t: String) =
         onAllNodesWithText(t).fetchSemanticsNodes().size
 
-    @Test fun tappingAFileOpensIt() {
+    @Test fun tappingATextFileOpensTheBuiltInEditor() {
         openSub()
         rule.onNodeWithText("note.txt").performClick()
-        rule.waitUntil(3000) { opened != null }
-        assertEquals(File(root, "Sub/note.txt").path, opened)
+        rule.waitUntil(3000) { rule.onAllNodes(androidx.compose.ui.test.hasTestTag("text-editor")).fetchSemanticsNodes().isNotEmpty() }
+        assertEquals(null, opened)
     }
 
     @Test fun clickingAParentCrumbNavigatesThere() {
