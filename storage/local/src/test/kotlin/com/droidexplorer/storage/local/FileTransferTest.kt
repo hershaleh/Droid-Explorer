@@ -153,4 +153,29 @@ class FileTransferTest {
             org.junit.Assert.fail()
         } catch (_: com.droidexplorer.storage.api.StorageException) {}
     }
+
+    @Test fun copyReportsVerifiedOutcomeAndLeavesNoTemporaryFile() {
+        val src = file("a.txt", "hello")
+        val r = p.transfer(listOf(src.path), File(root, "dst").path, false, object : TransferListener {})
+        val dst = File(root, "dst/a.txt")
+        assertEquals(listOf(com.droidexplorer.storage.api.ItemOutcome(dst.path, com.droidexplorer.storage.api.ItemState.VERIFIED)), r.outcomes)
+        assertEquals(listOf("a.txt"), File(root, "dst").list()!!.toList())
+    }
+
+    @Test fun moveAcrossCopyRemovesSourceOnlyAfterVerifiedCopy() {
+        val src = file("b.txt", "data")
+        val r = p.transfer(listOf(src.path), File(root, "dst").path, true, object : TransferListener {})
+        assertFalse(src.exists())
+        assertEquals("data", File(root, "dst/b.txt").readText())
+        assertTrue(r.outcomes.all { it.state == com.droidexplorer.storage.api.ItemState.VERIFIED })
+    }
+
+    @Test fun staleTemporaryFilesFromACrashAreRemoved() {
+        val stale = File(root, "dst/.old.txt.part").also { it.writeText("junk"); it.setLastModified(System.currentTimeMillis() - 3_600_000L) }
+        val fresh = File(root, "dst/.new.txt.part").also { it.writeText("in use") }
+        val src = file("c.txt", "x")
+        p.transfer(listOf(src.path), File(root, "dst").path, false, object : TransferListener {})
+        assertFalse(stale.exists())
+        assertTrue(fresh.exists())
+    }
 }

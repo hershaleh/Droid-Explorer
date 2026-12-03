@@ -2,6 +2,8 @@ package com.droidexplorer.storage.local
 
 import com.droidexplorer.storage.api.Conflict
 import com.droidexplorer.storage.api.ConflictChoice
+import com.droidexplorer.storage.api.ItemOutcome
+import com.droidexplorer.storage.api.ItemState
 import com.droidexplorer.storage.api.NameConflict
 import com.droidexplorer.storage.api.StorageException
 import com.droidexplorer.storage.api.TransferListener
@@ -36,6 +38,7 @@ internal class FileTransfer(
     private var lastReport = 0L
     private val started = System.nanoTime()
     private val created = mutableListOf<String>()
+    private val outcomes = mutableListOf<ItemOutcome>()
 
     fun run(): TransferResult {
         if (!target.isDirectory) throw StorageException("Not a folder: ${target.path}")
@@ -47,13 +50,14 @@ internal class FileTransfer(
             measure(src)
         }
         try {
+            cleanStaleParts(target)
             sources.forEach { transferTop(it) }
         } catch (_: CancelledException) {
             report("", force = true)
-            return TransferResult(created.toList(), skipped, cancelled = true)
+            return TransferResult(created.toList(), skipped, cancelled = true, outcomes.toList())
         }
         report("", force = true)
-        return TransferResult(created.toList(), skipped, cancelled = false)
+        return TransferResult(created.toList(), skipped, cancelled = false, outcomes.toList())
     }
 
     private fun measure(f: File) {
@@ -143,13 +147,16 @@ internal class FileTransfer(
     private fun copyFile(src: File, dst: File) {
         val sameVolumeMove = move && !dst.exists() && src.renameTo(dst)
         if (sameVolumeMove) {
+            outcomes += ItemOutcome(dst.path, ItemState.VERIFIED)
             doneBytes += dst.length()
             doneItems++
             report(dst.name, force = true)
             return
         }
         val tmp = File(dst.parentFile, ".${dst.name}.part")
+        val expected = src.length()
         try {
+            var written = 0L
             FileInputStream(src).use { input ->
                 FileOutputStream(tmp).use { output ->
                     val buffer = ByteArray(256 * 1024)
@@ -158,22 +165,40 @@ internal class FileTransfer(
                         val n = input.read(buffer)
                         if (n < 0) break
                         output.write(buffer, 0, n)
+                        written += n
                         doneBytes += n
                         report(src.name)
                     }
+                    output.flush()
+                    output.fd.sync() // data is on disk before the real name appears
                 }
+            }
+            // Verify the temporary file first, so a bad copy never replaces a good old file.
+            if (written != expected || tmp.length() != expected) {
+                throw StorageException("Copy incomplete: ${src.name}")
             }
             tmp.setLastModified(src.lastModified())
             Files.move(tmp.toPath(), dst.toPath(), StandardCopyOption.REPLACE_EXISTING)
+            if (!dst.isFile || dst.length() != expected) throw StorageException("Copy not verified: ${src.name}")
+            outcomes += ItemOutcome(dst.path, ItemState.VERIFIED)
         } catch (e: CancelledException) {
             tmp.delete()
             throw e
         } catch (e: Exception) {
             tmp.delete()
+            outcomes += ItemOutcome(dst.path, ItemState.FAILED)
+            if (e is StorageException) throw e
             throw StorageException("Copy failed: ${src.name}", e)
         }
         doneItems++
         report(src.name, force = true)
+    }
+
+    /** Temporary files left behind by a crash or a killed process (older than ten minutes) are removed. */
+    private fun cleanStaleParts(folder: File) {
+        val limit = System.currentTimeMillis() - 10 * 60_000L
+        folder.listFiles { f -> f.isFile && f.name.startsWith(".") && f.name.endsWith(".part") && f.lastModified() < limit }
+            ?.forEach { it.delete() }
     }
 
     private fun count(f: File) {
