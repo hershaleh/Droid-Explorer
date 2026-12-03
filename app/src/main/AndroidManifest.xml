@@ -47,6 +47,18 @@
                 android:resource="@xml/file_paths" />
         </provider>
 
+        <!-- Shows Droid Explorer in the system document picker (prototype of the "file layer"). -->
+        <provider
+            android:name=".ExplorerDocumentsProvider"
+            android:authorities="${applicationId}.documents"
+            android:exported="true"
+            android:grantUriPermissions="true"
+            android:permission="android.permission.MANAGE_DOCUMENTS">
+            <intent-filter>
+                <action android:name="android.content.action.DOCUMENTS_PROVIDER" />
+            </intent-filter>
+        </provider>
+
     </application>
 
 </manifest>
