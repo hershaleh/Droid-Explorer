@@ -26,7 +26,7 @@ class ExplorerDocumentsProviderTest {
     }
 
     private fun names(parent: String): List<String> {
-        val c = p.queryChildDocuments(parent, null, null)
+        val c = p.queryChildDocuments(parent, null, null as String?)
         val out = mutableListOf<String>()
         val i = c.getColumnIndex(Document.COLUMN_DISPLAY_NAME)
         while (c.moveToNext()) out += c.getString(i)
