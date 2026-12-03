@@ -76,7 +76,21 @@ interface TransferListener {
 }
 
 /** [created] holds the new top-level paths in the destination (what to select afterwards). */
-data class TransferResult(val created: List<String>, val skipped: Int, val cancelled: Boolean)
+/**
+ * Life of one copied file: PENDING -> COPYING (temporary file) -> COPIED (renamed into place) -> VERIFIED
+ * (basic existence and size check passed). A move removes the source only after VERIFIED. This is not a checksum.
+ */
+enum class ItemState { PENDING, COPYING, COPIED, VERIFIED, FAILED }
+
+data class ItemOutcome(val path: String, val state: ItemState)
+
+data class TransferResult(
+    val created: List<String>,
+    val skipped: Int,
+    val cancelled: Boolean,
+    /** Final state of each file that reached at least the copy stage; folders are not listed. */
+    val outcomes: List<ItemOutcome> = emptyList(),
+)
 
 /** Windows-style sorting: folders first, natural (numeric-aware) name order, case-insensitive. */
 object Sorting {
