@@ -122,12 +122,14 @@ class ExplorerController(
     var items by mutableStateOf<List<StorageItem>>(emptyList()); private set
     var selection by mutableStateOf<Set<String>>(emptySet()); private set
     var error by mutableStateOf<String?>(null); private set
-    var sort by mutableStateOf(
-        SortOrder(
-            runCatching { SortKey.valueOf(settings.text("sortKey").orEmpty()) }.getOrDefault(SortKey.NAME),
-            settings.bool("sortAsc", true),
-        ),
-    ); private set
+    /** Per-folder view and sort. A folder without its own entry uses the defaults (the older global settings). */
+    private val folderViews = FolderViews(settings)
+    private val defaultSort = SortOrder(
+        runCatching { SortKey.valueOf(settings.text("sortKey").orEmpty()) }.getOrDefault(SortKey.NAME),
+        settings.bool("sortAsc", true),
+    )
+    private val defaultViewMode = runCatching { ViewMode.valueOf(settings.text("viewMode").orEmpty()) }.getOrDefault(ViewMode.Details)
+    var sort by mutableStateOf(folderViews.get(startPath)?.sort ?: defaultSort); private set
     var refreshTick by mutableStateOf(0); private set
 
     var clipboard: List<String>
@@ -137,7 +139,7 @@ class ExplorerController(
         get() = sharedClipboard.isCut
         private set(value) { sharedClipboard.isCut = value }
     var revealPath by mutableStateOf<String?>(null); private set
-    var viewMode by mutableStateOf(runCatching { ViewMode.valueOf(settings.text("viewMode").orEmpty()) }.getOrDefault(ViewMode.Details)); private set
+    var viewMode by mutableStateOf(folderViews.get(startPath)?.viewMode ?: defaultViewMode); private set
     /** null = automatic: grouped by date in Downloads, ungrouped elsewhere, as in Windows. */
     var groupBy by mutableStateOf<GroupBy?>(runCatching { GroupBy.valueOf(settings.text("groupBy").orEmpty()) }.getOrNull()); private set
     var showHidden by mutableStateOf(settings.bool("showHidden", false)); private set
@@ -191,7 +193,7 @@ class ExplorerController(
 
     fun changeSort(order: SortOrder) {
         sort = order
-        settings.putText("sortKey", order.key.name); settings.putBool("sortAsc", order.ascending)
+        folderViews.put(currentPath, FolderView(viewMode, order))
         items = Sorting.sort(items, order)
     }
 
@@ -295,7 +297,7 @@ class ExplorerController(
 
     fun selectAll() { selection = items.map { it.path }.toSet() }
     fun invertSelection() { selection = items.map { it.path }.toSet() - selection }
-    fun chooseViewMode(mode: ViewMode) { viewMode = mode; settings.putText("viewMode", mode.name) }
+    fun chooseViewMode(mode: ViewMode) { viewMode = mode; folderViews.put(currentPath, FolderView(mode, sort)) }
     fun chooseGroupBy(mode: GroupBy) { groupBy = mode; settings.putText("groupBy", mode.name) }
     fun changeShowHidden(value: Boolean) { showHidden = value; settings.putBool("showHidden", value) }
 
@@ -451,6 +453,10 @@ class ExplorerController(
     private fun go(path: String) {
         currentPath = path
         selection = emptySet()
+        val saved = folderViews.get(path)
+        viewMode = saved?.viewMode ?: defaultViewMode
+        val order = saved?.sort ?: defaultSort
+        if (order != sort) { sort = order; items = Sorting.sort(items, order) }
     }
 
     private fun parentOf(path: String): String? = path.trimEnd('/').substringBeforeLast('/', "").ifEmpty { null }
