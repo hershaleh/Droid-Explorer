@@ -20,27 +20,46 @@ interface NameIndex {
 
     fun clear()
     fun size(): Long
+
+    /** How much of the area below [root] the index has seen and how old that is; the index never claims more. */
+    fun coverage(root: String): IndexCoverage = IndexCoverage()
 }
 
+/**
+ * What the index honestly knows about an area: [folders] scanned so far, and the oldest and newest scan time of
+ * those folders (0 when nothing was scanned). Results may be missing items from folders never scanned,
+ * and may include items changed since [oldestScanMillis].
+ */
+data class IndexCoverage(val folders: Long = 0, val oldestScanMillis: Long = 0, val newestScanMillis: Long = 0)
+
 /** The index kept in a small SQLite database inside the app's private storage. */
-class SqliteNameIndex(context: Context, private val maxRows: Long = 300_000) : NameIndex {
-    private val helper = object : SQLiteOpenHelper(context.applicationContext, "name-index.db", null, 1) {
+class SqliteNameIndex(
+    context: Context,
+    private val maxRows: Long = 300_000,
+    private val now: () -> Long = System::currentTimeMillis,
+) : NameIndex {
+    private val helper = object : SQLiteOpenHelper(context.applicationContext, "name-index.db", null, 2) {
         override fun onCreate(db: SQLiteDatabase) {
             db.execSQL("CREATE TABLE items(path TEXT PRIMARY KEY, parent TEXT NOT NULL, name TEXT NOT NULL, dir INTEGER NOT NULL, size INTEGER NOT NULL, mod INTEGER NOT NULL, hidden INTEGER NOT NULL)")
             db.execSQL("CREATE INDEX items_parent ON items(parent)")
+            db.execSQL("CREATE TABLE folders(path TEXT PRIMARY KEY, scanned INTEGER NOT NULL, count INTEGER NOT NULL)")
         }
         override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
-            db.execSQL("DROP TABLE IF EXISTS items"); onCreate(db)
+            // The index is only a cache, so a new layout simply starts over.
+            db.execSQL("DROP TABLE IF EXISTS items"); db.execSQL("DROP TABLE IF EXISTS folders"); onCreate(db)
         }
     }
 
     @Synchronized override fun replaceFolder(folder: String, items: List<StorageItem>) {
         try {
             val db = helper.writableDatabase
-            if (DatabaseUtilsCount.count(db) > maxRows) { db.delete("items", null, null) } // simplest safe limit: start over
+            if (DatabaseUtilsCount.count(db) > maxRows) { db.delete("items", null, null); db.delete("folders", null, null) } // simplest safe limit: start over
             db.beginTransaction()
             try {
                 db.delete("items", "parent = ?", arrayOf(folder))
+                val f = ContentValues()
+                f.put("path", folder); f.put("scanned", now()); f.put("count", items.size)
+                db.insertWithOnConflict("folders", null, f, SQLiteDatabase.CONFLICT_REPLACE)
                 val v = ContentValues()
                 for (i in items) {
                     v.clear()
@@ -76,7 +95,18 @@ class SqliteNameIndex(context: Context, private val maxRows: Long = 300_000) : N
         return hits
     }
 
-    @Synchronized override fun clear() { try { helper.writableDatabase.delete("items", null, null) } catch (_: Exception) {} }
+    @Synchronized override fun coverage(root: String): IndexCoverage = try {
+        val base = root.trimEnd('/')
+        // The folder itself, or any folder below it ("root/" up to "root0").
+        helper.readableDatabase.rawQuery(
+            "SELECT COUNT(*), MIN(scanned), MAX(scanned) FROM folders WHERE path = ? OR (path > ? AND path < ?)",
+            arrayOf(root, "$base/", "${base}0"),
+        ).use { c -> if (c.moveToFirst() && c.getLong(0) > 0) IndexCoverage(c.getLong(0), c.getLong(1), c.getLong(2)) else IndexCoverage() }
+    } catch (_: Exception) { IndexCoverage() }
+
+    @Synchronized override fun clear() {
+        try { helper.writableDatabase.let { it.delete("items", null, null); it.delete("folders", null, null) } } catch (_: Exception) {}
+    }
 
     @Synchronized override fun size(): Long = try { DatabaseUtilsCount.count(helper.readableDatabase) } catch (_: Exception) { 0 }
 

@@ -42,6 +42,7 @@ fun FolderOptionsDialog(
     onApply: (FolderOptions) -> Unit,
     onClose: () -> Unit,
     indexCount: Long = 0,
+    indexCoverage: IndexCoverage = IndexCoverage(),
     onClearIndex: () -> Unit = {},
     onClearHistory: () -> Unit = {},
 ) {
@@ -82,6 +83,14 @@ fun FolderOptionsDialog(
                     FluentCheckBox(o.useIndex, { o = o.copy(useIndex = it) }, label = stringResource(R.string.options_use_index))
                     Text(stringResource(R.string.options_index_note), style = FluentTheme.typography.caption, color = c.textSecondary)
                     Text(stringResource(R.string.options_index_count, remembered), style = FluentTheme.typography.body, color = c.textPrimary)
+                    if (remembered > 0 && indexCoverage.folders > 0) {
+                        val now = System.currentTimeMillis()
+                        fun ago(t: Long) = android.text.format.DateUtils.getRelativeTimeSpanString(t, now, android.text.format.DateUtils.MINUTE_IN_MILLIS).toString()
+                        Text(
+                            stringResource(R.string.options_index_coverage, indexCoverage.folders, ago(indexCoverage.newestScanMillis), ago(indexCoverage.oldestScanMillis)),
+                            style = FluentTheme.typography.caption, color = c.textSecondary,
+                        )
+                    }
                     ExplorerDialogButton(stringResource(R.string.options_clear_index), { onClearIndex(); remembered = 0 }, enabled = remembered > 0)
                     ExplorerDialogButton(stringResource(R.string.options_clear_history), { onClearHistory(); historyCleared = true }, enabled = !historyCleared)
                 }

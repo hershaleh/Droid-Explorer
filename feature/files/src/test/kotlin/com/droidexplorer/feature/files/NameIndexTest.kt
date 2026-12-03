@@ -44,4 +44,22 @@ class NameIndexTest {
         ix.clear()
         assertEquals(0L, ix.size())
     }
+
+    @Test fun coverageReportsOnlyWhatWasScannedAndHowOld() {
+        var clock = 1_000L
+        val ix = SqliteNameIndex(ApplicationProvider.getApplicationContext(), 300_000) { clock }.also { it.clear() }
+        assertEquals(IndexCoverage(), ix.coverage("/s"))
+        ix.replaceFolder("/s/a", listOf(item("/s/a/1")))
+        clock = 5_000L
+        ix.replaceFolder("/s/a/b", listOf(item("/s/a/b/2")))
+        ix.replaceFolder("/s/ab", listOf(item("/s/ab/3")))
+        assertEquals(IndexCoverage(2, 1_000L, 5_000L), ix.coverage("/s/a"))
+        // Scanning the same folder again refreshes its time instead of adding a second row.
+        clock = 9_000L
+        ix.replaceFolder("/s/a", listOf(item("/s/a/1")))
+        assertEquals(IndexCoverage(2, 5_000L, 9_000L), ix.coverage("/s/a"))
+        assertEquals(IndexCoverage(), ix.coverage("/other"))
+        ix.clear()
+        assertEquals(IndexCoverage(), ix.coverage("/s/a"))
+    }
 }
