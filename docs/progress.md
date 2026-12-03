@@ -11,10 +11,15 @@ none of it has yet been verified on a physical device.
 - Search: Windows-like syntax, content search (text, docx, odt), saved and recent searches, suggestions, name index (SQLite, fills as folders are opened).
 - Built-in viewers: pictures, text editor (UTF-8 and Windows-1255), video and music, PDF.
 - In-app updates from GitHub Releases.
+- Split view with two panes and a shared clipboard.
+- Reliable copy: per-file states, fsync, size check before a move deletes the source, stale temp files cleaned.
+- Per-folder view and sort, remembered like in Windows.
+- Prototype: Droid Explorer as a system document provider (one app-owned shared box; smart folders and remote sources come after real-app testing).
 
 ## Not done
 - 7Z / RAR / TAR (license check first), adding files to an existing archive.
 - PDF search/text selection, picture editing, animated GIF, SVG.
-- Split panes, per-folder view settings, Selawik font.
+- Selawik font.
+- Next experiments (from the research doc): resumable copy after a crash, index coverage/freshness per source, tests of the document provider against real apps, measurements on weak devices.
 - Release signing with a private key; making the repository private (update hosting must move first).
 - Root layer (optional, later).
