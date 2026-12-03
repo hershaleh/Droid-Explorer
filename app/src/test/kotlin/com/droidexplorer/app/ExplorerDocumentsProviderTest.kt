@@ -1,5 +1,6 @@
 package com.droidexplorer.app
 
+import android.content.pm.ProviderInfo
 import android.provider.DocumentsContract.Document
 import android.provider.DocumentsContract.Root
 import java.io.FileInputStream
@@ -21,7 +22,15 @@ class ExplorerDocumentsProviderTest {
     private lateinit var p: ExplorerDocumentsProvider
 
     @Before fun setUp() {
-        p = Robolectric.setupContentProvider(ExplorerDocumentsProvider::class.java, "com.droidexplorer.documents")
+        // A documents provider must declare itself exported, granting URI permissions and protected by MANAGE_DOCUMENTS.
+        val info = ProviderInfo().apply {
+            authority = "com.droidexplorer.documents"
+            exported = true
+            grantUriPermissions = true
+            readPermission = "android.permission.MANAGE_DOCUMENTS"
+            writePermission = "android.permission.MANAGE_DOCUMENTS"
+        }
+        p = Robolectric.buildContentProvider(ExplorerDocumentsProvider::class.java).create(info).get()
         p.fileOf("").listFiles()?.forEach { it.deleteRecursively() }
     }
 
