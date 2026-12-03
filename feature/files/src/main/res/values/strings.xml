@@ -260,6 +260,7 @@
     <string name="options_search">חיפוש</string>
     <string name="options_use_index">השתמש באינדקס שמות להאצת חיפוש</string>
     <string name="options_index_note">האינדקס נבנה בהדרגה מתיקיות שנפתחו או נחפשו, ונשמר רק במכשיר.</string>
+    <string name="options_index_coverage">תיקיות שנסרקו: %1$d. העדכון האחרון: %2$s, הישן ביותר: %3$s. תוצאות מתיקיות שלא נסרקו או שהשתנו מאז עלולות להיעדר או להיות לא מעודכנות.</string>
     <string name="options_index_count">שמות שנשמרו באינדקס: %1$d</string>
     <string name="options_clear_index">נקה אינדקס</string>
     <string name="options_clear_history">נקה חיפושים אחרונים</string>

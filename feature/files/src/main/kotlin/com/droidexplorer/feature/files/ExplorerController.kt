@@ -115,6 +115,7 @@ class ExplorerController(
     fun changeUseIndex(value: Boolean) { useIndex = value; settings.putBool("useIndex", value) }
     private val index: NameIndex? get() = if (useIndex) nameIndex else null
     fun indexSize(): Long = nameIndex?.size() ?: 0
+    fun indexCoverage(root: String = rootPath): IndexCoverage = nameIndex?.coverage(root) ?: IndexCoverage()
     fun clearIndex() { nameIndex?.clear() }
     fun clearRecentSearches() { recentSearches = emptyList(); settings.putList("recentSearches", recentSearches) }
 
