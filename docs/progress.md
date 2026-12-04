@@ -14,12 +14,14 @@ none of it has yet been verified on a physical device.
 - Split view with two panes and a shared clipboard.
 - Reliable copy: per-file states, fsync, size check before a move deletes the source, stale temp files cleaned.
 - Per-folder view and sort, remembered like in Windows.
+- Honest name index: each folder records when it was scanned; Folder Options > Search shows coverage and age.
+- Interrupted copies continue after a crash only when a note proves the same source; otherwise they start over.
 - Prototype: Droid Explorer as a system document provider (one app-owned shared box; smart folders and remote sources come after real-app testing).
 
 ## Not done
 - 7Z / RAR / TAR (license check first), adding files to an existing archive.
 - PDF search/text selection, picture editing, animated GIF, SVG.
 - Selawik font.
-- Next experiments (from the research doc): resumable copy after a crash, index coverage/freshness per source, tests of the document provider against real apps, measurements on weak devices.
+- Next experiments (from the research doc): tests of the document provider against real apps, measurements on weak devices (2GB RAM), a full copy-state journal across restarts.
 - Release signing with a private key; making the repository private (update hosting must move first).
 - Root layer (optional, later).
