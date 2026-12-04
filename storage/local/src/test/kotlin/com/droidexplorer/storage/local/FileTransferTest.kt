@@ -178,4 +178,62 @@ class FileTransferTest {
         assertFalse(stale.exists())
         assertTrue(fresh.exists())
     }
+
+    private fun bigSource(): File {
+        val f = File(root, "big.bin")
+        f.writeBytes(ByteArray(3 * 1024 * 1024) { (it % 251).toByte() })
+        f.setLastModified(1_700_000_000_000L)
+        return f
+    }
+
+    private fun leaveCrashedCopy(src: File, withMatchingNote: Boolean, tail: ByteArray): File {
+        val dstDir = File(root, "dst").also { it.mkdirs() }
+        val part = File(dstDir, ".big.bin.part")
+        part.writeBytes(tail)
+        val sig = "${src.canonicalPath}\n${src.length()}\n${if (withMatchingNote) src.lastModified() else 1L}"
+        File(dstDir, ".big.bin.part.meta").writeText(sig)
+        return part
+    }
+
+    @Test fun interruptedCopyContinuesWhenTheNoteMatchesTheSource() {
+        val src = bigSource()
+        val bytes = src.readBytes()
+        // The first byte is altered on purpose: if the copy really continued, that earlier part is kept as is.
+        val head = bytes.copyOf(2 * 1024 * 1024).also { it[0] = 99 }
+        leaveCrashedCopy(src, true, head)
+        p.transfer(listOf(src.path), File(root, "dst").path, false, object : TransferListener {})
+        val out = File(root, "dst/big.bin").readBytes()
+        assertEquals(bytes.size, out.size)
+        assertEquals(99.toByte(), out[0])
+        // The last megabyte before the crash point is rewound and rewritten from the source.
+        assertTrue(out.copyOfRange(1024 * 1024 + 1, out.size).contentEquals(bytes.copyOfRange(1024 * 1024 + 1, bytes.size)))
+        assertEquals(listOf("big.bin"), File(root, "dst").list()!!.toList())
+    }
+
+    @Test fun copyStartsOverWhenTheSourceChangedSinceTheCrash() {
+        val src = bigSource()
+        val bytes = src.readBytes()
+        leaveCrashedCopy(src, false, bytes.copyOf(2 * 1024 * 1024).also { it[0] = 99 })
+        p.transfer(listOf(src.path), File(root, "dst").path, false, object : TransferListener {})
+        assertTrue(File(root, "dst/big.bin").readBytes().contentEquals(bytes))
+    }
+
+    @Test fun leftoverWithoutANoteNeverContinues() {
+        val src = bigSource()
+        val bytes = src.readBytes()
+        val part = leaveCrashedCopy(src, true, bytes.copyOf(2 * 1024 * 1024).also { it[0] = 99 })
+        File(root, "dst/.big.bin.part.meta").delete()
+        assertTrue(part.exists())
+        p.transfer(listOf(src.path), File(root, "dst").path, false, object : TransferListener {})
+        assertTrue(File(root, "dst/big.bin").readBytes().contentEquals(bytes))
+    }
+
+    @Test fun oldNoteWithItsLeftoverIsRemovedAfterADay() {
+        val src = file("small.txt", "x")
+        val dir = File(root, "dst").also { it.mkdirs() }
+        val part = File(dir, ".z.bin.part").also { it.writeText("old") }
+        val note = File(dir, ".z.bin.part.meta").also { it.writeText("n"); it.setLastModified(System.currentTimeMillis() - 2 * 24 * 3_600_000L) }
+        p.transfer(listOf(src.path), dir.path, false, object : TransferListener {})
+        assertFalse(note.exists()); assertFalse(part.exists())
+    }
 }

@@ -129,7 +129,7 @@ class ExplorerDocumentsProvider : DocumentsProvider() {
         return root.relativize(f.canonicalFile.toPath()).toString()
     }
 
-    private fun isTemp(f: File) = f.name.startsWith(".") && f.name.endsWith(".part")
+    private fun isTemp(f: File) = f.name.startsWith(".") && (f.name.endsWith(".part") || f.name.endsWith(".part.meta"))
 
     private fun safeName(name: String): String {
         val n = name.replace('/', '_').replace('\\', '_').trim()
