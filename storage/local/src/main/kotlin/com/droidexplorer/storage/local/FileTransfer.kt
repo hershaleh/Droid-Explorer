@@ -154,11 +154,20 @@ internal class FileTransfer(
             return
         }
         val tmp = File(dst.parentFile, ".${dst.name}.part")
+        val meta = File(dst.parentFile, ".${dst.name}.part.meta")
         val expected = src.length()
         try {
-            var written = 0L
+            // A temporary file left by a crash is continued only when the meta note proves it belongs to this very
+            // source (same path, size and modified time). Otherwise the copy starts again from the beginning.
+            val signature = "${src.canonicalPath}\n$expected\n${src.lastModified()}"
+            val resumeFrom = resumeOffset(tmp, meta, signature, expected)
+            if (resumeFrom == 0L) { tmp.delete(); meta.writeText(signature) }
+            var written = resumeFrom
+            doneBytes += resumeFrom
             FileInputStream(src).use { input ->
-                FileOutputStream(tmp).use { output ->
+                input.channel.position(resumeFrom)
+                FileOutputStream(tmp, resumeFrom > 0).use { output ->
+                    if (resumeFrom > 0) output.channel.truncate(resumeFrom)
                     val buffer = ByteArray(256 * 1024)
                     while (true) {
                         checkCancelled()
@@ -179,13 +188,14 @@ internal class FileTransfer(
             }
             tmp.setLastModified(src.lastModified())
             Files.move(tmp.toPath(), dst.toPath(), StandardCopyOption.REPLACE_EXISTING)
+            meta.delete()
             if (!dst.isFile || dst.length() != expected) throw StorageException("Copy not verified: ${src.name}")
             outcomes += ItemOutcome(dst.path, ItemState.VERIFIED)
         } catch (e: CancelledException) {
-            tmp.delete()
+            tmp.delete(); meta.delete() // a cancel is a decision, not a crash: nothing is kept
             throw e
         } catch (e: Exception) {
-            tmp.delete()
+            tmp.delete(); meta.delete()
             outcomes += ItemOutcome(dst.path, ItemState.FAILED)
             if (e is StorageException) throw e
             throw StorageException("Copy failed: ${src.name}", e)
@@ -194,11 +204,39 @@ internal class FileTransfer(
         report(src.name, force = true)
     }
 
-    /** Temporary files left behind by a crash or a killed process (older than ten minutes) are removed. */
+    /**
+     * Where a copy may continue: the length of the temporary file minus a safety margin (the very end may not have
+     * reached the disk before a crash), but only if its meta note matches [signature]. Otherwise 0.
+     */
+    private fun resumeOffset(tmp: File, meta: File, signature: String, expected: Long): Long {
+        if (!tmp.isFile || !meta.isFile || runCatching { meta.readText() }.getOrNull() != signature) return 0
+        val safe = tmp.length() - RESUME_MARGIN
+        return if (tmp.length() <= expected && safe > 0) safe else 0
+    }
+
+    /**
+     * Cleans leftovers of crashed copies in the target folder. A temporary file with no matching meta note is
+     * junk after ten minutes. One with a note is kept for a day so the same copy can continue, then removed.
+     */
     private fun cleanStaleParts(folder: File) {
-        val limit = System.currentTimeMillis() - 10 * 60_000L
-        folder.listFiles { f -> f.isFile && f.name.startsWith(".") && f.name.endsWith(".part") && f.lastModified() < limit }
-            ?.forEach { it.delete() }
+        val now = System.currentTimeMillis()
+        folder.listFiles()?.filter { it.isFile && it.name.startsWith(".") }?.forEach { f ->
+            when {
+                f.name.endsWith(".part.meta") -> {
+                    val part = File(folder, f.name.removeSuffix(".meta"))
+                    if (!part.isFile || f.lastModified() < now - RESUME_KEEP_MILLIS) { f.delete(); part.delete() }
+                }
+                f.name.endsWith(".part") -> {
+                    val hasMeta = File(folder, f.name + ".meta").isFile
+                    if (!hasMeta && f.lastModified() < now - 10 * 60_000L) f.delete()
+                }
+            }
+        }
+    }
+
+    private companion object {
+        const val RESUME_MARGIN = 1024 * 1024L
+        const val RESUME_KEEP_MILLIS = 24 * 3_600_000L
     }
 
     private fun count(f: File) {
