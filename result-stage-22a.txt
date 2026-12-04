@@ -1,0 +1,434 @@
+status=failure
+sha=4675d4d8c18c452cf217192f507fea86959e4153
+----- test summary (suite tests failures errors skipped) -----
+<testsuite name="com.droidexplorer.core.capabilities.CapabilitySetTest" tests="4" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.storage.local.FileTransferTest" tests="24" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.storage.local.LocalStorageProviderTest" tests="8" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.storage.local.LocalRecycleBinTest" tests="4" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.storage.api.StorageApiTest" tests="6" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.storage.archive.ZipArchiveTest" tests="11" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.storage.archive.ArchiveAwareProviderTest" tests="6" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.feature.files.LiveBinInteractionTest" tests="1" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.feature.files.MediaPlayerTest" tests="2" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.feature.files.PdfViewerTest" tests="1" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.feature.files.PreviewPaneTest" tests="1" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.feature.files.ExplorerScreenshotTest" tests="7" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.feature.files.LiveExplorerInteractionTest" tests="25" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.feature.files.TextFileTest" tests="4" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.feature.files.TextEditorTest" tests="2" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.feature.files.ExplorerControllerTest" tests="19" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.feature.files.ContentSearchTest" tests="4" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.feature.files.ItemCheckboxesTest" tests="1" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.feature.files.ChooseColumnsTest" tests="1" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.feature.files.UpdateTest" tests="4" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.feature.files.FolderViewsTest" tests="4" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.feature.files.ImageViewerTest" tests="5" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.feature.files.SplitExplorerTest" tests="2" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.feature.files.SearchQueryTest" tests="12" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.feature.files.NameIndexTest" tests="4" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.ui.design.GalleryScreenshotTest" tests="3" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.app.ExplorerDocumentsProviderTest" tests="7" skipped="0" failures="0" errors="0"
+----- compiler errors -----
+----- test failures -----
+----- last 400 lines of build log -----
+> Task :ui:design:mergeDebugJavaResource
+> Task :feature:files:checkDebugUnitTestAarMetadata
+> Task :ui:design:syncDebugLibJars FROM-CACHE
+> Task :ui:design:bundleDebugAar
+> Task :ui:design:assembleDebug
+> Task :feature:files:generateDebugUnitTestResValues FROM-CACHE
+> Task :feature:files:mapDebugUnitTestSourceSetPaths
+> Task :feature:files:generateDebugUnitTestResources FROM-CACHE
+> Task :feature:files:processDebugUnitTestManifest
+> Task :feature:files:javaPreCompileDebugUnitTest FROM-CACHE
+> Task :feature:files:mergeDebugAssets
+> Task :feature:files:generateDebugUnitTestAssets UP-TO-DATE
+> Task :feature:files:mergeDebugUnitTestAssets
+> Task :ui:design:preDebugUnitTestBuild UP-TO-DATE
+> Task :ui:design:generateDebugUnitTestResValues FROM-CACHE
+> Task :ui:design:checkDebugUnitTestAarMetadata
+> Task :ui:design:mapDebugUnitTestSourceSetPaths
+> Task :ui:design:generateDebugUnitTestResources FROM-CACHE
+> Task :ui:design:mergeDebugUnitTestResources FROM-CACHE
+> Task :feature:files:mergeDebugUnitTestResources
+> Task :ui:design:processDebugUnitTestManifest
+> Task :ui:design:processDebugUnitTestResources FROM-CACHE
+> Task :ui:design:compileDebugUnitTestKotlin FROM-CACHE
+> Task :ui:design:javaPreCompileDebugUnitTest FROM-CACHE
+> Task :ui:design:compileDebugUnitTestJavaWithJavac NO-SOURCE
+> Task :ui:design:mergeDebugAssets
+> Task :ui:design:generateDebugUnitTestAssets UP-TO-DATE
+> Task :ui:design:mergeDebugUnitTestAssets
+> Task :ui:design:packageDebugUnitTestForUnitTest
+> Task :ui:design:generateDebugUnitTestConfig
+> Task :ui:design:processDebugUnitTestJavaRes
+> Task :ui:design:testDebugUnitTest FROM-CACHE
+> Task :ui:design:finalizeTestRoborazziDebug SKIPPED
+> Task :core:capabilities:compileTestKotlin FROM-CACHE
+> Task :core:capabilities:compileTestJava NO-SOURCE
+> Task :core:capabilities:processTestResources NO-SOURCE
+> Task :core:capabilities:testClasses UP-TO-DATE
+> Task :core:capabilities:test FROM-CACHE
+> Task :feature:files:processDebugUnitTestResources
+> Task :storage:api:compileTestKotlin FROM-CACHE
+> Task :feature:files:packageDebugUnitTestForUnitTest
+> Task :feature:files:generateDebugUnitTestConfig
+> Task :storage:api:compileTestJava NO-SOURCE
+> Task :storage:api:processTestResources NO-SOURCE
+> Task :storage:api:testClasses UP-TO-DATE
+> Task :storage:api:test FROM-CACHE
+> Task :storage:local:compileTestKotlin FROM-CACHE
+> Task :storage:local:compileTestJava NO-SOURCE
+> Task :storage:local:processTestResources NO-SOURCE
+> Task :storage:local:testClasses UP-TO-DATE
+> Task :storage:local:test FROM-CACHE
+> Task :storage:archive:compileTestKotlin FROM-CACHE
+> Task :storage:archive:compileTestJava NO-SOURCE
+> Task :storage:archive:processTestResources NO-SOURCE
+> Task :storage:archive:testClasses UP-TO-DATE
+> Task :storage:archive:test FROM-CACHE
+> Task :ui:design:bundleDebugLocalLintAar
+> Task :app:preDebugAndroidTestBuild SKIPPED
+> Task :app:generateDebugAndroidTestResValues FROM-CACHE
+> Task :feature:files:writeDebugLintModelMetadata
+> Task :ui:design:createFullJarDebug
+> Task :ui:design:writeDebugLintModelMetadata
+> Task :app:extractProguardFiles
+> Task :feature:files:extractProguardFiles
+> Task :ui:design:extractProguardFiles
+> Task :ui:design:generateDebugLintModel
+> Task :ui:design:lintAnalyzeDebug FROM-CACHE
+> Task :feature:files:preDebugAndroidTestBuild UP-TO-DATE
+> Task :feature:files:generateDebugAndroidTestResValues FROM-CACHE
+> Task :ui:design:preDebugAndroidTestBuild UP-TO-DATE
+> Task :ui:design:generateDebugAndroidTestResValues FROM-CACHE
+> Task :ui:design:generateDebugAndroidTestLintModel
+> Task :ui:design:generateDebugUnitTestLintModel
+> Task :ui:design:lintAnalyzeDebugAndroidTest FROM-CACHE
+> Task :ui:design:lintAnalyzeDebugUnitTest FROM-CACHE
+> Task :ui:design:generateDebugLintReportModel
+
+> Task :ui:design:lintReportDebug
+Wrote HTML report to file:///home/runner/work/Droid-Explorer/Droid-Explorer/ui/design/build/reports/lint-results-debug.html
+
+> Task :ui:design:lintDebug
+> Task :feature:files:compileDebugKotlin
+> Task :feature:files:compileDebugJavaWithJavac NO-SOURCE
+> Task :feature:files:processDebugJavaRes
+> Task :feature:files:bundleLibCompileToJarDebug
+> Task :feature:files:bundleLibRuntimeToJarDebug
+> Task :feature:files:bundleLibRuntimeToDirDebug
+> Task :feature:files:extractDebugAnnotations
+> Task :feature:files:mergeDebugGeneratedProguardFiles
+> Task :feature:files:mergeDebugConsumerProguardFiles
+> Task :feature:files:mergeDebugJavaResource
+> Task :feature:files:syncDebugLibJars
+> Task :feature:files:bundleDebugAar
+> Task :feature:files:assembleDebug
+
+> Task :app:compileDebugKotlin
+w: file:///home/runner/work/Droid-Explorer/Droid-Explorer/app/src/main/kotlin/com/droidexplorer/app/MainActivity.kt:182:21 'val LocalLifecycleOwner: ProvidableCompositionLocal<LifecycleOwner>' is deprecated. Moved to lifecycle-runtime-compose library in androidx.lifecycle.compose package.
+
+> Task :app:compileDebugJavaWithJavac NO-SOURCE
+> Task :feature:files:compileDebugUnitTestKotlin
+> Task :app:dexBuilderDebug
+> Task :app:processDebugJavaRes
+> Task :app:mergeProjectDexDebug
+> Task :app:bundleDebugClassesToRuntimeJar
+> Task :app:bundleDebugClassesToCompileJar
+> Task :app:mergeDebugJavaResource
+> Task :feature:files:compileDebugUnitTestJavaWithJavac NO-SOURCE
+> Task :feature:files:processDebugUnitTestJavaRes
+> Task :app:compileDebugUnitTestKotlin
+--- Failed to create image decoder with message 'unimplemented'
+> Task :feature:files:testDebugUnitTest
+> Task :app:mergeDebugGlobalSynthetics FROM-CACHE
+> Task :app:compileDebugUnitTestJavaWithJavac NO-SOURCE
+> Task :app:processDebugUnitTestJavaRes
+> Task :app:mergeLibDexDebug
+> Task :app:testDebugUnitTest
+> Task :feature:files:finalizeTestRoborazziDebug SKIPPED
+> Task :feature:files:bundleDebugLocalLintAar
+> Task :feature:files:createFullJarDebug
+> Task :feature:files:generateDebugLintModel
+> Task :app:generateDebugAndroidTestLintModel
+> Task :app:generateDebugLintReportModel
+> Task :app:generateDebugUnitTestLintModel
+> Task :app:packageDebug
+> Task :app:createDebugApkListingFileRedirect
+> Task :app:assembleDebug
+> Task :feature:files:generateDebugAndroidTestLintModel
+> Task :feature:files:generateDebugUnitTestLintModel
+> Task :feature:files:lintAnalyzeDebugAndroidTest
+> Task :app:lintAnalyzeDebugAndroidTest
+> Task :feature:files:generateDebugLintReportModel
+> Task :app:lintAnalyzeDebugUnitTest
+> Task :feature:files:lintAnalyzeDebugUnitTest
+> Task :feature:files:lintAnalyzeDebug
+
+> Task :feature:files:lintReportDebug
+Wrote HTML report to file:///home/runner/work/Droid-Explorer/Droid-Explorer/feature/files/build/reports/lint-results-debug.html
+
+> Task :feature:files:lintDebug FAILED
+Lint found 1 errors, 20 warnings. First failure:
+
+/home/runner/work/Droid-Explorer/Droid-Explorer/feature/files/src/main/kotlin/com/droidexplorer/feature/files/PreviewPane.kt:85: Error: produceState calls should assign value inside the producer lambda [ProduceStateDoesNotAssignValue from androidx.compose.runtime]
+    val preview by produceState<Preview>(Preview.None, item.path) {
+                   ~~~~~~~~~~~~
+
+   Explanation for issues of type "ProduceStateDoesNotAssignValue":
+   produceState returns an observable State using values assigned inside the
+   producer lambda. If the lambda never assigns (i.e value = foo), then the
+   State will never change. Make sure to assign a value when the source you
+   are producing values from changes / emits a new value. For sample usage see
+   the produceState documentation.
+
+   Vendor: Jetpack Compose
+   Identifier: androidx.compose.runtime
+   Feedback: https://issuetracker.google.com/issues/new?component=612128
+
+
+The full lint text report is located at:
+  /home/runner/work/Droid-Explorer/Droid-Explorer/feature/files/build/intermediates/lint_intermediate_text_report/debug/lintReportDebug/lint-results-debug.txt
+
+> Task :app:lintAnalyzeDebug
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1796355040932.json
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':feature:files:lintDebug'.
+> Lint found errors in the project; aborting build.
+  
+  Fix the issues identified by lint, or create a baseline to see only new errors.
+  To create a baseline, run `gradlew updateLintBaseline` after adding the following to the module's build.gradle file:
+  ```
+  android {
+      lint {
+          baseline = file("lint-baseline.xml")
+      }
+  }
+  ```
+  For more details, see https://developer.android.com/studio/write/lint#snapshot
+  
+  Lint found 1 errors, 20 warnings. First failure:
+  
+  /home/runner/work/Droid-Explorer/Droid-Explorer/feature/files/src/main/kotlin/com/droidexplorer/feature/files/PreviewPane.kt:85: Error: produceState calls should assign value inside the producer lambda [ProduceStateDoesNotAssignValue from androidx.compose.runtime]
+      val preview by produceState<Preview>(Preview.None, item.path) {
+                     ~~~~~~~~~~~~
+  
+     Explanation for issues of type "ProduceStateDoesNotAssignValue":
+     produceState returns an observable State using values assigned inside the
+     producer lambda. If the lambda never assigns (i.e value = foo), then the
+     State will never change. Make sure to assign a value when the source you
+     are producing values from changes / emits a new value. For sample usage see
+     the produceState documentation.
+  
+     Vendor: Jetpack Compose
+     Identifier: androidx.compose.runtime
+     Feedback: https://issuetracker.google.com/issues/new?component=612128
+  
+  
+  The full lint text report is located at:
+    /home/runner/work/Droid-Explorer/Droid-Explorer/feature/files/build/intermediates/lint_intermediate_text_report/debug/lintReportDebug/lint-results-debug.txt
+
+* Try:
+> Run with --info or --debug option to get more log output.
+> Run with --scan to get full insights.
+> Get more help at https://help.gradle.org.
+
+* Exception is:
+org.gradle.api.tasks.TaskExecutionException: Execution failed for task ':feature:files:lintDebug'.
+	at org.gradle.api.internal.tasks.execution.ExecuteActionsTaskExecuter.lambda$executeIfValid$1(ExecuteActionsTaskExecuter.java:130)
+	at org.gradle.internal.Try$Failure.ifSuccessfulOrElse(Try.java:293)
+	at org.gradle.api.internal.tasks.execution.ExecuteActionsTaskExecuter.executeIfValid(ExecuteActionsTaskExecuter.java:128)
+	at org.gradle.api.internal.tasks.execution.ExecuteActionsTaskExecuter.execute(ExecuteActionsTaskExecuter.java:116)
+	at org.gradle.api.internal.tasks.execution.FinalizePropertiesTaskExecuter.execute(FinalizePropertiesTaskExecuter.java:46)
+	at org.gradle.api.internal.tasks.execution.ResolveTaskExecutionModeExecuter.execute(ResolveTaskExecutionModeExecuter.java:51)
+	at org.gradle.api.internal.tasks.execution.SkipTaskWithNoActionsExecuter.execute(SkipTaskWithNoActionsExecuter.java:57)
+	at org.gradle.api.internal.tasks.execution.SkipOnlyIfTaskExecuter.execute(SkipOnlyIfTaskExecuter.java:74)
+	at org.gradle.api.internal.tasks.execution.CatchExceptionTaskExecuter.execute(CatchExceptionTaskExecuter.java:36)
+	at org.gradle.api.internal.tasks.execution.EventFiringTaskExecuter$1.executeTask(EventFiringTaskExecuter.java:77)
+	at org.gradle.api.internal.tasks.execution.EventFiringTaskExecuter$1.call(EventFiringTaskExecuter.java:55)
+	at org.gradle.api.internal.tasks.execution.EventFiringTaskExecuter$1.call(EventFiringTaskExecuter.java:52)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:209)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:204)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:66)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:59)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:166)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:59)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.call(DefaultBuildOperationRunner.java:53)
+	at org.gradle.api.internal.tasks.execution.EventFiringTaskExecuter.execute(EventFiringTaskExecuter.java:52)
+	at org.gradle.execution.plan.LocalTaskNodeExecutor.execute(LocalTaskNodeExecutor.java:42)
+	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$InvokeNodeExecutorsAction.execute(DefaultTaskExecutionGraph.java:331)
+	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$InvokeNodeExecutorsAction.execute(DefaultTaskExecutionGraph.java:318)
+	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$BuildOperationAwareExecutionAction.lambda$execute$0(DefaultTaskExecutionGraph.java:314)
+	at org.gradle.internal.operations.CurrentBuildOperationRef.with(CurrentBuildOperationRef.java:85)
+	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$BuildOperationAwareExecutionAction.execute(DefaultTaskExecutionGraph.java:314)
+	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$BuildOperationAwareExecutionAction.execute(DefaultTaskExecutionGraph.java:303)
+	at org.gradle.execution.plan.DefaultPlanExecutor$ExecutorWorker.execute(DefaultPlanExecutor.java:459)
+	at org.gradle.execution.plan.DefaultPlanExecutor$ExecutorWorker.run(DefaultPlanExecutor.java:376)
+	at org.gradle.internal.concurrent.ExecutorPolicy$CatchAndRecordFailures.onExecute(ExecutorPolicy.java:64)
+	at org.gradle.internal.concurrent.AbstractManagedExecutor$1.run(AbstractManagedExecutor.java:48)
+Caused by: java.lang.RuntimeException: Lint found errors in the project; aborting build.
+
+Fix the issues identified by lint, or create a baseline to see only new errors.
+To create a baseline, run `gradlew updateLintBaseline` after adding the following to the module's build.gradle file:
+```
+android {
+    lint {
+        baseline = file("lint-baseline.xml")
+    }
+}
+```
+For more details, see https://developer.android.com/studio/write/lint#snapshot
+
+Lint found 1 errors, 20 warnings. First failure:
+
+/home/runner/work/Droid-Explorer/Droid-Explorer/feature/files/src/main/kotlin/com/droidexplorer/feature/files/PreviewPane.kt:85: Error: produceState calls should assign value inside the producer lambda [ProduceStateDoesNotAssignValue from androidx.compose.runtime]
+    val preview by produceState<Preview>(Preview.None, item.path) {
+                   ~~~~~~~~~~~~
+
+   Explanation for issues of type "ProduceStateDoesNotAssignValue":
+   produceState returns an observable State using values assigned inside the
+   producer lambda. If the lambda never assigns (i.e value = foo), then the
+   State will never change. Make sure to assign a value when the source you
+   are producing values from changes / emits a new value. For sample usage see
+   the produceState documentation.
+
+   Vendor: Jetpack Compose
+   Identifier: androidx.compose.runtime
+   Feedback: https://issuetracker.google.com/issues/new?component=612128
+
+
+The full lint text report is located at:
+  /home/runner/work/Droid-Explorer/Droid-Explorer/feature/files/build/intermediates/lint_intermediate_text_report/debug/lintReportDebug/lint-results-debug.txt
+	at com.android.build.gradle.internal.lint.AndroidLintWorkAction$Companion.maybeThrowException(AndroidLintWorkAction.kt:235)
+	at com.android.build.gradle.internal.lint.AndroidLintTextOutputTask.doTaskAction(AndroidLintTextOutputTask.kt:109)
+	at com.android.build.gradle.internal.tasks.NonIncrementalTask$taskAction$$inlined$recordTaskAction$1.invoke(BaseTask.kt:79)
+	at com.android.build.gradle.internal.tasks.Blocks.recordSpan(Blocks.java:51)
+	at com.android.build.gradle.internal.tasks.NonIncrementalTask.taskAction(NonIncrementalTask.kt:78)
+	at jdk.internal.reflect.GeneratedMethodAccessor272.invoke(Unknown Source)
+	at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+	at org.gradle.internal.reflect.JavaMethod.invoke(JavaMethod.java:125)
+	at org.gradle.api.internal.project.taskfactory.StandardTaskAction.doExecute(StandardTaskAction.java:58)
+	at org.gradle.api.internal.project.taskfactory.StandardTaskAction.execute(StandardTaskAction.java:51)
+	at org.gradle.api.internal.project.taskfactory.StandardTaskAction.execute(StandardTaskAction.java:29)
+	at org.gradle.api.internal.tasks.execution.TaskExecution$3.run(TaskExecution.java:244)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$1.execute(DefaultBuildOperationRunner.java:29)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$1.execute(DefaultBuildOperationRunner.java:26)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:66)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:59)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:166)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:59)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.run(DefaultBuildOperationRunner.java:47)
+	at org.gradle.api.internal.tasks.execution.TaskExecution.executeAction(TaskExecution.java:229)
+	at org.gradle.api.internal.tasks.execution.TaskExecution.executeActions(TaskExecution.java:212)
+	at org.gradle.api.internal.tasks.execution.TaskExecution.executeWithPreviousOutputFiles(TaskExecution.java:195)
+	at org.gradle.api.internal.tasks.execution.TaskExecution.execute(TaskExecution.java:162)
+	at org.gradle.internal.execution.steps.ExecuteStep.executeInternal(ExecuteStep.java:105)
+	at org.gradle.internal.execution.steps.ExecuteStep.access$000(ExecuteStep.java:44)
+	at org.gradle.internal.execution.steps.ExecuteStep$1.call(ExecuteStep.java:59)
+	at org.gradle.internal.execution.steps.ExecuteStep$1.call(ExecuteStep.java:56)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:209)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:204)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:66)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:59)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:166)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:59)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.call(DefaultBuildOperationRunner.java:53)
+	at org.gradle.internal.execution.steps.ExecuteStep.execute(ExecuteStep.java:56)
+	at org.gradle.internal.execution.steps.ExecuteStep.execute(ExecuteStep.java:44)
+	at org.gradle.internal.execution.steps.CancelExecutionStep.execute(CancelExecutionStep.java:42)
+	at org.gradle.internal.execution.steps.TimeoutStep.executeWithoutTimeout(TimeoutStep.java:75)
+	at org.gradle.internal.execution.steps.TimeoutStep.execute(TimeoutStep.java:55)
+	at org.gradle.internal.execution.steps.PreCreateOutputParentsStep.execute(PreCreateOutputParentsStep.java:50)
+	at org.gradle.internal.execution.steps.PreCreateOutputParentsStep.execute(PreCreateOutputParentsStep.java:28)
+	at org.gradle.internal.execution.steps.RemovePreviousOutputsStep.execute(RemovePreviousOutputsStep.java:67)
+	at org.gradle.internal.execution.steps.RemovePreviousOutputsStep.execute(RemovePreviousOutputsStep.java:37)
+	at org.gradle.internal.execution.steps.BroadcastChangingOutputsStep.execute(BroadcastChangingOutputsStep.java:61)
+	at org.gradle.internal.execution.steps.BroadcastChangingOutputsStep.execute(BroadcastChangingOutputsStep.java:26)
+	at org.gradle.internal.execution.steps.CaptureOutputsAfterExecutionStep.execute(CaptureOutputsAfterExecutionStep.java:69)
+	at org.gradle.internal.execution.steps.CaptureOutputsAfterExecutionStep.execute(CaptureOutputsAfterExecutionStep.java:46)
+	at org.gradle.internal.execution.steps.ResolveInputChangesStep.execute(ResolveInputChangesStep.java:40)
+	at org.gradle.internal.execution.steps.ResolveInputChangesStep.execute(ResolveInputChangesStep.java:29)
+	at org.gradle.internal.execution.steps.BuildCacheStep.executeWithoutCache(BuildCacheStep.java:189)
+	at org.gradle.internal.execution.steps.BuildCacheStep.lambda$execute$1(BuildCacheStep.java:75)
+	at org.gradle.internal.Either$Right.fold(Either.java:175)
+	at org.gradle.internal.execution.caching.CachingState.fold(CachingState.java:62)
+	at org.gradle.internal.execution.steps.BuildCacheStep.execute(BuildCacheStep.java:73)
+	at org.gradle.internal.execution.steps.BuildCacheStep.execute(BuildCacheStep.java:48)
+	at org.gradle.internal.execution.steps.StoreExecutionStateStep.execute(StoreExecutionStateStep.java:46)
+	at org.gradle.internal.execution.steps.StoreExecutionStateStep.execute(StoreExecutionStateStep.java:35)
+	at org.gradle.internal.execution.steps.SkipUpToDateStep.executeBecause(SkipUpToDateStep.java:75)
+	at org.gradle.internal.execution.steps.SkipUpToDateStep.lambda$execute$2(SkipUpToDateStep.java:53)
+	at org.gradle.internal.execution.steps.SkipUpToDateStep.execute(SkipUpToDateStep.java:53)
+	at org.gradle.internal.execution.steps.SkipUpToDateStep.execute(SkipUpToDateStep.java:35)
+	at org.gradle.internal.execution.steps.legacy.MarkSnapshottingInputsFinishedStep.execute(MarkSnapshottingInputsFinishedStep.java:37)
+	at org.gradle.internal.execution.steps.legacy.MarkSnapshottingInputsFinishedStep.execute(MarkSnapshottingInputsFinishedStep.java:27)
+	at org.gradle.internal.execution.steps.ResolveIncrementalCachingStateStep.executeDelegate(ResolveIncrementalCachingStateStep.java:49)
+	at org.gradle.internal.execution.steps.ResolveIncrementalCachingStateStep.executeDelegate(ResolveIncrementalCachingStateStep.java:27)
+	at org.gradle.internal.execution.steps.AbstractResolveCachingStateStep.execute(AbstractResolveCachingStateStep.java:71)
+	at org.gradle.internal.execution.steps.AbstractResolveCachingStateStep.execute(AbstractResolveCachingStateStep.java:39)
+	at org.gradle.internal.execution.steps.ResolveChangesStep.execute(ResolveChangesStep.java:65)
+	at org.gradle.internal.execution.steps.ResolveChangesStep.execute(ResolveChangesStep.java:36)
+	at org.gradle.internal.execution.steps.ValidateStep.execute(ValidateStep.java:107)
+	at org.gradle.internal.execution.steps.ValidateStep.execute(ValidateStep.java:56)
+	at org.gradle.internal.execution.steps.AbstractCaptureStateBeforeExecutionStep.execute(AbstractCaptureStateBeforeExecutionStep.java:64)
+	at org.gradle.internal.execution.steps.AbstractCaptureStateBeforeExecutionStep.execute(AbstractCaptureStateBeforeExecutionStep.java:43)
+	at org.gradle.internal.execution.steps.AbstractSkipEmptyWorkStep.executeWithNonEmptySources(AbstractSkipEmptyWorkStep.java:125)
+	at org.gradle.internal.execution.steps.AbstractSkipEmptyWorkStep.execute(AbstractSkipEmptyWorkStep.java:56)
+	at org.gradle.internal.execution.steps.AbstractSkipEmptyWorkStep.execute(AbstractSkipEmptyWorkStep.java:36)
+	at org.gradle.internal.execution.steps.legacy.MarkSnapshottingInputsStartedStep.execute(MarkSnapshottingInputsStartedStep.java:38)
+	at org.gradle.internal.execution.steps.LoadPreviousExecutionStateStep.execute(LoadPreviousExecutionStateStep.java:36)
+	at org.gradle.internal.execution.steps.LoadPreviousExecutionStateStep.execute(LoadPreviousExecutionStateStep.java:23)
+	at org.gradle.internal.execution.steps.HandleStaleOutputsStep.execute(HandleStaleOutputsStep.java:75)
+	at org.gradle.internal.execution.steps.HandleStaleOutputsStep.execute(HandleStaleOutputsStep.java:41)
+	at org.gradle.internal.execution.steps.AssignMutableWorkspaceStep.lambda$execute$0(AssignMutableWorkspaceStep.java:35)
+	at org.gradle.api.internal.tasks.execution.TaskExecution$4.withWorkspace(TaskExecution.java:289)
+	at org.gradle.internal.execution.steps.AssignMutableWorkspaceStep.execute(AssignMutableWorkspaceStep.java:31)
+	at org.gradle.internal.execution.steps.AssignMutableWorkspaceStep.execute(AssignMutableWorkspaceStep.java:22)
+	at org.gradle.internal.execution.steps.ChoosePipelineStep.execute(ChoosePipelineStep.java:40)
+	at org.gradle.internal.execution.steps.ChoosePipelineStep.execute(ChoosePipelineStep.java:23)
+	at org.gradle.internal.execution.steps.ExecuteWorkBuildOperationFiringStep.lambda$execute$2(ExecuteWorkBuildOperationFiringStep.java:67)
+	at org.gradle.internal.execution.steps.ExecuteWorkBuildOperationFiringStep.execute(ExecuteWorkBuildOperationFiringStep.java:67)
+	at org.gradle.internal.execution.steps.ExecuteWorkBuildOperationFiringStep.execute(ExecuteWorkBuildOperationFiringStep.java:39)
+	at org.gradle.internal.execution.steps.IdentityCacheStep.execute(IdentityCacheStep.java:46)
+	at org.gradle.internal.execution.steps.IdentityCacheStep.execute(IdentityCacheStep.java:34)
+	at org.gradle.internal.execution.steps.IdentifyStep.execute(IdentifyStep.java:48)
+	at org.gradle.internal.execution.steps.IdentifyStep.execute(IdentifyStep.java:35)
+	at org.gradle.internal.execution.impl.DefaultExecutionEngine$1.execute(DefaultExecutionEngine.java:61)
+	at org.gradle.api.internal.tasks.execution.ExecuteActionsTaskExecuter.executeIfValid(ExecuteActionsTaskExecuter.java:127)
+	at org.gradle.api.internal.tasks.execution.ExecuteActionsTaskExecuter.execute(ExecuteActionsTaskExecuter.java:116)
+	at org.gradle.api.internal.tasks.execution.FinalizePropertiesTaskExecuter.execute(FinalizePropertiesTaskExecuter.java:46)
+	at org.gradle.api.internal.tasks.execution.ResolveTaskExecutionModeExecuter.execute(ResolveTaskExecutionModeExecuter.java:51)
+	at org.gradle.api.internal.tasks.execution.SkipTaskWithNoActionsExecuter.execute(SkipTaskWithNoActionsExecuter.java:57)
+	at org.gradle.api.internal.tasks.execution.SkipOnlyIfTaskExecuter.execute(SkipOnlyIfTaskExecuter.java:74)
+	at org.gradle.api.internal.tasks.execution.CatchExceptionTaskExecuter.execute(CatchExceptionTaskExecuter.java:36)
+	at org.gradle.api.internal.tasks.execution.EventFiringTaskExecuter$1.executeTask(EventFiringTaskExecuter.java:77)
+	at org.gradle.api.internal.tasks.execution.EventFiringTaskExecuter$1.call(EventFiringTaskExecuter.java:55)
+	at org.gradle.api.internal.tasks.execution.EventFiringTaskExecuter$1.call(EventFiringTaskExecuter.java:52)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:209)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:204)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:66)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:59)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:166)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:59)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.call(DefaultBuildOperationRunner.java:53)
+	at org.gradle.api.internal.tasks.execution.EventFiringTaskExecuter.execute(EventFiringTaskExecuter.java:52)
+	at org.gradle.execution.plan.LocalTaskNodeExecutor.execute(LocalTaskNodeExecutor.java:42)
+	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$InvokeNodeExecutorsAction.execute(DefaultTaskExecutionGraph.java:331)
+	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$InvokeNodeExecutorsAction.execute(DefaultTaskExecutionGraph.java:318)
+	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$BuildOperationAwareExecutionAction.lambda$execute$0(DefaultTaskExecutionGraph.java:314)
+	at org.gradle.internal.operations.CurrentBuildOperationRef.with(CurrentBuildOperationRef.java:85)
+	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$BuildOperationAwareExecutionAction.execute(DefaultTaskExecutionGraph.java:314)
+	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$BuildOperationAwareExecutionAction.execute(DefaultTaskExecutionGraph.java:303)
+	at org.gradle.execution.plan.DefaultPlanExecutor$ExecutorWorker.execute(DefaultPlanExecutor.java:459)
+	at org.gradle.execution.plan.DefaultPlanExecutor$ExecutorWorker.run(DefaultPlanExecutor.java:376)
+	at org.gradle.internal.concurrent.ExecutorPolicy$CatchAndRecordFailures.onExecute(ExecutorPolicy.java:64)
+	at org.gradle.internal.concurrent.AbstractManagedExecutor$1.run(AbstractManagedExecutor.java:48)
+
+
+BUILD FAILED in 1m 55s
+183 actionable tasks: 126 executed, 57 from cache
+----- screenshots step: skipped -----
