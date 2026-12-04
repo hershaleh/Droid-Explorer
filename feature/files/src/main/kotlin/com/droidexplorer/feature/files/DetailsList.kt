@@ -44,7 +44,15 @@ enum class ExplorerLayout { Wide, Medium, Narrow }
 
 private data class Columns(val modified: Dp?, val type: Dp?, val size: Dp?)
 
-private fun ExplorerLayout.columns(fontScale: Float): Columns = when (this) {
+private fun ExplorerLayout.columns(fontScale: Float, hidden: Set<String> = emptySet()): Columns = base(fontScale).let {
+    Columns(
+        modified = it.modified.takeIf { "modified" !in hidden },
+        type = it.type.takeIf { "type" !in hidden },
+        size = it.size.takeIf { "size" !in hidden },
+    )
+}
+
+private fun ExplorerLayout.base(fontScale: Float): Columns = when (this) {
     ExplorerLayout.Wide -> Columns(modified = 170.dp * fontScale, type = 140.dp * fontScale, size = 100.dp * fontScale)
     ExplorerLayout.Medium -> Columns(modified = 150.dp * fontScale, type = null, size = 90.dp * fontScale)
     ExplorerLayout.Narrow -> Columns(modified = 130.dp * fontScale, type = null, size = null)
@@ -58,9 +66,10 @@ private fun HeaderCell(
     ascending: Boolean = true,
     alignEnd: Boolean = false,
     onClick: () -> Unit = {},
+    onLongClick: () -> Unit = {},
 ) {
     val c = FluentTheme.colors
-    Row(modifier.height(32.dp).clickable(onClick = onClick), verticalAlignment = Alignment.CenterVertically) {
+    Row(modifier.height(32.dp).combinedClickable(onClick = onClick, onLongClick = onLongClick), verticalAlignment = Alignment.CenterVertically) {
         Text(
             text = text,
             style = FluentTheme.typography.body,
@@ -75,15 +84,26 @@ private fun HeaderCell(
     }
 }
 
+@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
 private fun ColumnHeader(layout: ExplorerLayout, actions: ExplorerActions) {
-    val cols = layout.columns(maxOf(1f, androidx.compose.ui.platform.LocalDensity.current.fontScale))
+    val cols = layout.columns(maxOf(1f, androidx.compose.ui.platform.LocalDensity.current.fontScale), actions.hiddenColumns)
     fun toggle(key: SortKey) = actions.onSort(key, if (actions.sortKey == key) !actions.sortAscending else true)
-    Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp)) {
-        HeaderCell(stringResource(R.string.col_name), Modifier.weight(1f), actions.sortKey == SortKey.NAME, actions.sortAscending) { toggle(SortKey.NAME) }
-        cols.modified?.let { HeaderCell(stringResource(R.string.col_modified), Modifier.width(it), actions.sortKey == SortKey.MODIFIED, actions.sortAscending) { toggle(SortKey.MODIFIED) } }
-        cols.type?.let { HeaderCell(stringResource(R.string.col_type), Modifier.width(it), actions.sortKey == SortKey.TYPE, actions.sortAscending) { toggle(SortKey.TYPE) } }
-        cols.size?.let { HeaderCell(stringResource(R.string.col_size), Modifier.width(it), actions.sortKey == SortKey.SIZE, actions.sortAscending, alignEnd = true) { toggle(SortKey.SIZE) } }
+    var chooser by remember { androidx.compose.runtime.mutableStateOf(false) }
+    val more = { chooser = true }
+    Box(Modifier.fillMaxWidth().testTag("column-header")) {
+        Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp)) {
+            HeaderCell(stringResource(R.string.col_name), Modifier.weight(1f), actions.sortKey == SortKey.NAME, actions.sortAscending, onLongClick = more) { toggle(SortKey.NAME) }
+            cols.modified?.let { HeaderCell(stringResource(R.string.col_modified), Modifier.width(it), actions.sortKey == SortKey.MODIFIED, actions.sortAscending, onLongClick = more) { toggle(SortKey.MODIFIED) } }
+            cols.type?.let { HeaderCell(stringResource(R.string.col_type), Modifier.width(it), actions.sortKey == SortKey.TYPE, actions.sortAscending, onLongClick = more) { toggle(SortKey.TYPE) } }
+            cols.size?.let { HeaderCell(stringResource(R.string.col_size), Modifier.width(it), actions.sortKey == SortKey.SIZE, actions.sortAscending, alignEnd = true, onLongClick = more) { toggle(SortKey.SIZE) } }
+        }
+        com.droidexplorer.ui.design.controls.FluentDropdownMenu(expanded = chooser, onDismissRequest = { chooser = false }) {
+            com.droidexplorer.ui.design.controls.FluentMenuItem(stringResource(R.string.col_name), {}, checked = true, enabled = false)
+            listOf("modified" to R.string.col_modified, "type" to R.string.col_type, "size" to R.string.col_size).forEach { (id, label) ->
+                com.droidexplorer.ui.design.controls.FluentMenuItem(stringResource(label), { chooser = false; actions.onToggleColumn(id) }, checked = id !in actions.hiddenColumns)
+            }
+        }
     }
 }
 
@@ -107,7 +127,7 @@ internal fun GroupHeader(sample: ExplorerItem, groupBy: GroupBy, count: Int) {
 @Composable
 private fun ItemRow(item: ExplorerItem, layout: ExplorerLayout, actions: ExplorerActions) {
     val c = FluentTheme.colors
-    val cols = layout.columns(maxOf(1f, androidx.compose.ui.platform.LocalDensity.current.fontScale))
+    val cols = layout.columns(maxOf(1f, androidx.compose.ui.platform.LocalDensity.current.fontScale), actions.hiddenColumns)
     var menuOpen by remember { androidx.compose.runtime.mutableStateOf(false) }
     val interaction = remember { MutableInteractionSource() }
     val hovered by interaction.collectIsHoveredAsState()

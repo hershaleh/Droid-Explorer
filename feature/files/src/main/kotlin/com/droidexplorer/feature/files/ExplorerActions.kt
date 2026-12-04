@@ -41,6 +41,9 @@ data class ExplorerActions(
     val onGroupBy: (GroupBy) -> Unit = {},
     val showHidden: Boolean = false,
     val onShowHidden: (Boolean) -> Unit = {},
+    /** Details columns the person switched off ("modified", "type", "size"); the Name column is always shown. */
+    val hiddenColumns: Set<String> = emptySet(),
+    val onToggleColumn: (String) -> Unit = {},
     val showCheckboxes: Boolean = false,
     val onShowCheckboxes: (Boolean) -> Unit = {},
     val hideExtensions: Boolean = false,
