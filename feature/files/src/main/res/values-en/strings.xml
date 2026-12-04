@@ -67,6 +67,9 @@
     <string name="dlg_new_folder">New folder</string>
     <string name="dlg_create">Create</string>
     <string name="dlg_cancel">Cancel</string>
+    <string name="dlg_try_again">Try again</string>
+    <string name="dlg_skip">Skip</string>
+    <string name="transfer_error_body">Could not copy "%1$s". The file may be in use, permission may be missing, or there may be no free space.</string>
     <string name="dlg_ok">OK</string>
     <string name="dlg_delete_title">Delete items</string>
     <string name="dlg_delete_body">%1$d items will be deleted permanently. There is no recycle bin yet, so they cannot be restored.</string>

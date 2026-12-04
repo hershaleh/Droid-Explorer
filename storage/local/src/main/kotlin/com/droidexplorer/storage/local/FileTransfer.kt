@@ -2,6 +2,7 @@ package com.droidexplorer.storage.local
 
 import com.droidexplorer.storage.api.Conflict
 import com.droidexplorer.storage.api.ConflictChoice
+import com.droidexplorer.storage.api.ErrorChoice
 import com.droidexplorer.storage.api.ItemOutcome
 import com.droidexplorer.storage.api.ItemState
 import com.droidexplorer.storage.api.NameConflict
@@ -127,9 +128,30 @@ internal class FileTransfer(
                 ConflictChoice.REPLACE -> Unit
             }
         }
-        copyFile(src, dst)
-        if (move && src.exists() && !src.delete()) throw StorageException("Copied but could not remove the source: ${src.path}")
-        return dst
+        while (true) {
+            val bytesBefore = doneBytes
+            try {
+                copyFile(src, dst)
+                if (move && src.exists() && !src.delete()) throw StorageException("Copied but could not remove the source: ${src.path}")
+                return dst
+            } catch (e: CancelledException) {
+                throw e
+            } catch (e: Exception) {
+                doneBytes = bytesBefore // the failed attempt must not count as progress
+                when (listener.onError(provider.itemOf(src), e.message ?: "error")) {
+                    ErrorChoice.TRY_AGAIN -> continue
+                    ErrorChoice.SKIP -> {
+                        skipped++
+                        doneBytes += src.length()
+                        doneItems++
+                        report(src.name, force = true)
+                        return null
+                    }
+                    ErrorChoice.CANCEL -> throw CancelledException()
+                    null -> throw e
+                }
+            }
+        }
     }
 
     private fun decide(src: File, dst: File): ConflictChoice {
