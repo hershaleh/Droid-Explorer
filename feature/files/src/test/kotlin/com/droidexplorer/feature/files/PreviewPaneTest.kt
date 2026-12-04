@@ -5,6 +5,7 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.printToString
@@ -47,7 +48,11 @@ class PreviewPaneTest {
         rule.onNodeWithText("Preview pane").performClick()
         rule.waitUntil(5000) { tagged("preview-pane") == 1 }
         rule.onAllNodesWithText("Select a file to preview it here").onFirst()
-        rule.onAllNodesWithText("note.txt").onFirst().performClick()
+        // A plain tap opens the file, so select the row with its check box instead.
+        rule.onAllNodesWithText("View").onFirst().performClick()
+        rule.onNodeWithText("Item check boxes").performClick()
+        rule.waitUntil(5000) { tagged("row-check") == 1 }
+        rule.onNodeWithTag("row-check").performClick()
         rule.waitUntil(5000) { rule.onAllNodesWithText("1 item selected").fetchSemanticsNodes().isNotEmpty() }
         try {
             rule.waitUntil(5000) { tagged("preview-text") == 1 }
