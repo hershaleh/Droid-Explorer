@@ -5,7 +5,9 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.printToString
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.droidexplorer.storage.archive.ArchiveAwareProvider
 import com.droidexplorer.storage.local.LocalStorageProvider
@@ -46,6 +48,11 @@ class PreviewPaneTest {
         rule.waitUntil(5000) { tagged("preview-pane") == 1 }
         rule.onAllNodesWithText("Select a file to preview it here").onFirst()
         rule.onAllNodesWithText("note.txt").onFirst().performClick()
-        rule.waitUntil(5000) { tagged("preview-text") == 1 }
+        rule.waitUntil(5000) { rule.onAllNodesWithText("1 item selected").fetchSemanticsNodes().isNotEmpty() }
+        try {
+            rule.waitUntil(5000) { tagged("preview-text") == 1 }
+        } catch (e: Throwable) {
+            throw AssertionError("preview tree: " + rule.onRoot().printToString(40), e)
+        }
     }
 }
