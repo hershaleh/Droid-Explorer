@@ -96,6 +96,7 @@
     <string name="menu_sort_by">Sort by</string>
     <string name="menu_group_by">Group by</string>
     <string name="group_none">None</string>
+    <string name="show_checkboxes">Item check boxes</string>
     <string name="show_hidden">Hidden items</string>
     <string name="select_all">Select all</string>
     <string name="select_none">Select none</string>
