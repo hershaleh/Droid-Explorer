@@ -67,6 +67,9 @@
     <string name="dlg_new_folder">תיקייה חדשה</string>
     <string name="dlg_create">יצירה</string>
     <string name="dlg_cancel">ביטול</string>
+    <string name="dlg_try_again">נסה שוב</string>
+    <string name="dlg_skip">דלג</string>
+    <string name="transfer_error_body">לא ניתן להעתיק את "%1$s". ייתכן שהקובץ בשימוש, שאין הרשאה או שנגמר המקום.</string>
     <string name="dlg_ok">אישור</string>
     <string name="dlg_delete_title">מחיקת פריטים</string>
     <string name="dlg_delete_body">%1$d פריטים יימחקו לצמיתות. אין עדיין סל מיחזור, ולא ניתן יהיה לשחזר אותם.</string>

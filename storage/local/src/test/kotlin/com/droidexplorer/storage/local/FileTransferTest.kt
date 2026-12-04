@@ -236,4 +236,58 @@ class FileTransferTest {
         p.transfer(listOf(src.path), dir.path, false, object : TransferListener {})
         assertFalse(note.exists()); assertFalse(part.exists())
     }
+
+    /** Makes copying "a.txt" fail: its temporary name is taken by a folder that cannot be removed. */
+    private fun blockCopyOf(name: String, into: File): File {
+        val blocker = File(into, ".$name.part")
+        File(blocker, "x").also { it.parentFile.mkdirs(); it.writeText("x") }
+        return blocker
+    }
+
+    private fun failingSetup(): Pair<List<String>, File> {
+        val dst = File(root, "dst").also { it.mkdirs() }
+        val a = file("a.txt", "A"); val b = file("b.txt", "B")
+        blockCopyOf("a.txt", dst)
+        return listOf(a.path, b.path) to dst
+    }
+
+    @Test fun failedItemStopsTheOperationWhenNobodyDecides() {
+        val (srcs, dst) = failingSetup()
+        try { p.transfer(srcs, dst.path, false, object : TransferListener {}); org.junit.Assert.fail() } catch (_: com.droidexplorer.storage.api.StorageException) {}
+    }
+
+    @Test fun skipLeavesTheFailedItemAndContinues() {
+        val (srcs, dst) = failingSetup()
+        val asked = mutableListOf<String>()
+        val r = p.transfer(srcs, dst.path, false, object : TransferListener {
+            override fun onError(item: com.droidexplorer.storage.api.StorageItem, message: String) =
+                com.droidexplorer.storage.api.ErrorChoice.SKIP.also { asked += item.name }
+        })
+        assertEquals(listOf("a.txt"), asked)
+        assertEquals(1, r.skipped)
+        assertFalse(File(dst, "a.txt").exists())
+        assertEquals("B", File(dst, "b.txt").readText())
+    }
+
+    @Test fun tryAgainSucceedsOnceTheCauseIsGone() {
+        val (srcs, dst) = failingSetup()
+        val r = p.transfer(srcs, dst.path, false, object : TransferListener {
+            override fun onError(item: com.droidexplorer.storage.api.StorageItem, message: String): com.droidexplorer.storage.api.ErrorChoice {
+                File(dst, ".a.txt.part").deleteRecursively() // the user fixed the problem
+                return com.droidexplorer.storage.api.ErrorChoice.TRY_AGAIN
+            }
+        })
+        assertEquals(0, r.skipped)
+        assertEquals("A", File(dst, "a.txt").readText())
+        assertEquals("B", File(dst, "b.txt").readText())
+    }
+
+    @Test fun cancelFromTheErrorDialogStopsEverything() {
+        val (srcs, dst) = failingSetup()
+        val r = p.transfer(srcs, dst.path, false, object : TransferListener {
+            override fun onError(item: com.droidexplorer.storage.api.StorageItem, message: String) = com.droidexplorer.storage.api.ErrorChoice.CANCEL
+        })
+        assertTrue(r.cancelled)
+        assertFalse(File(dst, "b.txt").exists())
+    }
 }

@@ -63,11 +63,19 @@ data class TransferProgress(
     val bytesPerSecond: Long,
 )
 
+enum class ErrorChoice { TRY_AGAIN, SKIP, CANCEL }
+
 interface TransferListener {
     fun onProgress(progress: TransferProgress) {}
 
     /** Blocks until the user decides. Returning null cancels the whole operation. */
     fun onConflict(conflict: Conflict): ConflictDecision? = ConflictDecision(ConflictChoice.KEEP_BOTH)
+
+    /**
+     * Called when one item could not be copied. Blocks until the user decides, like Windows' Try again / Skip / Cancel.
+     * Returning null (the default) stops the whole operation with the error, as before.
+     */
+    fun onError(item: StorageItem, message: String): ErrorChoice? = null
 
     fun isCancelled(): Boolean = false
 

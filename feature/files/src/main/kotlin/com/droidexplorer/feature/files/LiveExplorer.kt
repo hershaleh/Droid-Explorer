@@ -21,12 +21,16 @@ import com.droidexplorer.storage.archive.ArchiveException
 import com.droidexplorer.storage.archive.ZipArchive
 import com.droidexplorer.storage.api.Conflict
 import com.droidexplorer.storage.api.ConflictChoice
+import com.droidexplorer.storage.api.ErrorChoice
 import com.droidexplorer.storage.api.ConflictDecision
 import com.droidexplorer.storage.api.NameRules
+import com.droidexplorer.storage.api.StorageItem
 import com.droidexplorer.storage.api.SortOrder
 import com.droidexplorer.storage.api.TransferListener
 import com.droidexplorer.storage.api.TransferProgress
 import com.droidexplorer.storage.api.TransferResult
+import com.droidexplorer.ui.design.controls.ExplorerDialog
+import com.droidexplorer.ui.design.controls.ExplorerDialogButton
 import com.droidexplorer.ui.design.controls.FluentCheckBox
 import com.droidexplorer.ui.design.controls.FluentProgressBar
 import java.io.File
@@ -76,6 +80,9 @@ data class TransferUi(
     val speeds: List<Long> = emptyList(),
     val kind: OpKind = OpKind.Copy,
 )
+
+/** A failed item waiting for Try again / Skip / Cancel; the transfer thread blocks on [answer]. */
+private data class PendingError(val item: StorageItem, val answer: CompletableFuture<ErrorChoice?>)
 
 /** A conflict waiting for the user; the transfer thread blocks on [answer]. */
 private data class PendingConflict(val conflict: Conflict, val answer: CompletableFuture<ConflictDecision?>)
@@ -204,6 +211,7 @@ fun LiveExplorerScreen(
 
     var transferUi by remember { mutableStateOf<TransferUi?>(null) }
     var pending by remember { mutableStateOf<PendingConflict?>(null) }
+    var pendingError by remember { mutableStateOf<PendingError?>(null) }
     val cancelFlag = remember { AtomicBoolean(false) }
     val pauseFlag = remember { AtomicBoolean(false) }
     var paused by remember { mutableStateOf(false) }
@@ -256,6 +264,11 @@ fun LiveExplorerScreen(
                 pending = PendingConflict(conflict, future)
                 return future.get()
             }
+            override fun onError(item: StorageItem, message: String): ErrorChoice? {
+                val future = CompletableFuture<ErrorChoice?>()
+                pendingError = PendingError(item, future)
+                return future.get()
+            }
             override fun isCancelled() = cancelFlag.get()
             override fun isPaused() = pauseFlag.get()
         }
@@ -263,6 +276,7 @@ fun LiveExplorerScreen(
             val outcome = withContext(Dispatchers.IO) { work(listener) }
             transferUi = null
             pending = null
+            pendingError = null
             after(outcome.getOrNull())
             controller.refresh()
             outcome.exceptionOrNull()?.let { dialog = Dialog.Error(archiveText(it)) }
@@ -542,6 +556,20 @@ fun LiveExplorerScreen(
         ConflictDialogs(pc.conflict, pc.conflict.totalItems, controller.clipboardIsCut) { answer ->
             pending = null
             pc.answer.complete(answer?.let { ConflictDecision(it.choice, it.applyToAll, it.skipIdentical) })
+        }
+    }
+
+    pendingError?.let { pe ->
+        ExplorerDialog(
+            title = stringResource(R.string.dlg_error_title),
+            onDismissRequest = { pendingError = null; pe.answer.complete(ErrorChoice.CANCEL) },
+            buttons = {
+                ExplorerDialogButton(stringResource(R.string.dlg_try_again), { pendingError = null; pe.answer.complete(ErrorChoice.TRY_AGAIN) }, isDefault = true)
+                ExplorerDialogButton(stringResource(R.string.dlg_skip), { pendingError = null; pe.answer.complete(ErrorChoice.SKIP) })
+                ExplorerDialogButton(stringResource(R.string.dlg_cancel), { pendingError = null; pe.answer.complete(ErrorChoice.CANCEL) })
+            },
+        ) {
+            Text(stringResource(R.string.transfer_error_body, pe.item.name), style = FluentTheme.typography.body, color = FluentTheme.colors.textPrimary)
         }
     }
 
