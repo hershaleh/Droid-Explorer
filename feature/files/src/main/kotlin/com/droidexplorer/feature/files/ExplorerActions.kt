@@ -41,6 +41,8 @@ data class ExplorerActions(
     val onGroupBy: (GroupBy) -> Unit = {},
     val showHidden: Boolean = false,
     val onShowHidden: (Boolean) -> Unit = {},
+    val showCheckboxes: Boolean = false,
+    val onShowCheckboxes: (Boolean) -> Unit = {},
     val hideExtensions: Boolean = false,
     val onHideExtensions: (Boolean) -> Unit = {},
     val onOptions: () -> Unit = {},

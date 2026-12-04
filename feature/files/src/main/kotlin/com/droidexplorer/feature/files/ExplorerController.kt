@@ -302,6 +302,10 @@ class ExplorerController(
     fun chooseGroupBy(mode: GroupBy) { groupBy = mode; settings.putText("groupBy", mode.name) }
     fun changeShowHidden(value: Boolean) { showHidden = value; settings.putBool("showHidden", value) }
 
+    /** View > Show > "Item check boxes": a box on each row that selects it with one tap, as in Windows (and good for touch). */
+    var showCheckboxes by mutableStateOf(settings.bool("checkboxes", false)); private set
+    fun changeShowCheckboxes(value: Boolean) { showCheckboxes = value; settings.putBool("checkboxes", value) }
+
     /** Folder Options > View > "Hide extensions for known file types". */
     var hideExtensions by mutableStateOf(settings.bool("hideExt", false)); private set
     fun changeHideExtensions(value: Boolean) { hideExtensions = value; settings.putBool("hideExt", value) }

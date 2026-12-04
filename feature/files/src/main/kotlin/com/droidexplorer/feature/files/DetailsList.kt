@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.ui.platform.testTag
+import com.droidexplorer.ui.design.controls.FluentCheckBox
 import com.droidexplorer.storage.api.SortKey
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsHoveredAsState
@@ -143,6 +144,10 @@ private fun ItemRow(item: ExplorerItem, layout: ExplorerLayout, actions: Explore
         }
         Row(Modifier.fillMaxWidth().align(Alignment.CenterStart), verticalAlignment = Alignment.CenterVertically) {
             Row(Modifier.weight(1f).alpha(if (item.hidden) 0.5f else 1f).padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                if (actions.showCheckboxes) {
+                    FluentCheckBox(item.selected, { actions.onToggleSelect(item) }, Modifier.testTag("row-check"))
+                    Spacer(Modifier.width(8.dp))
+                }
                 FileGlyph(item.kind)
                 Spacer(Modifier.width(10.dp))
                 if (actions.renamingPath == item.path) {
