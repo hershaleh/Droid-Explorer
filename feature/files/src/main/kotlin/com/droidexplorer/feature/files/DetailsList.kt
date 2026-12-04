@@ -58,6 +58,7 @@ private fun ExplorerLayout.base(fontScale: Float): Columns = when (this) {
     ExplorerLayout.Narrow -> Columns(modified = 130.dp * fontScale, type = null, size = null)
 }
 
+@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
 private fun HeaderCell(
     text: String,
@@ -65,8 +66,8 @@ private fun HeaderCell(
     sorted: Boolean = false,
     ascending: Boolean = true,
     alignEnd: Boolean = false,
-    onClick: () -> Unit = {},
     onLongClick: () -> Unit = {},
+    onClick: () -> Unit = {},
 ) {
     val c = FluentTheme.colors
     Row(modifier.height(32.dp).combinedClickable(onClick = onClick, onLongClick = onLongClick), verticalAlignment = Alignment.CenterVertically) {
