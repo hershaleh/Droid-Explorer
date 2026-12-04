@@ -291,4 +291,14 @@ class ExplorerControllerTest {
         assertEquals(null, c.emptyBin()); c.load()
         assertTrue(c.items.isEmpty())
     }
+
+    @Test fun hiddenColumnsPersistAndIgnoreUnknownIds() {
+        val settings = InMemorySettings()
+        val c1 = ExplorerController(LocalStorageProvider(), root.path, settings = settings)
+        c1.toggleColumn("size"); c1.toggleColumn("nonsense"); c1.toggleColumn("type")
+        assertEquals(setOf("size", "type"), c1.hiddenColumns)
+        c1.toggleColumn("size")
+        val c2 = ExplorerController(LocalStorageProvider(), root.path, settings = settings)
+        assertEquals(setOf("type"), c2.hiddenColumns)
+    }
 }

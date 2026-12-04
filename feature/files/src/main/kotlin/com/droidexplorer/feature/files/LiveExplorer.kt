@@ -463,6 +463,8 @@ fun LiveExplorerScreen(
         onGroupBy = controller::chooseGroupBy,
         showHidden = controller.showHidden,
         onShowHidden = controller::changeShowHidden,
+        hiddenColumns = controller.hiddenColumns,
+        onToggleColumn = controller::toggleColumn,
         showCheckboxes = controller.showCheckboxes,
         onShowCheckboxes = controller::changeShowCheckboxes,
         hideExtensions = controller.hideExtensions,

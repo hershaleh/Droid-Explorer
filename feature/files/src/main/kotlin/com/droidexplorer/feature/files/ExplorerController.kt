@@ -302,6 +302,14 @@ class ExplorerController(
     fun chooseGroupBy(mode: GroupBy) { groupBy = mode; settings.putText("groupBy", mode.name) }
     fun changeShowHidden(value: Boolean) { showHidden = value; settings.putBool("showHidden", value) }
 
+    /** Right-click or long-press on the column header: which Details columns are shown (Windows: Choose details). */
+    var hiddenColumns by mutableStateOf(settings.text("hiddenCols").orEmpty().split(',').filter { it in OPTIONAL_COLUMNS }.toSet()); private set
+    fun toggleColumn(id: String) {
+        if (id !in OPTIONAL_COLUMNS) return
+        hiddenColumns = if (id in hiddenColumns) hiddenColumns - id else hiddenColumns + id
+        settings.putText("hiddenCols", hiddenColumns.sorted().joinToString(","))
+    }
+
     /** View > Show > "Item check boxes": a box on each row that selects it with one tap, as in Windows (and good for touch). */
     var showCheckboxes by mutableStateOf(settings.bool("checkboxes", false)); private set
     fun changeShowCheckboxes(value: Boolean) { showCheckboxes = value; settings.putBool("checkboxes", value) }
@@ -466,3 +474,6 @@ class ExplorerController(
 
     private fun parentOf(path: String): String? = path.trimEnd('/').substringBeforeLast('/', "").ifEmpty { null }
 }
+
+/** The Details columns that can be switched off. */
+val OPTIONAL_COLUMNS = setOf("modified", "type", "size")
