@@ -45,7 +45,7 @@ jobs:
         run: |
           set -o pipefail
           run_build() {
-            gradle assembleDebug testDebugUnitTest :core:capabilities:test :storage:api:test :storage:local:test :storage:archive:test lintDebug --stacktrace --console=plain 2>&1 | tee build.log
+            gradle assembleDebug testDebugUnitTest :core:capabilities:test :storage:api:test :storage:local:test :storage:archive:test :storage:network:test lintDebug --stacktrace --console=plain 2>&1 | tee build.log
           }
           # One automatic retry, only when the failure was the Robolectric jar download (not a real test failure).
           run_build || { grep -q MavenArtifactFetcher build.log && echo "Retrying after Robolectric download failure" && run_build; }
