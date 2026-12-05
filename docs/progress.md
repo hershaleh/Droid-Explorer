@@ -33,4 +33,4 @@ none of it has yet been verified on a physical device.
 - Details pane (View > Details pane, wide layout): type, size, image dimensions, modified, location of the selected item.
 - Media properties in the Details pane: title, artist, album, length, video size.
 
-- Still missing against Windows: network drive mapping (FTP/SMB), copy pause and speed graph.
+- Still missing against Windows: network drive mapping (FTP/SMB) only. Everything else in the parity table is done (simulated tests only, not yet checked on a real device).
