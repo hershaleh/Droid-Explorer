@@ -17,7 +17,10 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.produceState
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asImageBitmap
@@ -82,9 +85,9 @@ private fun Hint(text: String) {
 @Composable
 private fun OneItem(item: ExplorerItem) {
     val c = FluentTheme.colors
-    val preview by produceState<Preview>(Preview.None, item.path) {
-        val loaded = withContext(Dispatchers.IO) { runCatching { loadPreview(item.path) }.getOrDefault(Preview.None) }
-        this.value = loaded
+    var preview by remember(item.path) { mutableStateOf<Preview>(Preview.None) }
+    LaunchedEffect(item.path) {
+        preview = withContext(Dispatchers.IO) { runCatching { loadPreview(item.path) }.getOrDefault(Preview.None) }
     }
     when (val p = preview) {
         is Preview.Picture -> Image(
