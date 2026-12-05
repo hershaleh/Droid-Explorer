@@ -489,6 +489,22 @@ fun LiveExplorerScreen(
         selectedTab = tabs.indexOf(controller),
         onSelectTab = { tabIndex = it },
         onNewTab = { tabs.add(newController()); tabIndex = tabs.lastIndex },
+        onDuplicateTab = { i ->
+            val copy = newController()
+            copy.navigate(tabs[i].currentPath)
+            tabs.add(i + 1, copy)
+            tabIndex = i + 1
+        },
+        onCloseOtherTabs = { i ->
+            val keep = tabs[i]
+            tabs.retainAll { it === keep }
+            tabIndex = 0
+        },
+        onCloseTabsToRight = { i ->
+            val current = tabs[tabIndex.coerceIn(0, tabs.lastIndex)]
+            while (tabs.lastIndex > i) tabs.removeAt(tabs.lastIndex)
+            tabIndex = tabs.indexOf(current).takeIf { it >= 0 } ?: i
+        },
         onCloseTab = { i ->
             if (tabs.size > 1) {
                 tabs.removeAt(i)
