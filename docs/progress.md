@@ -34,3 +34,4 @@ none of it has yet been verified on a physical device.
 - Media properties in the Details pane: title, artist, album, length, video size.
 
 - Still missing against Windows: network drive mapping (FTP/SMB) only. Everything else in the parity table is done (simulated tests only, not yet checked on a real device).
+- Network core (not in the UI yet): FTP/FTPS client, streaming copy engine between device and server, net:// paths. Tested against a fake FTP server.
