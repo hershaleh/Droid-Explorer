@@ -310,6 +310,10 @@ class ExplorerController(
         settings.putText("hiddenCols", hiddenColumns.sorted().joinToString(","))
     }
 
+    /** View > Show > "Preview pane" (wide screens only). */
+    var showPreviewPane by mutableStateOf(settings.bool("previewPane", false)); private set
+    fun changeShowPreviewPane(value: Boolean) { showPreviewPane = value; settings.putBool("previewPane", value) }
+
     /** View > Show > "Item check boxes": a box on each row that selects it with one tap, as in Windows (and good for touch). */
     var showCheckboxes by mutableStateOf(settings.bool("checkboxes", false)); private set
     fun changeShowCheckboxes(value: Boolean) { showCheckboxes = value; settings.putBool("checkboxes", value) }

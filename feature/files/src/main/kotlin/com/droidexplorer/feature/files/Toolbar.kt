@@ -310,6 +310,11 @@ private fun ViewMenu(actions: ExplorerActions, showLabel: Boolean) {
                 checked = actions.showHidden,
             )
             FluentMenuItem(
+                stringResource(R.string.show_preview_pane),
+                { open = false; actions.onShowPreviewPane(!actions.showPreviewPane) },
+                checked = actions.showPreviewPane,
+            )
+            FluentMenuItem(
                 stringResource(R.string.show_checkboxes),
                 { open = false; actions.onShowCheckboxes(!actions.showCheckboxes) },
                 checked = actions.showCheckboxes,

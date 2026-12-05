@@ -25,3 +25,5 @@ none of it has yet been verified on a physical device.
 - Next experiments (from the research doc): tests of the document provider against real apps, measurements on weak devices (2GB RAM), a full copy-state journal across restarts.
 - Release signing with a private key; making the repository private (update hosting must move first).
 - Root layer (optional, later).
+
+- Preview pane (View > Preview pane, wide layout): shows the selected picture or short text file, otherwise icon and details. Off by default. Not yet: Details pane, previews for PDF/video.
