@@ -33,6 +33,7 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
+import com.droidexplorer.ui.design.controls.FluentCheckBox
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -97,11 +98,19 @@ private fun GridCell(item: ExplorerItem, mode: ViewMode, actions: ExplorerAction
         ExplorerContextMenu(ContextKind.Item, menuOpen, { menuOpen = false }, actions)
         when (mode) {
             ViewMode.List -> Row(Modifier.align(Alignment.CenterStart).padding(horizontal = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                if (actions.showCheckboxes) {
+                    FluentCheckBox(item.selected, { actions.onToggleSelect(item) }, Modifier.testTag("row-check"))
+                    Spacer(Modifier.width(8.dp))
+                }
                 Box(Modifier.alpha(if (item.hidden) 0.5f else 1f)) { FileGlyph(item.kind) }
                 Spacer(Modifier.width(8.dp))
                 name(Modifier, 1, TextAlign.Start)
             }
             ViewMode.Tiles -> Row(Modifier.align(Alignment.CenterStart).padding(horizontal = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                if (actions.showCheckboxes) {
+                    FluentCheckBox(item.selected, { actions.onToggleSelect(item) }, Modifier.testTag("row-check"))
+                    Spacer(Modifier.width(8.dp))
+                }
                 Box(Modifier.alpha(if (item.hidden) 0.5f else 1f)) { FileGlyph(item.kind, glyphSize = 36.dp) }
                 Spacer(Modifier.width(10.dp))
                 Column {
@@ -118,6 +127,9 @@ private fun GridCell(item: ExplorerItem, mode: ViewMode, actions: ExplorerAction
                 Box(Modifier.alpha(if (item.hidden) 0.5f else 1f)) { FileGlyph(item.kind, glyphSize = 56.dp) }
                 name(Modifier, 2, TextAlign.Center)
             }
+        }
+        if (actions.showCheckboxes && mode != ViewMode.List && mode != ViewMode.Tiles) {
+            FluentCheckBox(item.selected, { actions.onToggleSelect(item) }, Modifier.align(Alignment.TopStart).padding(4.dp).testTag("row-check"))
         }
     }
 }

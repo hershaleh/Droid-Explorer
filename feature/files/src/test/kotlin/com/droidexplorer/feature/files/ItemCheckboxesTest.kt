@@ -48,4 +48,22 @@ class ItemCheckboxesTest {
         rule.onNodeWithTag("row-check").performClick()
         rule.waitUntil(5000) { rule.onAllNodesWithText("1 item selected").fetchSemanticsNodes().isNotEmpty() }
     }
+
+    @Test fun boxesAlsoShowInTilesAndLargeIconsViews() {
+        rule.setContent {
+            DroidExplorerTheme {
+                SplitExplorerScreen(ArchiveAwareProvider(LocalStorageProvider()), root.path, listOf(VolumeInfo("Internal", root.path)))
+            }
+        }
+        rule.waitUntil(5000) { rule.onAllNodesWithText("a.txt").fetchSemanticsNodes().isNotEmpty() }
+        rule.onAllNodesWithText("View").onFirst().performClick()
+        rule.onNodeWithText("Item check boxes").performClick()
+        for (mode in listOf("Tiles", "Large icons")) {
+            rule.onAllNodesWithText("View").onFirst().performClick()
+            rule.onNodeWithText(mode).performClick()
+            rule.waitUntil(5000) { checks() == 1 }
+        }
+        rule.onNodeWithTag("row-check").performClick()
+        rule.waitUntil(5000) { rule.onAllNodesWithText("1 item selected").fetchSemanticsNodes().isNotEmpty() }
+    }
 }
