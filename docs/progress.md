@@ -27,3 +27,4 @@ none of it has yet been verified on a physical device.
 - Root layer (optional, later).
 
 - Preview pane (View > Preview pane, wide layout): shows the selected picture or short text file, otherwise icon and details. Off by default. Not yet: Details pane, previews for PDF/video.
+- Address bar menu: long press shows Edit address / Copy address as text.
