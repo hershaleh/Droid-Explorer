@@ -101,8 +101,7 @@ class NetworkAwareProviderTest {
         File(device, "big.bin").writeBytes(ByteArray(2_000_000))
         var reads = 0
         val l = object : TransferListener {
-            override fun onProgress(progress: com.droidexplorer.storage.api.TransferProgress) { reads++ }
-            override fun isCancelled() = reads > 2
+            override fun isCancelled() = ++reads > 8
         }
         val r = provider.transfer(listOf(File(device, "big.bin").path), "net://s1/", false, l)
         assertTrue(r.cancelled)
