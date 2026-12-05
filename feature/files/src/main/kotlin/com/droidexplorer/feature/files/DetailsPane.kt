@@ -62,8 +62,10 @@ fun ExplorerDetailsPane(selected: List<ExplorerItem>, modifier: Modifier = Modif
 private fun OneDetails(item: ExplorerItem) {
     val c = FluentTheme.colors
     var dims by remember(item.path) { mutableStateOf<String?>(null) }
+    var media by remember(item.path) { mutableStateOf(MediaInfo()) }
     LaunchedEffect(item.path) {
         dims = withContext(Dispatchers.IO) { runCatching { imageSize(item.path) }.getOrNull() }
+        media = withContext(Dispatchers.IO) { MediaInfo.read(File(item.path)) }
     }
     FileGlyph(item.kind, glyphSize = 48.dp)
     Spacer(Modifier.height(12.dp))
@@ -71,7 +73,12 @@ private fun OneDetails(item: ExplorerItem) {
     Spacer(Modifier.height(12.dp))
     Field(stringResource(R.string.col_type), item.kind.typeLabel())
     item.sizeKb?.let { Field(stringResource(R.string.col_size), formatSizeKb(it)) }
-    dims?.let { Field(stringResource(R.string.details_dimensions), it) }
+    val videoDims = if (media.width != null && media.height != null) "${media.width} x ${media.height}" else null
+    (dims ?: videoDims)?.let { Field(stringResource(R.string.details_dimensions), it) }
+    media.title?.let { Field(stringResource(R.string.details_title), it) }
+    media.artist?.let { Field(stringResource(R.string.details_artist), it) }
+    media.album?.let { Field(stringResource(R.string.details_album), it) }
+    media.durationMillis?.let { Field(stringResource(R.string.details_length), MediaInfo.formatDuration(it)) }
     Field(stringResource(R.string.col_modified), item.modified)
     File(item.path).parent?.let { Field(stringResource(R.string.details_location), it) }
 }
