@@ -3,6 +3,7 @@ package com.droidexplorer.feature.files
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -149,6 +150,8 @@ fun AddressBar(
         stringResource(R.string.nav_downloads),
     )
     var editing by remember { mutableStateOf(false) }
+    var menu by remember { mutableStateOf(false) }
+    val context = androidx.compose.ui.platform.LocalContext.current
     val canEdit = editablePath != null
     if (editing && editablePath != null) {
         // The whole path starts selected (blue) so Delete or typing replaces it; a second tap edits normally.
@@ -177,7 +180,17 @@ fun AddressBar(
             .clip(FluentShapes.control)
             .background(c.controlFillInput, FluentShapes.control)
             .border(1.dp, c.controlStroke, FluentShapes.control)
-            .then(if (canEdit) Modifier.clickable(indication = null, interactionSource = remember { MutableInteractionSource() }) { editing = true } else Modifier)
+            .then(
+                if (canEdit) {
+                    @OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
+                    Modifier.combinedClickable(
+                        indication = null,
+                        interactionSource = remember { MutableInteractionSource() },
+                        onLongClick = { menu = true },
+                        onClick = { editing = true },
+                    )
+                } else Modifier,
+            )
             .padding(horizontal = 8.dp)
             .testTag("address-bar"),
         verticalAlignment = Alignment.CenterVertically,
@@ -216,6 +229,17 @@ fun AddressBar(
             contentAlignment = Alignment.Center,
         ) {
             FluentIcon(FluentIcons.ChevronDown, tint = c.textSecondary, size = 10.dp)
+        }
+        // Windows' address-bar menu (right-click): edit the address, or copy it as text.
+        com.droidexplorer.ui.design.controls.FluentDropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+            com.droidexplorer.ui.design.controls.FluentMenuItem(stringResource(R.string.address_edit_address), { menu = false; editing = true })
+            com.droidexplorer.ui.design.controls.FluentMenuItem(stringResource(R.string.address_copy), {
+                menu = false
+                editablePath?.let {
+                    val cm = context.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
+                    cm.setPrimaryClip(android.content.ClipData.newPlainText("path", it))
+                }
+            })
         }
     }
 }
