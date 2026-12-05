@@ -106,6 +106,10 @@
     <string name="show_details_pane">חלונית פרטים</string>
     <string name="details_none">בחר קובץ כדי להציג את הפרטים שלו</string>
     <string name="details_dimensions">ממדים</string>
+    <string name="details_title">כותרת</string>
+    <string name="details_artist">אמן</string>
+    <string name="details_album">אלבום</string>
+    <string name="details_length">אורך</string>
     <string name="details_location">מיקום</string>
     <string name="show_preview_pane">חלונית תצוגה מקדימה</string>
     <string name="preview_none">בחר קובץ כדי להציג אותו כאן</string>

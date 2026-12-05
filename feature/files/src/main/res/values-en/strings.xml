@@ -106,6 +106,10 @@
     <string name="show_details_pane">Details pane</string>
     <string name="details_none">Select a file to see its details</string>
     <string name="details_dimensions">Dimensions</string>
+    <string name="details_title">Title</string>
+    <string name="details_artist">Artist</string>
+    <string name="details_album">Album</string>
+    <string name="details_length">Length</string>
     <string name="details_location">Location</string>
     <string name="show_preview_pane">Preview pane</string>
     <string name="preview_none">Select a file to preview it here</string>

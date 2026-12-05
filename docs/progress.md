@@ -31,3 +31,4 @@ none of it has yet been verified on a physical device.
 - Tab menu: long press a tab for Duplicate / Close / Close other tabs / Close tabs after.
 - Item check boxes now work in all views (Details, List, Tiles, Large icons).
 - Details pane (View > Details pane, wide layout): type, size, image dimensions, modified, location of the selected item.
+- Media properties in the Details pane: title, artist, album, length, video size.
