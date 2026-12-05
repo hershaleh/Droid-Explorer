@@ -83,7 +83,8 @@ private fun Hint(text: String) {
 private fun OneItem(item: ExplorerItem) {
     val c = FluentTheme.colors
     val preview by produceState<Preview>(Preview.None, item.path) {
-        value = withContext(Dispatchers.IO) { runCatching { loadPreview(item.path) }.getOrDefault(Preview.None) }
+        val loaded = withContext(Dispatchers.IO) { runCatching { loadPreview(item.path) }.getOrDefault(Preview.None) }
+        this.value = loaded
     }
     when (val p = preview) {
         is Preview.Picture -> Image(
