@@ -101,6 +101,9 @@ fun ExplorerScreen(
                 onSelect = actions.onSelectTab,
                 onClose = actions.onCloseTab,
                 onNew = actions.onNewTab,
+                onDuplicate = actions.onDuplicateTab,
+                onCloseOthers = actions.onCloseOtherTabs,
+                onCloseRight = actions.onCloseTabsToRight,
             )
             Column(
                 Modifier

@@ -77,6 +77,10 @@
     <string name="menu">Navigation menu</string>
     <string name="address_edit_address">Edit address</string>
     <string name="address_copy">Copy address as text</string>
+    <string name="tab_duplicate">Duplicate tab</string>
+    <string name="tab_close">Close tab</string>
+    <string name="tab_close_others">Close other tabs</string>
+    <string name="tab_close_right">Close tabs to the right</string>
     <string name="address_edit">Edit path</string>
     <string name="path_not_found">The path was not found or can\'t be accessed.</string>
     <string name="transfer_title">%1$d%% complete</string>

@@ -66,6 +66,9 @@ data class ExplorerActions(
     val onSelectTab: (Int) -> Unit = {},
     val onCloseTab: (Int) -> Unit = {},
     val onNewTab: () -> Unit = {},
+    val onDuplicateTab: (Int) -> Unit = {},
+    val onCloseOtherTabs: (Int) -> Unit = {},
+    val onCloseTabsToRight: (Int) -> Unit = {},
     /** Text of the Undo command ("Undo Rename"), or null when there is nothing to undo. */
     val undoLabel: String? = null,
     val onUndo: () -> Unit = {},
