@@ -14,7 +14,6 @@ import com.droidexplorer.ui.design.DroidExplorerTheme
 import java.io.File
 import java.nio.file.Files
 import org.junit.After
-import org.junit.Assert.assertEquals
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -50,6 +49,5 @@ class DetailsPaneTest {
         rule.waitUntil(5000) { tagged("row-check") == 1 }
         rule.onNodeWithTag("row-check").performClick()
         rule.waitUntil(5000) { tagged("details-value") >= 3 }
-        assertEquals(root.path, rule.onAllNodesWithText(root.path).onFirst().let { root.path })
     }
 }
