@@ -28,3 +28,4 @@ none of it has yet been verified on a physical device.
 
 - Preview pane (View > Preview pane, wide layout): shows the selected picture or short text file, otherwise icon and details. Off by default. Not yet: Details pane, previews for PDF/video.
 - Address bar menu: long press shows Edit address / Copy address as text.
+- Tab menu: long press a tab for Duplicate / Close / Close other tabs / Close tabs after.
