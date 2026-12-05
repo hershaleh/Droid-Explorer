@@ -465,6 +465,8 @@ fun LiveExplorerScreen(
         onShowHidden = controller::changeShowHidden,
         hiddenColumns = controller.hiddenColumns,
         onToggleColumn = controller::toggleColumn,
+        showDetailsPane = controller.showDetailsPane,
+        onShowDetailsPane = controller::changeShowDetailsPane,
         showPreviewPane = controller.showPreviewPane,
         onShowPreviewPane = controller::changeShowPreviewPane,
         showCheckboxes = controller.showCheckboxes,

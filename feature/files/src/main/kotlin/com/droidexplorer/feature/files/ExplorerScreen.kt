@@ -144,6 +144,7 @@ fun ExplorerScreen(
                             }
                         }
                     }
+                    if (actions.showDetailsPane && layout == ExplorerLayout.Wide) ExplorerDetailsPane(items.filter { it.selected })
                     if (actions.showPreviewPane && layout == ExplorerLayout.Wide) ExplorerPreviewPane(items.filter { it.selected })
                 }
                 if (actions.showStatusBar) ExplorerStatusBar(items, actions.viewMode, actions.onViewMode)

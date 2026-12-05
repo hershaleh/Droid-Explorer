@@ -103,6 +103,10 @@
     <string name="menu_group_by">Group by</string>
     <string name="group_none">None</string>
     <string name="show_checkboxes">Item check boxes</string>
+    <string name="show_details_pane">Details pane</string>
+    <string name="details_none">Select a file to see its details</string>
+    <string name="details_dimensions">Dimensions</string>
+    <string name="details_location">Location</string>
     <string name="show_preview_pane">Preview pane</string>
     <string name="preview_none">Select a file to preview it here</string>
     <string name="preview_many">%1$d items selected</string>

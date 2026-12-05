@@ -44,6 +44,8 @@ data class ExplorerActions(
     /** Details columns the person switched off ("modified", "type", "size"); the Name column is always shown. */
     val hiddenColumns: Set<String> = emptySet(),
     val onToggleColumn: (String) -> Unit = {},
+    val showDetailsPane: Boolean = false,
+    val onShowDetailsPane: (Boolean) -> Unit = {},
     val showPreviewPane: Boolean = false,
     val onShowPreviewPane: (Boolean) -> Unit = {},
     val showCheckboxes: Boolean = false,
