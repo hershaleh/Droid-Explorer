@@ -9,6 +9,9 @@ robolectric = "4.14.1"
 androidxTestExtJunit = "1.2.1"
 
 [libraries]
+commons-net = { module = "commons-net:commons-net", version = "3.11.1" }
+mockftpserver = { module = "org.mockftpserver:MockFtpServer", version = "3.2.0" }
+slf4j-nop = { module = "org.slf4j:slf4j-nop", version = "2.0.13" }
 androidx-activity-compose = { module = "androidx.activity:activity-compose", version.ref = "activityCompose" }
 compose-bom = { module = "androidx.compose:compose-bom", version.ref = "composeBom" }
 compose-ui = { module = "androidx.compose.ui:ui" }
