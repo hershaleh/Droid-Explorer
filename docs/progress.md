@@ -33,4 +33,4 @@ none of it has yet been verified on a physical device.
 - Details pane (View > Details pane, wide layout): type, size, image dimensions, modified, location of the selected item.
 - Media properties in the Details pane: title, artist, album, length, video size.
 
-- Still missing against Windows: network drive mapping (FTP/SMB), text-document in the New menu, extension-change warning, copy pause and speed graph.
+- Still missing against Windows: network drive mapping (FTP/SMB), copy pause and speed graph.
