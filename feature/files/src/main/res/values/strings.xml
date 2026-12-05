@@ -103,6 +103,10 @@
     <string name="menu_group_by">קיבוץ לפי</string>
     <string name="group_none">ללא</string>
     <string name="show_checkboxes">תיבות סימון לפריטים</string>
+    <string name="show_details_pane">חלונית פרטים</string>
+    <string name="details_none">בחר קובץ כדי להציג את הפרטים שלו</string>
+    <string name="details_dimensions">ממדים</string>
+    <string name="details_location">מיקום</string>
     <string name="show_preview_pane">חלונית תצוגה מקדימה</string>
     <string name="preview_none">בחר קובץ כדי להציג אותו כאן</string>
     <string name="preview_many">%1$d פריטים נבחרו</string>

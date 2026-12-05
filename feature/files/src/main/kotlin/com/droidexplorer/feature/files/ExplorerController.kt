@@ -310,6 +310,10 @@ class ExplorerController(
         settings.putText("hiddenCols", hiddenColumns.sorted().joinToString(","))
     }
 
+    /** View > Show > "Details pane" (wide screens only). */
+    var showDetailsPane by mutableStateOf(settings.bool("detailsPane", false)); private set
+    fun changeShowDetailsPane(value: Boolean) { showDetailsPane = value; settings.putBool("detailsPane", value) }
+
     /** View > Show > "Preview pane" (wide screens only). */
     var showPreviewPane by mutableStateOf(settings.bool("previewPane", false)); private set
     fun changeShowPreviewPane(value: Boolean) { showPreviewPane = value; settings.putBool("previewPane", value) }
