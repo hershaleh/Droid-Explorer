@@ -26,9 +26,11 @@ none of it has yet been verified on a physical device.
 - Release signing with a private key; making the repository private (update hosting must move first).
 - Root layer (optional, later).
 
-- Preview pane (View > Preview pane, wide layout): shows the selected picture or short text file, otherwise icon and details. Off by default. Not yet: Details pane, previews for PDF/video.
+- Preview pane (View > Preview pane, wide layout): shows the selected picture or short text file, otherwise icon and details. Off by default. Not yet: previews for PDF/video.
 - Address bar menu: long press shows Edit address / Copy address as text.
 - Tab menu: long press a tab for Duplicate / Close / Close other tabs / Close tabs after.
 - Item check boxes now work in all views (Details, List, Tiles, Large icons).
 - Details pane (View > Details pane, wide layout): type, size, image dimensions, modified, location of the selected item.
 - Media properties in the Details pane: title, artist, album, length, video size.
+
+- Still missing against Windows: network drive mapping (FTP/SMB), text-document in the New menu, extension-change warning, copy pause and speed graph.
