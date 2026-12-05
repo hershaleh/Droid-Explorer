@@ -1,0 +1,44 @@
+package com.droidexplorer.storage.network
+
+enum class NetworkProtocol { FTP, FTPS, SMB }
+
+/** A saved network location. [id] is short and URL-safe; it appears in paths as "net://id/folder/file". */
+data class NetworkConnection(
+    val id: String,
+    val label: String,
+    val protocol: NetworkProtocol,
+    val host: String,
+    val port: Int,
+    val user: String,
+    val password: String,
+    /** Folder to open first (FTP) or share name (SMB). */
+    val startPath: String = "/",
+) {
+    val rootPath: String get() = NetPath.make(id, "/")
+}
+
+/** Paths of network places: "net://<connection id>/<path on the server>". */
+object NetPath {
+    const val PREFIX = "net://"
+
+    fun isNet(path: String) = path.startsWith(PREFIX)
+
+    fun make(id: String, remote: String): String = PREFIX + id + if (remote.startsWith("/")) remote else "/$remote"
+
+    /** Connection id and absolute remote path ("/" for the root), or null for a path that is not a network path. */
+    fun parse(path: String): Pair<String, String>? {
+        if (!isNet(path)) return null
+        val rest = path.removePrefix(PREFIX)
+        val slash = rest.indexOf('/')
+        val id = if (slash < 0) rest else rest.substring(0, slash)
+        if (id.isEmpty()) return null
+        val remote = if (slash < 0) "/" else rest.substring(slash).let { r -> r.trimEnd('/').ifEmpty { "/" } }
+        return id to remote
+    }
+
+    fun parent(remote: String): String = remote.trimEnd('/').substringBeforeLast('/').ifEmpty { "/" }
+
+    fun child(remote: String, name: String): String = if (remote == "/") "/$name" else "${remote.trimEnd('/')}/$name"
+
+    fun name(remote: String): String = remote.trimEnd('/').substringAfterLast('/')
+}
