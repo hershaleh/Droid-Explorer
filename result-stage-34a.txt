@@ -1,0 +1,388 @@
+status=success
+sha=edb4f3de0558c58003cd6682457d9a4b9e870bb3
+----- test summary (suite tests failures errors skipped) -----
+<testsuite name="com.droidexplorer.storage.local.LocalStorageProviderTest" tests="8" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.storage.local.FileTransferTest" tests="24" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.storage.local.LocalRecycleBinTest" tests="4" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.storage.network.FtpRemoteClientTest" tests="5" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.storage.network.NetworkAwareProviderTest" tests="9" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.storage.api.StorageApiTest" tests="6" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.storage.archive.ArchiveAwareProviderTest" tests="6" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.storage.archive.StreamArchiveTest" tests="9" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.storage.archive.ZipArchiveTest" tests="11" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.ui.design.GalleryScreenshotTest" tests="3" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.feature.files.UpdateTest" tests="4" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.feature.files.ImageViewerTest" tests="5" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.feature.files.TransferJournalTest" tests="4" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.feature.files.PreviewPaneTest" tests="1" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.feature.files.ChooseColumnsTest" tests="1" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.feature.files.PdfViewerTest" tests="1" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.feature.files.ExplorerScreenshotTest" tests="7" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.feature.files.MediaPlayerTest" tests="2" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.feature.files.ContentSearchTest" tests="4" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.feature.files.NetworkLocationsTest" tests="5" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.feature.files.TextEditorTest" tests="2" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.feature.files.SearchQueryTest" tests="12" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.feature.files.DetailsPaneTest" tests="1" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.feature.files.TabMenuTest" tests="1" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.feature.files.MediaInfoTest" tests="2" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.feature.files.TextFileTest" tests="4" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.feature.files.LiveBinInteractionTest" tests="1" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.feature.files.ItemCheckboxesTest" tests="2" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.feature.files.NameIndexTest" tests="4" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.feature.files.SvgLoadingTest" tests="3" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.feature.files.LiveExplorerInteractionTest" tests="25" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.feature.files.AddressMenuTest" tests="1" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.feature.files.FolderViewsTest" tests="4" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.feature.files.SplitExplorerTest" tests="2" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.feature.files.ExplorerControllerTest" tests="19" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.app.ExplorerDocumentsProviderTest" tests="7" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.core.capabilities.CapabilitySetTest" tests="4" skipped="0" failures="0" errors="0"
+----- compiler errors -----
+----- test failures -----
+----- last 400 lines of build log -----
+Starting a Gradle Daemon (subsequent builds will be faster)
+> Task :app:preBuild UP-TO-DATE
+> Task :app:preDebugBuild UP-TO-DATE
+> Task :app:mergeDebugNativeDebugMetadata NO-SOURCE
+> Task :core:capabilities:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :core:capabilities:compileKotlin FROM-CACHE
+> Task :core:capabilities:compileJava NO-SOURCE
+> Task :core:capabilities:processResources NO-SOURCE
+> Task :core:capabilities:classes UP-TO-DATE
+> Task :core:capabilities:jar
+> Task :storage:api:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :storage:api:compileKotlin FROM-CACHE
+> Task :storage:api:compileJava NO-SOURCE
+> Task :storage:api:processResources NO-SOURCE
+> Task :storage:api:classes UP-TO-DATE
+> Task :storage:api:jar
+> Task :storage:local:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :storage:local:compileKotlin FROM-CACHE
+> Task :storage:local:compileJava NO-SOURCE
+> Task :storage:local:processResources NO-SOURCE
+> Task :storage:local:classes UP-TO-DATE
+> Task :storage:local:jar
+> Task :storage:archive:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :storage:archive:compileKotlin FROM-CACHE
+> Task :storage:archive:compileJava NO-SOURCE
+> Task :storage:archive:processResources NO-SOURCE
+> Task :storage:archive:classes UP-TO-DATE
+> Task :storage:archive:jar
+> Task :storage:network:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :storage:network:compileKotlin FROM-CACHE
+> Task :storage:network:compileJava NO-SOURCE
+> Task :storage:network:processResources NO-SOURCE
+> Task :storage:network:classes UP-TO-DATE
+> Task :storage:network:jar
+> Task :app:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :feature:files:preBuild UP-TO-DATE
+> Task :feature:files:preDebugBuild UP-TO-DATE
+> Task :ui:design:preBuild UP-TO-DATE
+> Task :ui:design:preDebugBuild UP-TO-DATE
+> Task :app:generateDebugResValues FROM-CACHE
+> Task :ui:design:writeDebugAarMetadata
+> Task :feature:files:writeDebugAarMetadata
+> Task :feature:files:generateDebugResValues FROM-CACHE
+> Task :app:checkDebugAarMetadata
+> Task :feature:files:generateDebugResources
+> Task :feature:files:packageDebugResources
+> Task :ui:design:generateDebugResValues FROM-CACHE
+> Task :ui:design:generateDebugResources FROM-CACHE
+> Task :ui:design:packageDebugResources FROM-CACHE
+> Task :app:mapDebugSourceSetPaths
+> Task :app:generateDebugResources FROM-CACHE
+> Task :app:packageDebugResources FROM-CACHE
+> Task :app:parseDebugLocalResources FROM-CACHE
+> Task :app:createDebugCompatibleScreenManifests
+> Task :app:extractDeepLinksDebug FROM-CACHE
+> Task :feature:files:extractDeepLinksDebug FROM-CACHE
+> Task :app:mergeDebugResources
+> Task :feature:files:processDebugManifest FROM-CACHE
+> Task :ui:design:extractDeepLinksDebug FROM-CACHE
+> Task :ui:design:processDebugManifest FROM-CACHE
+> Task :app:processDebugMainManifest
+> Task :app:processDebugManifest
+> Task :app:processDebugManifestForPackage
+> Task :feature:files:compileDebugLibraryResources
+> Task :ui:design:compileDebugLibraryResources FROM-CACHE
+> Task :ui:design:parseDebugLocalResources FROM-CACHE
+> Task :ui:design:generateDebugRFile FROM-CACHE
+> Task :feature:files:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :ui:design:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :feature:files:parseDebugLocalResources
+> Task :ui:design:compileDebugKotlin FROM-CACHE
+> Task :ui:design:javaPreCompileDebug FROM-CACHE
+> Task :ui:design:compileDebugJavaWithJavac NO-SOURCE
+> Task :feature:files:javaPreCompileDebug FROM-CACHE
+> Task :app:javaPreCompileDebug FROM-CACHE
+> Task :feature:files:generateDebugRFile
+> Task :ui:design:bundleLibCompileToJarDebug
+> Task :app:mergeDebugShaders
+> Task :app:processDebugResources
+> Task :app:compileDebugShaders NO-SOURCE
+> Task :app:generateDebugAssets UP-TO-DATE
+> Task :feature:files:mergeDebugShaders
+> Task :feature:files:compileDebugShaders NO-SOURCE
+> Task :feature:files:generateDebugAssets UP-TO-DATE
+> Task :feature:files:packageDebugAssets
+> Task :ui:design:mergeDebugShaders
+> Task :ui:design:compileDebugShaders NO-SOURCE
+> Task :ui:design:generateDebugAssets UP-TO-DATE
+> Task :ui:design:packageDebugAssets
+> Task :app:mergeDebugAssets
+> Task :app:compressDebugAssets FROM-CACHE
+> Task :app:desugarDebugFileDependencies FROM-CACHE
+> Task :ui:design:bundleLibRuntimeToJarDebug
+> Task :ui:design:processDebugJavaRes
+> Task :app:mergeDebugJniLibFolders
+> Task :feature:files:mergeDebugJniLibFolders
+> Task :feature:files:mergeDebugNativeLibs NO-SOURCE
+> Task :ui:design:bundleLibRuntimeToDirDebug
+> Task :app:checkDebugDuplicateClasses
+> Task :feature:files:copyDebugJniLibsProjectOnly
+> Task :app:mergeExtDexDebug FROM-CACHE
+> Task :ui:design:mergeDebugJniLibFolders
+> Task :ui:design:mergeDebugNativeLibs NO-SOURCE
+> Task :ui:design:copyDebugJniLibsProjectOnly
+> Task :app:validateSigningDebug
+> Task :app:mergeDebugNativeLibs
+> Task :app:writeDebugAppMetadata
+> Task :app:writeDebugSigningConfigVersions
+> Task :feature:files:stripDebugDebugSymbols NO-SOURCE
+> Task :feature:files:copyDebugJniLibsProjectAndLocalJars
+> Task :feature:files:extractDeepLinksForAarDebug FROM-CACHE
+
+> Task :app:stripDebugDebugSymbols
+Unable to strip the following libraries, packaging them as they are: libandroidx.graphics.path.so.
+
+> Task :feature:files:prepareDebugArtProfile
+> Task :feature:files:prepareLintJarForPublish
+> Task :ui:design:stripDebugDebugSymbols NO-SOURCE
+> Task :ui:design:copyDebugJniLibsProjectAndLocalJars
+> Task :ui:design:extractDebugAnnotations FROM-CACHE
+> Task :ui:design:extractDeepLinksForAarDebug FROM-CACHE
+> Task :ui:design:mergeDebugGeneratedProguardFiles
+> Task :ui:design:mergeDebugConsumerProguardFiles
+> Task :ui:design:prepareDebugArtProfile
+> Task :ui:design:prepareLintJarForPublish
+> Task :app:preDebugUnitTestBuild UP-TO-DATE
+> Task :app:javaPreCompileDebugUnitTest FROM-CACHE
+> Task :app:packageDebugUnitTestForUnitTest
+> Task :feature:files:preDebugUnitTestBuild UP-TO-DATE
+> Task :app:generateDebugUnitTestConfig
+> Task :feature:files:checkDebugUnitTestAarMetadata
+> Task :feature:files:generateDebugUnitTestResValues FROM-CACHE
+> Task :ui:design:mergeDebugJavaResource
+> Task :feature:files:mapDebugUnitTestSourceSetPaths
+> Task :ui:design:syncDebugLibJars FROM-CACHE
+> Task :ui:design:bundleDebugAar
+> Task :ui:design:assembleDebug
+> Task :feature:files:generateDebugUnitTestResources FROM-CACHE
+> Task :feature:files:processDebugUnitTestManifest
+> Task :feature:files:javaPreCompileDebugUnitTest FROM-CACHE
+> Task :feature:files:mergeDebugAssets
+> Task :feature:files:generateDebugUnitTestAssets UP-TO-DATE
+> Task :feature:files:mergeDebugUnitTestAssets
+> Task :ui:design:preDebugUnitTestBuild UP-TO-DATE
+> Task :ui:design:generateDebugUnitTestResValues FROM-CACHE
+> Task :ui:design:checkDebugUnitTestAarMetadata
+> Task :ui:design:mapDebugUnitTestSourceSetPaths
+> Task :ui:design:generateDebugUnitTestResources FROM-CACHE
+> Task :ui:design:mergeDebugUnitTestResources FROM-CACHE
+> Task :feature:files:mergeDebugUnitTestResources
+> Task :ui:design:processDebugUnitTestManifest
+> Task :ui:design:processDebugUnitTestResources FROM-CACHE
+> Task :ui:design:compileDebugUnitTestKotlin FROM-CACHE
+> Task :ui:design:javaPreCompileDebugUnitTest FROM-CACHE
+> Task :ui:design:compileDebugUnitTestJavaWithJavac NO-SOURCE
+> Task :feature:files:processDebugUnitTestResources
+> Task :ui:design:mergeDebugAssets
+> Task :feature:files:packageDebugUnitTestForUnitTest
+> Task :ui:design:generateDebugUnitTestAssets UP-TO-DATE
+> Task :feature:files:generateDebugUnitTestConfig
+> Task :ui:design:mergeDebugUnitTestAssets
+> Task :ui:design:packageDebugUnitTestForUnitTest
+> Task :ui:design:generateDebugUnitTestConfig
+> Task :ui:design:processDebugUnitTestJavaRes
+> Task :ui:design:testDebugUnitTest FROM-CACHE
+> Task :ui:design:finalizeTestRoborazziDebug SKIPPED
+> Task :core:capabilities:compileTestKotlin FROM-CACHE
+> Task :core:capabilities:compileTestJava NO-SOURCE
+> Task :core:capabilities:processTestResources NO-SOURCE
+> Task :core:capabilities:testClasses UP-TO-DATE
+> Task :core:capabilities:test FROM-CACHE
+> Task :storage:api:compileTestKotlin FROM-CACHE
+> Task :storage:api:compileTestJava NO-SOURCE
+> Task :storage:api:processTestResources NO-SOURCE
+> Task :storage:api:testClasses UP-TO-DATE
+> Task :storage:api:test FROM-CACHE
+> Task :storage:local:compileTestKotlin FROM-CACHE
+> Task :storage:local:compileTestJava NO-SOURCE
+> Task :storage:local:processTestResources NO-SOURCE
+> Task :storage:local:testClasses UP-TO-DATE
+> Task :storage:local:test FROM-CACHE
+> Task :storage:archive:compileTestKotlin FROM-CACHE
+> Task :storage:archive:compileTestJava NO-SOURCE
+> Task :storage:archive:processTestResources NO-SOURCE
+> Task :storage:archive:testClasses UP-TO-DATE
+> Task :storage:archive:test FROM-CACHE
+> Task :storage:network:compileTestKotlin FROM-CACHE
+> Task :storage:network:compileTestJava NO-SOURCE
+> Task :storage:network:processTestResources NO-SOURCE
+> Task :storage:network:testClasses UP-TO-DATE
+> Task :storage:network:test FROM-CACHE
+> Task :ui:design:bundleDebugLocalLintAar
+> Task :app:preDebugAndroidTestBuild SKIPPED
+> Task :app:generateDebugAndroidTestResValues FROM-CACHE
+> Task :feature:files:writeDebugLintModelMetadata
+> Task :ui:design:createFullJarDebug
+> Task :ui:design:writeDebugLintModelMetadata
+> Task :app:extractProguardFiles
+> Task :feature:files:extractProguardFiles
+> Task :ui:design:extractProguardFiles
+> Task :ui:design:generateDebugLintModel
+> Task :ui:design:lintAnalyzeDebug FROM-CACHE
+> Task :feature:files:preDebugAndroidTestBuild UP-TO-DATE
+> Task :feature:files:generateDebugAndroidTestResValues FROM-CACHE
+> Task :ui:design:preDebugAndroidTestBuild UP-TO-DATE
+> Task :ui:design:generateDebugAndroidTestResValues FROM-CACHE
+> Task :ui:design:generateDebugAndroidTestLintModel
+> Task :ui:design:generateDebugUnitTestLintModel
+> Task :ui:design:lintAnalyzeDebugAndroidTest FROM-CACHE
+> Task :ui:design:lintAnalyzeDebugUnitTest FROM-CACHE
+> Task :ui:design:generateDebugLintReportModel
+
+> Task :ui:design:lintReportDebug
+Wrote HTML report to file:///home/runner/work/Droid-Explorer/Droid-Explorer/ui/design/build/reports/lint-results-debug.html
+
+> Task :ui:design:lintDebug
+> Task :feature:files:compileDebugKotlin
+> Task :feature:files:compileDebugJavaWithJavac NO-SOURCE
+> Task :feature:files:processDebugJavaRes
+> Task :feature:files:bundleLibCompileToJarDebug
+> Task :feature:files:bundleLibRuntimeToJarDebug
+> Task :feature:files:bundleLibRuntimeToDirDebug
+> Task :feature:files:extractDebugAnnotations
+> Task :feature:files:mergeDebugGeneratedProguardFiles
+> Task :feature:files:mergeDebugConsumerProguardFiles
+> Task :feature:files:mergeDebugJavaResource
+> Task :feature:files:syncDebugLibJars
+> Task :feature:files:bundleDebugAar
+> Task :feature:files:assembleDebug
+
+> Task :app:compileDebugKotlin
+w: file:///home/runner/work/Droid-Explorer/Droid-Explorer/app/src/main/kotlin/com/droidexplorer/app/MainActivity.kt:187:21 'val LocalLifecycleOwner: ProvidableCompositionLocal<LifecycleOwner>' is deprecated. Moved to lifecycle-runtime-compose library in androidx.lifecycle.compose package.
+
+> Task :app:compileDebugJavaWithJavac NO-SOURCE
+> Task :app:dexBuilderDebug
+> Task :app:processDebugJavaRes
+> Task :feature:files:compileDebugUnitTestKotlin
+> Task :app:mergeProjectDexDebug
+> Task :app:bundleDebugClassesToRuntimeJar
+> Task :app:bundleDebugClassesToCompileJar
+> Task :app:mergeDebugJavaResource
+> Task :feature:files:compileDebugUnitTestJavaWithJavac NO-SOURCE
+> Task :feature:files:processDebugUnitTestJavaRes
+> Task :app:compileDebugUnitTestKotlin
+--- Failed to create image decoder with message 'unimplemented'
+> Task :feature:files:testDebugUnitTest
+> Task :app:mergeDebugGlobalSynthetics FROM-CACHE
+> Task :app:compileDebugUnitTestJavaWithJavac NO-SOURCE
+> Task :app:processDebugUnitTestJavaRes
+> Task :app:mergeLibDexDebug
+> Task :app:testDebugUnitTest
+> Task :feature:files:finalizeTestRoborazziDebug SKIPPED
+> Task :feature:files:bundleDebugLocalLintAar
+> Task :feature:files:createFullJarDebug
+> Task :feature:files:generateDebugLintModel
+> Task :app:generateDebugAndroidTestLintModel
+> Task :app:generateDebugLintReportModel
+> Task :app:generateDebugUnitTestLintModel
+> Task :app:packageDebug
+> Task :app:createDebugApkListingFileRedirect
+> Task :app:assembleDebug
+> Task :feature:files:generateDebugAndroidTestLintModel
+> Task :feature:files:generateDebugUnitTestLintModel
+> Task :feature:files:lintAnalyzeDebugAndroidTest
+> Task :app:lintAnalyzeDebugAndroidTest
+> Task :feature:files:generateDebugLintReportModel
+> Task :app:lintAnalyzeDebugUnitTest
+> Task :feature:files:lintAnalyzeDebugUnitTest
+> Task :feature:files:lintAnalyzeDebug
+
+> Task :feature:files:lintReportDebug
+Wrote HTML report to file:///home/runner/work/Droid-Explorer/Droid-Explorer/feature/files/build/reports/lint-results-debug.html
+
+> Task :feature:files:lintDebug
+> Task :app:lintAnalyzeDebug
+
+> Task :app:lintReportDebug
+Wrote HTML report to file:///home/runner/work/Droid-Explorer/Droid-Explorer/app/build/reports/lint-results-debug.html
+
+> Task :app:lintDebug
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1796524517316.json
+
+BUILD SUCCESSFUL in 2m 23s
+189 actionable tasks: 129 executed, 60 from cache
+----- screenshots step: success -----
+> Task :feature:files:compileDebugLibraryResources UP-TO-DATE
+> Task :feature:files:generateDebugUnitTestResValues UP-TO-DATE
+> Task :feature:files:mapDebugUnitTestSourceSetPaths UP-TO-DATE
+> Task :feature:files:generateDebugUnitTestResources UP-TO-DATE
+> Task :feature:files:mergeDebugUnitTestResources UP-TO-DATE
+> Task :feature:files:extractDeepLinksDebug UP-TO-DATE
+> Task :feature:files:processDebugManifest UP-TO-DATE
+> Task :ui:design:extractDeepLinksDebug UP-TO-DATE
+> Task :ui:design:processDebugManifest UP-TO-DATE
+> Task :feature:files:processDebugUnitTestManifest UP-TO-DATE
+> Task :ui:design:compileDebugLibraryResources UP-TO-DATE
+> Task :feature:files:processDebugUnitTestResources UP-TO-DATE
+> Task :feature:files:compileDebugUnitTestKotlin UP-TO-DATE
+> Task :feature:files:javaPreCompileDebugUnitTest UP-TO-DATE
+> Task :feature:files:compileDebugUnitTestJavaWithJavac NO-SOURCE
+> Task :feature:files:mergeDebugShaders UP-TO-DATE
+> Task :feature:files:compileDebugShaders NO-SOURCE
+> Task :feature:files:generateDebugAssets UP-TO-DATE
+> Task :ui:design:mergeDebugShaders UP-TO-DATE
+> Task :ui:design:compileDebugShaders NO-SOURCE
+> Task :ui:design:generateDebugAssets UP-TO-DATE
+> Task :ui:design:packageDebugAssets UP-TO-DATE
+> Task :feature:files:mergeDebugAssets UP-TO-DATE
+> Task :feature:files:generateDebugUnitTestAssets UP-TO-DATE
+> Task :feature:files:packageDebugAssets UP-TO-DATE
+> Task :feature:files:mergeDebugUnitTestAssets UP-TO-DATE
+> Task :feature:files:packageDebugUnitTestForUnitTest UP-TO-DATE
+> Task :feature:files:generateDebugUnitTestConfig UP-TO-DATE
+> Task :feature:files:processDebugJavaRes UP-TO-DATE
+> Task :feature:files:processDebugUnitTestJavaRes UP-TO-DATE
+> Task :ui:design:bundleLibRuntimeToJarDebug UP-TO-DATE
+> Task :ui:design:processDebugJavaRes UP-TO-DATE
+--- Failed to create image decoder with message 'unimplemented'
+> Task :feature:files:testDebugUnitTest
+> Task :feature:files:finalizeTestRoborazziDebug
+> Task :feature:files:recordRoborazziDebug
+> Task :ui:design:preDebugUnitTestBuild UP-TO-DATE
+> Task :ui:design:checkDebugUnitTestAarMetadata UP-TO-DATE
+> Task :ui:design:generateDebugUnitTestResValues UP-TO-DATE
+> Task :ui:design:mapDebugUnitTestSourceSetPaths UP-TO-DATE
+> Task :ui:design:generateDebugUnitTestResources UP-TO-DATE
+> Task :ui:design:mergeDebugUnitTestResources UP-TO-DATE
+> Task :ui:design:processDebugUnitTestManifest UP-TO-DATE
+> Task :ui:design:processDebugUnitTestResources UP-TO-DATE
+> Task :ui:design:compileDebugUnitTestKotlin UP-TO-DATE
+> Task :ui:design:javaPreCompileDebugUnitTest UP-TO-DATE
+> Task :ui:design:compileDebugUnitTestJavaWithJavac NO-SOURCE
+> Task :ui:design:mergeDebugAssets UP-TO-DATE
+> Task :ui:design:generateDebugUnitTestAssets UP-TO-DATE
+> Task :ui:design:mergeDebugUnitTestAssets UP-TO-DATE
+> Task :ui:design:packageDebugUnitTestForUnitTest UP-TO-DATE
+> Task :ui:design:generateDebugUnitTestConfig UP-TO-DATE
+> Task :ui:design:processDebugUnitTestJavaRes UP-TO-DATE
+> Task :ui:design:testDebugUnitTest FROM-CACHE
+> Task :ui:design:finalizeTestRoborazziDebug
+> Task :ui:design:recordRoborazziDebug UP-TO-DATE
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/shots-1796524657465.json
+
+BUILD SUCCESSFUL in 27s
+74 actionable tasks: 3 executed, 1 from cache, 70 up-to-date
