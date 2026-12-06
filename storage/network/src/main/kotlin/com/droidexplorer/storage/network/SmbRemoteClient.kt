@@ -72,7 +72,7 @@ class SmbRemoteClient(
 
     override fun list(path: String): List<RemoteEntry> = op { d ->
         d.list(smbPath(path)).filter { it.fileName != "." && it.fileName != ".." }.map {
-            val dir = FileAttributes.FILE_ATTRIBUTE_DIRECTORY.isSet(it.fileAttributes)
+            val dir = (it.fileAttributes and FileAttributes.FILE_ATTRIBUTE_DIRECTORY.value) != 0L
             RemoteEntry(it.fileName, dir, if (dir) 0L else it.endOfFile, it.lastWriteTime?.toEpochMillis() ?: 0L)
         }
     }
