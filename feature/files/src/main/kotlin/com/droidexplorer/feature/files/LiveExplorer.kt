@@ -330,6 +330,26 @@ fun LiveExplorerScreen(
         }
     }
 
+    /** Downloaded copies of server files being edited: local path -> (server path, time of the download). */
+    val remoteCopies = remember { mutableMapOf<String, Pair<String, Long>>() }
+
+    /** After an edit of a downloaded copy, puts the changed file back on the server. */
+    fun uploadBack(local: String) {
+        val (remote, downloaded) = remoteCopies.remove(local) ?: return
+        if (File(local).lastModified() <= downloaded) return
+        scope.launch {
+            val failure = withContext(Dispatchers.IO) {
+                runCatching {
+                    provider.transfer(listOf(local), remote.substringBeforeLast('/').ifEmpty { "/" }, false, object : TransferListener {
+                        override fun onConflict(conflict: Conflict): ConflictDecision = ConflictDecision(ConflictChoice.REPLACE)
+                    })
+                }.exceptionOrNull()
+            }
+            failure?.let { dialog = Dialog.Error(it.message.orEmpty()) }
+            controller.refresh()
+        }
+    }
+
     /** Opens a file: a .zip opens like a folder; a file inside an archive is extracted to a temporary place first. */
     fun openFile(path: String) {
         when {
@@ -344,7 +364,12 @@ fun LiveExplorerScreen(
                 // A file on a server is downloaded to a temporary place first, then opened like a local one.
                 val tmp = File(appContext.cacheDir, "net-open").apply { deleteRecursively(); mkdirs() }
                 startOp(OpKind.Copy, false, path.substringBeforeLast('/'), tmp.name, { l -> runCatching { provider.transfer(listOf(path), tmp.path, false, l) } }) { r ->
-                    r?.created?.firstOrNull()?.let { local -> if (File(local).isFile) openFile(local) }
+                    r?.created?.firstOrNull()?.let { local ->
+                        if (File(local).isFile) {
+                            remoteCopies[local] = path to File(local).lastModified()
+                            openFile(local)
+                        }
+                    }
                 }
             }
             path.endsWith(".zip", ignoreCase = true) && File(path).isFile -> controller.navigate(path)
@@ -702,7 +727,7 @@ fun LiveExplorerScreen(
         )
         is Dialog.Player -> MediaPlayerDialog(d.items, d.start) { dialog = null }
         is Dialog.Pdf -> PdfViewer(d.path) { dialog = null }
-        is Dialog.Editor -> TextEditor(d.path) { dialog = null; controller.refresh() }
+        is Dialog.Editor -> TextEditor(d.path) { dialog = null; uploadBack(d.path); controller.refresh() }
         is Dialog.Error -> ClassicMessageDialog(stringResource(R.string.dlg_error_title), d.message) { dialog = null }
         is Dialog.PathError -> FluentContentDialog(
             title = stringResource(R.string.dlg_error_title),
