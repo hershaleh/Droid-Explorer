@@ -4,6 +4,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import com.droidexplorer.storage.api.Conflict
+import com.droidexplorer.storage.api.ConflictChoice
+import com.droidexplorer.storage.api.ConflictDecision
 import com.droidexplorer.storage.api.RecycleBin
 import com.droidexplorer.storage.api.SortKey
 import com.droidexplorer.storage.api.SortOrder
@@ -213,7 +216,8 @@ class ExplorerController(
     fun pasteWith(listener: TransferListener): Result<TransferResult> = runCatching {
         val sources = clipboard
         val moving = clipboardIsCut
-        val result = provider.transfer(sources, currentPath, moving, listener)
+        journal.begin(JournalEntry(sources, currentPath, moving))
+        val result = try { provider.transfer(sources, currentPath, moving, listener) } finally { journal.clear() }
         if (result.created.isNotEmpty()) {
             if (!moving) recordUndo(UndoOp.Copied(result.created))
             else {
@@ -226,6 +230,24 @@ class ExplorerController(
         }
         if (moving && !result.cancelled) clipboard = emptyList()
         result
+    }
+
+    val journal = TransferJournal(settings)
+
+    /**
+     * Continues an operation that was cut short: sources that are already gone (moved before the stop) are left out,
+     * and a file that already arrived with the same size is skipped instead of asking.
+     */
+    fun resumeWith(entry: JournalEntry, listener: TransferListener): Result<TransferResult> = runCatching {
+        val sources = entry.sources.filter { com.droidexplorer.storage.network.NetPath.isNet(it) || java.io.File(it).exists() }
+        if (sources.isEmpty()) return@runCatching TransferResult(emptyList(), 0, false)
+        val quietSkip = object : TransferListener by listener {
+            override fun onConflict(conflict: Conflict): ConflictDecision? =
+                if (!conflict.source.isDirectory && conflict.source.sizeBytes == conflict.existing.sizeBytes) ConflictDecision(ConflictChoice.SKIP)
+                else listener.onConflict(conflict)
+        }
+        journal.begin(entry.copy(sources = sources))
+        try { provider.transfer(sources, entry.target, entry.move, quietSkip) } finally { journal.clear() }
     }
 
     /** Select [paths] and scroll the first one into view once the listing has refreshed. */
