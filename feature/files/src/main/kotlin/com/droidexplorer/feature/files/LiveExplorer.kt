@@ -57,6 +57,8 @@ private sealed interface Dialog {
     data class Pdf(val path: String) : Dialog
     data object Properties : Dialog
     data object Options : Dialog
+    data class Network(val editId: String?) : Dialog
+    data class RemoveNetwork(val id: String) : Dialog
     data class Extract(val zipPath: String) : Dialog
     /** About and updates; [initial] is the result of the automatic check, if that is what opened it. */
     data class Update(val initial: UpdateCheck?) : Dialog
@@ -109,6 +111,8 @@ fun LiveExplorerScreen(
     clipboard: ClipboardState? = null,
     onToggleSplit: (() -> Unit)? = null,
     splitOn: Boolean = false,
+    /** Saved network locations; null in previews and tests that have none. */
+    connections: ConnectionStore? = null,
 ) {
     val appContext = androidx.compose.ui.platform.LocalContext.current
     val settings = remember { PrefsSettings(appContext) }
@@ -118,10 +122,13 @@ fun LiveExplorerScreen(
         provider, rootPath,
         startPath = if (settings.text("startPage") == "device") THIS_DEVICE else rootPath,
         volumes = volumes, settings = settings, sharedClipboard = sharedClipboard, nameIndex = nameIndex, bin = bin,
-    )
+    ).also { c -> c.networkVolumes = connections?.connections.orEmpty().map { VolumeInfo(it.label, it.rootPath) } }
     val tabs = remember(provider, rootPath, volumes) { androidx.compose.runtime.mutableStateListOf(newController()) }
     var tabIndex by remember(tabs) { mutableStateOf(0) }
     val controller = tabs[tabIndex.coerceIn(0, tabs.lastIndex)]
+    // Saved network locations behave like drives; every tab follows the saved list.
+    val netVolumes = connections?.connections.orEmpty().map { VolumeInfo(it.label, it.rootPath) }
+    LaunchedEffect(netVolumes, tabs.size) { tabs.forEach { it.networkVolumes = netVolumes } }
     val scope = rememberCoroutineScope()
     val context = androidx.compose.ui.platform.LocalContext.current
     val tree = remember(provider) { NavTreeState(provider) }
@@ -332,6 +339,13 @@ fun LiveExplorerScreen(
                     r?.created?.firstOrNull()?.let(onOpenFile)
                 }
             }
+            com.droidexplorer.storage.network.NetPath.isNet(path) -> {
+                // A file on a server is downloaded to a temporary place first, then opened like a local one.
+                val tmp = File(appContext.cacheDir, "net-open").apply { deleteRecursively(); mkdirs() }
+                startOp(OpKind.Copy, false, path.substringBeforeLast('/'), tmp.name, { l -> runCatching { provider.transfer(listOf(path), tmp.path, false, l) } }) { r ->
+                    r?.created?.firstOrNull()?.let { local -> if (File(local).isFile) openFile(local) }
+                }
+            }
             path.endsWith(".zip", ignoreCase = true) && File(path).isFile -> controller.navigate(path)
             ImageLoading.isViewable(path) && File(path).isFile -> {
                 // The built-in viewer shows every picture of this folder, starting from the one opened.
@@ -465,6 +479,10 @@ fun LiveExplorerScreen(
         onShowHidden = controller::changeShowHidden,
         hiddenColumns = controller.hiddenColumns,
         onToggleColumn = controller::toggleColumn,
+        onAddNetwork = if (connections != null && atDevice) ({ dialog = Dialog.Network(null) }) else null,
+        selectedNetworkId = if (atDevice) controller.selection.singleOrNull()?.let { p -> connections?.connections?.firstOrNull { it.rootPath.trimEnd('/') == p.trimEnd('/') }?.id } else null,
+        onEditNetwork = { controller.selection.singleOrNull()?.let { p -> connections?.connections?.firstOrNull { it.rootPath.trimEnd('/') == p.trimEnd('/') }?.id }?.let { dialog = Dialog.Network(it) } },
+        onRemoveNetwork = { controller.selection.singleOrNull()?.let { p -> connections?.connections?.firstOrNull { it.rootPath.trimEnd('/') == p.trimEnd('/') }?.id }?.let { dialog = Dialog.RemoveNetwork(it) } },
         showDetailsPane = controller.showDetailsPane,
         onShowDetailsPane = controller::changeShowDetailsPane,
         showPreviewPane = controller.showPreviewPane,
@@ -639,6 +657,30 @@ fun LiveExplorerScreen(
                 else startExtract(File(d.zipPath), destination, show)
             },
             onClose = { dialog = null },
+        )
+        is Dialog.Network -> connections?.let { store ->
+            NetworkDialog(
+                initial = d.editId?.let(store::get),
+                newId = store::newId,
+                onSave = { saved ->
+                    val isNew = store.get(saved.id) == null
+                    (provider as? NetworkAwareProvider)?.disconnect(saved.id)
+                    store.save(saved)
+                    dialog = null
+                    if (isNew) controller.navigate(saved.rootPath.trimEnd('/') + saved.startPath.let { if (it == "/") "" else it })
+                    controller.refresh()
+                },
+                onClose = { dialog = null },
+            )
+        }
+        is Dialog.RemoveNetwork -> ClassicQuestionDialog(
+            stringResource(R.string.net_remove), stringResource(R.string.net_remove_q, connections?.get(d.id)?.label.orEmpty()),
+            {
+                dialog = null
+                (provider as? NetworkAwareProvider)?.disconnect(d.id)
+                connections?.remove(d.id)
+                controller.clearSelection(); controller.refresh()
+            }, { dialog = null },
         )
         is Dialog.Update -> updater?.let { UpdateDialog(it, d.initial) { dialog = null } }
         is Dialog.Delete -> DeleteConfirmDialog(

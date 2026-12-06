@@ -44,6 +44,12 @@ data class ExplorerActions(
     /** Details columns the person switched off ("modified", "type", "size"); the Name column is always shown. */
     val hiddenColumns: Set<String> = emptySet(),
     val onToggleColumn: (String) -> Unit = {},
+    /** Non-null on pages where a network location can be added ("This device"). */
+    val onAddNetwork: (() -> Unit)? = null,
+    /** Set when exactly one saved network location is selected. */
+    val selectedNetworkId: String? = null,
+    val onEditNetwork: () -> Unit = {},
+    val onRemoveNetwork: () -> Unit = {},
     val showDetailsPane: Boolean = false,
     val onShowDetailsPane: (Boolean) -> Unit = {},
     val showPreviewPane: Boolean = false,

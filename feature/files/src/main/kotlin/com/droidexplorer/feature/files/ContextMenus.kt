@@ -66,10 +66,16 @@ fun ExplorerContextMenu(kind: ContextKind, expanded: Boolean, onDismiss: () -> U
                     actions.onOpenTerminal?.let { FluentMenuItem(stringResource(R.string.ctx_terminal), run(it)) }
                     FluentMenuDivider()
                     FluentMenuItem(stringResource(R.string.dlg_new_folder), run(actions.onNewFolder), enabled = !actions.readOnly, icon = FluentIcons.Add)
+                    actions.onAddNetwork?.let { FluentMenuItem(stringResource(R.string.net_add), run(it), icon = FluentIcons.Add) }
                     FluentMenuDivider()
                     FluentMenuItem(stringResource(R.string.ctx_properties), run(actions.onProperties))
                 }
                 ContextKind.Item -> {
+                    if (actions.selectedNetworkId != null) {
+                        FluentMenuItem(stringResource(R.string.net_edit), run(actions.onEditNetwork))
+                        FluentMenuItem(stringResource(R.string.net_remove), run(actions.onRemoveNetwork), icon = FluentIcons.Delete)
+                        FluentMenuDivider()
+                    }
                     if (single) FluentMenuItem(stringResource(R.string.ctx_open), run(actions.onOpenSelected), bold = true)
                     if (single && !actions.singleIsFolder) FluentMenuItem(stringResource(R.string.ctx_open_with), run(actions.onOpenWith))
                     FluentMenuItem(stringResource(R.string.ctx_copy_path), run(actions.onCopyPath))
@@ -104,6 +110,7 @@ fun ExplorerContextMenu(kind: ContextKind, expanded: Boolean, onDismiss: () -> U
                         FluentMenuItem(stringResource(R.string.refresh), run(actions.onRefresh))
                         actions.onOpenTerminal?.let { FluentMenuItem(stringResource(R.string.ctx_terminal), run(it)) }
                         FluentMenuItem(stringResource(R.string.dlg_new_folder), run(actions.onNewFolder), enabled = !actions.readOnly, icon = FluentIcons.Add)
+                        actions.onAddNetwork?.let { FluentMenuItem(stringResource(R.string.net_add), run(it), icon = FluentIcons.Add) }
                         FluentMenuDivider()
                     }
                     FluentMenuItem(stringResource(R.string.select_all), run(actions.onSelectAll), icon = FluentIcons.Check)

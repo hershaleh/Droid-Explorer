@@ -81,6 +81,20 @@
     <string name="tab_close">סגירת לשונית</string>
     <string name="tab_close_others">סגירת שאר הלשוניות</string>
     <string name="tab_close_right">סגירת הלשוניות שאחרי זו</string>
+    <string name="net_add_title">הוספת מיקום רשת</string>
+    <string name="net_edit_title">עריכת מיקום רשת</string>
+    <string name="net_save">שמירה</string>
+    <string name="net_heading">מיקום רשת בשרת FTP</string>
+    <string name="net_name">שם (אפשר להשאיר ריק)</string>
+    <string name="net_host">כתובת השרת</string>
+    <string name="net_secure">חיבור מאובטח (FTPS)</string>
+    <string name="net_user">משתמש (ריק = אנונימי)</string>
+    <string name="net_password">סיסמה</string>
+    <string name="net_folder">תיקייה להתחלה</string>
+    <string name="net_add">הוספת מיקום רשת</string>
+    <string name="net_edit">עריכת מיקום רשת</string>
+    <string name="net_remove">הסרת מיקום רשת</string>
+    <string name="net_remove_q">להסיר את המיקום "%1$s" מהרשימה? הקבצים בשרת לא יימחקו.</string>
     <string name="address_edit">עריכת נתיב</string>
     <string name="path_not_found">הנתיב לא נמצא או שאין גישה אליו</string>
     <string name="transfer_title">הושלם %1$d%%</string>
