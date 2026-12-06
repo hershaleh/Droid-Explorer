@@ -24,7 +24,7 @@ object ItemMapping {
         if (item.isDirectory) return ItemKind.Folder
         return when (Sorting.extension(item.name)) {
             "pdf" -> ItemKind.Pdf
-            "zip", "rar", "7z", "tar", "gz" -> ItemKind.Zip
+            "zip", "rar", "7z", "tar", "gz", "tgz", "bz2", "xz", "tbz2", "txz" -> ItemKind.Zip
             "jpg", "jpeg", "png", "gif", "webp", "bmp", "heic" -> ItemKind.Image
             "mp3", "m4a", "wav", "flac", "ogg", "aac" -> ItemKind.Audio
             "mp4", "mkv", "avi", "mov", "webm", "3gp" -> ItemKind.Video

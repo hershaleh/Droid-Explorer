@@ -18,6 +18,7 @@ import com.droidexplorer.storage.api.RecycleBin
 import com.droidexplorer.storage.archive.ARCHIVE_READ_ONLY
 import com.droidexplorer.storage.archive.ArchiveError
 import com.droidexplorer.storage.archive.ArchiveException
+import com.droidexplorer.storage.archive.Archives
 import com.droidexplorer.storage.archive.ZipArchive
 import com.droidexplorer.storage.api.Conflict
 import com.droidexplorer.storage.api.ConflictChoice
@@ -324,7 +325,7 @@ fun LiveExplorerScreen(
 
     fun startExtract(zip: File, destination: File, showFiles: Boolean) {
         if (transferUi != null) return
-        startOp(OpKind.Extract, false, zip.name, destination.name, { l -> runCatching { ZipArchive.extract(zip, destination, l) } }) { result ->
+        startOp(OpKind.Extract, false, zip.name, destination.name, { l -> runCatching { Archives.extract(zip, destination, l) } }) { result ->
             if (result != null && !result.cancelled && showFiles) controller.navigate(destination.path)
             else controller.clearSelection()
         }
@@ -372,7 +373,7 @@ fun LiveExplorerScreen(
                     }
                 }
             }
-            path.endsWith(".zip", ignoreCase = true) && File(path).isFile -> controller.navigate(path)
+            Archives.isArchive(path) && File(path).isFile -> controller.navigate(path)
             ImageLoading.isViewable(path) && File(path).isFile -> {
                 // The built-in viewer shows every picture of this folder, starting from the one opened.
                 val pics = controller.items.filter { !it.isDirectory && ImageLoading.isViewable(it.name) }.map { it.path }
@@ -521,7 +522,7 @@ fun LiveExplorerScreen(
         showStatusBar = controller.showStatusBar,
         readOnly = controller.readOnlyHere,
         onCompress = ::startCompress,
-        canExtract = controller.selection.singleOrNull()?.let { it.endsWith(".zip", ignoreCase = true) && File(it).isFile } == true,
+        canExtract = controller.selection.singleOrNull()?.let { Archives.isArchive(it) && File(it).isFile } == true,
         onExtract = { controller.selection.singleOrNull()?.let { dialog = Dialog.Extract(it) } },
         onAbout = updater?.let { { dialog = Dialog.Update(null) } },
         tabTitles = tabs.map { t ->
@@ -675,7 +676,7 @@ fun LiveExplorerScreen(
         )
         is Dialog.Extract -> ExtractDialog(
             zipName = File(d.zipPath).name,
-            defaultDestination = File(File(d.zipPath).parentFile, File(d.zipPath).nameWithoutExtension).path,
+            defaultDestination = File(File(d.zipPath).parentFile, Archives.baseName(File(d.zipPath).name)).path,
             onExtract = { dest, show ->
                 dialog = null
                 val destination = File(dest.trim())

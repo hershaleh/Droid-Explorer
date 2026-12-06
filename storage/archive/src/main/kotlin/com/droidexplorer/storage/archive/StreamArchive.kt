@@ -1,0 +1,250 @@
+package com.droidexplorer.storage.archive
+
+import com.droidexplorer.storage.api.Conflict
+import com.droidexplorer.storage.api.ConflictChoice
+import com.droidexplorer.storage.api.ConflictDecision
+import com.droidexplorer.storage.api.NameConflict
+import com.droidexplorer.storage.api.StorageItem
+import com.droidexplorer.storage.api.TransferListener
+import com.droidexplorer.storage.api.TransferProgress
+import com.droidexplorer.storage.api.TransferResult
+import java.io.Closeable
+import java.io.File
+import java.io.IOException
+import java.io.InputStream
+import org.apache.commons.compress.archivers.sevenz.SevenZFile
+import org.apache.commons.compress.archivers.tar.TarArchiveInputStream
+import org.apache.commons.compress.compressors.bzip2.BZip2CompressorInputStream
+import org.apache.commons.compress.compressors.gzip.GzipCompressorInputStream
+import org.apache.commons.compress.compressors.xz.XZCompressorInputStream
+
+/** TAR (plain, gz, bz2, xz) and 7z, read-only: browsing and extracting with the same safety checks as ZIP. */
+object StreamArchive {
+    private const val BUFFER = 64 * 1024
+
+    private class Entry(val name: String, val isDirectory: Boolean, val size: Long, val time: Long)
+
+    /** Walks the entries of an archive once; [input] reads the content of the entry returned last by [next]. */
+    private abstract class Source : Closeable {
+        abstract fun next(): Entry?
+        abstract fun input(): InputStream
+    }
+
+    private class TarSource(file: File) : Source() {
+        private val tar: TarArchiveInputStream
+        init {
+            val raw = file.inputStream().buffered(BUFFER)
+            val n = file.name.lowercase()
+            val stream: InputStream = try {
+                when {
+                    n.endsWith(".tar.gz") || n.endsWith(".tgz") -> GzipCompressorInputStream(raw)
+                    n.endsWith(".tar.bz2") || n.endsWith(".tbz2") -> BZip2CompressorInputStream(raw)
+                    n.endsWith(".tar.xz") || n.endsWith(".txz") -> XZCompressorInputStream(raw)
+                    else -> raw
+                }
+            } catch (e: IOException) {
+                raw.close(); throw e
+            }
+            tar = TarArchiveInputStream(stream)
+        }
+        override fun next(): Entry? {
+            while (true) {
+                val e = tar.nextEntry ?: return null
+                // Links and devices are skipped: they could point outside the destination folder.
+                if (e.isSymbolicLink || e.isLink || e.isCharacterDevice || e.isBlockDevice || e.isFIFO) continue
+                return Entry(e.name, e.isDirectory, e.size, e.lastModifiedDate?.time ?: 0L)
+            }
+        }
+        override fun input(): InputStream = tar
+        override fun close() = tar.close()
+    }
+
+    private class SevenSource(file: File) : Source() {
+        private val z = SevenZFile.builder().setFile(file).get()
+        override fun next(): Entry? {
+            while (true) {
+                val e = z.nextEntry ?: return null
+                if (e.isAntiItem) continue
+                return Entry(e.name, e.isDirectory, e.size, if (e.hasLastModifiedDate) e.lastModifiedDate.time else 0L)
+            }
+        }
+        override fun input(): InputStream = object : InputStream() {
+            override fun read(): Int = z.read()
+            override fun read(b: ByteArray, off: Int, len: Int): Int = z.read(b, off, len)
+        }
+        override fun close() = z.close()
+    }
+
+    private fun open(file: File): Source = try {
+        if (file.name.endsWith(".7z", ignoreCase = true)) SevenSource(file) else TarSource(file)
+    } catch (e: IOException) {
+        throw ArchiveException(ArchiveError.UNREADABLE, file.name, e)
+    } catch (e: RuntimeException) {
+        throw ArchiveException(ArchiveError.CORRUPT, file.name, e)
+    }
+
+    private inline fun <T> guarded(file: File, block: () -> T): T = try {
+        block()
+    } catch (e: ArchiveException) {
+        throw e
+    } catch (e: IOException) {
+        throw ArchiveException(ArchiveError.CORRUPT, file.name, e)
+    } catch (e: RuntimeException) {
+        throw ArchiveException(ArchiveError.CORRUPT, file.name, e)
+    }
+
+    /** The items directly inside folder [inner] ("" is the top level), with implied folders included. */
+    fun list(archive: File, inner: String): List<ZipArchive.ArchiveChild> {
+        val prefix = if (inner.trim('/').isEmpty()) "" else inner.trim('/') + "/"
+        val found = LinkedHashMap<String, ZipArchive.ArchiveChild>()
+        open(archive).use { src ->
+            guarded(archive) {
+                var count = 0
+                while (true) {
+                    val e = src.next() ?: break
+                    if (++count > ArchiveLimits().maxEntries) throw ArchiveException(ArchiveError.TOO_MANY_ENTRIES, count.toString())
+                    val n = e.name.replace('\\', '/').trimStart('/').removePrefix("./")
+                    if (!n.startsWith(prefix) || n.length == prefix.length) continue
+                    val rest = n.substring(prefix.length)
+                    val first = rest.substringBefore('/')
+                    if (first.isEmpty()) continue
+                    val isDir = rest.trimEnd('/').contains('/') || e.isDirectory
+                    val old = found[first]
+                    if (isDir) {
+                        if (old == null || !old.isDirectory) found[first] = ZipArchive.ArchiveChild(first, true, 0, e.time)
+                    } else if (old == null) {
+                        found[first] = ZipArchive.ArchiveChild(first, false, e.size.coerceAtLeast(0), e.time)
+                    }
+                }
+            }
+        }
+        return found.values.toList()
+    }
+
+    /**
+     * Extracts into [destDir] like [ZipArchive.extract]: all names are checked before anything is written, sizes are
+     * checked against [limits] and the free space, name clashes ask [listener], and every file's size is verified.
+     */
+    fun extract(
+        archive: File,
+        destDir: File,
+        listener: TransferListener = object : TransferListener {},
+        limits: ArchiveLimits = ArchiveLimits(),
+        select: List<String>? = null,
+    ): TransferResult {
+        val picked = select?.map { it.trim('/') }
+        fun mapName(raw: String): String? {
+            val n = raw.replace('\\', '/').trimStart('/').removePrefix("./")
+            if (picked == null) return n
+            val hit = picked.firstOrNull { n.trimEnd('/') == it || n.startsWith("$it/") } ?: return null
+            return hit.substringAfterLast('/') + n.removePrefix(hit)
+        }
+
+        // Pass 1: look at every entry without writing.
+        class Plan(val index: Int, val entry: Entry, val target: File)
+        val plans = HashMap<Int, Plan>()
+        var total = 0L
+        var fileCount = 0
+        open(archive).use { src ->
+            guarded(archive) {
+                var i = 0
+                while (true) {
+                    val e = src.next() ?: break
+                    if (i + 1 > limits.maxEntries) throw ArchiveException(ArchiveError.TOO_MANY_ENTRIES, (i + 1).toString())
+                    val mapped = mapName(e.name)
+                    if (mapped != null && mapped.isNotEmpty()) {
+                        val target = ZipArchive.safeTarget(destDir, mapped) ?: throw ArchiveException(ArchiveError.UNSAFE_PATH, e.name)
+                        plans[i] = Plan(i, e, target)
+                        if (!e.isDirectory) { total += e.size.coerceAtLeast(0); fileCount++ }
+                    }
+                    i++
+                }
+            }
+        }
+        if (total > limits.maxTotalBytes) throw ArchiveException(ArchiveError.TOO_LARGE, total.toString())
+        destDir.mkdirs()
+        if (!destDir.isDirectory) throw ArchiveException(ArchiveError.UNREADABLE, destDir.name)
+        if (total > destDir.usableSpace) throw ArchiveException(ArchiveError.NO_SPACE, total.toString())
+        val tops = plans.values.sortedBy { it.index }.map { it.target.relativeTo(destDir.canonicalFile).invariantSeparatorsPath.substringBefore('/') }
+            .filter { it.isNotEmpty() }.distinct().map { File(destDir, it).path }
+
+        // Pass 2: write.
+        val start = System.nanoTime()
+        var lastReport = 0L
+        var doneBytes = 0L
+        var doneItems = 0
+        var skipped = 0
+        var decision: ConflictDecision? = null
+        var skipIdentical = false
+        fun tick(name: String, force: Boolean = false): Boolean {
+            while (listener.isPaused() && !listener.isCancelled()) Thread.sleep(50)
+            if (listener.isCancelled()) return false
+            val now = System.nanoTime()
+            if (force || now - lastReport > 100_000_000L) {
+                lastReport = now
+                val seconds = (now - start) / 1e9
+                listener.onProgress(TransferProgress(name, doneBytes, total, doneItems, fileCount, if (seconds > 0.2) (doneBytes / seconds).toLong() else 0L))
+            }
+            return true
+        }
+        val buf = ByteArray(BUFFER)
+        open(archive).use { src ->
+            guarded(archive) {
+                var i = 0
+                while (true) {
+                    val e = src.next() ?: break
+                    val plan = plans[i++] ?: continue
+                    var target = plan.target
+                    if (e.isDirectory) { target.mkdirs(); continue }
+                    target.parentFile?.mkdirs()
+                    if (target.exists()) {
+                        val identical = target.length() == e.size && target.lastModified() / 2000 == e.time / 2000
+                        if (skipIdentical && identical) { skipped++; doneBytes += e.size; doneItems++; continue }
+                        val d = decision ?: listener.onConflict(
+                            Conflict(StorageItem(e.name, target.name, false, e.size.coerceAtLeast(0), e.time, false),
+                                StorageItem(target.path, target.name, target.isDirectory, target.length(), target.lastModified(), target.isHidden), fileCount),
+                        ) ?: return TransferResult(tops, skipped, true)
+                        if (d.applyToAll) decision = d
+                        if (d.skipIdentical) skipIdentical = true
+                        when (d.choice) {
+                            ConflictChoice.SKIP -> { skipped++; doneBytes += e.size; doneItems++; continue }
+                            ConflictChoice.KEEP_BOTH -> {
+                                val dir = target.parentFile
+                                target = File(dir, NameConflict.keepBothName(target.name) { File(dir, it).exists() })
+                            }
+                            ConflictChoice.REPLACE -> Unit
+                        }
+                    }
+                    val part = File(target.parentFile, target.name + ".part")
+                    try {
+                        var written = 0L
+                        part.outputStream().buffered(BUFFER).use { out ->
+                            val input = src.input()
+                            while (true) {
+                                val n = input.read(buf)
+                                if (n < 0) break
+                                out.write(buf, 0, n)
+                                written += n
+                                doneBytes += n
+                                if (doneBytes > limits.maxTotalBytes || written > e.size.coerceAtLeast(0) + 1L && written > limits.ratioCheckFrom && written / (e.size.coerceAtLeast(1)) > limits.maxRatio) {
+                                    throw ArchiveException(ArchiveError.BOMB, e.name)
+                                }
+                                if (!tick(target.name)) { part.delete(); return TransferResult(tops, skipped, true) }
+                            }
+                        }
+                        if (written != e.size) throw ArchiveException(ArchiveError.CORRUPT, e.name)
+                        if (target.exists()) target.delete()
+                        if (!part.renameTo(target)) throw ArchiveException(ArchiveError.UNREADABLE, e.name)
+                        if (e.time > 0) target.setLastModified(e.time)
+                    } catch (ex: Exception) {
+                        part.delete(); throw ex
+                    }
+                    doneItems++
+                    tick(target.name)
+                }
+            }
+        }
+        tick("", force = true)
+        return TransferResult(tops, skipped, false)
+    }
+}

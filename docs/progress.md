@@ -19,7 +19,7 @@ none of it has yet been verified on a physical device.
 - Prototype: Droid Explorer as a system document provider (one app-owned shared box; smart folders and remote sources come after real-app testing).
 
 ## Not done
-- 7Z / RAR / TAR (license check first), adding files to an existing archive.
+- Archives: 7z and tar (gz, bz2, xz) can be browsed and extracted (read-only; Apache Commons Compress). RAR is left out for license reasons. Adding files to an existing archive is not done.
 - PDF search/text selection, picture editing, animated GIF, SVG.
 - Selawik font.
 - Next experiments (from the research doc): tests of the document provider against real apps, measurements on weak devices (2GB RAM), a full copy-state journal across restarts.

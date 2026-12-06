@@ -12,7 +12,7 @@ import java.io.File
 const val ARCHIVE_READ_ONLY = "Archive is read-only"
 
 /**
- * Lets a .zip file be opened like a folder, as Windows does: "/sdcard/a.zip/docs" lists the folder "docs" inside a.zip.
+ * Lets a .zip (and read-only .7z / .tar / .tar.gz / .tar.bz2 / .tar.xz) file be opened like a folder, as Windows does: "/sdcard/a.zip/docs" lists the folder "docs" inside a.zip.
  * Browsing and copying out are supported; changing an archive from the inside is not (yet), so those calls fail with
  * [ARCHIVE_READ_ONLY]. Everything outside archives goes to [base] unchanged.
  */
@@ -27,7 +27,7 @@ class ArchiveAwareProvider(private val base: StorageProvider) : StorageProvider 
         var current = ""
         for (i in parts.indices) {
             current = if (i == 0) parts[0] else "$current/${parts[i]}"
-            if (parts[i].endsWith(".zip", ignoreCase = true) && File(current).isFile) {
+            if (Archives.isArchive(parts[i]) && File(current).isFile) {
                 return Location(File(current), parts.drop(i + 1).joinToString("/"))
             }
         }
@@ -40,7 +40,7 @@ class ArchiveAwareProvider(private val base: StorageProvider) : StorageProvider 
         val loc = resolve(path) ?: return base.list(path, includeHidden)
         val prefix = path.trimEnd('/')
         return try {
-            ZipArchive.list(loc.zip, loc.inner)
+            Archives.list(loc.zip, loc.inner)
                 .filter { includeHidden || !it.name.startsWith(".") }
                 .map { StorageItem("$prefix/${it.name}", it.name, it.isDirectory, it.size, it.time, it.name.startsWith(".")) }
         } catch (e: ArchiveException) {
@@ -75,6 +75,6 @@ class ArchiveAwareProvider(private val base: StorageProvider) : StorageProvider 
         if (move || inside.size != sources.size) readOnly()
         val zips = inside.map { it.second!!.zip.path }.distinct()
         if (zips.size != 1) readOnly()
-        return ZipArchive.extract(inside.first().second!!.zip, File(targetFolder), listener, select = inside.map { it.second!!.inner })
+        return Archives.extract(inside.first().second!!.zip, File(targetFolder), listener, select = inside.map { it.second!!.inner })
     }
 }
