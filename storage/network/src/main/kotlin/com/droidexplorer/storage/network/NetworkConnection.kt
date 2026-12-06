@@ -13,6 +13,8 @@ data class NetworkConnection(
     val password: String,
     /** Folder to open first (FTP) or share name (SMB). */
     val startPath: String = "/",
+    /** SMB only: the share name ("Photos" in \\\\nas\\Photos). Paths of this connection start inside the share. */
+    val share: String = "",
 ) {
     val rootPath: String get() = NetPath.make(id, "/")
 }

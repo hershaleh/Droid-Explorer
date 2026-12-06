@@ -84,7 +84,7 @@
     <string name="net_add_title">הוספת מיקום רשת</string>
     <string name="net_edit_title">עריכת מיקום רשת</string>
     <string name="net_save">שמירה</string>
-    <string name="net_heading">מיקום רשת בשרת FTP</string>
+    <string name="net_heading">מיקום בשרת (FTP או שיתוף Windows)</string>
     <string name="net_name">שם (אפשר להשאיר ריק)</string>
     <string name="net_host">כתובת השרת</string>
     <string name="net_secure">חיבור מאובטח (FTPS)</string>
@@ -95,6 +95,8 @@
     <string name="net_edit">עריכת מיקום רשת</string>
     <string name="net_remove">הסרת מיקום רשת</string>
     <string name="net_remove_q">להסיר את המיקום "%1$s" מהרשימה? הקבצים בשרת לא יימחקו.</string>
+    <string name="net_smb">שיתוף Windows (SMB)</string>
+    <string name="net_share">שם השיתוף (למשל Photos)</string>
     <string name="address_edit">עריכת נתיב</string>
     <string name="path_not_found">הנתיב לא נמצא או שאין גישה אליו</string>
     <string name="transfer_title">הושלם %1$d%%</string>
