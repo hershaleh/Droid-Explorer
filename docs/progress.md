@@ -35,3 +35,4 @@ none of it has yet been verified on a physical device.
 
 - Still missing against Windows: network drive mapping (FTP/SMB) only. Everything else in the parity table is done (simulated tests only, not yet checked on a real device).
 - Network core (not in the UI yet): FTP/FTPS client, streaming copy engine between device and server, net:// paths. Tested against a fake FTP server.
+- Network locations in the UI (FTP/FTPS): add/edit/remove from This device; saved with Keystore-encrypted passwords; open, copy, move, rename, delete on the server. Files opened from a server are downloaded to a temporary copy (edits are not uploaded back). SMB not done yet.
