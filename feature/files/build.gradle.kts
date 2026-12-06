@@ -40,6 +40,8 @@ dependencies {
     implementation(project(":storage:local"))
     implementation(project(":storage:archive"))
     implementation(project(":storage:network"))
+    // SVG drawing: AndroidSVG (Apache License 2.0).
+    implementation(libs.androidsvg)
     implementation(libs.androidx.activity.compose)
 
     testImplementation(libs.junit)
