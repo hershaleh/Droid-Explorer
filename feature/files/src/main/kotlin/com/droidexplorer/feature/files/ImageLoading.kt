@@ -54,7 +54,7 @@ object ImageLoading {
 
     /** An animated drawable for [path] when the file really has several frames, else null. */
     fun loadAnimation(path: String): android.graphics.drawable.Drawable? {
-        if (!canAnimate(path)) return null
+        if (android.os.Build.VERSION.SDK_INT < 28 || !canAnimate(path)) return null
         return try {
             val d = android.graphics.ImageDecoder.decodeDrawable(android.graphics.ImageDecoder.createSource(java.io.File(path)))
             if (d is android.graphics.drawable.AnimatedImageDrawable) d else null
@@ -62,6 +62,19 @@ object ImageLoading {
             null
         } catch (_: OutOfMemoryError) {
             null
+        }
+    }
+
+    /** Starts [d] (looping) when it is an animated picture. */
+    fun play(d: android.graphics.drawable.Drawable) {
+        if (android.os.Build.VERSION.SDK_INT >= 28) startAnimated(d)
+    }
+
+    @androidx.annotation.RequiresApi(28)
+    private fun startAnimated(d: android.graphics.drawable.Drawable) {
+        (d as? android.graphics.drawable.AnimatedImageDrawable)?.apply {
+            repeatCount = android.graphics.drawable.AnimatedImageDrawable.REPEAT_INFINITE
+            start()
         }
     }
 

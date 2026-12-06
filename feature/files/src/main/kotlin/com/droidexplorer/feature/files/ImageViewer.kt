@@ -124,7 +124,7 @@ fun ImageViewer(
                     },
                     update = { v ->
                         v.setImageDrawable(playing)
-                        (playing as? android.graphics.drawable.AnimatedImageDrawable)?.apply { repeatCount = android.graphics.drawable.AnimatedImageDrawable.REPEAT_INFINITE; start() }
+                        ImageLoading.play(playing)
                     },
                     modifier = Modifier.fillMaxSize().testTag("viewer-animation"),
                 )
