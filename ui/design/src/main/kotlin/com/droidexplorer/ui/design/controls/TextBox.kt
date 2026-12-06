@@ -47,6 +47,7 @@ fun FluentTextBox(
     trailing: (@Composable () -> Unit)? = null,
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
     keyboardActions: KeyboardActions = KeyboardActions.Default,
+    visualTransformation: androidx.compose.ui.text.input.VisualTransformation = androidx.compose.ui.text.input.VisualTransformation.None,
 ) {
     FluentTextBox(
         value = TextFieldValue(value),
@@ -59,6 +60,7 @@ fun FluentTextBox(
         trailing = trailing,
         keyboardOptions = keyboardOptions,
         keyboardActions = keyboardActions,
+        visualTransformation = visualTransformation,
     )
 }
 
@@ -75,6 +77,7 @@ fun FluentTextBox(
     trailing: (@Composable () -> Unit)? = null,
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
     keyboardActions: KeyboardActions = KeyboardActions.Default,
+    visualTransformation: androidx.compose.ui.text.input.VisualTransformation = androidx.compose.ui.text.input.VisualTransformation.None,
 ) {
     val c = FluentTheme.colors
     val interaction = remember { MutableInteractionSource() }
@@ -107,6 +110,7 @@ fun FluentTextBox(
         singleLine = singleLine,
         keyboardOptions = keyboardOptions,
         keyboardActions = keyboardActions,
+        visualTransformation = visualTransformation,
         textStyle = textStyle,
         cursorBrush = SolidColor(c.textPrimary),
         interactionSource = interaction,

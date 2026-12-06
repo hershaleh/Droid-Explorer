@@ -104,12 +104,17 @@ class ExplorerController(
     private val provider: StorageProvider,
     val rootPath: String,
     startPath: String = rootPath,
-    val volumes: List<VolumeInfo> = listOf(VolumeInfo("", rootPath)),
+    volumes: List<VolumeInfo> = listOf(VolumeInfo("", rootPath)),
     private val settings: ExplorerSettings = InMemorySettings(),
     private val sharedClipboard: ClipboardState = ClipboardState(),
     private val nameIndex: NameIndex? = null,
     private val bin: RecycleBin? = null,
 ) {
+    private val deviceVolumes = volumes
+    /** Saved network locations; each one behaves like a drive under "This device". */
+    var networkVolumes by mutableStateOf<List<VolumeInfo>>(emptyList())
+    val volumes: List<VolumeInfo> get() = deviceVolumes + networkVolumes
+
     // ---- Name index options (Folder Options > Search)
     var useIndex by mutableStateOf(settings.bool("useIndex", true)); private set
     fun changeUseIndex(value: Boolean) { useIndex = value; settings.putBool("useIndex", value) }
@@ -148,7 +153,7 @@ class ExplorerController(
     var startPage by mutableStateOf(settings.text("startPage") ?: "internal"); private set
     fun changeStartPage(value: String) { startPage = value; settings.putText("startPage", value) }
     /** True inside an archive: it can be browsed and copied from, but not changed. */
-    val readOnlyHere: Boolean get() = currentPath == RECYCLE_BIN || provider.isReadOnly(currentPath)
+    val readOnlyHere: Boolean get() = currentPath == RECYCLE_BIN || currentPath == THIS_DEVICE || provider.isReadOnly(currentPath)
     var showStatusBar by mutableStateOf(settings.bool("statusBar", true)); private set
     fun changeShowStatusBar(value: Boolean) { showStatusBar = value; settings.putBool("statusBar", value) }
     var query by mutableStateOf(""); private set
@@ -444,7 +449,7 @@ class ExplorerController(
         try {
             val listed = Sorting.sort(provider.list(path, showHidden), sort)
             items = listed
-            if (!provider.isReadOnly(path)) index?.replaceFolder(path, listed)
+            if (!provider.isReadOnly(path) && !com.droidexplorer.storage.network.NetPath.isNet(path)) index?.replaceFolder(path, listed)
             error = null
         } catch (e: Exception) {
             items = emptyList()

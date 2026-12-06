@@ -37,7 +37,10 @@ import java.io.File
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import com.droidexplorer.feature.files.SplitExplorerScreen
+import com.droidexplorer.feature.files.ConnectionStore
+import com.droidexplorer.feature.files.PrefsSettings
 import com.droidexplorer.feature.files.VolumeInfo
+import com.droidexplorer.storage.network.NetworkAwareProvider
 import com.droidexplorer.storage.archive.ArchiveAwareProvider
 import com.droidexplorer.storage.local.LocalRecycleBin
 import com.droidexplorer.storage.local.LocalStorageProvider
@@ -55,8 +58,9 @@ class MainActivity : ComponentActivity() {
         setContent {
             DroidExplorerTheme {
                 StorageGate {
-                    val provider = remember { ArchiveAwareProvider(LocalStorageProvider()) }
                     val context = LocalContext.current
+                    val connections = remember { ConnectionStore(PrefsSettings(context)) }
+                    val provider = remember { NetworkAwareProvider(ArchiveAwareProvider(LocalStorageProvider()), connections::all) }
                     val volumes = remember { context.storageVolumes() }
                     SplitExplorerScreen(
                         provider = provider,
@@ -68,6 +72,7 @@ class MainActivity : ComponentActivity() {
                         onOpenTerminal = if (context.hasTermux()) { folder -> context.openTermux(folder) } else null,
                         updater = remember { HttpAppUpdater(context, UPDATE_MANIFEST_URL) },
                         bin = remember(volumes) { LocalRecycleBin(volumes.map { it.path }) },
+                        connections = connections,
                     )
                 }
             }

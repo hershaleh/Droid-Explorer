@@ -39,6 +39,7 @@ dependencies {
     implementation(project(":storage:api"))
     implementation(project(":storage:local"))
     implementation(project(":storage:archive"))
+    implementation(project(":storage:network"))
     implementation(libs.androidx.activity.compose)
 
     testImplementation(libs.junit)
