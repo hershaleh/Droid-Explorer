@@ -84,7 +84,7 @@
     <string name="net_add_title">Add a network location</string>
     <string name="net_edit_title">Edit network location</string>
     <string name="net_save">Save</string>
-    <string name="net_heading">A location on an FTP server</string>
+    <string name="net_heading">A location on a server (FTP or Windows share)</string>
     <string name="net_name">Name (optional)</string>
     <string name="net_host">Server address</string>
     <string name="net_secure">Secure connection (FTPS)</string>
@@ -95,6 +95,8 @@
     <string name="net_edit">Edit network location</string>
     <string name="net_remove">Remove network location</string>
     <string name="net_remove_q">Remove "%1$s" from the list? Files on the server are not deleted.</string>
+    <string name="net_smb">Windows share (SMB)</string>
+    <string name="net_share">Share name (for example Photos)</string>
     <string name="address_edit">Edit path</string>
     <string name="path_not_found">The path was not found or can\'t be accessed.</string>
     <string name="transfer_title">%1$d%% complete</string>

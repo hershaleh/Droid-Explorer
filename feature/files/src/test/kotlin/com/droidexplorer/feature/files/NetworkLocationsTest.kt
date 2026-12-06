@@ -79,4 +79,25 @@ class NetworkLocationsTest {
         rule.onNodeWithText("Save").performClick()
         assertEquals(false, saved)
     }
+
+    @Test fun smbShareIsSavedAndNeedsAName() {
+        val settings = InMemorySettings()
+        val smb = NetworkConnection("n2", "NAS", NetworkProtocol.SMB, "nas", 445, "DOM\\dan", "pw", "/", share = "Photos")
+        ConnectionStore(settings, ReverseCipher).save(smb)
+        assertEquals(listOf(smb), ConnectionStore(settings, ReverseCipher).all())
+        var saved: NetworkConnection? = null
+        rule.setContent {
+            DroidExplorerTheme { NetworkDialog(initial = null, newId = { "n3" }, onSave = { saved = it }, onClose = {}) }
+        }
+        rule.onNodeWithTag("net-host").performTextInput("nas")
+        rule.onNodeWithTag("net-smb").performClick()
+        rule.onNodeWithText("Save").performClick()
+        assertNull(saved)
+        rule.onNodeWithTag("net-share").performTextInput("Photos")
+        rule.onNodeWithText("Save").performClick()
+        assertEquals(NetworkProtocol.SMB, saved!!.protocol)
+        assertEquals(445, saved!!.port)
+        assertEquals("Photos", saved!!.share)
+        assertEquals("guest", saved!!.user)
+    }
 }

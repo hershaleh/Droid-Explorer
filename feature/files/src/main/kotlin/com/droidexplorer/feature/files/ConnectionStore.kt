@@ -65,7 +65,7 @@ class ConnectionStore(private val settings: ExplorerSettings, private val cipher
 
     /** Adds the connection, or replaces the one with the same id. */
     fun save(c: NetworkConnection) {
-        val clean = c.copy(label = tidy(c.label), host = tidy(c.host), user = tidy(c.user), startPath = tidy(c.startPath).ifEmpty { "/" })
+        val clean = c.copy(label = tidy(c.label), host = tidy(c.host), user = tidy(c.user), startPath = tidy(c.startPath).ifEmpty { "/" }, share = tidy(c.share).trim('/', '\\'))
         connections = if (connections.any { it.id == clean.id }) connections.map { if (it.id == clean.id) clean else it } else connections + clean
         persist()
     }
@@ -85,7 +85,7 @@ class ConnectionStore(private val settings: ExplorerSettings, private val cipher
 
     private fun persist() {
         settings.putList(KEY, connections.map { c ->
-            listOf(c.id, c.label, c.protocol.name, c.host, c.port.toString(), c.user, cipher.encrypt(c.password), c.startPath).joinToString("\t")
+            listOf(c.id, c.label, c.protocol.name, c.host, c.port.toString(), c.user, cipher.encrypt(c.password), c.startPath, c.share).joinToString("\t")
         })
     }
 
@@ -93,7 +93,7 @@ class ConnectionStore(private val settings: ExplorerSettings, private val cipher
         val f = line.split('\t')
         if (f.size < 8) return@mapNotNull null
         val protocol = runCatching { NetworkProtocol.valueOf(f[2]) }.getOrNull() ?: return@mapNotNull null
-        NetworkConnection(f[0], f[1], protocol, f[3], f[4].toIntOrNull() ?: return@mapNotNull null, f[5], cipher.decrypt(f[6]) ?: "", f[7])
+        NetworkConnection(f[0], f[1], protocol, f[3], f[4].toIntOrNull() ?: return@mapNotNull null, f[5], cipher.decrypt(f[6]) ?: "", f[7], f.getOrElse(8) { "" })
     }
 
     private companion object { const val KEY = "netConns" }

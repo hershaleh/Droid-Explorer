@@ -128,9 +128,9 @@ class NetworkAwareProvider(
     fun closeAll() { pool.values.forEach { runCatching { it.close() } }; pool.clear() }
 }
 
-/** The real clients. SMB is added in its own step. */
+/** The real clients. */
 fun createRemoteClient(c: NetworkConnection): RemoteClient = when (c.protocol) {
     NetworkProtocol.FTP -> FtpRemoteClient(c.host, c.port, c.user, c.password, secure = false)
     NetworkProtocol.FTPS -> FtpRemoteClient(c.host, c.port, c.user, c.password, secure = true)
-    NetworkProtocol.SMB -> throw StorageException("SMB is not available yet")
+    NetworkProtocol.SMB -> SmbRemoteClient(c.host, c.port, c.user, c.password, c.share)
 }
