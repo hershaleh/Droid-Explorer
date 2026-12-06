@@ -82,6 +82,13 @@ fun ImageViewer(
         result = path to image
     }
     val loaded = result?.takeIf { it.first == path }?.second
+    // GIF and WebP that really move are played; the still bitmap above supplies the size and is the fallback.
+    var animation by remember { mutableStateOf<Pair<String, android.graphics.drawable.Drawable?>?>(null) }
+    LaunchedEffect(path) {
+        val d = if (ImageLoading.canAnimate(path)) withContext(Dispatchers.IO) { ImageLoading.loadAnimation(path) } else null
+        animation = path to d
+    }
+    val playing = animation?.takeIf { it.first == path }?.second
     val shown = remember(loaded, turns) {
         loaded?.let { l -> if (turns % 4 == 0) l.bitmap else ImageLoading.rotate(l.bitmap, 90 * (turns % 4)) }
     }
@@ -107,7 +114,21 @@ fun ImageViewer(
                 }
                 .onSizeChanged { box = it },
         ) {
-            shown?.let { bmp ->
+            if (playing != null && turns % 4 == 0) {
+                androidx.compose.ui.viewinterop.AndroidView(
+                    factory = { ctx ->
+                        android.widget.ImageView(ctx).apply {
+                            scaleType = android.widget.ImageView.ScaleType.FIT_CENTER
+                            contentDescription = File(path).name
+                        }
+                    },
+                    update = { v ->
+                        v.setImageDrawable(playing)
+                        (playing as? android.graphics.drawable.AnimatedImageDrawable)?.apply { repeatCount = android.graphics.drawable.AnimatedImageDrawable.REPEAT_INFINITE; start() }
+                    },
+                    modifier = Modifier.fillMaxSize().testTag("viewer-animation"),
+                )
+            } else shown?.let { bmp ->
                 Image(
                     bitmap = bmp.asImageBitmap(),
                     contentDescription = File(path).name,
