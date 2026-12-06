@@ -97,6 +97,9 @@
     <string name="net_remove_q">Remove "%1$s" from the list? Files on the server are not deleted.</string>
     <string name="net_smb">Windows share (SMB)</string>
     <string name="net_share">Share name (for example Photos)</string>
+    <string name="resume_title">Interrupted copy</string>
+    <string name="resume_q_copy">Copying %1$d items to "%2$s" was cut short when the app stopped. Continue?</string>
+    <string name="resume_q_move">Moving %1$d items to "%2$s" was cut short when the app stopped. Continue?</string>
     <string name="address_edit">Edit path</string>
     <string name="path_not_found">The path was not found or can\'t be accessed.</string>
     <string name="transfer_title">%1$d%% complete</string>

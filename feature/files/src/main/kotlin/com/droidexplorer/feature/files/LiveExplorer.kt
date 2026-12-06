@@ -60,6 +60,7 @@ private sealed interface Dialog {
     data object Properties : Dialog
     data object Options : Dialog
     data class Network(val editId: String?) : Dialog
+    data class Resume(val entry: JournalEntry) : Dialog
     data class RemoveNetwork(val id: String) : Dialog
     data class Extract(val zipPath: String) : Dialog
     /** About and updates; [initial] is the result of the automatic check, if that is what opened it. */
@@ -136,6 +137,8 @@ fun LiveExplorerScreen(
     val tree = remember(provider) { NavTreeState(provider) }
     LaunchedEffect(controller.refreshTick) { tree.invalidate() }
     var dialog by remember { mutableStateOf<Dialog?>(null) }
+    // A copy or move that was cut short by the app stopping is offered once, on the next start.
+    LaunchedEffect(Unit) { controller.journal.take()?.let { dialog = Dialog.Resume(it) } }
     // Quiet automatic check, at most every 12 hours; a new version is announced only once.
     LaunchedEffect(updater) {
         val u = updater ?: return@LaunchedEffect
@@ -684,6 +687,15 @@ fun LiveExplorerScreen(
                 else startExtract(File(d.zipPath), destination, show)
             },
             onClose = { dialog = null },
+        )
+        is Dialog.Resume -> ClassicQuestionDialog(
+            stringResource(R.string.resume_title),
+            stringResource(if (d.entry.move) R.string.resume_q_move else R.string.resume_q_copy, d.entry.sources.size, d.entry.target.substringAfterLast('/').ifEmpty { d.entry.target }),
+            {
+                dialog = null
+                startOp(OpKind.Copy, d.entry.move, d.entry.sources.first().substringBeforeLast('/'), d.entry.target, { l -> controller.resumeWith(d.entry, l) }) { controller.refresh() }
+            },
+            { dialog = null },
         )
         is Dialog.Network -> connections?.let { store ->
             NetworkDialog(
