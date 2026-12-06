@@ -6,9 +6,12 @@ kotlin {
     jvmToolchain(17)
 }
 
-// ZIP support uses java.util.zip from the JDK/Android runtime: no third-party dependency.
+// ZIP uses java.util.zip. TAR (+gz, bz2, xz) and 7z use Apache Commons Compress and XZ for Java (Apache 2.0 / public domain).
+// RAR is left out on purpose: its license does not allow building a compressor and limits free reuse.
 dependencies {
     api(project(":storage:api"))
+    implementation(libs.commons.compress)
+    implementation(libs.xz)
     testImplementation(libs.junit)
     testImplementation(project(":storage:local"))
 }
