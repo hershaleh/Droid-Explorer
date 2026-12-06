@@ -20,7 +20,7 @@ none of it has yet been verified on a physical device.
 
 ## Not done
 - Archives: 7z and tar (gz, bz2, xz) can be browsed and extracted (read-only; Apache Commons Compress). RAR is left out for license reasons. Adding files to an existing archive is not done.
-- PDF search/text selection, picture editing, animated GIF, SVG.
+- PDF search/text selection, picture editing. (SVG and animated GIF/WebP are done; animation needs Android 9+.)
 - Selawik font.
 - Next experiments (from the research doc): tests of the document provider against real apps, measurements on weak devices (2GB RAM), a full copy-state journal across restarts.
 - Release signing with a private key; making the repository private (update hosting must move first).
