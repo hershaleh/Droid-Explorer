@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
@@ -32,6 +33,7 @@ import com.droidexplorer.ui.design.controls.FluentCheckBox
 import com.droidexplorer.ui.design.controls.FluentTextBox
 import java.io.File
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.withContext
 
 data class PropertiesInfo(
@@ -158,13 +160,15 @@ fun PropertiesDialog(
         if (shown == null) {
             Text(stringResource(R.string.props_calc), style = FluentTheme.typography.body, color = c.textSecondary)
         } else {
+            val canHash = shown.single && !shown.isFolder && !com.droidexplorer.storage.network.NetPath.isNet(shown.path) && java.io.File(shown.path).isFile
             val labels = if (shown.single) listOf(
                 stringResource(R.string.props_general), stringResource(R.string.props_security), stringResource(R.string.props_details),
-            ) else listOf(stringResource(R.string.props_general))
+            ) + (if (canHash) listOf(stringResource(R.string.props_checksums)) else emptyList()) else listOf(stringResource(R.string.props_general))
             ExplorerTabs(labels, tab.coerceAtMost(labels.lastIndex), { tab = it }, Modifier.testTag("props-tabs"), minPanelHeight = 330.dp) {
                 when {
                     tab == 0 || !shown.single -> General(shown, name, { name = it }, readOnly, { readOnly = it }, hidden, { hidden = it })
                     tab == 1 -> Security(shown)
+                    tab == 3 -> Checksums(shown.path, shown.bytes)
                     else -> Details(shown)
                 }
             }
@@ -257,4 +261,43 @@ private fun Details(p: PropertiesInfo) {
     if (!p.isFolder) Line(stringResource(R.string.props_size), sizeText(p.bytes))
     p.modified?.let { Line(stringResource(R.string.props_modified), ItemMapping.format(it)) }
     p.dimensions?.let { Line(stringResource(R.string.props_dims), it) }
+}
+
+/** Checksums of one file, calculated on request (a big file takes a while) and comparable with a value from a web page. */
+@Composable
+private fun Checksums(path: String, size: Long) {
+    var run by remember(path) { mutableStateOf(false) }
+    var sums by remember(path) { mutableStateOf<FileHash.Sums?>(null) }
+    var read by remember(path) { mutableStateOf(0L) }
+    var failed by remember(path) { mutableStateOf(false) }
+    var typed by remember(path) { mutableStateOf("") }
+    val c = FluentTheme.colors
+    androidx.compose.runtime.LaunchedEffect(run) {
+        if (!run) return@LaunchedEffect
+        failed = false
+        val result = withContext(Dispatchers.IO) { FileHash.compute(File(path), { isActive }, { read = it }) }
+        sums = result
+        failed = result == null
+        run = false
+    }
+    Text(stringResource(R.string.sums_intro), style = FluentTheme.typography.body, color = c.textSecondary)
+    Spacer(Modifier.height(8.dp))
+    val s = sums
+    if (s == null) {
+        ExplorerDialogButton(stringResource(if (run) R.string.sums_working else R.string.sums_calculate), { if (!run) run = true }, enabled = !run)
+        if (run && size > 0) Text(stringResource(R.string.sums_progress, (read * 100 / size).toInt()), style = FluentTheme.typography.body, color = c.textSecondary)
+        if (failed) Text(stringResource(R.string.sums_failed), style = FluentTheme.typography.body, color = c.critical)
+    } else {
+        Line("MD5", s.md5); Line("SHA-1", s.sha1); Line("SHA-256", s.sha256); Line("CRC-32", s.crc32)
+        Spacer(Modifier.height(8.dp))
+        FluentTextBox(typed, { typed = it }, Modifier.fillMaxWidth().testTag("sums-compare"), placeholder = stringResource(R.string.sums_compare))
+        if (typed.isNotBlank()) {
+            val ok = FileHash.matches(typed, s)
+            Text(
+                stringResource(if (ok) R.string.sums_match else R.string.sums_differ),
+                style = FluentTheme.typography.bodyStrong, color = if (ok) c.textPrimary else c.critical,
+                modifier = Modifier.testTag("sums-verdict"),
+            )
+        }
+    }
 }
