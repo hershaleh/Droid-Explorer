@@ -115,7 +115,7 @@ class StreamArchiveTest {
     @Test fun namesAreRecognised() {
         assertTrue(Archives.isArchive("A.TAR.GZ"))
         assertTrue(Archives.isArchive("x.7z"))
-        assertTrue(!Archives.isArchive("x.rar"))
+        assertTrue(!Archives.isArchive("x.arj"))
         assertEquals("backup", Archives.baseName("backup.tar.gz"))
         assertEquals("pics", Archives.baseName("pics.zip"))
     }
