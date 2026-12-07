@@ -279,7 +279,7 @@ class ExplorerController(
     fun originalFolderOf(path: String): String? = binEntries[path]?.originalPath?.substringBeforeLast('/')
 
     /** True when every one of [paths] can be moved to the recycle bin. */
-    fun canBin(paths: List<String>): Boolean = bin != null && !inBin && paths.isNotEmpty() && paths.all { bin.supports(it) }
+    fun canBin(paths: List<String>): Boolean = bin != null && !inBin && paths.isNotEmpty() && paths.all { bin.supports(it) && !com.droidexplorer.storage.archive.Archives.isInside(it) }
 
     /** Moves the selection to the recycle bin, or deletes it for good when [permanent] or when no bin applies. */
     fun deleteSelected(permanent: Boolean = false): String? = deletePaths(selection.toList(), permanent)
@@ -471,7 +471,7 @@ class ExplorerController(
         try {
             val listed = Sorting.sort(provider.list(path, showHidden), sort)
             items = listed
-            if (!provider.isReadOnly(path) && !com.droidexplorer.storage.network.NetPath.isNet(path)) index?.replaceFolder(path, listed)
+            if (!com.droidexplorer.storage.archive.Archives.isInside(path) && !provider.isReadOnly(path) && !com.droidexplorer.storage.network.NetPath.isNet(path)) index?.replaceFolder(path, listed)
             error = null
         } catch (e: Exception) {
             items = emptyList()
@@ -489,7 +489,7 @@ class ExplorerController(
         while (queue.isNotEmpty() && hits.size < 2000 && isActive()) {
             val folder = queue.removeFirst()
             val children = try { provider.list(folder, showHidden) } catch (_: Exception) { continue }
-            if (!provider.isReadOnly(folder)) index?.replaceFolder(folder, children)
+            if (!com.droidexplorer.storage.archive.Archives.isInside(folder) && !provider.isReadOnly(folder)) index?.replaceFolder(folder, children)
             for (child in children) {
                 if (query.matches(child) && (!query.needsContent || ContentSearch.containsAll(child, query.contentTerms, isActive))) hits += child
                 if (child.isDirectory) queue.addLast(child.path)

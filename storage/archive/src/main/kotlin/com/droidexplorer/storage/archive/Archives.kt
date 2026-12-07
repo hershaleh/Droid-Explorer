@@ -10,6 +10,17 @@ object Archives {
     fun isStream(name: String) = STREAM.any { name.endsWith(it, ignoreCase = true) }
     fun isArchive(name: String) = isZip(name) || isStream(name)
 
+    /** True when [path] is a place inside an archive file (the archive itself is an ordinary file, so it is not). */
+    fun isInside(path: String): Boolean {
+        val parts = path.split('/')
+        var current = ""
+        for (i in 0 until parts.size - 1) {
+            current = if (i == 0) parts[0] else "$current/${parts[i]}"
+            if (isArchive(parts[i]) && File(current).isFile) return true
+        }
+        return false
+    }
+
     /** The name without the archive extension: "a.tar.gz" gives "a". */
     fun baseName(name: String): String {
         val ext = (STREAM + ".zip").firstOrNull { name.endsWith(it, ignoreCase = true) } ?: return File(name).nameWithoutExtension

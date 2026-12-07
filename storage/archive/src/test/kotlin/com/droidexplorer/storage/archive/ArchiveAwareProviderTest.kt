@@ -55,6 +55,13 @@ class ArchiveAwareProviderTest {
         assertFalse(provider.isReadOnly(File(dir, "out").path))
     }
 
+    @Test fun isInsideTellsPlacesInsideAnArchiveFromTheArchiveItself() {
+        assertFalse(Archives.isInside(zip.path))
+        assertTrue(Archives.isInside(zip.path + "/pack"))
+        assertTrue(Archives.isInside(zip.path + "/pack/docs/readme.txt"))
+        assertFalse(Archives.isInside(File(dir, "out").path))
+    }
+
     @Test fun theArchiveFileItselfStaysAnOrdinaryFile() {
         val renamed = provider.rename(zip.path, "renamed.zip")
         assertTrue(File(renamed.path).isFile)
