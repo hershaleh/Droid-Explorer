@@ -46,8 +46,11 @@ class ArchiveAwareProviderTest {
     }
 
     @Test fun readOnlyOnlyInsideAnArchive() {
-        assertTrue(provider.isReadOnly(zip.path))
-        assertTrue(provider.isReadOnly(zip.path + "/pack/docs"))
+        assertFalse(provider.isReadOnly(zip.path)) // a zip can be changed from the inside
+        assertFalse(provider.isReadOnly(zip.path + "/pack/docs"))
+        val tar = File(dir, "x.tar").apply { writeText("t") }
+        assertTrue(provider.isReadOnly(tar.path))
+        assertTrue(provider.isReadOnly(tar.path + "/inside"))
         assertFalse(provider.isReadOnly(dir.path))
         assertFalse(provider.isReadOnly(File(dir, "out").path))
     }
@@ -62,14 +65,67 @@ class ArchiveAwareProviderTest {
         try { block(); fail("expected read-only error") } catch (e: StorageException) { assertEquals(ARCHIVE_READ_ONLY, e.message) }
     }
 
-    @Test fun changingTheInsideOfAnArchiveIsRefused() {
-        readOnlyError { provider.createFolder(zip.path + "/pack", "new") }
+    private val quiet = object : com.droidexplorer.storage.api.TransferListener {}
+
+    @Test fun renamingInsideAnArchiveAndArchiveToArchiveAreRefused() {
         readOnlyError { provider.rename(zip.path + "/pack/top.txt", "x.txt") }
-        readOnlyError { provider.delete(zip.path + "/pack/top.txt") }
         readOnlyError { provider.copy(File(dir, "stage/pack/top.txt").path, zip.path + "/pack") }
-        readOnlyError { provider.transfer(listOf(File(dir, "stage/pack/top.txt").path), zip.path + "/pack", false, object : com.droidexplorer.storage.api.TransferListener {}) }
         // Cutting out of an archive would delete from it.
-        readOnlyError { provider.transfer(listOf(zip.path + "/pack/top.txt"), File(dir, "out").path, true, object : com.droidexplorer.storage.api.TransferListener {}) }
+        readOnlyError { provider.transfer(listOf(zip.path + "/pack/top.txt"), File(dir, "out").path, true, quiet) }
+    }
+
+    @Test fun otherArchiveTypesStayReadOnlyInside() {
+        val tar = File(dir, "x.tar").apply { writeText("t") }
+        readOnlyError { provider.createFolder(tar.path, "new") }
+        readOnlyError { provider.delete(tar.path + "/a.txt") }
+        readOnlyError { provider.transfer(listOf(File(dir, "stage/pack/top.txt").path), tar.path, false, quiet) }
+    }
+
+    @Test fun filesCanBeAddedToAnExistingZip() {
+        val extra = File(dir, "extra").apply { mkdirs() }
+        File(extra, "a.txt").writeText("aaa")
+        val single = File(dir, "single.txt").apply { writeText("one") }
+        val r = provider.transfer(listOf(extra.path, single.path), zip.path + "/pack/docs", false, quiet)
+        assertFalse(r.cancelled)
+        assertEquals(listOf("extra", "readme.txt", "single.txt", "דוח.txt"), names(zip.path + "/pack/docs"))
+        assertEquals(listOf("a.txt"), names(zip.path + "/pack/docs/extra"))
+        assertTrue(single.exists() && extra.exists()) // a copy keeps the sources
+        // The old content is intact.
+        val out = File(dir, "out")
+        provider.transfer(listOf(zip.path + "/pack/docs/readme.txt"), out.path, false, quiet)
+        assertEquals("read me", File(out, "readme.txt").readText())
+        assertTrue(dir.listFiles()!!.none { it.name.endsWith(".part") })
+    }
+
+    @Test fun addingAFileWithTheSameNameReplacesIt() {
+        val newer = File(dir, "readme.txt").apply { writeText("new text") }
+        provider.transfer(listOf(newer.path), zip.path + "/pack/docs", false, quiet)
+        assertEquals(listOf("readme.txt", "דוח.txt"), names(zip.path + "/pack/docs"))
+        val out = File(dir, "out")
+        provider.transfer(listOf(zip.path + "/pack/docs/readme.txt"), out.path, false, quiet)
+        assertEquals("new text", File(out, "readme.txt").readText())
+    }
+
+    @Test fun movingIntoAZipRemovesTheSourceAfterwards() {
+        val single = File(dir, "move-me.txt").apply { writeText("m") }
+        provider.transfer(listOf(single.path), zip.path, true, quiet)
+        assertFalse(single.exists())
+        assertTrue("move-me.txt" in names(zip.path))
+    }
+
+    @Test fun anArchiveCannotBeAddedToItself() {
+        try { provider.transfer(listOf(zip.path), zip.path, false, quiet); fail("expected error") } catch (e: StorageException) { /* ok */ }
+        assertEquals(listOf("pack"), names(zip.path))
+    }
+
+    @Test fun newFolderAndDeleteInsideAZip() {
+        provider.createFolder(zip.path + "/pack", "fresh")
+        assertTrue(provider.list(zip.path + "/pack").first { it.name == "fresh" }.isDirectory)
+        try { provider.createFolder(zip.path + "/pack", "FRESH"); fail("expected error") } catch (e: StorageException) { /* exists */ }
+        provider.delete(zip.path + "/pack/docs") // a folder goes with everything in it
+        provider.delete(zip.path + "/pack/top.txt")
+        assertEquals(listOf("fresh"), names(zip.path + "/pack"))
+        assertEquals(listOf("pack"), names(zip.path))
     }
 
     @Test fun filesAndFoldersCopyOutOfAnArchive() {

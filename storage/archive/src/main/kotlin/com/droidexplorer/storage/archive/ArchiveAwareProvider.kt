@@ -13,8 +13,8 @@ const val ARCHIVE_READ_ONLY = "Archive is read-only"
 
 /**
  * Lets a .zip (and read-only .7z / .tar / .tar.gz / .tar.bz2 / .tar.xz) file be opened like a folder, as Windows does: "/sdcard/a.zip/docs" lists the folder "docs" inside a.zip.
- * Browsing and copying out are supported; changing an archive from the inside is not (yet), so those calls fail with
- * [ARCHIVE_READ_ONLY]. Everything outside archives goes to [base] unchanged.
+ * Browsing and copying out are supported. A .zip can also be changed from the inside (add files, new folder,
+ * delete); other archive types fail with [ARCHIVE_READ_ONLY]. Everything outside archives goes to [base] unchanged.
  */
 class ArchiveAwareProvider(private val base: StorageProvider) : StorageProvider {
     override val capabilities: CapabilitySet get() = base.capabilities
@@ -34,7 +34,10 @@ class ArchiveAwareProvider(private val base: StorageProvider) : StorageProvider 
         return null
     }
 
-    override fun isReadOnly(path: String): Boolean = resolve(path) != null
+    /** A .zip can be changed from the inside (files added, folders made, items deleted); the other archive types cannot. */
+    private fun writableZip(loc: Location?) = loc != null && Archives.isZip(loc.zip.name)
+
+    override fun isReadOnly(path: String): Boolean { val loc = resolve(path); return loc != null && !writableZip(loc) }
 
     override fun list(path: String, includeHidden: Boolean): List<StorageItem> {
         val loc = resolve(path) ?: return base.list(path, includeHidden)
@@ -50,8 +53,14 @@ class ArchiveAwareProvider(private val base: StorageProvider) : StorageProvider 
 
     private fun readOnly(): Nothing = throw StorageException(ARCHIVE_READ_ONLY)
 
-    override fun createFolder(parent: String, name: String): StorageItem =
-        if (resolve(parent) != null) readOnly() else base.createFolder(parent, name)
+    override fun createFolder(parent: String, name: String): StorageItem {
+        val loc = resolve(parent) ?: return base.createFolder(parent, name)
+        if (!writableZip(loc)) readOnly()
+        val inner = (if (loc.inner.isEmpty()) name else loc.inner + "/" + name)
+        if (Archives.list(loc.zip, loc.inner).any { it.name.equals(name, ignoreCase = true) }) throw StorageException("Already exists: $name")
+        ZipArchive.modify(loc.zip, addFolders = listOf(inner))
+        return StorageItem(parent.trimEnd('/') + "/" + name, name, true, 0, System.currentTimeMillis(), false)
+    }
 
     override fun rename(path: String, newName: String): StorageItem =
         if (resolve(path)?.inner?.isNotEmpty() == true) readOnly() else base.rename(path, newName)
@@ -61,13 +70,29 @@ class ArchiveAwareProvider(private val base: StorageProvider) : StorageProvider 
 
     override fun move(path: String, targetFolder: String): StorageItem =
         if (resolve(path)?.inner?.isNotEmpty() == true || resolve(targetFolder) != null) readOnly() else base.move(path, targetFolder)
+    // (copy and move of one item go through transfer() in the app; these two stay read-only for archives.)
 
     override fun delete(path: String) {
-        if (resolve(path)?.inner?.isNotEmpty() == true) readOnly() else base.delete(path)
+        val loc = resolve(path)
+        if (loc?.inner?.isNotEmpty() != true) return base.delete(path)
+        if (!writableZip(loc)) readOnly()
+        ZipArchive.modify(loc.zip, remove = listOf(loc.inner))
+    }
+
+    /** Adds ordinary files and folders to a zip. A move removes the sources only after the zip was rewritten. */
+    private fun transferIntoZip(sources: List<String>, target: Location, move: Boolean, listener: TransferListener): TransferResult {
+        if (!writableZip(target)) readOnly()
+        if (sources.any { resolve(it)?.inner?.isNotEmpty() == true }) readOnly() // archive to archive: extract first
+        val files = sources.map { File(it) }
+        if (files.any { it.canonicalPath == target.zip.canonicalPath }) throw StorageException("Cannot add an archive to itself")
+        val result = ZipArchive.modify(target.zip, add = files, into = target.inner, listener = listener)
+        if (move && !result.cancelled) files.forEach { base.delete(it.path) }
+        return result
     }
 
     override fun transfer(sources: List<String>, targetFolder: String, move: Boolean, listener: TransferListener): TransferResult {
-        if (resolve(targetFolder) != null) readOnly()
+        val targetLoc = resolve(targetFolder)
+        if (targetLoc != null) return transferIntoZip(sources, targetLoc, move, listener)
         val located = sources.map { it to resolve(it) }
         // A source that is the archive file itself is an ordinary file; only paths inside it are special.
         val inside = located.filter { it.second?.inner?.isNotEmpty() == true }
