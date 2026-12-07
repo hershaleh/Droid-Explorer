@@ -317,6 +317,10 @@
     <string name="viewer_rotate_right">סובב ימינה</string>
     <string name="viewer_zoom">הגדל</string>
     <string name="viewer_fit">התאם למסך</string>
+    <string name="viewer_crop">חתוך (שינוי צורה)</string>
+    <string name="viewer_save_copy">שמור עותק</string>
+    <string name="viewer_saved_as">נשמר: %1$s</string>
+    <string name="viewer_save_failed">השמירה נכשלה</string>
     <string name="viewer_cannot_open">לא ניתן להציג את התמונה</string>
     <string name="editor_save">שמור</string>
     <string name="editor_save_failed">השמירה נכשלה</string>

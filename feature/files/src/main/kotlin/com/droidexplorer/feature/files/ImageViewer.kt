@@ -49,6 +49,7 @@ import androidx.compose.ui.window.DialogProperties
 import com.droidexplorer.ui.design.icons.FluentIcon
 import com.droidexplorer.ui.design.icons.FluentIcons
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
 
@@ -89,9 +90,17 @@ fun ImageViewer(
         animation = path to d
     }
     val playing = animation?.takeIf { it.first == path }?.second
-    val shown = remember(loaded, turns) {
-        loaded?.let { l -> if (turns % 4 == 0) l.bitmap else ImageLoading.rotate(l.bitmap, 90 * (turns % 4)) }
+    var shape by remember(path) { mutableStateOf(ImageEditing.Shape.FREE) }
+    var savedAs by remember(path) { mutableStateOf<String?>(null) }
+    var saveFailed by remember(path) { mutableStateOf(false) }
+    val shown = remember(loaded, turns, shape) {
+        loaded?.let { l ->
+            val turned = if (turns % 4 == 0) l.bitmap else ImageLoading.rotate(l.bitmap, 90 * (turns % 4))
+            ImageEditing.crop(turned, shape)
+        }
     }
+    val edited = turns % 4 != 0 || shape != ImageEditing.Shape.FREE
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
 
     fun go(delta: Int) { if (list.size > 1) index = (index + delta + list.size) % list.size }
     val focus = remember { FocusRequester() }
@@ -114,7 +123,7 @@ fun ImageViewer(
                 }
                 .onSizeChanged { box = it },
         ) {
-            if (playing != null && turns % 4 == 0) {
+            if (playing != null && !edited) {
                 androidx.compose.ui.viewinterop.AndroidView(
                     factory = { ctx ->
                         android.widget.ImageView(ctx).apply {
@@ -156,6 +165,12 @@ fun ImageViewer(
             ) {
                 ViewerButton(FluentIcons.Close, stringResource(R.string.viewer_close), onClose)
                 Text(File(path).name, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                val note = when {
+                    saveFailed -> stringResource(R.string.viewer_save_failed)
+                    savedAs != null -> stringResource(R.string.viewer_saved_as, savedAs!!)
+                    else -> null
+                }
+                if (note != null) Text(note, color = Color(0xFF9FE0A0), maxLines = 1, modifier = Modifier.testTag("viewer-note"))
                 Text("${index + 1} / ${list.size}  ·  $info", color = Color(0xFFCCCCCC), maxLines = 1)
             }
             Row(
@@ -167,6 +182,17 @@ fun ImageViewer(
                 ViewerButton(FluentIcons.Forward, stringResource(R.string.viewer_next), { go(1) }, enabled = list.size > 1)
                 ViewerButton(FluentIcons.Undo, stringResource(R.string.viewer_rotate_left), { turns = (turns + 3) % 4 })
                 ViewerButton(FluentIcons.Refresh, stringResource(R.string.viewer_rotate_right), { turns = (turns + 1) % 4 })
+                ViewerButton(FluentIcons.Picture, stringResource(R.string.viewer_crop), { shape = ImageEditing.nextShape(shape) })
+                if (edited) {
+                    ViewerButton(FluentIcons.Download, stringResource(R.string.viewer_save_copy), {
+                        val bmp = shown
+                        if (bmp != null) scope.launch {
+                            val out = withContext(Dispatchers.IO) { ImageEditing.saveCopy(path, bmp) }
+                            savedAs = out?.name
+                            saveFailed = out == null
+                        }
+                    })
+                }
                 ViewerButton(FluentIcons.View, stringResource(if (scale > 1f) R.string.viewer_fit else R.string.viewer_zoom), {
                     if (scale > 1f) { scale = 1f; offset = Offset.Zero } else scale = 2.5f
                 })

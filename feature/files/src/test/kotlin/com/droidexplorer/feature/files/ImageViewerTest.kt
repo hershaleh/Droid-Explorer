@@ -112,4 +112,19 @@ class ImageViewerTest {
         rule.waitUntil(5000) { count("1 / 2") > 0 }
         assertFalse(File(root, "a.png").exists())
     }
+
+    @Test fun cropThenSaveWritesANewCopyAndKeepsTheOriginal() {
+        content(withBin = false)
+        rule.waitUntil(5000) { count("a.png") > 0 }
+        rule.onNodeWithText("a.png").performClick()
+        rule.waitUntil(5000) { count("40 × 20") > 0 }
+        assertTrue(rule.onAllNodes(androidx.compose.ui.test.hasContentDescription("Save a copy")).fetchSemanticsNodes().isEmpty())
+        rule.onNodeWithContentDescription("Crop (change shape)").performClick() // square
+        rule.onNodeWithContentDescription("Save a copy").performClick()
+        rule.waitUntil(5000) { File(root, "a - Edited.png").exists() }
+        rule.waitUntil(5000) { count("Saved: a - Edited.png") > 0 }
+        val saved = ImageLoading.load(File(root, "a - Edited.png").path)!!
+        assertEquals(20, saved.width); assertEquals(20, saved.height)
+        assertEquals(40, ImageLoading.load(File(root, "a.png").path)!!.width)
+    }
 }

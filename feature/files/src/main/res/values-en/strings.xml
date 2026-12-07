@@ -317,6 +317,10 @@
     <string name="viewer_rotate_right">Rotate right</string>
     <string name="viewer_zoom">Zoom in</string>
     <string name="viewer_fit">Fit to screen</string>
+    <string name="viewer_crop">Crop (change shape)</string>
+    <string name="viewer_save_copy">Save a copy</string>
+    <string name="viewer_saved_as">Saved: %1$s</string>
+    <string name="viewer_save_failed">Could not save</string>
     <string name="viewer_cannot_open">Cannot display this picture</string>
     <string name="editor_save">Save</string>
     <string name="editor_save_failed">Saving failed</string>
