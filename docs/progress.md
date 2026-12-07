@@ -29,6 +29,7 @@ none of it has yet been verified on a physical device.
 - Picture editing in the viewer: crop to a shape and save a copy. ZIP files can be changed from the inside: paste or move files in, new folder, delete, rename.
 - Search inside PDF text: a find box in the PDF viewer (jumps between pages that contain the words) and PDF files in the content search. Scanned PDFs have no text layer, so nothing is found in them.
 - RAR 2-4 files open and extract like 7z (read-only).
+- Rename multiple items (item menu and See more, two or more selected): find and replace, remove characters, letter case, prefix and suffix, numbering, modified date; a preview of every new name, clashes block the button, one Undo reverses the whole batch.
 
 ## Not done
 - PDF text selection (search is done: find in the viewer and `content:` search).

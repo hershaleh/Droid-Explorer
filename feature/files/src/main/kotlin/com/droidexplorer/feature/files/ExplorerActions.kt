@@ -23,6 +23,8 @@ data class ExplorerActions(
     val onCopy: () -> Unit = {},
     val onPaste: () -> Unit = {},
     val onRename: () -> Unit = {},
+    /** Non-null when two or more items are selected and can be renamed together. */
+    val onBulkRename: (() -> Unit)? = null,
     val onShare: () -> Unit = {},
     val onDelete: () -> Unit = {},
     /** Null when this screen cannot split; otherwise toggles the second pane. */
