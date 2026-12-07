@@ -42,6 +42,8 @@ dependencies {
     implementation(project(":storage:network"))
     // SVG drawing: AndroidSVG (Apache License 2.0).
     implementation(libs.androidsvg)
+    // PDF text for searching inside PDFs: PdfBox-Android (Apache License 2.0).
+    implementation(libs.pdfbox.android)
     implementation(libs.androidx.activity.compose)
 
     testImplementation(libs.junit)

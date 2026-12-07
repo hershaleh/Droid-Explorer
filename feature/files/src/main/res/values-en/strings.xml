@@ -338,6 +338,13 @@
     <string name="player_cannot_play">This file cannot be played</string>
     <string name="pdf_zoom_in">Zoom in</string>
     <string name="pdf_zoom_out">Zoom out</string>
+    <string name="pdf_search">Find in PDF</string>
+    <string name="pdf_find_placeholder">Find in this file</string>
+    <string name="pdf_no_matches">Not found</string>
+    <string name="pdf_match_of">Page %1$d (%2$d of %3$d)</string>
+    <string name="pdf_search_unavailable">This file has no searchable text</string>
+    <string name="pdf_find_previous">Previous result</string>
+    <string name="pdf_find_next">Next result</string>
     <string name="pdf_cannot_open">This file cannot be opened (it may be password protected or damaged)</string>
     <string name="split_view">Split view</string>
 </resources>
