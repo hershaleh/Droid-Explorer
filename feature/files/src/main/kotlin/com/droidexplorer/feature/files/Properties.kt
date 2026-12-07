@@ -33,6 +33,7 @@ import com.droidexplorer.ui.design.controls.FluentCheckBox
 import com.droidexplorer.ui.design.controls.FluentTextBox
 import java.io.File
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.withContext
 
 data class PropertiesInfo(
