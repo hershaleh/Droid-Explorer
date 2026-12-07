@@ -137,6 +137,98 @@ object ZipArchive {
         }
     }
 
+    // ---------------------------------------------------------------- change
+
+    /**
+     * Changes an existing zip: removes [remove] (files or folders, by path inside the zip), adds empty folders
+     * [addFolders], and adds [add] (each file or folder under the folder [into], "" is the top). An existing entry with
+     * the same name as an added one is replaced. The result is built in a temporary file, checked, and only then put in
+     * place of the original, so a cancelled or failed run leaves the zip as it was.
+     */
+    fun modify(
+        zip: File,
+        remove: List<String> = emptyList(),
+        addFolders: List<String> = emptyList(),
+        add: List<File> = emptyList(),
+        into: String = "",
+        listener: TransferListener = object : TransferListener {},
+    ): TransferResult {
+        add.firstOrNull { !it.exists() }?.let { throw ArchiveException(ArchiveError.MISSING_SOURCE, it.name) }
+        val dir = into.trim('/')
+        fun inner(rel: String) = if (dir.isEmpty()) rel else "$dir/$rel"
+        val skipSelf = setOf(zip.canonicalPath)
+        // Everything to write, as (entry name, file or null for a folder).
+        val planned = ArrayList<Pair<String, File?>>()
+        for (source in add) {
+            for (f in source.walkTopDown().onEnter { it.canonicalPath !in skipSelf }) {
+                if (f.canonicalPath in skipSelf) continue
+                val rel = if (f == source) source.name else source.name + "/" + f.relativeTo(source).invariantSeparatorsPath
+                planned += (if (f.isDirectory) inner(rel) + "/" else inner(rel)) to (if (f.isDirectory) null else f)
+            }
+        }
+        for (name in addFolders) planned += name.trim('/') + "/" to null
+        val replaced = planned.map { it.first }.toSet()
+        val removed = remove.map { it.trim('/') }.filter { it.isNotEmpty() }
+        val total = planned.sumOf { it.second?.length() ?: 0L }
+        val meter = Meter(listener, total, add.size.coerceAtLeast(1))
+        val part = File(zip.parentFile, "." + zip.name + ".part")
+        try {
+            openZip(zip).use { old ->
+                ZipOutputStream(part.outputStream().buffered(BUFFER)).use { out ->
+                    val buf = ByteArray(BUFFER)
+                    for (e in old.entries()) {
+                        val n = e.name.replace('\\', '/').trimStart('/')
+                        val bare = n.trimEnd('/')
+                        if (n in replaced || removed.any { bare == it || bare.startsWith("$it/") }) continue
+                        out.putNextEntry(ZipEntry(e.name).apply { time = e.time })
+                        if (!e.isDirectory) old.getInputStream(e).use { input ->
+                            while (true) {
+                                val c = input.read(buf)
+                                if (c < 0) break
+                                out.write(buf, 0, c)
+                            }
+                        }
+                        out.closeEntry()
+                    }
+                    for ((name, file) in planned) {
+                        meter.name = name.substringAfterLast('/').ifEmpty { name.trimEnd('/').substringAfterLast('/') }
+                        out.putNextEntry(ZipEntry(name).apply { time = file?.lastModified() ?: System.currentTimeMillis() })
+                        if (file != null) file.inputStream().use { input ->
+                            while (true) {
+                                val c = input.read(buf)
+                                if (c < 0) break
+                                out.write(buf, 0, c)
+                                meter.doneBytes += c
+                                if (!meter.tick()) throw Cancelled()
+                            }
+                        }
+                        out.closeEntry()
+                    }
+                    meter.doneItems = add.size
+                }
+            }
+            openZip(part).close() // the new file must read back before it replaces the old one
+            meter.tick(force = true)
+            try {
+                java.nio.file.Files.move(part.toPath(), zip.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING)
+            } catch (e: IOException) {
+                throw ArchiveException(ArchiveError.UNREADABLE, zip.name, e)
+            }
+            return TransferResult(add.map { dir.let { d -> if (d.isEmpty()) zip.path + "/" + it.name else zip.path + "/" + d + "/" + it.name } }, 0, false)
+        } catch (e: Cancelled) {
+            part.delete()
+            return TransferResult(emptyList(), 0, true)
+        } catch (e: IOException) {
+            part.delete()
+            throw ArchiveException(ArchiveError.UNREADABLE, zip.name, e)
+        } catch (e: RuntimeException) {
+            part.delete()
+            throw e
+        } finally {
+            part.delete()
+        }
+    }
+
     private class Cancelled : RuntimeException()
 
     // ---------------------------------------------------------------- extract

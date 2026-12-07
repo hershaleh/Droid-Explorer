@@ -343,8 +343,8 @@ class LiveExplorerInteractionTest {
         rule.onAllNodesWithText("readme.txt").onLast().performClick()
         rule.waitUntil(8000) { opened != null }
         assertEquals("hi", File(opened!!).readText())
-        // Inside an archive the editing commands are greyed out.
-        rule.onNodeWithText("New").assertIsNotEnabled()
+        // A zip can be changed from the inside, so New is available there.
+        rule.onNodeWithText("New").assertIsEnabled()
         staging.deleteRecursively()
     }
 

@@ -357,7 +357,7 @@ fun LiveExplorerScreen(
     /** Opens a file: a .zip opens like a folder; a file inside an archive is extracted to a temporary place first. */
     fun openFile(path: String) {
         when {
-            controller.readOnlyHere -> {
+            Archives.isInside(path) -> {
                 val tmp = File(System.getProperty("java.io.tmpdir") ?: ".", "archive-open")
                 tmp.deleteRecursively(); tmp.mkdirs()
                 startOp(OpKind.Extract, false, File(controller.currentPath).name, tmp.name, { l -> runCatching { provider.transfer(listOf(path), tmp.path, false, l) } }) { r ->

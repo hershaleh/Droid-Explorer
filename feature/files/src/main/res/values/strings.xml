@@ -276,7 +276,7 @@
     <string name="arch_err_no_space">אין מספיק מקום פנוי לחילוץ הארכיון.</string>
     <string name="arch_err_corrupt">הארכיון פגום או שאינו קובץ ZIP תקין.</string>
     <string name="arch_err_unreadable">לא ניתן לקרוא או לכתוב את הקובץ. בדוק את הנתיב וההרשאות.</string>
-    <string name="arch_err_readonly">אי אפשר לשנות את תוכן הארכיון מבפנים. אפשר לדפדף בו ולהעתיק ממנו.</string>
+    <string name="arch_err_readonly">בתוך ארכיון אי אפשר לבצע פעולה זו. ב-ZIP אפשר להוסיף קבצים, ליצור תיקייה ולמחוק. בשאר סוגי הארכיונים אפשר לדפדף ולהעתיק החוצה.</string>
     <string name="search_options">אפשרויות חיפוש</string>
     <string name="sf_kind_folder">סוג: תיקיות</string>
     <string name="sf_kind_image">סוג: תמונות</string>

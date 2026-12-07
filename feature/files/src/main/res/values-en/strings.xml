@@ -276,7 +276,7 @@
     <string name="arch_err_no_space">There is not enough free space to extract the archive.</string>
     <string name="arch_err_corrupt">The archive is damaged or is not a valid ZIP file.</string>
     <string name="arch_err_unreadable">The file could not be read or written. Check the path and permissions.</string>
-    <string name="arch_err_readonly">The inside of an archive cannot be changed. You can browse it and copy from it.</string>
+    <string name="arch_err_readonly">This cannot be done inside an archive. In a ZIP you can add files, create folders and delete. Other archive types can only be browsed and copied from.</string>
     <string name="search_options">Search options</string>
     <string name="sf_kind_folder">Kind: Folders</string>
     <string name="sf_kind_image">Kind: Pictures</string>
