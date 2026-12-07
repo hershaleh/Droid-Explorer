@@ -90,7 +90,7 @@ class NetworkAwareProvider(
 
     private fun deleteTree(c: RemoteClient, path: String) {
         val e = c.stat(path) ?: return
-        if (e.isDirectory) c.list(path).forEach { deleteTree(c, NetPath.child(path, it.name)) }
+        if (e.isDirectory && !e.isLink) c.list(path).forEach { deleteTree(c, NetPath.child(path, it.name)) }
         c.delete(path)
     }
 
@@ -133,4 +133,5 @@ fun createRemoteClient(c: NetworkConnection): RemoteClient = when (c.protocol) {
     NetworkProtocol.FTP -> FtpRemoteClient(c.host, c.port, c.user, c.password, secure = false)
     NetworkProtocol.FTPS -> FtpRemoteClient(c.host, c.port, c.user, c.password, secure = true)
     NetworkProtocol.SMB -> SmbRemoteClient(c.host, c.port, c.user, c.password, c.share)
+    NetworkProtocol.ROOT -> RootRemoteClient()
 }

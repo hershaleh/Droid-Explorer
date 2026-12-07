@@ -46,6 +46,8 @@ data class ExplorerActions(
     val onToggleColumn: (String) -> Unit = {},
     /** Non-null on pages where a network location can be added ("This device"). */
     val onAddNetwork: (() -> Unit)? = null,
+    /** Non-null on "This device" when the phone may have root access and it is not switched on yet. */
+    val onAddRoot: (() -> Unit)? = null,
     /** Set when exactly one saved network location is selected. */
     val selectedNetworkId: String? = null,
     val onEditNetwork: () -> Unit = {},

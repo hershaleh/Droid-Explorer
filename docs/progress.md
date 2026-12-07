@@ -35,6 +35,6 @@ none of it has yet been verified on a physical device.
 - Selawik font (the Windows 11 font; needs the font files added to the project).
 - Changing 7z/tar/RAR from the inside; creating RAR (licence); RAR 5 and password-protected archives.
 - Release signing with a private key; making the repository private (update hosting must move first).
-- Root layer (optional, later).
+- Root access (needs a rooted phone): "Add root access" on This device. Browse and change any folder through su; folder shortcuts are never followed for copy or delete. Tested only with a normal shell, never with a real su.
 - Testing on a real device: everything so far ran in simulated tests only. SMB and FTP were never run against a real server (FTP only against a fake one). The document provider was never used by another app.
 - Measurements on weak devices (2GB RAM).

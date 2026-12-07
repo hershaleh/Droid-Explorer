@@ -7,7 +7,14 @@ import java.io.InputStream
 import java.io.OutputStream
 
 /** One file or folder on a remote (or local) file system. */
-data class RemoteEntry(val name: String, val isDirectory: Boolean, val size: Long, val modifiedMillis: Long)
+data class RemoteEntry(
+    val name: String,
+    val isDirectory: Boolean,
+    val size: Long,
+    val modifiedMillis: Long,
+    /** A shortcut (symbolic link). A shortcut to a folder is shown as a folder but never copied into or deleted through. */
+    val isLink: Boolean = false,
+)
 
 /**
  * The few operations a network protocol must offer. Paths are absolute and use "/" ("/" is the root).

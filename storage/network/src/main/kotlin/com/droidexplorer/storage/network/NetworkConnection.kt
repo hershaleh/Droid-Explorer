@@ -1,6 +1,7 @@
 package com.droidexplorer.storage.network
 
-enum class NetworkProtocol { FTP, FTPS, SMB }
+/** [ROOT] is the device's whole file system through the superuser (su) command; it needs a rooted phone. */
+enum class NetworkProtocol { FTP, FTPS, SMB, ROOT }
 
 /** A saved network location. [id] is short and URL-safe; it appears in paths as "net://id/folder/file". */
 data class NetworkConnection(
@@ -17,6 +18,11 @@ data class NetworkConnection(
     val share: String = "",
 ) {
     val rootPath: String get() = NetPath.make(id, "/")
+
+    companion object {
+        const val ROOT_ID = "root"
+        fun root(label: String) = NetworkConnection(ROOT_ID, label, NetworkProtocol.ROOT, "", 0, "", "")
+    }
 }
 
 /** Paths of network places: "net://<connection id>/<path on the server>". */

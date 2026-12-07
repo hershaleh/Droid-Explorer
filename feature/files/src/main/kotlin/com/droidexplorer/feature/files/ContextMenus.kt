@@ -67,6 +67,7 @@ fun ExplorerContextMenu(kind: ContextKind, expanded: Boolean, onDismiss: () -> U
                     FluentMenuDivider()
                     FluentMenuItem(stringResource(R.string.dlg_new_folder), run(actions.onNewFolder), enabled = !actions.readOnly, icon = FluentIcons.Add)
                     actions.onAddNetwork?.let { FluentMenuItem(stringResource(R.string.net_add), run(it), icon = FluentIcons.Add) }
+                    actions.onAddRoot?.let { FluentMenuItem(stringResource(R.string.root_add), run(it), icon = FluentIcons.Add) }
                     FluentMenuDivider()
                     FluentMenuItem(stringResource(R.string.ctx_properties), run(actions.onProperties))
                 }
@@ -111,6 +112,7 @@ fun ExplorerContextMenu(kind: ContextKind, expanded: Boolean, onDismiss: () -> U
                         actions.onOpenTerminal?.let { FluentMenuItem(stringResource(R.string.ctx_terminal), run(it)) }
                         FluentMenuItem(stringResource(R.string.dlg_new_folder), run(actions.onNewFolder), enabled = !actions.readOnly, icon = FluentIcons.Add)
                         actions.onAddNetwork?.let { FluentMenuItem(stringResource(R.string.net_add), run(it), icon = FluentIcons.Add) }
+                        actions.onAddRoot?.let { FluentMenuItem(stringResource(R.string.root_add), run(it), icon = FluentIcons.Add) }
                         FluentMenuDivider()
                     }
                     FluentMenuItem(stringResource(R.string.select_all), run(actions.onSelectAll), icon = FluentIcons.Check)

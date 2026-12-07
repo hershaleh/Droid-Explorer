@@ -58,7 +58,7 @@ internal class StreamTransfer(
 
     private fun measure(p: Place, e: RemoteEntry) {
         totalItems++
-        if (e.isDirectory) p.fs.list(p.path).forEach { measure(p.child(it.name), it) } else totalBytes += e.size
+        if (e.isDirectory && !e.isLink) p.fs.list(p.path).forEach { measure(p.child(it.name), it) } else totalBytes += e.size
     }
 
     private fun top(src: Place) {
@@ -73,6 +73,7 @@ internal class StreamTransfer(
     private fun node(src: Place, entry: RemoteEntry, wanted: Place): Place? {
         check()
         var dst = wanted
+        if (entry.isLink && entry.isDirectory) { skipped++; doneItems++; return null } // never follow a shortcut into another folder
         val existing = dst.fs.stat(dst.path)
         if (entry.isDirectory) {
             if (existing != null && !existing.isDirectory) {
@@ -167,7 +168,7 @@ internal class StreamTransfer(
 
     private fun count(p: Place, e: RemoteEntry) {
         doneItems++
-        if (e.isDirectory) p.fs.list(p.path).forEach { count(p.child(it.name), it) } else doneBytes += e.size
+        if (e.isDirectory && !e.isLink) p.fs.list(p.path).forEach { count(p.child(it.name), it) } else doneBytes += e.size
     }
 
     private fun check() {

@@ -93,6 +93,12 @@
     <string name="net_folder">תיקייה להתחלה</string>
     <string name="net_add">הוספת מיקום רשת</string>
     <string name="net_edit">עריכת מיקום רשת</string>
+    <string name="root_add">הוספת גישת Root</string>
+    <string name="root_title">גישת Root</string>
+    <string name="root_label">Root</string>
+    <string name="root_warning">זהירות: גישת Root נותנת לאפליקציה לראות ולשנות כל קובץ במכשיר, כולל קבצי המערכת. מחיקה או העברה שגויה עלולות לגרום לתקלות במכשיר, ואפילו למנוע ממנו לעלות. גבה מידע חשוב לפני שאתה משנה משהו. להפעיל?</string>
+    <string name="root_checking">ממתין לאישור מאפליקציית ה-Root שלך…</string>
+    <string name="root_denied">לא התקבל אישור Root. ודא שהמכשיר מורשה (Root) ואשר את הבקשה כשהיא מופיעה.</string>
     <string name="net_remove">הסרת מיקום רשת</string>
     <string name="net_remove_q">להסיר את המיקום "%1$s" מהרשימה? הקבצים בשרת לא יימחקו.</string>
     <string name="net_smb">שיתוף Windows (SMB)</string>
