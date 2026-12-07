@@ -43,7 +43,8 @@ dependencies {
     // SVG drawing: AndroidSVG (Apache License 2.0).
     implementation(libs.androidsvg)
     // PDF text for searching inside PDFs: PdfBox-Android (Apache License 2.0).
-    implementation(libs.pdfbox.android)
+    // Its own BouncyCastle copy clashes with the one SMB brings; PDF files with a certificate lock are not supported anyway.
+    implementation(libs.pdfbox.android) { exclude(group = "org.bouncycastle") }
     implementation(libs.androidx.activity.compose)
 
     testImplementation(libs.junit)
