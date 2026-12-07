@@ -84,7 +84,7 @@ object BulkRename {
             append(r.prefix).append(base).append(r.suffix)
             if (right.isNotEmpty()) append(' ').append(right)
         }
-        return core + ext
+        return if (core.isBlank()) "" else core + ext // nothing left of the name: shown as invalid
     }
 
     /**

@@ -54,7 +54,7 @@ class BulkRenameTest {
         assertEquals(PlanStatus.UNCHANGED, plans[0].status)
         assertEquals(PlanStatus.INVALID, plans[1].status)
         assertFalse(BulkRename.canApply(plans))
-        assertEquals(PlanStatus.INVALID, BulkRename.plan(listOf(file("a.txt")), BulkRenameRules(find = "a.txt", replace = ""), emptyMap()).single().status)
+        assertEquals(PlanStatus.INVALID, BulkRename.plan(listOf(file("a.txt")), BulkRenameRules(find = "a", replace = ""), emptyMap()).single().status)
     }
 
     @Test fun twoItemsWithTheSameNewNameAreFlagged() {
@@ -68,10 +68,10 @@ class BulkRenameTest {
         // a -> keep clashes with the item that stays
         val blocked = BulkRename.plan(listOf(file("a.txt")), BulkRenameRules(find = "a", replace = "keep"), siblings)
         assertEquals(PlanStatus.EXISTS, blocked.single().status)
-        // swap-like: a -> b while b -> c, nobody keeps the name "b"
+        // a -> b while b keeps its name
         val chain = BulkRename.plan(listOf(file("a.txt"), file("b.txt")), BulkRenameRules(find = "a", replace = "b"), siblings)
         assertEquals(PlanStatus.UNCHANGED, chain[1].status)
-        assertEquals(PlanStatus.EXISTS, chain[0].status) // b.txt stays, so a -> b is refused
+        assertEquals(PlanStatus.DUPLICATE, chain[0].status) // b.txt stays, so a -> b would give two items one name
         val moving = BulkRename.plan(listOf(file("a.txt"), file("b.txt")), BulkRenameRules(suffix = "1"), siblings)
         assertTrue(BulkRename.canApply(moving))
     }

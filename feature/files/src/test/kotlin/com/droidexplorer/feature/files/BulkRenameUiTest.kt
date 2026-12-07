@@ -73,7 +73,7 @@ class BulkRenameUiTest {
         openDialog()
         rule.onNodeWithTag("bulk-find").performTextInput("IMG_1")
         rule.onNodeWithTag("bulk-replace").performTextInput("IMG_2")
-        rule.waitUntil(5000) { rule.onAllNodesWithText("(Name already exists)", substring = true).fetchSemanticsNodes().isNotEmpty() }
+        rule.waitUntil(5000) { rule.onAllNodesWithText("(Duplicate name)", substring = true).fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithText("Rename").performClick() // disabled: does nothing
         rule.waitForIdle()
         assertEquals(setOf("IMG_1.jpg", "IMG_2.jpg", "other.txt"), root.list()!!.toSet())
