@@ -237,6 +237,8 @@ fun LiveExplorerScreen(
     val archCorrupt = stringResource(R.string.arch_err_corrupt)
     val archUnreadable = stringResource(R.string.arch_err_unreadable)
     val archReadOnly = stringResource(R.string.arch_err_readonly)
+    val archEncrypted = stringResource(R.string.arch_err_encrypted)
+    val archUnsupported = stringResource(R.string.arch_err_unsupported)
     fun archiveText(e: Throwable): String = if (e.message == ARCHIVE_READ_ONLY) archReadOnly else if (e is ArchiveException) {
         when (e.error) {
             ArchiveError.UNSAFE_PATH -> archUnsafe
@@ -245,6 +247,8 @@ fun LiveExplorerScreen(
             ArchiveError.BOMB -> archBomb
             ArchiveError.NO_SPACE -> archNoSpace
             ArchiveError.CORRUPT -> archCorrupt
+            ArchiveError.ENCRYPTED -> archEncrypted
+            ArchiveError.UNSUPPORTED -> archUnsupported
             ArchiveError.UNREADABLE, ArchiveError.MISSING_SOURCE, ArchiveError.TARGET_EXISTS -> archUnreadable
         }
     } else e.message ?: "error"

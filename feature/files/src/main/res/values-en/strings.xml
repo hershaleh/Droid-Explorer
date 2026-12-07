@@ -274,6 +274,8 @@
     <string name="arch_err_too_large">The archive is too large to extract safely.</string>
     <string name="arch_err_bomb">The archive looks like a compression bomb (a small file that expands to a huge size), so extraction was stopped.</string>
     <string name="arch_err_no_space">There is not enough free space to extract the archive.</string>
+    <string name="arch_err_encrypted">The archive is password-protected. Protected archives cannot be opened yet.</string>
+    <string name="arch_err_unsupported">This kind of archive (for example RAR 5) is not supported yet.</string>
     <string name="arch_err_corrupt">The archive is damaged or is not a valid ZIP file.</string>
     <string name="arch_err_unreadable">The file could not be read or written. Check the path and permissions.</string>
     <string name="arch_err_readonly">This cannot be done inside an archive. In a ZIP you can add files, create folders and delete. Other archive types can only be browsed and copied from.</string>

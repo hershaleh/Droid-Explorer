@@ -28,11 +28,12 @@ none of it has yet been verified on a physical device.
 - Copy journal: a copy or move cut short by the app stopping is offered again on the next start.
 - Picture editing in the viewer: crop to a shape and save a copy. ZIP files can be changed from the inside: paste or move files in, new folder, delete, rename.
 - Search inside PDF text: a find box in the PDF viewer (jumps between pages that contain the words) and PDF files in the content search. Scanned PDFs have no text layer, so nothing is found in them.
+- RAR 2-4 files open and extract like 7z (read-only).
 
 ## Not done
 - PDF text selection (search is done: find in the viewer and `content:` search).
 - Selawik font (the Windows 11 font; needs the font files added to the project).
-- RAR (licence); changing 7z/tar from the inside.
+- Changing 7z/tar/RAR from the inside; creating RAR (licence); RAR 5 and password-protected archives.
 - Release signing with a private key; making the repository private (update hosting must move first).
 - Root layer (optional, later).
 - Testing on a real device: everything so far ran in simulated tests only. SMB and FTP were never run against a real server (FTP only against a fake one). The document provider was never used by another app.

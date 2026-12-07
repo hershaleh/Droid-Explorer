@@ -12,6 +12,8 @@ dependencies {
     api(project(":storage:api"))
     implementation(libs.commons.compress)
     implementation(libs.xz)
+    // RAR, reading only (extraction code under the UnRAR licence: it may not be used to make RAR files).
+    implementation(libs.junrar)
     testImplementation(libs.junit)
     testImplementation(project(":storage:local"))
 }

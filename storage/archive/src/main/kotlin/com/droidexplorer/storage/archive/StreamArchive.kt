@@ -12,13 +12,16 @@ import java.io.Closeable
 import java.io.File
 import java.io.IOException
 import java.io.InputStream
+import com.github.junrar.Archive
+import com.github.junrar.exception.RarException
+import com.github.junrar.rarfile.FileHeader
 import org.apache.commons.compress.archivers.sevenz.SevenZFile
 import org.apache.commons.compress.archivers.tar.TarArchiveInputStream
 import org.apache.commons.compress.compressors.bzip2.BZip2CompressorInputStream
 import org.apache.commons.compress.compressors.gzip.GzipCompressorInputStream
 import org.apache.commons.compress.compressors.xz.XZCompressorInputStream
 
-/** TAR (plain, gz, bz2, xz) and 7z, read-only: browsing and extracting with the same safety checks as ZIP. */
+/** TAR (plain, gz, bz2, xz), 7z and RAR, read-only: browsing and extracting with the same safety checks as ZIP. */
 object StreamArchive {
     private const val BUFFER = 64 * 1024
 
@@ -75,8 +78,31 @@ object StreamArchive {
         override fun close() = z.close()
     }
 
+    /** RAR 2-4 (RAR 5 and password-protected files are refused with a clear message). */
+    private class RarSource(file: File) : Source() {
+        private val rar: Archive = try {
+            Archive(file)
+        } catch (e: RarException) {
+            throw ArchiveException(if (e.message?.contains("encrypt", ignoreCase = true) == true || e.message?.contains("password", ignoreCase = true) == true) ArchiveError.ENCRYPTED else if (e.javaClass.simpleName.contains("V5")) ArchiveError.UNSUPPORTED else ArchiveError.CORRUPT, file.name, e)
+        }
+        private var current: FileHeader? = null
+        init { if (rar.isEncrypted) { rar.close(); throw ArchiveException(ArchiveError.ENCRYPTED, file.name) } }
+        override fun next(): Entry? {
+            val h = rar.nextFileHeader() ?: return null
+            if (h.isEncrypted) throw ArchiveException(ArchiveError.ENCRYPTED, h.fileName)
+            current = h
+            return Entry(h.fileName.replace('\\', '/'), h.isDirectory, h.fullUnpackSize, h.mTime?.time ?: 0L)
+        }
+        override fun input(): InputStream = rar.getInputStream(current ?: throw IOException("no entry"))
+        override fun close() = rar.close()
+    }
+
     private fun open(file: File): Source = try {
-        if (file.name.endsWith(".7z", ignoreCase = true)) SevenSource(file) else TarSource(file)
+        when {
+            file.name.endsWith(".7z", ignoreCase = true) -> SevenSource(file)
+            file.name.endsWith(".rar", ignoreCase = true) -> RarSource(file)
+            else -> TarSource(file)
+        }
     } catch (e: IOException) {
         throw ArchiveException(ArchiveError.UNREADABLE, file.name, e)
     } catch (e: RuntimeException) {

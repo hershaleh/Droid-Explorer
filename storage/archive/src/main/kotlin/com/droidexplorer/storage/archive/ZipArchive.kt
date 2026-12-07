@@ -17,7 +17,7 @@ import java.util.zip.ZipException
 import java.util.zip.ZipFile
 import java.util.zip.ZipOutputStream
 
-enum class ArchiveError { UNSAFE_PATH, TOO_MANY_ENTRIES, TOO_LARGE, BOMB, NO_SPACE, CORRUPT, UNREADABLE, MISSING_SOURCE, TARGET_EXISTS }
+enum class ArchiveError { UNSAFE_PATH, TOO_MANY_ENTRIES, TOO_LARGE, BOMB, NO_SPACE, CORRUPT, UNREADABLE, MISSING_SOURCE, TARGET_EXISTS, ENCRYPTED, UNSUPPORTED }
 
 /** [error] says what went wrong (the UI shows a translated message); [detail] is a name or number for the log. */
 class ArchiveException(val error: ArchiveError, val detail: String = "", cause: Throwable? = null) :
