@@ -31,6 +31,7 @@ none of it has yet been verified on a physical device.
 - RAR 2-4 files open and extract like 7z (read-only).
 - Rename multiple items (item menu and See more, two or more selected): find and replace, remove characters, letter case, prefix and suffix, numbering, modified date; a preview of every new name, clashes block the button, one Undo reverses the whole batch.
 - Checksums tab in Properties (MD5, SHA-1, SHA-256, CRC-32 for one file, calculated on request, with a compare box).
+- Find duplicate files (See more): same size, then first block, then SHA-256; keep newest or oldest; one copy of every group always stays; removal goes to the Recycle Bin when possible, with a confirmation.
 
 ## Not done
 - PDF text selection (search is done: find in the viewer and `content:` search).
