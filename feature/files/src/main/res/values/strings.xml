@@ -274,6 +274,8 @@
     <string name="arch_err_too_large">הארכיון גדול מדי לחילוץ בטוח.</string>
     <string name="arch_err_bomb">הארכיון נראה כמו פצצת דחיסה (קובץ קטן שמתנפח לגודל עצום), ולכן החילוץ הופסק.</string>
     <string name="arch_err_no_space">אין מספיק מקום פנוי לחילוץ הארכיון.</string>
+    <string name="arch_err_encrypted">הארכיון מוגן בסיסמה. עדיין אי אפשר לפתוח ארכיונים מוגנים.</string>
+    <string name="arch_err_unsupported">סוג הארכיון הזה (למשל RAR 5) עדיין אינו נתמך.</string>
     <string name="arch_err_corrupt">הארכיון פגום או שאינו קובץ ZIP תקין.</string>
     <string name="arch_err_unreadable">לא ניתן לקרוא או לכתוב את הקובץ. בדוק את הנתיב וההרשאות.</string>
     <string name="arch_err_readonly">בתוך ארכיון אי אפשר לבצע פעולה זו. ב-ZIP אפשר להוסיף קבצים, ליצור תיקייה ולמחוק. בשאר סוגי הארכיונים אפשר לדפדף ולהעתיק החוצה.</string>
