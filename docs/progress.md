@@ -26,12 +26,12 @@ none of it has yet been verified on a physical device.
 - Archives: zip (create and extract), 7z and tar/tgz/tbz2/txz (browse and extract, read-only). RAR left out for license reasons.
 - Pictures: SVG, animated GIF/WebP (Android 9+).
 - Copy journal: a copy or move cut short by the app stopping is offered again on the next start.
-- Picture editing in the viewer: crop to a shape and save a copy. ZIP files can be changed from the inside: paste or move files in, new folder, delete.
+- Picture editing in the viewer: crop to a shape and save a copy. ZIP files can be changed from the inside: paste or move files in, new folder, delete, rename.
 
 ## Not done
 - PDF text search and selection (needs a PDF text library; Android's own renderer shows pages only).
 - Selawik font (the Windows 11 font; needs the font files added to the project).
-- RAR (licence); renaming inside a ZIP and changing 7z/tar from the inside.
+- RAR (licence); changing 7z/tar from the inside.
 - Release signing with a private key; making the repository private (update hosting must move first).
 - Root layer (optional, later).
 - Testing on a real device: everything so far ran in simulated tests only. SMB and FTP were never run against a real server (FTP only against a fake one). The document provider was never used by another app.

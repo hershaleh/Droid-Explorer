@@ -62,8 +62,19 @@ class ArchiveAwareProvider(private val base: StorageProvider) : StorageProvider 
         return StorageItem(parent.trimEnd('/') + "/" + name, name, true, 0, System.currentTimeMillis(), false)
     }
 
-    override fun rename(path: String, newName: String): StorageItem =
-        if (resolve(path)?.inner?.isNotEmpty() == true) readOnly() else base.rename(path, newName)
+    override fun rename(path: String, newName: String): StorageItem {
+        val loc = resolve(path)
+        if (loc?.inner?.isNotEmpty() != true) return base.rename(path, newName)
+        if (!writableZip(loc)) readOnly()
+        if (newName.isBlank() || newName.contains('/') || newName.contains('\\') || newName == "." || newName == "..") throw StorageException("Invalid name: $newName")
+        val parentInner = loc.inner.substringBeforeLast('/', "")
+        val oldName = loc.inner.substringAfterLast('/')
+        val siblings = Archives.list(loc.zip, parentInner)
+        if (!newName.equals(oldName, ignoreCase = true) && siblings.any { it.name.equals(newName, ignoreCase = true) }) throw StorageException("Already exists: $newName")
+        val isDir = siblings.firstOrNull { it.name == oldName }?.isDirectory ?: false
+        ZipArchive.modify(loc.zip, rename = loc.inner to (if (parentInner.isEmpty()) newName else "$parentInner/$newName"))
+        return StorageItem(path.substringBeforeLast('/') + "/" + newName, newName, isDir, 0, System.currentTimeMillis(), newName.startsWith("."))
+    }
 
     override fun copy(path: String, targetFolder: String): StorageItem =
         if (resolve(path)?.inner?.isNotEmpty() == true || resolve(targetFolder) != null) readOnly() else base.copy(path, targetFolder)
