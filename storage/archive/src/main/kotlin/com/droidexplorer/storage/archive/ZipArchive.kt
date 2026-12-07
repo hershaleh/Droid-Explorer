@@ -151,6 +151,7 @@ object ZipArchive {
         addFolders: List<String> = emptyList(),
         add: List<File> = emptyList(),
         into: String = "",
+        rename: Pair<String, String>? = null,
         listener: TransferListener = object : TransferListener {},
     ): TransferResult {
         add.firstOrNull { !it.exists() }?.let { throw ArchiveException(ArchiveError.MISSING_SOURCE, it.name) }
@@ -179,6 +180,17 @@ object ZipArchive {
                     for (e in old.entries()) {
                         val n = e.name.replace('\\', '/').trimStart('/')
                         val bare = n.trimEnd('/')
+                        // A renamed file or folder keeps everything inside it, under the new name.
+                        val renamedName = rename?.let { (from, to) ->
+                            val f = from.trim('/')
+                            if (bare == f || bare.startsWith("$f/")) to.trim('/') + n.substring(f.length) else null
+                        }
+                        if (renamedName != null) {
+                            out.putNextEntry(ZipEntry(renamedName).apply { time = e.time })
+                            if (!e.isDirectory) old.getInputStream(e).use { input -> input.copyTo(out, BUFFER) }
+                            out.closeEntry()
+                            continue
+                        }
                         if (n in replaced || removed.any { bare == it || bare.startsWith("$it/") }) continue
                         out.putNextEntry(ZipEntry(e.name).apply { time = e.time })
                         if (!e.isDirectory) old.getInputStream(e).use { input ->

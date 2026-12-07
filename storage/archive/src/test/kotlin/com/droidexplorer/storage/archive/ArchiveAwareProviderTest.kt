@@ -75,14 +75,27 @@ class ArchiveAwareProviderTest {
     private val quiet = object : com.droidexplorer.storage.api.TransferListener {}
 
     @Test fun renamingInsideAnArchiveAndArchiveToArchiveAreRefused() {
-        readOnlyError { provider.rename(zip.path + "/pack/top.txt", "x.txt") }
         readOnlyError { provider.copy(File(dir, "stage/pack/top.txt").path, zip.path + "/pack") }
         // Cutting out of an archive would delete from it.
         readOnlyError { provider.transfer(listOf(zip.path + "/pack/top.txt"), File(dir, "out").path, true, quiet) }
     }
 
+    @Test fun renamingInsideAZipKeepsTheContent() {
+        provider.rename(zip.path + "/pack/top.txt", "renamed.txt")
+        provider.rename(zip.path + "/pack/docs", "papers")
+        assertEquals(listOf("papers", "renamed.txt"), names(zip.path + "/pack"))
+        assertEquals(listOf("readme.txt", "דוח.txt"), names(zip.path + "/pack/papers"))
+        val out = File(dir, "out")
+        provider.transfer(listOf(zip.path + "/pack/papers/readme.txt", zip.path + "/pack/renamed.txt"), out.path, false, quiet)
+        assertEquals("read me", File(out, "readme.txt").readText())
+        assertEquals("top", File(out, "renamed.txt").readText())
+        try { provider.rename(zip.path + "/pack/papers", "RENAMED.TXT"); fail("expected error") } catch (e: StorageException) { /* exists */ }
+        try { provider.rename(zip.path + "/pack/papers", "a/b"); fail("expected error") } catch (e: StorageException) { /* invalid */ }
+    }
+
     @Test fun otherArchiveTypesStayReadOnlyInside() {
         val tar = File(dir, "x.tar").apply { writeText("t") }
+        readOnlyError { provider.rename(tar.path + "/a.txt", "b.txt") }
         readOnlyError { provider.createFolder(tar.path, "new") }
         readOnlyError { provider.delete(tar.path + "/a.txt") }
         readOnlyError { provider.transfer(listOf(File(dir, "stage/pack/top.txt").path), tar.path, false, quiet) }
