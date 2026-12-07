@@ -97,10 +97,13 @@ class DuplicatesTest {
         rule.onNodeWithContentDescription("See more").performClick()
         rule.onNodeWithText("Find duplicate files…").performClick()
         rule.waitUntil(8000) { rule.onAllNodesWithTag("dup-summary").fetchSemanticsNodes().isNotEmpty() }
-        rule.onNodeWithText("Keep newest").performClick()
+        // tick both copies by hand: the second tick is refused, one copy always stays
+        rule.onNodeWithText("Clear selection").performClick()
+        val boxes = rule.onAllNodesWithTag("dup-file")
+        assertEquals(2, boxes.fetchSemanticsNodes().size)
+        boxes[0].performClick()
         rule.waitUntil(5000) { rule.onAllNodesWithText("Delete 1", substring = true).fetchSemanticsNodes().isNotEmpty() }
-        // ticking the other copy as well is refused: one copy always stays
-        rule.onAllNodesWithTag("dup-file").let { nodes -> for (i in 0 until nodes.fetchSemanticsNodes().size) nodes[i].performClick() }
+        boxes[1].performClick()
         rule.waitForIdle()
         rule.onNodeWithText("Delete 1", substring = true).assertExists()
         rule.onNodeWithText("Delete 1", substring = true).performClick()
