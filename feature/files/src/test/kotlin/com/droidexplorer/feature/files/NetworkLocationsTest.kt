@@ -46,6 +46,14 @@ class NetworkLocationsTest {
         assertEquals(emptyList<NetworkConnection>(), ConnectionStore(settings, ReverseCipher).all())
     }
 
+    @Test fun theRootPlaceSurvivesSavingAndLoading() {
+        val settings = InMemorySettings()
+        ConnectionStore(settings, ReverseCipher).save(NetworkConnection.root("Root"))
+        val back = ConnectionStore(settings, ReverseCipher).get(NetworkConnection.ROOT_ID)!!
+        assertEquals(NetworkProtocol.ROOT, back.protocol)
+        assertEquals("net://root/", back.rootPath)
+    }
+
     @Test fun brokenLinesAreIgnoredAndIdsAreUnique() {
         val settings = InMemorySettings().apply { putList("netConns", listOf("garbage", "a\tb\tNOPE\th\t21\tu\t\t/")) }
         val store = ConnectionStore(settings, ReverseCipher)

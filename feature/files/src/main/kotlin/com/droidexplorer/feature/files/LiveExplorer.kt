@@ -39,6 +39,7 @@ import java.util.concurrent.CompletableFuture
 import java.util.concurrent.atomic.AtomicBoolean
 import com.droidexplorer.storage.api.StorageProvider
 import com.droidexplorer.storage.network.NetworkAwareProvider
+import com.droidexplorer.storage.network.NetworkConnection
 import com.droidexplorer.ui.design.FluentTheme
 import com.droidexplorer.ui.design.controls.FluentContentDialog
 import com.droidexplorer.ui.design.controls.FluentTextBox
@@ -62,6 +63,8 @@ private sealed interface Dialog {
     data class Network(val editId: String?) : Dialog
     data class Resume(val entry: JournalEntry) : Dialog
     data class RemoveNetwork(val id: String) : Dialog
+    /** Asks before switching root access on; [checking] while the superuser question is open. */
+    data class Root(val checking: Boolean) : Dialog
     data class Extract(val zipPath: String) : Dialog
     /** About and updates; [initial] is the result of the automatic check, if that is what opened it. */
     data class Update(val initial: UpdateCheck?) : Dialog
@@ -237,6 +240,8 @@ fun LiveExplorerScreen(
     val archCorrupt = stringResource(R.string.arch_err_corrupt)
     val archUnreadable = stringResource(R.string.arch_err_unreadable)
     val archReadOnly = stringResource(R.string.arch_err_readonly)
+    val rootLabel = stringResource(R.string.root_label)
+    val rootDenied = stringResource(R.string.root_denied)
     val archEncrypted = stringResource(R.string.arch_err_encrypted)
     val archUnsupported = stringResource(R.string.arch_err_unsupported)
     fun archiveText(e: Throwable): String = if (e.message == ARCHIVE_READ_ONLY) archReadOnly else if (e is ArchiveException) {
@@ -515,8 +520,9 @@ fun LiveExplorerScreen(
         hiddenColumns = controller.hiddenColumns,
         onToggleColumn = controller::toggleColumn,
         onAddNetwork = if (connections != null && atDevice) ({ dialog = Dialog.Network(null) }) else null,
+        onAddRoot = if (connections != null && atDevice && connections.get(NetworkConnection.ROOT_ID) == null) ({ dialog = Dialog.Root(false) }) else null,
         selectedNetworkId = if (atDevice) controller.selection.singleOrNull()?.let { p -> connections?.connections?.firstOrNull { it.rootPath.trimEnd('/') == p.trimEnd('/') }?.id } else null,
-        onEditNetwork = { controller.selection.singleOrNull()?.let { p -> connections?.connections?.firstOrNull { it.rootPath.trimEnd('/') == p.trimEnd('/') }?.id }?.let { dialog = Dialog.Network(it) } },
+        onEditNetwork = { controller.selection.singleOrNull()?.let { p -> connections?.connections?.firstOrNull { it.rootPath.trimEnd('/') == p.trimEnd('/') }?.id }?.takeIf { it != NetworkConnection.ROOT_ID }?.let { dialog = Dialog.Network(it) } },
         onRemoveNetwork = { controller.selection.singleOrNull()?.let { p -> connections?.connections?.firstOrNull { it.rootPath.trimEnd('/') == p.trimEnd('/') }?.id }?.let { dialog = Dialog.RemoveNetwork(it) } },
         showDetailsPane = controller.showDetailsPane,
         onShowDetailsPane = controller::changeShowDetailsPane,
@@ -717,6 +723,24 @@ fun LiveExplorerScreen(
                 onClose = { dialog = null },
             )
         }
+        is Dialog.Root -> if (d.checking) {
+            ClassicMessageDialog(stringResource(R.string.root_title), stringResource(R.string.root_checking)) { dialog = null }
+        } else ClassicQuestionDialog(
+            stringResource(R.string.root_title), stringResource(R.string.root_warning),
+            {
+                dialog = Dialog.Root(true)
+                scope.launch {
+                    val ok = withContext(Dispatchers.IO) { com.droidexplorer.storage.network.RootRemoteClient.isAvailable() }
+                    if (ok) {
+                        connections?.save(NetworkConnection.root(rootLabel))
+                        dialog = null
+                        controller.refresh()
+                    } else {
+                        dialog = Dialog.Error(rootDenied)
+                    }
+                }
+            }, { dialog = null },
+        )
         is Dialog.RemoveNetwork -> ClassicQuestionDialog(
             stringResource(R.string.net_remove), stringResource(R.string.net_remove_q, connections?.get(d.id)?.label.orEmpty()),
             {
