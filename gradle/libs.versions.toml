@@ -12,6 +12,7 @@ androidxTestExtJunit = "1.2.1"
 smbj = { module = "com.hierynomus:smbj", version = "0.13.0" }
 commons-compress = { module = "org.apache.commons:commons-compress", version = "1.27.1" }
 xz = { module = "org.tukaani:xz", version = "1.10" }
+pdfbox-android = { module = "com.tom-roush:pdfbox-android", version = "2.0.27.0" }
 androidsvg = { module = "com.caverock:androidsvg-aar", version = "1.4" }
 commons-net = { module = "commons-net:commons-net", version = "3.11.1" }
 mockftpserver = { module = "org.mockftpserver:MockFtpServer", version = "3.2.0" }

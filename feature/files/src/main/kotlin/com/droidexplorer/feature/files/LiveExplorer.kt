@@ -119,6 +119,7 @@ fun LiveExplorerScreen(
 ) {
     val appContext = androidx.compose.ui.platform.LocalContext.current
     val settings = remember { PrefsSettings(appContext) }
+    remember { PdfText.init(appContext); true }
     val sharedClipboard = clipboard ?: remember { ClipboardState() }
     val nameIndex = remember { runCatching { SqliteNameIndex(appContext) }.getOrNull() }
     fun newController() = ExplorerController(

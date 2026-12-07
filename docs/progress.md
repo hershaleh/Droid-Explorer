@@ -27,9 +27,10 @@ none of it has yet been verified on a physical device.
 - Pictures: SVG, animated GIF/WebP (Android 9+).
 - Copy journal: a copy or move cut short by the app stopping is offered again on the next start.
 - Picture editing in the viewer: crop to a shape and save a copy. ZIP files can be changed from the inside: paste or move files in, new folder, delete, rename.
+- Search inside PDF text: a find box in the PDF viewer (jumps between pages that contain the words) and PDF files in the content search. Scanned PDFs have no text layer, so nothing is found in them.
 
 ## Not done
-- PDF text search and selection (needs a PDF text library; Android's own renderer shows pages only).
+- PDF text selection (search is done: find in the viewer and `content:` search).
 - Selawik font (the Windows 11 font; needs the font files added to the project).
 - RAR (licence); changing 7z/tar from the inside.
 - Release signing with a private key; making the repository private (update hosting must move first).

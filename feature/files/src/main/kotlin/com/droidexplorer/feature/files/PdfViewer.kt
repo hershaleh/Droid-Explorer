@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.Text
@@ -31,6 +32,7 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -45,6 +47,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import com.droidexplorer.ui.design.controls.FluentTextBox
 import com.droidexplorer.ui.design.icons.FluentIcon
 import com.droidexplorer.ui.design.icons.FluentIcons
 import java.io.File
@@ -80,6 +83,24 @@ fun PdfViewer(path: String, onClose: () -> Unit) {
     }
     DisposableEffect(path) { onDispose { doc?.close() } }
 
+    // Search inside the PDF: the words of every page are read once, when the search box is first opened.
+    val context = androidx.compose.ui.platform.LocalContext.current
+    var searching by remember(path) { mutableStateOf(false) }
+    var query by remember(path) { mutableStateOf("") }
+    var pageTexts by remember(path) { mutableStateOf<List<String>?>(null) }
+    var textLoaded by remember(path) { mutableStateOf(false) }
+    var matchIndex by remember(path) { mutableIntStateOf(0) }
+    val listState = rememberLazyListState()
+    LaunchedEffect(path, searching) {
+        if (searching && !textLoaded) {
+            pageTexts = withContext(Dispatchers.IO) { PdfText.init(context); PdfText.pages(File(path)) }
+            textLoaded = true
+        }
+    }
+    val matches = remember(pageTexts, query) { pageTexts?.let { PdfText.matchingPages(it, PdfText.terms(query)) } ?: emptyList() }
+    LaunchedEffect(matches) { matchIndex = 0 }
+    LaunchedEffect(matches, matchIndex) { matches.getOrNull(matchIndex)?.let { runCatching { listState.scrollToItem(it - 1) } } }
+
     Dialog(onDismissRequest = onClose, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
         Column(Modifier.fillMaxSize().background(Color(0xFF3A3A3A)).testTag("pdf-viewer")) {
             Row(
@@ -89,8 +110,25 @@ fun PdfViewer(path: String, onClose: () -> Unit) {
                 PdfButton(FluentIcons.Close, stringResource(R.string.viewer_close), onClose)
                 Text(File(path).name, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
                 doc?.let { Text("${it.sizes.size}", color = Color(0xFFCCCCCC)) }
+                PdfButton(FluentIcons.Search, stringResource(R.string.pdf_search), { searching = !searching })
                 PdfButton(FluentIcons.Remove, stringResource(R.string.pdf_zoom_out), { zoom = (zoom / 1.25f).coerceAtLeast(0.5f) })
                 PdfButton(FluentIcons.Add, stringResource(R.string.pdf_zoom_in), { zoom = (zoom * 1.25f).coerceAtMost(4f) })
+            }
+            if (searching) Row(
+                Modifier.fillMaxWidth().background(Color(0xCC202020)).padding(horizontal = 8.dp, vertical = 6.dp),
+                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                FluentTextBox(query, { query = it }, Modifier.weight(1f).testTag("pdf-find"), placeholder = stringResource(R.string.pdf_find_placeholder))
+                val status = when {
+                    query.isBlank() -> ""
+                    !textLoaded -> "…"
+                    pageTexts == null -> stringResource(R.string.pdf_search_unavailable)
+                    matches.isEmpty() -> stringResource(R.string.pdf_no_matches)
+                    else -> stringResource(R.string.pdf_match_of, matches[matchIndex], matchIndex + 1, matches.size)
+                }
+                Text(status, color = Color(0xFFCCCCCC), maxLines = 1, modifier = Modifier.testTag("pdf-find-status"))
+                PdfButton(FluentIcons.Up, stringResource(R.string.pdf_find_previous), { if (matches.isNotEmpty()) matchIndex = (matchIndex + matches.size - 1) % matches.size })
+                PdfButton(FluentIcons.ChevronDown, stringResource(R.string.pdf_find_next), { if (matches.isNotEmpty()) matchIndex = (matchIndex + 1) % matches.size })
             }
             val d = doc
             when {
@@ -102,7 +140,7 @@ fun PdfViewer(path: String, onClose: () -> Unit) {
                     // Draw at screen density, capped so a zoomed page never needs an enormous bitmap.
                     val pixelWidth = with(density) { pageWidth.toPx() }.toInt().coerceIn(200, 2400)
                     Box(Modifier.fillMaxSize().horizontalScroll(rememberScrollState())) {
-                        LazyColumn(Modifier.width(pageWidth).padding(vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        LazyColumn(Modifier.width(pageWidth).padding(vertical = 8.dp), state = listState, verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             itemsIndexed(d.sizes) { i, (w, h) ->
                                 var bmp by remember(d, i, pixelWidth) { mutableStateOf<Bitmap?>(null) }
                                 LaunchedEffect(d, i, pixelWidth) {

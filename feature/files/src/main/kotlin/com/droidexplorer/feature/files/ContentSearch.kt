@@ -7,7 +7,7 @@ import java.util.zip.ZipFile
 
 /**
  * Looks for words inside files (the `content:` search). No index: the file is read when asked.
- * Supports plain text files, Word (.docx) and OpenDocument text (.odt). Large files are skipped,
+ * Supports plain text files, Word (.docx), OpenDocument text (.odt) and PDF (its text layer; scanned pages have none). Large files are skipped,
  * so a search never freezes the device.
  */
 object ContentSearch {
@@ -17,7 +17,7 @@ object ContentSearch {
     fun canRead(item: StorageItem): Boolean {
         if (item.isDirectory) return false
         val ext = item.name.substringAfterLast('.', "").lowercase()
-        return ext in SearchQuery.textExtensions || ext == "docx" || ext == "odt"
+        return ext in SearchQuery.textExtensions || ext == "docx" || ext == "odt" || ext == "pdf"
     }
 
     /** True when every word in [terms] appears in the file (case-insensitive). False when it cannot be read. */
@@ -31,6 +31,7 @@ object ContentSearch {
             when (ext) {
                 "docx" -> zipText(file, "word/document.xml", terms, isActive)
                 "odt" -> zipText(file, "content.xml", terms, isActive)
+                "pdf" -> PdfText.pages(file, isActive)?.let { PdfText.matchingPages(listOf(it.joinToString("\n")), terms).isNotEmpty() } ?: false
                 else -> if (file.length() > MAX_TEXT_BYTES) false else file.inputStream().use { scan(it, terms, isActive, xml = false) }
             }
         } catch (_: Exception) {

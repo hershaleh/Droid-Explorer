@@ -338,6 +338,13 @@
     <string name="player_cannot_play">לא ניתן להפעיל את הקובץ</string>
     <string name="pdf_zoom_in">הגדל</string>
     <string name="pdf_zoom_out">הקטן</string>
+    <string name="pdf_search">חפש ב-PDF</string>
+    <string name="pdf_find_placeholder">חפש בקובץ</string>
+    <string name="pdf_no_matches">לא נמצא</string>
+    <string name="pdf_match_of">עמוד %1$d (%2$d מתוך %3$d)</string>
+    <string name="pdf_search_unavailable">אין טקסט לחיפוש בקובץ הזה</string>
+    <string name="pdf_find_previous">התוצאה הקודמת</string>
+    <string name="pdf_find_next">התוצאה הבאה</string>
     <string name="pdf_cannot_open">לא ניתן לפתוח את הקובץ (ייתכן שהוא מוגן בסיסמה או פגום)</string>
     <string name="split_view">תצוגה מפוצלת</string>
 </resources>
