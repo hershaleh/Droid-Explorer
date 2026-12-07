@@ -226,6 +226,15 @@
     <string name="props_calc">מחשב…</string>
     <string name="props_bytes">%1$s (%2$s בתים)</string>
     <string name="props_apply">החל</string>
+    <string name="props_checksums">סכומי ביקורת</string>
+    <string name="sums_intro">סכום ביקורת מאפשר לוודא שקובץ הועתק או הורד בלי שינוי. החישוב עשוי לקחת זמן בקבצים גדולים.</string>
+    <string name="sums_calculate">חשב</string>
+    <string name="sums_working">מחשב…</string>
+    <string name="sums_progress">נקרא %1$d%%</string>
+    <string name="sums_failed">אי אפשר לקרוא את הקובץ.</string>
+    <string name="sums_compare">הדבק סכום ביקורת להשוואה</string>
+    <string name="sums_match">הסכום תואם</string>
+    <string name="sums_differ">הסכום שונה</string>
     <string name="props_security">אבטחה</string>
     <string name="props_size_disk">גודל בדיסק:</string>
     <string name="props_object">שם אובייקט:</string>

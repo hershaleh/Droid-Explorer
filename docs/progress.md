@@ -30,6 +30,7 @@ none of it has yet been verified on a physical device.
 - Search inside PDF text: a find box in the PDF viewer (jumps between pages that contain the words) and PDF files in the content search. Scanned PDFs have no text layer, so nothing is found in them.
 - RAR 2-4 files open and extract like 7z (read-only).
 - Rename multiple items (item menu and See more, two or more selected): find and replace, remove characters, letter case, prefix and suffix, numbering, modified date; a preview of every new name, clashes block the button, one Undo reverses the whole batch.
+- Checksums tab in Properties (MD5, SHA-1, SHA-256, CRC-32 for one file, calculated on request, with a compare box).
 
 ## Not done
 - PDF text selection (search is done: find in the viewer and `content:` search).

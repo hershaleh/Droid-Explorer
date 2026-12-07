@@ -226,6 +226,15 @@
     <string name="props_calc">Calculating…</string>
     <string name="props_bytes">%1$s (%2$s bytes)</string>
     <string name="props_apply">Apply</string>
+    <string name="props_checksums">Checksums</string>
+    <string name="sums_intro">A checksum shows that a file was copied or downloaded without a change. It can take a while for big files.</string>
+    <string name="sums_calculate">Calculate</string>
+    <string name="sums_working">Calculating…</string>
+    <string name="sums_progress">Read %1$d%%</string>
+    <string name="sums_failed">The file cannot be read.</string>
+    <string name="sums_compare">Paste a checksum to compare</string>
+    <string name="sums_match">The checksum matches</string>
+    <string name="sums_differ">The checksum is different</string>
     <string name="props_security">Security</string>
     <string name="props_size_disk">Size on disk:</string>
     <string name="props_object">Object name:</string>
