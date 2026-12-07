@@ -46,6 +46,8 @@ class ClipboardState {
 /** An action the Undo command can reverse. [Deleted] holds recycle-bin entry ids; permanent deletes cannot be undone. */
 sealed interface UndoOp {
     data class Renamed(val from: String, val to: String) : UndoOp
+    /** Many renames at once: (old path, new path) pairs. */
+    data class BulkRenamed(val pairs: List<Pair<String, String>>) : UndoOp
     data class CreatedFolder(val path: String) : UndoOp
     data class Copied(val created: List<String>) : UndoOp
     data class Moved(val pairs: List<Pair<String, String>>) : UndoOp

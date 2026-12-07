@@ -63,6 +63,7 @@ private sealed interface Dialog {
     data class Network(val editId: String?) : Dialog
     data class Resume(val entry: JournalEntry) : Dialog
     data class RemoveNetwork(val id: String) : Dialog
+    data class BulkRename(val items: List<StorageItem>, val siblings: Map<String, Set<String>>) : Dialog
     /** Asks before switching root access on; [checking] while the superuser question is open. */
     data class Root(val checking: Boolean) : Dialog
     data class Extract(val zipPath: String) : Dialog
@@ -519,6 +520,17 @@ fun LiveExplorerScreen(
         onShowHidden = controller::changeShowHidden,
         hiddenColumns = controller.hiddenColumns,
         onToggleColumn = controller::toggleColumn,
+        onBulkRename = if (controller.selection.size >= 2 && !controller.readOnlyHere && !controller.inBin) ({
+            scope.launch {
+                val chosen = controller.items.filter { it.path in controller.selection }
+                val siblings = withContext(Dispatchers.IO) {
+                    chosen.map { it.path.substringBeforeLast('/') }.distinct().associateWith { parent ->
+                        runCatching { provider.list(parent, true).map { it.name }.toSet() }.getOrDefault(emptySet())
+                    }
+                }
+                dialog = Dialog.BulkRename(chosen, siblings)
+            }
+        }) else null,
         onAddNetwork = if (connections != null && atDevice) ({ dialog = Dialog.Network(null) }) else null,
         onAddRoot = if (connections != null && atDevice && connections.get(NetworkConnection.ROOT_ID) == null) ({ dialog = Dialog.Root(false) }) else null,
         selectedNetworkId = if (atDevice) controller.selection.singleOrNull()?.let { p -> connections?.connections?.firstOrNull { it.rootPath.trimEnd('/') == p.trimEnd('/') }?.id } else null,
@@ -574,7 +586,7 @@ fun LiveExplorerScreen(
         },
         undoLabel = controller.lastUndo?.let {
             when (it) {
-                is UndoOp.Renamed -> undoRename
+                is UndoOp.Renamed, is UndoOp.BulkRenamed -> undoRename
                 is UndoOp.CreatedFolder -> undoNewFolder
                 is UndoOp.Copied -> undoCopy
                 is UndoOp.Moved -> undoMove
@@ -740,6 +752,18 @@ fun LiveExplorerScreen(
                     }
                 }
             }, { dialog = null },
+        )
+        is Dialog.BulkRename -> BulkRenameDialog(
+            items = d.items, siblings = d.siblings,
+            onApply = { plans ->
+                dialog = null
+                scope.launch {
+                    val error = withContext(Dispatchers.IO) { controller.bulkRename(plans) }
+                    if (error != null) dialog = Dialog.Error(error)
+                    controller.refresh()
+                }
+            },
+            onClose = { dialog = null },
         )
         is Dialog.RemoveNetwork -> ClassicQuestionDialog(
             stringResource(R.string.net_remove), stringResource(R.string.net_remove_q, connections?.get(d.id)?.label.orEmpty()),

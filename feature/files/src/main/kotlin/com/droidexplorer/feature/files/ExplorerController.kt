@@ -353,6 +353,35 @@ class ExplorerController(
     var hideExtensions by mutableStateOf(settings.bool("hideExt", false)); private set
     fun changeHideExtensions(value: Boolean) { hideExtensions = value; settings.putBool("hideExt", value) }
 
+    /**
+     * Renames many items as the preview showed. Names that would clash in the middle (a to b while b to c, or a swap)
+     * go through temporary names first. If anything fails, what was already renamed is put back. Blocking.
+     */
+    private fun renameAll(moves: List<Pair<String, String>>) {
+        val starting = moves.map { it.first }
+        val needsTemp = moves.any { (from, name) -> from.substringBeforeLast('/') + "/" + name in starting }
+        val current = starting.toMutableList()
+        try {
+            if (needsTemp) moves.forEachIndexed { i, _ -> current[i] = provider.rename(current[i], ".${current[i].substringAfterLast('/')}.bulk$i").path }
+            moves.forEachIndexed { i, m -> current[i] = provider.rename(current[i], m.second).path }
+        } catch (e: Exception) {
+            for (i in moves.indices.reversed()) if (current[i] != starting[i]) runCatching { provider.rename(current[i], starting[i].substringAfterLast('/')) }
+            throw e
+        }
+    }
+
+    /** Applies a preview made by [BulkRename.plan]. Returns an error message or null; one Undo reverses the whole batch. */
+    fun bulkRename(plans: List<RenamePlan>): String? {
+        val todo = plans.filter { it.status == PlanStatus.OK }
+        if (todo.isEmpty()) return null
+        val error = attempt { renameAll(todo.map { it.item.path to it.newName }) }
+        if (error == null) {
+            recordUndo(UndoOp.BulkRenamed(todo.map { it.item.path to it.newPath }))
+            selection = todo.map { it.newPath }.toSet()
+        }
+        return error
+    }
+
     /** Rename [path] to [newName] right away (Properties window). Blocking; returns an error message or null. */
     fun renameTo(path: String, newName: String): String? {
         val name = newName.trim()
@@ -409,6 +438,7 @@ class ExplorerController(
         return attempt {
             when (op) {
                 is UndoOp.Renamed -> provider.rename(op.to, op.from.substringAfterLast('/'))
+                is UndoOp.BulkRenamed -> renameAll(op.pairs.map { (orig, now) -> now to orig.substringAfterLast('/') })
                 is UndoOp.CreatedFolder -> provider.delete(op.path)
                 is UndoOp.Copied -> op.created.forEach { provider.delete(it) }
                 is UndoOp.Moved -> op.pairs.forEach { (orig, now) ->
