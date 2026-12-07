@@ -23,6 +23,8 @@ data class ExplorerActions(
     val onCopy: () -> Unit = {},
     val onPaste: () -> Unit = {},
     val onRename: () -> Unit = {},
+    /** Non-null in a normal folder on the device: looks for identical files in it (or in the selected folders). */
+    val onFindDuplicates: (() -> Unit)? = null,
     /** Non-null when two or more items are selected and can be renamed together. */
     val onBulkRename: (() -> Unit)? = null,
     val onShare: () -> Unit = {},

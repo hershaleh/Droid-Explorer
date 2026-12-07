@@ -38,6 +38,7 @@ import java.io.File
 import java.util.concurrent.CompletableFuture
 import java.util.concurrent.atomic.AtomicBoolean
 import com.droidexplorer.storage.api.StorageProvider
+import com.droidexplorer.storage.network.NetPath
 import com.droidexplorer.storage.network.NetworkAwareProvider
 import com.droidexplorer.storage.network.NetworkConnection
 import com.droidexplorer.ui.design.FluentTheme
@@ -63,6 +64,7 @@ private sealed interface Dialog {
     data class Network(val editId: String?) : Dialog
     data class Resume(val entry: JournalEntry) : Dialog
     data class RemoveNetwork(val id: String) : Dialog
+    data class Duplicates(val roots: List<String>) : Dialog
     data class BulkRename(val items: List<StorageItem>, val siblings: Map<String, Set<String>>) : Dialog
     /** Asks before switching root access on; [checking] while the superuser question is open. */
     data class Root(val checking: Boolean) : Dialog
@@ -520,6 +522,14 @@ fun LiveExplorerScreen(
         onShowHidden = controller::changeShowHidden,
         hiddenColumns = controller.hiddenColumns,
         onToggleColumn = controller::toggleColumn,
+        onFindDuplicates = run {
+            val here = controller.currentPath
+            val real = !controller.inBin && here != THIS_DEVICE && !NetPath.isNet(here) && !Archives.isInside(here) && File(here).isDirectory
+            if (!real) null else ({
+                val folders = controller.items.filter { it.path in controller.selection && it.isDirectory }.map { it.path }
+                dialog = Dialog.Duplicates(folders.ifEmpty { listOf(here) })
+            })
+        },
         onBulkRename = if (controller.selection.size >= 2 && !controller.readOnlyHere && !controller.inBin) ({
             scope.launch {
                 val chosen = controller.items.filter { it.path in controller.selection }
@@ -763,6 +773,12 @@ fun LiveExplorerScreen(
                     controller.refresh()
                 }
             },
+            onClose = { dialog = null },
+        )
+        is Dialog.Duplicates -> DuplicatesDialog(
+            roots = d.roots,
+            toBin = controller.canBin(d.roots.take(1)),
+            onDelete = { paths -> controller.deletePaths(paths).also { controller.refresh() } },
             onClose = { dialog = null },
         )
         is Dialog.RemoveNetwork -> ClassicQuestionDialog(
