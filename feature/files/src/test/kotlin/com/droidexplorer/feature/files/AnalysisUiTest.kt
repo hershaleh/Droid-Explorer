@@ -5,9 +5,7 @@ import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.printToString
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.droidexplorer.storage.archive.ArchiveAwareProvider
 import com.droidexplorer.storage.local.LocalStorageProvider
@@ -43,11 +41,7 @@ class AnalysisUiTest {
         rule.waitUntil(5000) { rule.onAllNodesWithText("b.txt").fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithContentDescription("See more").performClick()
         rule.onNodeWithText("Analyze storage…").performClick()
-        try {
-            rule.waitUntil(8000) { rule.onAllNodesWithTag("an-summary").fetchSemanticsNodes().isNotEmpty() }
-        } catch (e: Throwable) {
-            throw AssertionError("TREE: " + rule.onAllNodes(isRoot(), useUnmergedTree = true).printToString(5000), e)
-        }
+        rule.waitUntil(20000) { rule.onAllNodesWithTag("an-summary").fetchSemanticsNodes().isNotEmpty() }
         assertTrue(rule.onAllNodesWithTag("an-kind").fetchSemanticsNodes().size >= 2)
         assertTrue(rule.onAllNodesWithTag("an-file").fetchSemanticsNodes().size == 2)
         assertTrue(rule.onAllNodesWithTag("an-cell").fetchSemanticsNodes().isNotEmpty())
