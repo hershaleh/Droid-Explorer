@@ -20,7 +20,7 @@ import org.robolectric.annotation.GraphicsMode
 @RunWith(AndroidJUnit4::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [34])
-class MediaInfoTest {
+class MediaTagsTest {
     private lateinit var dir: File
     @Before fun setUp() { dir = Files.createTempDirectory("de-media").toFile() }
     @After fun tearDown() { dir.deleteRecursively() }
@@ -35,27 +35,27 @@ class MediaInfoTest {
     @Test fun jpegFieldsCanBeWrittenReadBackAndTheOriginalIsKept() {
         val f = jpeg()
         val before = f.readBytes()
-        assertEquals(mapOf(MediaInfo.Field.DESCRIPTION to "", MediaInfo.Field.ARTIST to "", MediaInfo.Field.COPYRIGHT to ""), MediaInfo.read(f).editable)
-        assertTrue(MediaInfo.writeExif(f, mapOf(MediaInfo.Field.DESCRIPTION to "Sunset", MediaInfo.Field.ARTIST to "Dana")))
-        val after = MediaInfo.read(f).editable!!
-        assertEquals("Sunset", after[MediaInfo.Field.DESCRIPTION]); assertEquals("Dana", after[MediaInfo.Field.ARTIST])
+        assertEquals(mapOf(MediaTags.Field.DESCRIPTION to "", MediaTags.Field.ARTIST to "", MediaTags.Field.COPYRIGHT to ""), MediaTags.read(f).editable)
+        assertTrue(MediaTags.writeExif(f, mapOf(MediaTags.Field.DESCRIPTION to "Sunset", MediaTags.Field.ARTIST to "Dana")))
+        val after = MediaTags.read(f).editable!!
+        assertEquals("Sunset", after[MediaTags.Field.DESCRIPTION]); assertEquals("Dana", after[MediaTags.Field.ARTIST])
         val copy = File(dir, "p (original).jpg")
         assertTrue(copy.exists()); assertTrue(before.contentEquals(copy.readBytes()))
         // a second edit keeps the first, untouched original
-        assertTrue(MediaInfo.writeExif(f, mapOf(MediaInfo.Field.DESCRIPTION to "Again")))
+        assertTrue(MediaTags.writeExif(f, mapOf(MediaTags.Field.DESCRIPTION to "Again")))
         assertTrue(before.contentEquals(copy.readBytes()))
     }
 
     @Test fun onlyJpegIsEditableAndOtherFilesGiveNothingOrRows() {
         val png = File(dir, "x.png").also { it.writeBytes(byteArrayOf(1, 2, 3)) }
-        assertFalse(MediaInfo.writeExif(png, mapOf(MediaInfo.Field.ARTIST to "a")))
-        assertNull(MediaInfo.read(png).editable)
+        assertFalse(MediaTags.writeExif(png, mapOf(MediaTags.Field.ARTIST to "a")))
+        assertNull(MediaTags.read(png).editable)
         val txt = File(dir, "n.txt").also { it.writeText("hi") }
-        assertFalse(MediaInfo.supports(txt)); assertTrue(MediaInfo.supports(jpeg("q.JPG")))
-        assertNotNull(MediaInfo.read(File(dir, "broken.mp3").also { it.writeText("not audio") }))
+        assertFalse(MediaTags.supports(txt)); assertTrue(MediaTags.supports(jpeg("q.JPG")))
+        assertNotNull(MediaTags.read(File(dir, "broken.mp3").also { it.writeText("not audio") }))
     }
 
     @Test fun clockFormatsMinutesAndHours() {
-        assertEquals("3:05", MediaInfo.clock(185_000)); assertEquals("1:01:01", MediaInfo.clock(3_661_000))
+        assertEquals("3:05", MediaTags.clock(185_000)); assertEquals("1:01:01", MediaTags.clock(3_661_000))
     }
 }

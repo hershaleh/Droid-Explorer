@@ -162,7 +162,7 @@ fun PropertiesDialog(
             Text(stringResource(R.string.props_calc), style = FluentTheme.typography.body, color = c.textSecondary)
         } else {
             val canHash = shown.single && !shown.isFolder && !com.droidexplorer.storage.network.NetPath.isNet(shown.path) && java.io.File(shown.path).isFile
-            val canMedia = canHash && MediaInfo.supports(java.io.File(shown.path))
+            val canMedia = canHash && MediaTags.supports(java.io.File(shown.path))
             val labels = if (shown.single) listOf(
                 stringResource(R.string.props_general), stringResource(R.string.props_security), stringResource(R.string.props_details),
             ) + (if (canHash) listOf(stringResource(R.string.props_checksums)) else emptyList()) + (if (canMedia) listOf(stringResource(R.string.mi_tab)) else emptyList()) else listOf(stringResource(R.string.props_general))
@@ -309,12 +309,12 @@ private fun Checksums(path: String, size: Long) {
 @Composable
 private fun MediaTab(path: String) {
     val file = File(path)
-    var info by remember(path) { mutableStateOf<MediaInfo.Info?>(null) }
-    var values by remember(path) { mutableStateOf<Map<MediaInfo.Field, String>>(emptyMap()) }
+    var info by remember(path) { mutableStateOf<MediaTags.Info?>(null) }
+    var values by remember(path) { mutableStateOf<Map<MediaTags.Field, String>>(emptyMap()) }
     var saved by remember(path) { mutableStateOf<Boolean?>(null) }
     val c = FluentTheme.colors
     androidx.compose.runtime.LaunchedEffect(path) {
-        val i = withContext(Dispatchers.IO) { MediaInfo.read(file) }
+        val i = withContext(Dispatchers.IO) { MediaTags.read(file) }
         info = i; values = i.editable.orEmpty()
     }
     val i = info
@@ -325,13 +325,13 @@ private fun MediaTab(path: String) {
     if (ed != null) {
         Spacer(Modifier.height(8.dp))
         Text(stringResource(R.string.mi_edit_note), style = FluentTheme.typography.body, color = c.textSecondary)
-        listOf(MediaInfo.Field.DESCRIPTION to R.string.mi_description, MediaInfo.Field.ARTIST to R.string.mi_artist, MediaInfo.Field.COPYRIGHT to R.string.mi_copyright).forEach { (f, label) ->
+        listOf(MediaTags.Field.DESCRIPTION to R.string.mi_description, MediaTags.Field.ARTIST to R.string.mi_artist, MediaTags.Field.COPYRIGHT to R.string.mi_copyright).forEach { (f, label) ->
             Text(stringResource(label), style = FluentTheme.typography.body, color = c.textPrimary)
             FluentTextBox(values[f].orEmpty(), { v -> values = values + (f to v); saved = null }, Modifier.fillMaxWidth().testTag("mi-" + f.name.lowercase()))
         }
         Spacer(Modifier.height(6.dp))
         val scope = androidx.compose.runtime.rememberCoroutineScope()
-        ExplorerDialogButton(stringResource(R.string.mi_save), { scope.launch { saved = withContext(Dispatchers.IO) { MediaInfo.writeExif(file, values) } } })
+        ExplorerDialogButton(stringResource(R.string.mi_save), { scope.launch { saved = withContext(Dispatchers.IO) { MediaTags.writeExif(file, values) } } })
         saved?.let { ok -> Text(stringResource(if (ok) R.string.mi_saved else R.string.mi_failed), color = if (ok) c.textPrimary else c.critical, modifier = Modifier.testTag("mi-result")) }
     }
 }
