@@ -22,6 +22,7 @@ none of it has yet been verified on a physical device.
 - Preview pane and Details pane (View menu, wide layout): picture and text preview; type, size, image size, modified, location; audio/video length, artist, album, video size.
 - Address bar menu (long press): edit address, copy as text. Tab menu (long press): duplicate, close, close others, close after.
 - Storage analysis: treemap by item, breakdown by type, biggest files, and a notice when some folders could not be read.
+- Compare: two files (identical or first differing byte) or two folders (same, different, only on one side).
 - Item check boxes in every view; Choose details (columns); per-folder view and sort.
 - Network locations (FTP, FTPS, SMB): add/edit/remove from This device, passwords encrypted with the Android Keystore, open/copy/move/rename/delete on the server, text files edited on a server are uploaded back.
 - Archives: zip (create and extract), 7z and tar/tgz/tbz2/txz (browse and extract, read-only). RAR left out for license reasons.

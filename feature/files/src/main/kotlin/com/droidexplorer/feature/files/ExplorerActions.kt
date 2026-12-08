@@ -27,6 +27,8 @@ data class ExplorerActions(
     val onFindDuplicates: (() -> Unit)? = null,
     /** Non-null in a normal folder on the device: shows what takes the space in it. */
     val onAnalyze: (() -> Unit)? = null,
+    /** Non-null when exactly two local files or two local folders are selected. */
+    val onCompare: (() -> Unit)? = null,
     /** Non-null when two or more items are selected and can be renamed together. */
     val onBulkRename: (() -> Unit)? = null,
     val onShare: () -> Unit = {},

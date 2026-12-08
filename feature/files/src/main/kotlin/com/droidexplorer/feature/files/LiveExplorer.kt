@@ -66,6 +66,7 @@ private sealed interface Dialog {
     data class RemoveNetwork(val id: String) : Dialog
     data class Duplicates(val roots: List<String>) : Dialog
     data class Analyze(val root: String) : Dialog
+    data class Compare(val left: String, val right: String) : Dialog
     data class BulkRename(val items: List<StorageItem>, val siblings: Map<String, Set<String>>) : Dialog
     /** Asks before switching root access on; [checking] while the superuser question is open. */
     data class Root(val checking: Boolean) : Dialog
@@ -523,6 +524,12 @@ fun LiveExplorerScreen(
         onShowHidden = controller::changeShowHidden,
         hiddenColumns = controller.hiddenColumns,
         onToggleColumn = controller::toggleColumn,
+        onCompare = run {
+            val picked = controller.items.filter { it.path in controller.selection }
+            val real = !controller.inBin && controller.currentPath != THIS_DEVICE && !NetPath.isNet(controller.currentPath) && !Archives.isInside(controller.currentPath)
+            if (!real || picked.size != 2 || picked[0].isDirectory != picked[1].isDirectory) null
+            else ({ dialog = Dialog.Compare(picked[0].path, picked[1].path) })
+        },
         onAnalyze = run {
             val here = controller.currentPath
             val real = !controller.inBin && here != THIS_DEVICE && !NetPath.isNet(here) && !Archives.isInside(here) && File(here).isDirectory
@@ -782,6 +789,11 @@ fun LiveExplorerScreen(
                     controller.refresh()
                 }
             },
+            onClose = { dialog = null },
+        )
+        is Dialog.Compare -> CompareDialog(
+            left = d.left, right = d.right,
+            onReveal = { path -> dialog = null; controller.selectAndReveal(listOf(path)) },
             onClose = { dialog = null },
         )
         is Dialog.Analyze -> AnalysisDialog(
