@@ -42,7 +42,7 @@ class AnalysisUiTest {
         rule.onNodeWithContentDescription("See more").performClick()
         rule.onNodeWithText("Analyze storage…").performClick()
         try {
-            rule.waitUntil(20000) { rule.onAllNodesWithTag("an-summary").fetchSemanticsNodes().isNotEmpty() }
+            rule.waitUntil(20000) { org.robolectric.shadows.ShadowLooper.idleMainLooper(); rule.onAllNodesWithTag("an-summary").fetchSemanticsNodes().isNotEmpty() }
         } catch (e: Throwable) {
             val n = { t: String -> rule.onAllNodesWithTag(t).fetchSemanticsNodes().size }
             val title = rule.onAllNodesWithText("Storage analysis").fetchSemanticsNodes().size
