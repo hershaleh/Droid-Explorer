@@ -41,7 +41,14 @@ class AnalysisUiTest {
         rule.waitUntil(5000) { rule.onAllNodesWithText("b.txt").fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithContentDescription("See more").performClick()
         rule.onNodeWithText("Analyze storage…").performClick()
-        rule.waitUntil(20000) { rule.onAllNodesWithTag("an-summary").fetchSemanticsNodes().isNotEmpty() }
+        try {
+            rule.waitUntil(20000) { rule.onAllNodesWithTag("an-summary").fetchSemanticsNodes().isNotEmpty() }
+        } catch (e: Throwable) {
+            val n = { t: String -> rule.onAllNodesWithTag(t).fetchSemanticsNodes().size }
+            val title = rule.onAllNodesWithText("Storage analysis").fetchSemanticsNodes().size
+            val partial = rule.onAllNodesWithText("Scanning", substring = true).fetchSemanticsNodes().size
+            throw AssertionError("DIAG progress=${n("an-progress")} partial=${n("an-partial")} title=$title scanningText=$partial treemap=${n("an-treemap")}", e)
+        }
         assertTrue(rule.onAllNodesWithTag("an-kind").fetchSemanticsNodes().size >= 2)
         assertTrue(rule.onAllNodesWithTag("an-file").fetchSemanticsNodes().size == 2)
         assertTrue(rule.onAllNodesWithTag("an-cell").fetchSemanticsNodes().isNotEmpty())
