@@ -27,6 +27,10 @@ data class ExplorerActions(
     val onFindDuplicates: (() -> Unit)? = null,
     /** Non-null in a normal folder on the device: shows what takes the space in it. */
     val onAnalyze: (() -> Unit)? = null,
+    /** Non-null when one local file is selected: cuts it into parts. */
+    val onSplit: (() -> Unit)? = null,
+    /** Non-null when a local "name.ext.001" style part is selected: joins the parts. */
+    val onJoin: (() -> Unit)? = null,
     /** Non-null in a normal folder on the device: finds empty folders, empty files and leftovers to clear. */
     val onCleanup: (() -> Unit)? = null,
     /** Non-null when exactly two local files or two local folders are selected. */
