@@ -215,6 +215,16 @@
     <string name="mi_year">שנה</string>
     <string name="mi_duration">משך</string>
     <string name="mi_bitrate">קצב סיביות</string>
+    <string name="apps_menu">אפליקציות…</string>
+    <string name="apps_title">אפליקציות מותקנות</string>
+    <string name="apps_search">חיפוש לפי שם או חבילה</string>
+    <string name="apps_system">הצג גם אפליקציות מערכת</string>
+    <string name="apps_count">%1$d אפליקציות, %2$s</string>
+    <string name="apps_extract">חלץ APK לתיקייה הזו</string>
+    <string name="apps_info">מידע</string>
+    <string name="apps_uninstall">הסר</string>
+    <string name="apps_saved">נשמר: %1$s</string>
+    <string name="apps_failed">החילוץ נכשל.</string>
     <string name="net_remove">הסרת מיקום רשת</string>
     <string name="net_remove_q">להסיר את המיקום "%1$s" מהרשימה? הקבצים בשרת לא יימחקו.</string>
     <string name="net_smb">שיתוף Windows (SMB)</string>

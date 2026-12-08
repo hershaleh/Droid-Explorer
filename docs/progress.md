@@ -26,6 +26,7 @@ none of it has yet been verified on a physical device.
 - Clean up: finds empty folders, empty files and temporary leftovers, lets you tick and delete them (to the Recycle Bin when possible).
 - Split and join: cut a big file into numbered parts (.001, .002) and join them back; the original is never changed.
 - Media info tab in Properties: picture EXIF, song and video tags; JPEG description, author and copyright can be edited (an "(original)" copy is kept).
+- App manager: installed apps with size and version, search, extract APK (bundles into a folder), App info and uninstall.
 - Item check boxes in every view; Choose details (columns); per-folder view and sort.
 - Network locations (FTP, FTPS, SMB): add/edit/remove from This device, passwords encrypted with the Android Keystore, open/copy/move/rename/delete on the server, text files edited on a server are uploaded back.
 - Archives: zip (create and extract), 7z and tar/tgz/tbz2/txz (browse and extract, read-only). RAR left out for license reasons.

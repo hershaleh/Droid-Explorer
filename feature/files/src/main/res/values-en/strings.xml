@@ -215,6 +215,16 @@
     <string name="mi_year">Year</string>
     <string name="mi_duration">Duration</string>
     <string name="mi_bitrate">Bitrate</string>
+    <string name="apps_menu">Apps…</string>
+    <string name="apps_title">Installed apps</string>
+    <string name="apps_search">Search by name or package</string>
+    <string name="apps_system">Show system apps too</string>
+    <string name="apps_count">%1$d apps, %2$s</string>
+    <string name="apps_extract">Extract APK to this folder</string>
+    <string name="apps_info">App info</string>
+    <string name="apps_uninstall">Uninstall</string>
+    <string name="apps_saved">Saved: %1$s</string>
+    <string name="apps_failed">Extraction failed.</string>
     <string name="net_remove">Remove network location</string>
     <string name="net_remove_q">Remove "%1$s" from the list? Files on the server are not deleted.</string>
     <string name="net_smb">Windows share (SMB)</string>
