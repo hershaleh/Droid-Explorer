@@ -65,6 +65,8 @@ private sealed interface Dialog {
     data class Resume(val entry: JournalEntry) : Dialog
     data class RemoveNetwork(val id: String) : Dialog
     data class Duplicates(val roots: List<String>) : Dialog
+    data class Analyze(val root: String) : Dialog
+    data class Analyze(val root: String) : Dialog
     data class BulkRename(val items: List<StorageItem>, val siblings: Map<String, Set<String>>) : Dialog
     /** Asks before switching root access on; [checking] while the superuser question is open. */
     data class Root(val checking: Boolean) : Dialog
@@ -522,6 +524,14 @@ fun LiveExplorerScreen(
         onShowHidden = controller::changeShowHidden,
         hiddenColumns = controller.hiddenColumns,
         onToggleColumn = controller::toggleColumn,
+        onAnalyze = run {
+            val here = controller.currentPath
+            val real = !controller.inBin && here != THIS_DEVICE && !NetPath.isNet(here) && !Archives.isInside(here) && File(here).isDirectory
+            if (!real) null else ({
+                val folder = controller.items.filter { it.path in controller.selection && it.isDirectory }.map { it.path }.singleOrNull()
+                dialog = Dialog.Analyze(folder ?: here)
+            })
+        },
         onFindDuplicates = run {
             val here = controller.currentPath
             val real = !controller.inBin && here != THIS_DEVICE && !NetPath.isNet(here) && !Archives.isInside(here) && File(here).isDirectory
@@ -772,6 +782,16 @@ fun LiveExplorerScreen(
                     if (error != null) dialog = Dialog.Error(error)
                     controller.refresh()
                 }
+            },
+            onClose = { dialog = null },
+        )
+        is Dialog.Analyze -> AnalysisDialog(
+            root = d.root,
+            onOpenFolder = { dialog = null; controller.navigate(it) },
+            onReveal = { path ->
+                dialog = null
+                controller.navigate(path.substringBeforeLast('/'))
+                controller.selectAndReveal(listOf(path))
             },
             onClose = { dialog = null },
         )
