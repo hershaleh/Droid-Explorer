@@ -123,6 +123,7 @@ fun ExplorerContextMenu(kind: ContextKind, expanded: Boolean, onDismiss: () -> U
                     FluentMenuDivider()
                     actions.onFindDuplicates?.let { FluentMenuItem(stringResource(R.string.dup_menu), run(it)) }
                     actions.onCompare?.let { FluentMenuItem(stringResource(R.string.cmp_menu), run(it)) }
+                    actions.onCleanup?.let { FluentMenuItem(stringResource(R.string.cl_menu), run(it)) }
                     actions.onAnalyze?.let { FluentMenuItem(stringResource(R.string.an_menu), run(it)) }
                     FluentMenuItem(stringResource(R.string.ctx_properties), run(actions.onProperties))
                     FluentMenuItem(stringResource(R.string.ctx_options), run(actions.onOptions), icon = FluentIcons.Settings)

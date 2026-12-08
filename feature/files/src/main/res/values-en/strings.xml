@@ -167,6 +167,16 @@
     <string name="cmp_changed">Changed</string>
     <string name="cmp_same">Same</string>
     <string name="cmp_nothing">No differences</string>
+    <string name="cl_menu">Clean up…</string>
+    <string name="cl_title">Clean up</string>
+    <string name="cl_summary">%1$d items can be cleared</string>
+    <string name="cl_empty_folders">Empty folders (%1$d)</string>
+    <string name="cl_empty_files">Empty files (%1$d)</string>
+    <string name="cl_temp">Temporary files and leftovers (%1$d)</string>
+    <string name="cl_none">Nothing to clean up.</string>
+    <string name="cl_delete">Delete %1$d (%2$s)</string>
+    <string name="cl_confirm_bin">Move %1$d items (%2$s) to the Recycle Bin?</string>
+    <string name="cl_confirm_forever">Permanently delete %1$d items (%2$s)? They cannot be restored.</string>
     <string name="net_remove">Remove network location</string>
     <string name="net_remove_q">Remove "%1$s" from the list? Files on the server are not deleted.</string>
     <string name="net_smb">Windows share (SMB)</string>

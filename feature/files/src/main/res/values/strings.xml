@@ -167,6 +167,16 @@
     <string name="cmp_changed">שונה</string>
     <string name="cmp_same">זהה</string>
     <string name="cmp_nothing">אין הבדלים</string>
+    <string name="cl_menu">ניקוי…</string>
+    <string name="cl_title">ניקוי</string>
+    <string name="cl_summary">נמצאו %1$d פריטים שאפשר לנקות</string>
+    <string name="cl_empty_folders">תיקיות ריקות (%1$d)</string>
+    <string name="cl_empty_files">קבצים ריקים (%1$d)</string>
+    <string name="cl_temp">קבצים זמניים ושאריות (%1$d)</string>
+    <string name="cl_none">אין מה לנקות.</string>
+    <string name="cl_delete">מחק %1$d (%2$s)</string>
+    <string name="cl_confirm_bin">להעביר %1$d פריטים (%2$s) לסל המחזור?</string>
+    <string name="cl_confirm_forever">למחוק לצמיתות %1$d פריטים (%2$s)? אי אפשר לשחזר.</string>
     <string name="net_remove">הסרת מיקום רשת</string>
     <string name="net_remove_q">להסיר את המיקום "%1$s" מהרשימה? הקבצים בשרת לא יימחקו.</string>
     <string name="net_smb">שיתוף Windows (SMB)</string>
