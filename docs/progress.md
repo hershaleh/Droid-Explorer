@@ -21,6 +21,7 @@ none of it has yet been verified on a physical device.
 ## Added after the research round
 - Preview pane and Details pane (View menu, wide layout): picture and text preview; type, size, image size, modified, location; audio/video length, artist, album, video size.
 - Address bar menu (long press): edit address, copy as text. Tab menu (long press): duplicate, close, close others, close after.
+- Storage analysis: treemap by item, breakdown by type, biggest files, and a notice when some folders could not be read.
 - Item check boxes in every view; Choose details (columns); per-folder view and sort.
 - Network locations (FTP, FTPS, SMB): add/edit/remove from This device, passwords encrypted with the Android Keystore, open/copy/move/rename/delete on the server, text files edited on a server are uploaded back.
 - Archives: zip (create and extract), 7z and tar/tgz/tbz2/txz (browse and extract, read-only). RAR left out for license reasons.
@@ -32,6 +33,7 @@ none of it has yet been verified on a physical device.
 - Rename multiple items (item menu and See more, two or more selected): find and replace, remove characters, letter case, prefix and suffix, numbering, modified date; a preview of every new name, clashes block the button, one Undo reverses the whole batch.
 - Checksums tab in Properties (MD5, SHA-1, SHA-256, CRC-32 for one file, calculated on request, with a compare box).
 - Find duplicate files (See more): same size, then first block, then SHA-256; keep newest or oldest; one copy of every group always stays; removal goes to the Recycle Bin when possible, with a confirmation.
+- Storage analysis: treemap by item, breakdown by type, biggest files, and a notice when some folders could not be read.
 
 ## Not done
 - PDF text selection (search is done: find in the viewer and `content:` search).
