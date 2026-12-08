@@ -66,7 +66,6 @@ private sealed interface Dialog {
     data class RemoveNetwork(val id: String) : Dialog
     data class Duplicates(val roots: List<String>) : Dialog
     data class Analyze(val root: String) : Dialog
-    data class Analyze(val root: String) : Dialog
     data class BulkRename(val items: List<StorageItem>, val siblings: Map<String, Set<String>>) : Dialog
     /** Asks before switching root access on; [checking] while the superuser question is open. */
     data class Root(val checking: Boolean) : Dialog
