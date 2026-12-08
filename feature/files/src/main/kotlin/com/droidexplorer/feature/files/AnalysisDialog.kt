@@ -5,7 +5,6 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -26,6 +25,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -129,10 +129,11 @@ private fun kindLabel(k: AnalysisKind): String = stringResource(
 @Composable
 private fun TreemapView(children: List<ChildSize>, total: Long, onOpenFolder: (String) -> Unit, onReveal: (String) -> Unit) {
     val c = FluentTheme.colors
-    BoxWithConstraints(Modifier.fillMaxWidth().height(220.dp).testTag("an-treemap")) {
+    var size by remember { mutableStateOf(androidx.compose.ui.unit.IntSize.Zero) }
+    Box(Modifier.fillMaxWidth().height(220.dp).onSizeChanged { size = it }.testTag("an-treemap")) {
         val density = LocalDensity.current
-        val wPx = with(density) { maxWidth.toPx() }
-        val hPx = with(density) { maxHeight.toPx() }
+        val wPx = size.width.toFloat()
+        val hPx = size.height.toFloat()
         val cells = remember(children, wPx, hPx) { com.droidexplorer.feature.files.Treemap.layout(children.map { it.bytes }, wPx, hPx) }
         cells.forEach { cell ->
             val child = children[cell.index]
