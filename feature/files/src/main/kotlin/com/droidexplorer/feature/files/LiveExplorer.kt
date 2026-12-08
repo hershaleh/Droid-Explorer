@@ -66,6 +66,7 @@ private sealed interface Dialog {
     data class RemoveNetwork(val id: String) : Dialog
     data class Duplicates(val roots: List<String>) : Dialog
     data class Analyze(val root: String) : Dialog
+    data object Apps : Dialog
     data class Split(val path: String) : Dialog
     data class Join(val path: String) : Dialog
     data class Cleanup(val root: String) : Dialog
@@ -553,6 +554,7 @@ fun LiveExplorerScreen(
             if (!real || one == null || one.isDirectory || FileSplit.baseOf(File(one.path)) == null) null
             else ({ dialog = Dialog.Join(one.path) })
         },
+        onApps = { dialog = Dialog.Apps },
         onAnalyze = run {
             val here = controller.currentPath
             val real = !controller.inBin && here != THIS_DEVICE && !NetPath.isNet(here) && !Archives.isInside(here) && File(here).isDirectory
@@ -827,6 +829,11 @@ fun LiveExplorerScreen(
         )
         is Dialog.Split -> SplitDialog(d.path, onDone = { controller.refresh() }, onClose = { dialog = null })
         is Dialog.Join -> JoinDialog(d.path, onDone = { controller.refresh() }, onClose = { dialog = null })
+        is Dialog.Apps -> AppsDialog(
+            saveInto = controller.currentPath.takeIf { p -> !controller.inBin && p != THIS_DEVICE && !NetPath.isNet(p) && !Archives.isInside(p) && !controller.readOnlyHere && File(p).isDirectory },
+            onExtracted = { controller.refresh() },
+            onClose = { dialog = null },
+        )
         is Dialog.Analyze -> AnalysisDialog(
             root = d.root,
             onOpenFolder = { dialog = null; controller.navigate(it) },
