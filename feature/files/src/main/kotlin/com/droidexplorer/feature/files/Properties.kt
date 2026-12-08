@@ -34,6 +34,7 @@ import com.droidexplorer.ui.design.controls.FluentTextBox
 import java.io.File
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 data class PropertiesInfo(
@@ -161,14 +162,16 @@ fun PropertiesDialog(
             Text(stringResource(R.string.props_calc), style = FluentTheme.typography.body, color = c.textSecondary)
         } else {
             val canHash = shown.single && !shown.isFolder && !com.droidexplorer.storage.network.NetPath.isNet(shown.path) && java.io.File(shown.path).isFile
+            val canMedia = canHash && MediaInfo.supports(java.io.File(shown.path))
             val labels = if (shown.single) listOf(
                 stringResource(R.string.props_general), stringResource(R.string.props_security), stringResource(R.string.props_details),
-            ) + (if (canHash) listOf(stringResource(R.string.props_checksums)) else emptyList()) else listOf(stringResource(R.string.props_general))
+            ) + (if (canHash) listOf(stringResource(R.string.props_checksums)) else emptyList()) + (if (canMedia) listOf(stringResource(R.string.mi_tab)) else emptyList()) else listOf(stringResource(R.string.props_general))
             ExplorerTabs(labels, tab.coerceAtMost(labels.lastIndex), { tab = it }, Modifier.testTag("props-tabs"), minPanelHeight = 330.dp) {
                 when {
                     tab == 0 || !shown.single -> General(shown, name, { name = it }, readOnly, { readOnly = it }, hidden, { hidden = it })
                     tab == 1 -> Security(shown)
-                    tab == 3 -> Checksums(shown.path, shown.bytes)
+                    tab == 3 && canHash -> Checksums(shown.path, shown.bytes)
+                    tab == 4 || (tab == 3 && !canHash) -> MediaTab(shown.path)
                     else -> Details(shown)
                 }
             }
@@ -301,3 +304,46 @@ private fun Checksums(path: String, size: Long) {
         }
     }
 }
+
+/** What is stored inside a picture, song or video; JPEG pictures also let the description, author and copyright be changed (the original is kept). */
+@Composable
+private fun MediaTab(path: String) {
+    val file = File(path)
+    var info by remember(path) { mutableStateOf<MediaInfo.Info?>(null) }
+    var values by remember(path) { mutableStateOf<Map<MediaInfo.Field, String>>(emptyMap()) }
+    var saved by remember(path) { mutableStateOf<Boolean?>(null) }
+    val c = FluentTheme.colors
+    androidx.compose.runtime.LaunchedEffect(path) {
+        val i = withContext(Dispatchers.IO) { MediaInfo.read(file) }
+        info = i; values = i.editable.orEmpty()
+    }
+    val i = info
+    if (i == null) { Text(stringResource(R.string.props_calc), color = c.textSecondary); return }
+    if (i.rows.isEmpty() && i.editable == null) Text(stringResource(R.string.mi_none), color = c.textSecondary, modifier = Modifier.testTag("mi-none"))
+    i.rows.forEach { Line(miLabel(it.key), it.value) }
+    val ed = i.editable
+    if (ed != null) {
+        Spacer(Modifier.height(8.dp))
+        Text(stringResource(R.string.mi_edit_note), style = FluentTheme.typography.body, color = c.textSecondary)
+        listOf(MediaInfo.Field.DESCRIPTION to R.string.mi_description, MediaInfo.Field.ARTIST to R.string.mi_artist, MediaInfo.Field.COPYRIGHT to R.string.mi_copyright).forEach { (f, label) ->
+            Text(stringResource(label), style = FluentTheme.typography.body, color = c.textPrimary)
+            FluentTextBox(values[f].orEmpty(), { v -> values = values + (f to v); saved = null }, Modifier.fillMaxWidth().testTag("mi-" + f.name.lowercase()))
+        }
+        Spacer(Modifier.height(6.dp))
+        val scope = androidx.compose.runtime.rememberCoroutineScope()
+        ExplorerDialogButton(stringResource(R.string.mi_save), { scope.launch { saved = withContext(Dispatchers.IO) { MediaInfo.writeExif(file, values) } } })
+        saved?.let { ok -> Text(stringResource(if (ok) R.string.mi_saved else R.string.mi_failed), color = if (ok) c.textPrimary else c.critical, modifier = Modifier.testTag("mi-result")) }
+    }
+}
+
+@Composable
+private fun miLabel(key: String): String = stringResource(
+    when (key) {
+        "dimensions" -> R.string.mi_dimensions; "camera_make" -> R.string.mi_make; "camera_model" -> R.string.mi_model
+        "taken" -> R.string.mi_taken; "exposure" -> R.string.mi_exposure; "aperture" -> R.string.mi_aperture
+        "iso" -> R.string.mi_iso; "focal" -> R.string.mi_focal; "software" -> R.string.mi_software; "location" -> R.string.mi_location
+        "description" -> R.string.mi_description; "artist" -> R.string.mi_artist; "copyright" -> R.string.mi_copyright
+        "title" -> R.string.mi_title; "album" -> R.string.mi_album; "genre" -> R.string.mi_genre; "year" -> R.string.mi_year
+        "duration" -> R.string.mi_duration; else -> R.string.mi_bitrate
+    },
+)
