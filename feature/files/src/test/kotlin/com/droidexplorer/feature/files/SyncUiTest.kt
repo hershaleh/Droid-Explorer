@@ -40,7 +40,8 @@ class SyncUiTest {
         }
         rule.waitUntil(5000) { rule.onAllNodesWithText("B").fetchSemanticsNodes().isNotEmpty() }
         rule.onAllNodesWithText("A")[0].performTouchInput { longClick() }
-        rule.onAllNodesWithText("B")[0].performClick()
+        rule.waitUntil(5000) { rule.onAllNodesWithTag("row-check").fetchSemanticsNodes().size >= 2 }
+        rule.onAllNodesWithTag("row-check")[1].performClick()
         rule.onNodeWithContentDescription("See more").performClick()
         rule.onNodeWithText("Sync / backup…").performClick()
         rule.waitUntil(10000) { org.robolectric.shadows.ShadowLooper.idleMainLooper(); rule.onAllNodesWithTag("sy-row").fetchSemanticsNodes().size == 1 }
