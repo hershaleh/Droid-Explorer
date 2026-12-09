@@ -142,7 +142,7 @@ class WebDavRemoteClientTest {
     }
 
     @Test fun aServerAtTheRootNeedsNoBaseFolder() {
-        store["/top.txt"] = ByteArray(1)
+        store["/"] = null; store["/top.txt"] = ByteArray(1)
         assertEquals(setOf("top.txt", "dav"), client(base = "/").list("/").map { it.name }.toSet())
         assertFalse(client(base = "/").list("/").isEmpty()); assertNotNull(client(base = "/").stat("/top.txt"))
     }
