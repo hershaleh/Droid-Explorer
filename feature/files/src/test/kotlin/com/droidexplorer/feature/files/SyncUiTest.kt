@@ -1,13 +1,12 @@
 package com.droidexplorer.feature.files
 
 import androidx.compose.ui.test.junit4.createComposeRule
-import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performTouchInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.droidexplorer.storage.archive.ArchiveAwareProvider
 import com.droidexplorer.storage.local.LocalStorageProvider
@@ -39,8 +38,10 @@ class SyncUiTest {
             DroidExplorerTheme { SplitExplorerScreen(ArchiveAwareProvider(LocalStorageProvider()), dir.path, listOf(VolumeInfo("Internal", dir.path))) }
         }
         rule.waitUntil(5000) { rule.onAllNodesWithText("B").fetchSemanticsNodes().isNotEmpty() }
-        rule.onAllNodesWithText("A")[0].performTouchInput { longClick() }
-        rule.waitUntil(5000) { rule.onAllNodesWithTag("row-check").fetchSemanticsNodes().size >= 2 }
+        rule.onAllNodesWithText("View").onFirst().performClick()
+        rule.onNodeWithText("Item check boxes").performClick()
+        rule.waitUntil(5000) { rule.onAllNodesWithTag("row-check").fetchSemanticsNodes().size == 2 }
+        rule.onAllNodesWithTag("row-check")[0].performClick()
         rule.onAllNodesWithTag("row-check")[1].performClick()
         rule.onNodeWithContentDescription("See more").performClick()
         rule.onNodeWithText("Sync / backup…").performClick()
