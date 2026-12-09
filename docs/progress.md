@@ -28,6 +28,7 @@ none of it has yet been verified on a physical device.
 - Media info tab in Properties: picture EXIF, song and video tags; JPEG description, author and copyright can be edited (an "(original)" copy is kept).
 - App manager: installed apps with size and version, search, extract APK (bundles into a folder), App info and uninstall.
 - Sync and backup between two folders: backup, mirror and two-way, with a reviewable plan and a versions folder for anything replaced or removed.
+- Download manager: paste URLs, queue (2 at a time), pause, resume with Range, retries, file name from the server, never overwrites. Runs while the app is open (no background service yet).
 - Item check boxes in every view; Choose details (columns); per-folder view and sort.
 - Network locations (FTP, FTPS, SMB): add/edit/remove from This device, passwords encrypted with the Android Keystore, open/copy/move/rename/delete on the server, text files edited on a server are uploaded back.
 - Archives: zip (create and extract), 7z and tar/tgz/tbz2/txz (browse and extract, read-only). RAR left out for license reasons.

@@ -66,6 +66,7 @@ private sealed interface Dialog {
     data class RemoveNetwork(val id: String) : Dialog
     data class Duplicates(val roots: List<String>) : Dialog
     data class Analyze(val root: String) : Dialog
+    data object Downloads : Dialog
     data class Sync(val left: String, val right: String) : Dialog
     data object Apps : Dialog
     data class Split(val path: String) : Dialog
@@ -147,6 +148,8 @@ fun LiveExplorerScreen(
     val netVolumes = connections?.connections.orEmpty().map { VolumeInfo(it.label, it.rootPath) }
     LaunchedEffect(netVolumes, tabs.size) { tabs.forEach { it.networkVolumes = netVolumes } }
     val scope = rememberCoroutineScope()
+    val activeController = androidx.compose.runtime.rememberUpdatedState(controller)
+    val downloads = remember { DownloadQueue(scope, onFinished = { activeController.value.refresh() }) }
     val context = androidx.compose.ui.platform.LocalContext.current
     val tree = remember(provider) { NavTreeState(provider) }
     LaunchedEffect(controller.refreshTick) { tree.invalidate() }
@@ -562,6 +565,7 @@ fun LiveExplorerScreen(
             if (!real || picked.size != 2 || picked.any { !it.isDirectory }) null
             else ({ dialog = Dialog.Sync(picked[0].path, picked[1].path) })
         },
+        onDownloads = { dialog = Dialog.Downloads },
         onAnalyze = run {
             val here = controller.currentPath
             val real = !controller.inBin && here != THIS_DEVICE && !NetPath.isNet(here) && !Archives.isInside(here) && File(here).isDirectory
@@ -842,6 +846,11 @@ fun LiveExplorerScreen(
             onClose = { dialog = null },
         )
         is Dialog.Sync -> SyncDialog(d.left, d.right, onDone = { controller.refresh() }, onClose = { dialog = null })
+        is Dialog.Downloads -> DownloadsDialog(
+            queue = downloads,
+            saveInto = controller.currentPath.takeIf { p -> !controller.inBin && p != THIS_DEVICE && !NetPath.isNet(p) && !Archives.isInside(p) && !controller.readOnlyHere && File(p).isDirectory },
+            onClose = { dialog = null },
+        )
         is Dialog.Analyze -> AnalysisDialog(
             root = d.root,
             onOpenFolder = { dialog = null; controller.navigate(it) },
