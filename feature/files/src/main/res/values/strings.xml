@@ -256,6 +256,7 @@
     <string name="dl_clear">נקה שהסתיימו</string>
     <string name="net_webdav">WebDAV (תיקיית אינטרנט)</string>
     <string name="net_https">HTTPS (מוצפן)</string>
+    <string name="net_sftp">SFTP (העברה מאובטחת דרך SSH)</string>
     <string name="net_remove">הסרת מיקום רשת</string>
     <string name="net_remove_q">להסיר את המיקום "%1$s" מהרשימה? הקבצים בשרת לא יימחקו.</string>
     <string name="net_smb">שיתוף Windows (SMB)</string>

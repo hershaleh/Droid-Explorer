@@ -134,6 +134,7 @@ fun createRemoteClient(c: NetworkConnection): RemoteClient = when (c.protocol) {
     NetworkProtocol.FTPS -> FtpRemoteClient(c.host, c.port, c.user, c.password, secure = true)
     NetworkProtocol.SMB -> SmbRemoteClient(c.host, c.port, c.user, c.password, c.share)
     NetworkProtocol.ROOT -> RootRemoteClient()
+    NetworkProtocol.SFTP -> SftpRemoteClient(c.host, c.port, c.user, c.password, SftpKnownHosts.file)
     NetworkProtocol.WEBDAV -> WebDavRemoteClient(false, c.host, c.port, c.user, c.password, c.startPath)
     NetworkProtocol.WEBDAVS -> WebDavRemoteClient(true, c.host, c.port, c.user, c.password, c.startPath)
 }
