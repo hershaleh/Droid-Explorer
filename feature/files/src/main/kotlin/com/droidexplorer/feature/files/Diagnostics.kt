@@ -23,7 +23,7 @@ object Diagnostics {
             val ok = f.readText() == "ok"; f.delete(); Check("app_storage", ok)
         } catch (e: IOException) { Check("app_storage", false, e.message.orEmpty()) }
         // Access to all files (needed to see most folders)
-        out += Check("all_files", if (Build.VERSION.SDK_INT >= 30) Environment.isExternalStorageManager() else true)
+        out += Check("all_files", try { if (Build.VERSION.SDK_INT >= 30) Environment.isExternalStorageManager() else true } catch (_: Exception) { false })
         // Free space on the main storage
         out += try {
             val free = StatFs(Environment.getDataDirectory().path).availableBytes
