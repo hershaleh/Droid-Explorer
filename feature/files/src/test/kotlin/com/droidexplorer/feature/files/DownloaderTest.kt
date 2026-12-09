@@ -1,9 +1,9 @@
 package com.droidexplorer.feature.files
 
-import com.sun.net.httpserver.HttpExchange
-import com.sun.net.httpserver.HttpServer
 import java.io.File
-import java.net.InetSocketAddress
+import java.net.InetAddress
+import java.net.ServerSocket
+import java.net.Socket
 import java.nio.file.Files
 import java.util.Random
 import java.util.concurrent.atomic.AtomicInteger
@@ -19,39 +19,56 @@ import org.junit.Test
 
 class DownloaderTest {
     private lateinit var dir: File
-    private lateinit var server: HttpServer
+    private lateinit var server: ServerSocket
     private val data = ByteArray(200_000).also { Random(7).nextBytes(it) }
     private val rangeHeaders = ArrayList<String?>()
     private val hits = AtomicInteger()
-    private var failFirst = 0
+    @Volatile private var failFirst = 0
 
-    private fun base() = "http://127.0.0.1:${server.address.port}"
+    private fun base() = "http://127.0.0.1:${server.localPort}"
 
+    /** A tiny HTTP/1.1 server: one request per connection, with Range support, so no extra library is needed. */
     @Before fun setUp() {
         dir = Files.createTempDirectory("de-dl").toFile()
-        server = HttpServer.create(InetSocketAddress("127.0.0.1", 0), 0)
-        server.createContext("/file.bin") { ex -> serve(ex, null) }
-        server.createContext("/named") { ex -> serve(ex, "attachment; filename=\"report final.pdf\"") }
-        server.createContext("/missing") { ex -> ex.sendResponseHeaders(404, -1); ex.close() }
-        server.createContext("/norange") { ex -> serve(ex, null, ranges = false) }
-        server.start()
+        server = ServerSocket(0, 50, InetAddress.getByName("127.0.0.1"))
+        Thread {
+            while (!server.isClosed) {
+                val sock = try { server.accept() } catch (e: java.io.IOException) { break }
+                Thread { try { handle(sock) } catch (_: Exception) { } finally { try { sock.close() } catch (_: Exception) { } } }.start()
+            }
+        }.apply { isDaemon = true }.start()
     }
-    @After fun tearDown() { server.stop(0); dir.deleteRecursively() }
+    @After fun tearDown() { server.close(); dir.deleteRecursively() }
 
-    private fun serve(ex: HttpExchange, disposition: String?, ranges: Boolean = true) {
+    private fun handle(sock: Socket) {
+        val input = sock.getInputStream().bufferedReader(Charsets.ISO_8859_1)
+        val request = input.readLine() ?: return
+        val path = request.split(" ")[1]
+        var range: String? = null
+        while (true) {
+            val line = input.readLine() ?: break
+            if (line.isEmpty()) break
+            if (line.startsWith("Range:", true)) range = line.substringAfter(':').trim()
+        }
+        val out = sock.getOutputStream()
+        fun head(code: String, len: Long, extra: String = "") {
+            out.write("HTTP/1.1 $code\r\nContent-Length: $len\r\nConnection: close\r\n$extra\r\n".toByteArray()); out.flush()
+        }
         hits.incrementAndGet()
-        if (failFirst > 0) { failFirst--; ex.sendResponseHeaders(503, -1); ex.close(); return }
-        val range = ex.requestHeaders.getFirst("Range")
-        rangeHeaders += range
-        disposition?.let { ex.responseHeaders.add("Content-Disposition", it) }
+        if (path.startsWith("/missing")) { head("404 Not Found", 0); return }
+        if (failFirst > 0) { failFirst--; head("503 Unavailable", 0); return }
+        val disposition = if (path.startsWith("/named")) "Content-Disposition: attachment; filename=\"report final.pdf\"\r\n" else ""
+        val ranges = !path.startsWith("/norange")
+        synchronized(rangeHeaders) { rangeHeaders += range }
         if (range != null && ranges) {
             val from = range.removePrefix("bytes=").substringBefore('-').toInt()
-            ex.sendResponseHeaders(206, (data.size - from).toLong())
-            ex.responseBody.use { it.write(data, from, data.size - from) }
+            head("206 Partial Content", (data.size - from).toLong(), disposition)
+            out.write(data, from, data.size - from)
         } else {
-            ex.sendResponseHeaders(200, data.size.toLong())
-            ex.responseBody.use { it.write(data) }
+            head("200 OK", data.size.toLong(), disposition)
+            out.write(data)
         }
+        out.flush()
     }
 
     private fun get(path: String, control: DownloadControl = DownloadControl(), retries: Int = 3) =
@@ -73,7 +90,7 @@ class DownloaderTest {
         Downloader.partFile(dir, url).writeBytes(data.copyOf(70_000))
         val r = Downloader.download(url, dir, DownloadControl(), backoffMs = 10)
         assertArrayEquals(data, r.file!!.readBytes())
-        assertEquals("bytes=70000-", rangeHeaders.single())
+        assertEquals("bytes=70000-", synchronized(rangeHeaders) { rangeHeaders.single() })
     }
 
     @Test fun aServerWithoutRangesRestartsFromTheBeginning() {
@@ -120,7 +137,6 @@ class DownloaderTest {
         while (items.any { it.state != DownloadState.DONE } && System.currentTimeMillis() < end) Thread.sleep(50)
         assertTrue(items.all { it.state == DownloadState.DONE })
         assertEquals(3, dir.listFiles()!!.count { it.name.startsWith("file") })
-        assertEquals(3, q.exportUrls().let { 3 } )
         q.clearFinished(); assertTrue(q.items.isEmpty())
         assertEquals(2, q.importUrls("http://a/x\nnope\nhttps://b/y", dir.path).also { q.items.forEach(q::cancel) })
     }
