@@ -92,6 +92,7 @@ object DeviceInfo {
         return InfoSection("battery", rows)
     }
 
+    @android.annotation.SuppressLint("MissingPermission") // the permission is declared by the app; a SecurityException is handled below
     private fun network(context: Context): InfoSection = try {
         val cm = context.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
         val caps = cm.activeNetwork?.let { cm.getNetworkCapabilities(it) }
