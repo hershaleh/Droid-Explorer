@@ -95,6 +95,8 @@ data class VolumeInfo(val label: String, val path: String, val removable: Boolea
 
 /** Virtual location listing all volumes, like "This PC" in Windows. */
 const val THIS_DEVICE = "::this-device"
+/** The virtual home screen: favorites, recent files, storage and tool shortcuts. */
+const val HOME = "::home"
 
 /** Virtual location listing the recycle bin. */
 const val RECYCLE_BIN = "::recycle-bin"
@@ -156,7 +158,7 @@ class ExplorerController(
     var startPage by mutableStateOf(settings.text("startPage") ?: "internal"); private set
     fun changeStartPage(value: String) { startPage = value; settings.putText("startPage", value) }
     /** True inside an archive: it can be browsed and copied from, but not changed. */
-    val readOnlyHere: Boolean get() = currentPath == RECYCLE_BIN || currentPath == THIS_DEVICE || provider.isReadOnly(currentPath)
+    val readOnlyHere: Boolean get() = currentPath == RECYCLE_BIN || currentPath == THIS_DEVICE || currentPath == HOME || provider.isReadOnly(currentPath)
     var showStatusBar by mutableStateOf(settings.bool("statusBar", true)); private set
     fun changeShowStatusBar(value: Boolean) { showStatusBar = value; settings.putBool("statusBar", value) }
     var query by mutableStateOf(""); private set
@@ -168,7 +170,7 @@ class ExplorerController(
 
     val canBack get() = back.isNotEmpty()
     val canForward get() = forward.isNotEmpty()
-    val canUp get() = currentPath != THIS_DEVICE && (isVolumeRoot(currentPath) || parentOf(currentPath) != null)
+    val canUp get() = currentPath != THIS_DEVICE && currentPath != HOME && (isVolumeRoot(currentPath) || parentOf(currentPath) != null)
 
     /** The volume containing [path] (the most specific one), or null for the virtual "This device" page. */
     fun volumeFor(path: String): VolumeInfo? = volumes
@@ -480,6 +482,20 @@ class ExplorerController(
         }
     }
 
+    // ---- Recent files and hidden home sections
+    var recents by mutableStateOf(settings.list("recents")); private set
+    /** Remembers that [path] was opened, newest first, at most 30. */
+    fun noteOpened(path: String) {
+        recents = (listOf(path) + recents.filter { it != path }).take(30)
+        settings.putList("recents", recents)
+    }
+    fun clearRecents() { recents = emptyList(); settings.putList("recents", recents) }
+    var homeHidden by mutableStateOf(settings.list("homeHidden").toSet()); private set
+    fun setHomeHidden(id: String, hidden: Boolean) {
+        homeHidden = if (hidden) homeHidden + id else homeHidden - id
+        settings.putList("homeHidden", homeHidden.toList())
+    }
+
     // ---- Favorites (the "Add to favorites" star): folders shown under Quick access
     var favorites by mutableStateOf(settings.list("favorites")); private set
     fun isFavorite(path: String) = path in favorites
@@ -490,7 +506,7 @@ class ExplorerController(
 
     /** Breadcrumb paths from the containing volume's root to [currentPath] (empty on the "This device" page). */
     fun crumbPaths(): List<String> {
-        if (currentPath == THIS_DEVICE || currentPath == RECYCLE_BIN) return emptyList()
+        if (currentPath == THIS_DEVICE || currentPath == RECYCLE_BIN || currentPath == HOME) return emptyList()
         val root = volumeFor(currentPath)?.path ?: rootPath
         val result = mutableListOf(root)
         val rest = currentPath.removePrefix(root).trim('/')
@@ -512,6 +528,7 @@ class ExplorerController(
             error = null
             return
         }
+        if (path == HOME) { items = emptyList(); error = null; return }
         if (!parsed.isEmpty && path != THIS_DEVICE) {
             // Show what the index already knows at once; the real scan below replaces it.
             val idx = index

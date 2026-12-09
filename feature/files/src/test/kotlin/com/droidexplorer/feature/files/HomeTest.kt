@@ -1,0 +1,80 @@
+package com.droidexplorer.feature.files
+
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performClick
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.droidexplorer.storage.local.LocalStorageProvider
+import com.droidexplorer.ui.design.DroidExplorerTheme
+import java.io.File
+import java.nio.file.Files
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+
+@RunWith(AndroidJUnit4::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(sdk = [34], qualifiers = "en-w400dp-h800dp-xhdpi")
+class HomeTest {
+    @get:Rule val rule = createComposeRule()
+
+    @Test fun controllerRemembersRecentsNewestFirstWithoutDuplicates() {
+        val root = Files.createTempDirectory("de-home").toFile()
+        try {
+            val settings = InMemorySettings()
+            val c = ExplorerController(LocalStorageProvider(), root.path, settings = settings)
+            c.noteOpened("/a"); c.noteOpened("/b"); c.noteOpened("/a")
+            assertEquals(listOf("/a", "/b"), c.recents)
+            assertEquals(listOf("/a", "/b"), ExplorerController(LocalStorageProvider(), root.path, settings = settings).recents)
+            (1..40).forEach { c.noteOpened("/f$it") }
+            assertEquals(30, c.recents.size)
+            c.clearRecents(); assertTrue(c.recents.isEmpty())
+            c.setHomeHidden("recent", true); assertTrue("recent" in c.homeHidden)
+            c.setHomeHidden("recent", false); assertFalse("recent" in c.homeHidden)
+            c.navigate(HOME)
+            assertFalse(c.canUp); assertTrue(c.readOnlyHere)
+            c.load(); assertTrue(c.items.isEmpty()); assertTrue(c.crumbPaths().isEmpty())
+        } finally { root.deleteRecursively() }
+    }
+
+    @Test fun recentsSkipMissingFilesAndRespectTheLimit() {
+        val real = Files.createTempFile("de-r", ".txt").toFile()
+        try {
+            assertEquals(listOf(real.path), HomeSections.existingRecents(listOf("/nope/x", real.path)))
+            assertEquals(2, HomeSections.existingRecents(listOf("a", "b", "c"), limit = 2, exists = { true }).size)
+        } finally { real.delete() }
+    }
+
+    @Test fun homeScreenShowsSectionsAndActs() {
+        val hidden = mutableStateOf(setOf<String>())
+        var folder = ""; var file = ""; var tool = false; var cleared = false
+        rule.setContent {
+            DroidExplorerTheme {
+                HomeScreen(
+                    HomeModel(
+                        favorites = listOf("/s/Work"), recents = listOf("/s/Work/a.txt"),
+                        volumes = listOf(VolumeInfo("Internal", "/s")), tools = listOf(HomeTool("Apps") { tool = true }),
+                        hidden = hidden.value, onOpenFolder = { folder = it }, onOpenFile = { file = it },
+                        onSetHidden = { id, h -> hidden.value = if (h) hidden.value + id else hidden.value - id },
+                        onClearRecents = { cleared = true },
+                    ),
+                )
+            }
+        }
+        rule.onNodeWithTag("home-fav-/s/Work").performClick(); assertEquals("/s/Work", folder)
+        rule.onNodeWithTag("home-recent-/s/Work/a.txt").performClick(); assertEquals("/s/Work/a.txt", file)
+        rule.onNodeWithTag("home-vol-/s").performClick(); assertEquals("/s", folder)
+        rule.onNodeWithTag("home-tool-Apps").performClick(); assertTrue(tool)
+        rule.onNodeWithTag("home-clear-recent").performClick(); assertTrue(cleared)
+        rule.onNodeWithTag("home-hide-recent").performClick()
+        rule.onNodeWithTag("home-title-recent").assertDoesNotExist()
+        rule.onNodeWithTag("home-show-hidden").performClick()
+        rule.onNodeWithTag("home-title-recent").assertExists()
+    }
+}

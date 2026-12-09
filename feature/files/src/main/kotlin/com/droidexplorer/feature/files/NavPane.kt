@@ -215,6 +215,8 @@ private fun LiveNavPane(model: NavPaneModel, modifier: Modifier) {
             stringResource(R.string.nav_quick_access),
             { FluentIcon(FluentIcons.Home, tint = c.accent) },
             expanded = tree.isExpanded(NavTreeState.QUICK_ACCESS),
+            selected = model.currentPath == HOME,
+            onClick = { model.onNavigate(HOME) },
             onToggle = { tree.toggle(NavTreeState.QUICK_ACCESS) },
         )
         if (tree.isExpanded(NavTreeState.QUICK_ACCESS)) {

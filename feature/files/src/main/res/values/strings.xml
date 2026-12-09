@@ -625,4 +625,15 @@
     <string name="pdf_find_next">התוצאה הבאה</string>
     <string name="pdf_cannot_open">לא ניתן לפתוח את הקובץ (ייתכן שהוא מוגן בסיסמה או פגום)</string>
     <string name="split_view">תצוגה מפוצלת</string>
+    <string name="home">בית</string>
+    <string name="home_favorites">מועדפים</string>
+    <string name="home_recent">קבצים אחרונים</string>
+    <string name="home_storage">מיקומי אחסון</string>
+    <string name="home_tools">כלים</string>
+    <string name="home_no_favorites">אין מועדפים עדיין. אפשר להוסיף תיקייה למועדפים מהתפריט שלה.</string>
+    <string name="home_no_recent">עדיין לא נפתחו קבצים.</string>
+    <string name="home_hide">הסתר</string>
+    <string name="home_clear">נקה</string>
+    <string name="home_show_hidden">הצג אזורים מוסתרים</string>
+    <string name="options_open_home">בית</string>
 </resources>

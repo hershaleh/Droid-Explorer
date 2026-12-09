@@ -143,7 +143,7 @@ fun LiveExplorerScreen(
     val nameIndex = remember { runCatching { SqliteNameIndex(appContext) }.getOrNull() }
     fun newController() = ExplorerController(
         provider, rootPath,
-        startPath = if (settings.text("startPage") == "device") THIS_DEVICE else rootPath,
+        startPath = when (settings.text("startPage")) { "device" -> THIS_DEVICE; "home" -> HOME; else -> rootPath },
         volumes = volumes, settings = settings, sharedClipboard = sharedClipboard, nameIndex = nameIndex, bin = bin,
     ).also { c -> c.networkVolumes = connections?.connections.orEmpty().map { VolumeInfo(it.label, it.rootPath) } }
     val tabs = remember(provider, rootPath, volumes) { androidx.compose.runtime.mutableStateListOf(newController()) }
@@ -186,7 +186,7 @@ fun LiveExplorerScreen(
     BackHandler(enabled = controller.selection.isEmpty() && controller.canBack) { controller.goBack() }
 
     // Grouping boundaries and rows are computed once per listing, not on every recomposition.
-    val atDevice = controller.currentPath == THIS_DEVICE
+    val atDevice = controller.currentPath == THIS_DEVICE || controller.currentPath == HOME
     val inBin = controller.inBin
     val searching = controller.query.isNotBlank() && !atDevice && !inBin
     val baseRows = remember(controller.items, atDevice, searching, inBin) {
@@ -210,8 +210,9 @@ fun LiveExplorerScreen(
     val paths = remember(controller.currentPath) { controller.crumbPaths() }
     val volumeLabel = controller.volumeFor(controller.currentPath)?.label?.ifEmpty { internal } ?: internal
     val binLabel = stringResource(R.string.nav_recycle_bin)
-    val crumbs = remember(paths, volumeLabel, device, inBin, binLabel) {
-        if (inBin) listOf(device, binLabel) else listOf(device) + paths.mapIndexed { i, p -> if (i == 0) volumeLabel else p.substringAfterLast('/') }
+    val homeLabel = stringResource(R.string.home)
+    val crumbs = remember(paths, volumeLabel, device, inBin, binLabel, controller.currentPath == HOME) {
+        if (controller.currentPath == HOME) listOf(homeLabel) else if (inBin) listOf(device, binLabel) else listOf(device) + paths.mapIndexed { i, p -> if (i == 0) volumeLabel else p.substringAfterLast('/') }
     }
     val isDownloads = !atDevice && controller.currentPath.substringAfterLast('/') == "Download"
     val effectiveGroup = controller.groupBy ?: if (isDownloads && !searching) GroupBy.Date else GroupBy.None
@@ -385,6 +386,7 @@ fun LiveExplorerScreen(
 
     /** Opens a file: a .zip opens like a folder; a file inside an archive is extracted to a temporary place first. */
     fun openFile(path: String) {
+        if (!Archives.isInside(path) && !NetPath.isNet(path)) controller.noteOpened(path)
         when {
             Archives.isInside(path) -> {
                 val tmp = File(System.getProperty("java.io.tmpdir") ?: ".", "archive-open")
@@ -565,6 +567,22 @@ fun LiveExplorerScreen(
             else ({ dialog = Dialog.Join(one.path) })
         },
         onApps = { dialog = Dialog.Apps },
+        home = if (controller.currentPath != HOME) null else HomeModel(
+            favorites = controller.favorites,
+            recents = HomeSections.existingRecents(settings.list("recents")),
+            volumes = controller.volumes,
+            tools = listOf(
+                HomeTool(stringResource(R.string.dl_menu)) { dialog = Dialog.Downloads },
+                HomeTool(stringResource(R.string.apps_menu)) { dialog = Dialog.Apps },
+                HomeTool(stringResource(R.string.di_menu)) { dialog = Dialog.DeviceInfo },
+                HomeTool(stringResource(R.string.nav_recycle_bin)) { controller.navigate(RECYCLE_BIN) },
+            ),
+            hidden = controller.homeHidden,
+            onOpenFolder = controller::navigate,
+            onOpenFile = ::openFile,
+            onSetHidden = controller::setHomeHidden,
+            onClearRecents = controller::clearRecents,
+        ),
         onSync = run {
             val picked = controller.items.filter { it.path in controller.selection }
             val real = !controller.inBin && controller.currentPath != THIS_DEVICE && !NetPath.isNet(controller.currentPath) && !Archives.isInside(controller.currentPath)
@@ -630,6 +648,7 @@ fun LiveExplorerScreen(
         tabTitles = tabs.map { t ->
             when {
                 t.currentPath == THIS_DEVICE -> device
+                t.currentPath == HOME -> homeLabel
                 t.currentPath == RECYCLE_BIN -> binLabel
                 t.crumbPaths().size <= 1 -> t.volumeFor(t.currentPath)?.label?.ifEmpty { internal } ?: internal
                 else -> t.currentPath.substringAfterLast('/')
