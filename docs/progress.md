@@ -35,6 +35,7 @@ none of it has yet been verified on a physical device.
 - Package info for APK files: name, package, version against the installed one, signer fingerprint, CPU types, permissions; install through Android's installer; bundles (.apks, .xapk) are listed only.
 - Redo next to Undo (menu, Ctrl+Y, Ctrl+Shift+Z; Ctrl+Z now undoes); a new action clears the redo history.
 - Diagnostics and support: self-tests, a local error history (also records crashes), and a support report in a ZIP that is previewed first, redacted, and never sent automatically.
+- First-run guide (welcome, language, theme, access to files, start folder, tour) and saved language and theme choices; language applies on the whole app, Hebrew switches to right-to-left.
 - Item check boxes in every view; Choose details (columns); per-folder view and sort.
 - Network locations (FTP, FTPS, SMB): add/edit/remove from This device, passwords encrypted with the Android Keystore, open/copy/move/rename/delete on the server, text files edited on a server are uploaded back.
 - Archives: zip (create and extract), 7z and tar/tgz/tbz2/txz (browse and extract, read-only). RAR left out for license reasons.

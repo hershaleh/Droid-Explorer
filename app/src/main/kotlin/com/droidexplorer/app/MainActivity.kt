@@ -53,10 +53,23 @@ import com.droidexplorer.ui.design.controls.FluentButton
 private const val UPDATE_MANIFEST_URL = "https://github.com/hershaleh/Droid-Explorer/releases/download/latest/version.json"
 
 class MainActivity : ComponentActivity() {
+    /** The language chosen in the first-run guide (or in the phone's settings when "follow the phone"). */
+    override fun attachBaseContext(newBase: android.content.Context) { super.attachBaseContext(AppPrefs.wrap(newBase)) }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent {
-            DroidExplorerTheme {
+            val appPrefs = remember { AppPrefs(this) }
+            var themeChoice by remember { mutableStateOf(appPrefs.theme) }
+            var guideDone by remember { mutableStateOf(appPrefs.onboardingDone) }
+            DroidExplorerTheme(darkTheme = when (themeChoice) { "dark" -> true; "light" -> false; else -> androidx.compose.foundation.isSystemInDarkTheme() }) {
+                if (!guideDone) {
+                    GuideWithAccess(
+                        appPrefs, onTheme = { themeChoice = it }, onLanguage = { recreate() },
+                        onFinish = { appPrefs.onboardingDone = true; guideDone = true },
+                    )
+                    return@DroidExplorerTheme
+                }
                 StorageGate {
                     val context = LocalContext.current
                     val connections = remember { ConnectionStore(PrefsSettings(context)) }
@@ -64,7 +77,7 @@ class MainActivity : ComponentActivity() {
                     val volumes = remember { context.storageVolumes() }
                     SplitExplorerScreen(
                         provider = provider,
-                        rootPath = volumes.first().path,
+                        rootPath = appPrefs.startPath(volumes.first().path),
                         volumes = volumes,
                         onOpenFile = { context.openFile(it) },
                         onShare = { context.shareFiles(it) },
@@ -178,6 +191,35 @@ private fun hasStorageAccess(context: android.content.Context): Boolean =
             ContextCompat.checkSelfPermission(context, Manifest.permission.WRITE_EXTERNAL_STORAGE) ==
             PackageManager.PERMISSION_GRANTED
     }
+
+/** The first-run guide, aware of whether file access has been granted (it can be asked for at its own step). */
+@Composable
+private fun GuideWithAccess(prefs: AppPrefs, onTheme: (String) -> Unit, onLanguage: (String) -> Unit, onFinish: () -> Unit) {
+    val context = LocalContext.current
+    var granted by remember { mutableStateOf(hasStorageAccess(context)) }
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    DisposableEffect(lifecycle) {
+        val observer = LifecycleEventObserver { _, event -> if (event == Lifecycle.Event.ON_RESUME) granted = hasStorageAccess(context) }
+        lifecycle.addObserver(observer)
+        onDispose { lifecycle.removeObserver(observer) }
+    }
+    val legacyLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { granted = hasStorageAccess(context) }
+    FirstRunWizard(
+        prefs = prefs, hasAccess = granted,
+        onRequestAccess = { requestStorageAccess(context) { legacyLauncher.launch(arrayOf(Manifest.permission.READ_EXTERNAL_STORAGE, Manifest.permission.WRITE_EXTERNAL_STORAGE)) } },
+        onLanguage = onLanguage, onTheme = onTheme, onFinish = onFinish,
+    )
+}
+
+private fun requestStorageAccess(context: android.content.Context, legacy: () -> Unit) {
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+        try {
+            context.startActivity(Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION, Uri.parse("package:${context.packageName}")))
+        } catch (_: Exception) {
+            context.startActivity(Intent(Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION))
+        }
+    } else legacy()
+}
 
 /** Shows [content] once file access is granted; otherwise explains why it is needed and opens the right screen. */
 @Composable
