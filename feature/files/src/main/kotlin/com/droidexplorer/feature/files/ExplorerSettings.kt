@@ -49,7 +49,9 @@ sealed interface UndoOp {
     /** Many renames at once: (old path, new path) pairs. */
     data class BulkRenamed(val pairs: List<Pair<String, String>>) : UndoOp
     data class CreatedFolder(val path: String) : UndoOp
-    data class Copied(val created: List<String>) : UndoOp
+    /** [sources] and [into] let Redo copy again; they are empty for older records. */
+    data class Copied(val created: List<String>, val sources: List<String> = emptyList(), val into: String = "") : UndoOp
     data class Moved(val pairs: List<Pair<String, String>>) : UndoOp
-    data class Deleted(val ids: List<String>) : UndoOp
+    /** [paths] are where the items were, so Redo can move them to the bin again. */
+    data class Deleted(val ids: List<String>, val paths: List<String> = emptyList()) : UndoOp
 }

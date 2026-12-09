@@ -106,6 +106,9 @@ data class ExplorerActions(
     /** Text of the Undo command ("Undo Rename"), or null when there is nothing to undo. */
     val undoLabel: String? = null,
     val onUndo: () -> Unit = {},
+    /** Text of the Redo command ("Redo Rename"), or null when there is nothing to redo. */
+    val redoLabel: String? = null,
+    val onRedo: () -> Unit = {},
     /** Whether the single selected folder is a favorite; null when the selection is not a single folder. */
     val selectedIsFavorite: Boolean? = null,
     val onToggleFavorite: () -> Unit = {},

@@ -332,6 +332,12 @@
     <string name="apk_permissions">הרשאות מבוקשות (%1$d)</string>
     <string name="apk_bundle">חבילה עם %1$d קבצי APK. התקנת חבילות מרובות עדיין לא נתמכת כאן; אפשר לחלץ אותה (Extract) ולהתקין את הקבצים.</string>
     <string name="apk_unreadable">לא ניתן לקרוא את הקובץ כחבילת APK.</string>
+    <string name="redo">חזור</string>
+    <string name="redo_rename">חזור על שינוי שם</string>
+    <string name="redo_new_folder">חזור על תיקייה חדשה</string>
+    <string name="redo_copy">חזור על העתקה</string>
+    <string name="redo_move">חזור על העברה</string>
+    <string name="redo_delete">חזור על מחיקה</string>
     <string name="net_remove">הסרת מיקום רשת</string>
     <string name="net_remove_q">להסיר את המיקום "%1$s" מהרשימה? הקבצים בשרת לא יימחקו.</string>
     <string name="net_smb">שיתוף Windows (SMB)</string>

@@ -229,6 +229,7 @@ fun LiveExplorerScreen(
     val undoRename = stringResource(R.string.undo_rename)
     val undoNewFolder = stringResource(R.string.undo_new_folder)
     val undoCopy = stringResource(R.string.undo_copy)
+    val redoLabels = listOf(R.string.redo_rename, R.string.redo_new_folder, R.string.redo_copy, R.string.redo_move, R.string.redo_delete).map { stringResource(it) }
     val undoMove = stringResource(R.string.undo_move)
     val undoDelete = stringResource(R.string.undo_delete)
 
@@ -663,6 +664,22 @@ fun LiveExplorerScreen(
                 is UndoOp.Copied -> undoCopy
                 is UndoOp.Moved -> undoMove
                 is UndoOp.Deleted -> undoDelete
+            }
+        },
+        redoLabel = controller.lastRedo?.let {
+            redoLabels[when (it) {
+                is UndoOp.Renamed, is UndoOp.BulkRenamed -> 0
+                is UndoOp.CreatedFolder -> 1
+                is UndoOp.Copied -> 2
+                is UndoOp.Moved -> 3
+                is UndoOp.Deleted -> 4
+            }]
+        },
+        onRedo = {
+            scope.launch {
+                val error = withContext(Dispatchers.IO) { controller.redo() }
+                controller.refresh()
+                if (error != null) dialog = Dialog.Error(error)
             }
         },
         onUndo = {

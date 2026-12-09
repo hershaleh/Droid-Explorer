@@ -219,7 +219,7 @@ class ExplorerController(
         journal.begin(JournalEntry(sources, currentPath, moving))
         val result = try { provider.transfer(sources, currentPath, moving, listener) } finally { journal.clear() }
         if (result.created.isNotEmpty()) {
-            if (!moving) recordUndo(UndoOp.Copied(result.created))
+            if (!moving) recordUndo(UndoOp.Copied(result.created, sources, currentPath))
             else {
                 // A moved item can be put back only if it kept its name; renamed ("keep both") ones are left alone.
                 val pairs = result.created.mapNotNull { new ->
@@ -291,7 +291,7 @@ class ExplorerController(
             paths.forEach { path -> b?.deletePermanently(binEntries[path]?.id ?: error("Missing: $path")) }
         } else if (!permanent && canBin(paths) && b != null) {
             val ids = paths.map { b.moveToBin(it) }
-            recordUndo(UndoOp.Deleted(ids))
+            recordUndo(UndoOp.Deleted(ids, paths))
         } else {
             paths.forEach { provider.delete(it) }
         }
@@ -430,7 +430,11 @@ class ExplorerController(
     // ---- Undo (Windows "Undo": rename, new folder, copy, move)
     private val undoStack = mutableStateListOf<UndoOp>()
     val lastUndo: UndoOp? get() = undoStack.lastOrNull()
-    fun recordUndo(op: UndoOp) { undoStack.add(op); if (undoStack.size > 20) undoStack.removeAt(0) }
+    private val redoStack = mutableStateListOf<UndoOp>()
+    val lastRedo: UndoOp? get() = redoStack.lastOrNull()
+
+    /** A new action makes the old "redo" history meaningless, as in Windows. */
+    fun recordUndo(op: UndoOp) { undoStack.add(op); if (undoStack.size > 20) undoStack.removeAt(0); redoStack.clear() }
 
     /** Reverses the last recorded action. Blocking; returns an error message or null. */
     fun undo(): String? {
@@ -446,6 +450,32 @@ class ExplorerController(
                 }
                 is UndoOp.Deleted -> op.ids.forEach { bin?.restore(it) }
             }
+            redoStack.add(op)
+            selection = emptySet()
+        }
+    }
+
+    /** Does again what the last Undo reversed. Blocking; returns an error message or null. */
+    fun redo(): String? {
+        val op = redoStack.removeLastOrNull() ?: return null
+        return attempt {
+            val again: UndoOp? = when (op) {
+                is UndoOp.Renamed -> { provider.rename(op.from, op.to.substringAfterLast('/')); op }
+                is UndoOp.BulkRenamed -> { renameAll(op.pairs.map { (orig, now) -> orig to now.substringAfterLast('/') }); op }
+                is UndoOp.CreatedFolder -> { provider.createFolder(op.path.substringBeforeLast('/'), op.path.substringAfterLast('/')); op }
+                is UndoOp.Copied ->
+                    if (op.sources.isEmpty()) null
+                    else UndoOp.Copied(provider.transfer(op.sources, op.into, false, object : TransferListener {}).created, op.sources, op.into)
+                is UndoOp.Moved -> {
+                    op.pairs.forEach { (orig, now) -> provider.transfer(listOf(orig), now.substringBeforeLast('/'), true, object : TransferListener {}) }
+                    op
+                }
+                is UndoOp.Deleted -> {
+                    val b = bin
+                    if (b == null || op.paths.isEmpty()) null else UndoOp.Deleted(op.paths.map { b.moveToBin(it) }, op.paths)
+                }
+            }
+            if (again != null) { undoStack.add(again); if (undoStack.size > 20) undoStack.removeAt(0) }
             selection = emptySet()
         }
     }
