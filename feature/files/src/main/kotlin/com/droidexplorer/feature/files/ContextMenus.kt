@@ -62,6 +62,7 @@ fun ExplorerContextMenu(kind: ContextKind, expanded: Boolean, onDismiss: () -> U
                     FluentMenuDivider()
                     FluentMenuItem(stringResource(R.string.cmd_paste), run(actions.onPaste), enabled = actions.canPaste, icon = FluentIcons.Paste)
                     FluentMenuItem(actions.undoLabel ?: stringResource(R.string.undo), run(actions.onUndo), enabled = actions.undoLabel != null, icon = FluentIcons.Undo)
+                    FluentMenuItem(actions.redoLabel ?: stringResource(R.string.redo), run(actions.onRedo), enabled = actions.redoLabel != null)
                     FluentMenuItem(stringResource(R.string.select_all), run(actions.onSelectAll))
                     actions.onOpenTerminal?.let { FluentMenuItem(stringResource(R.string.ctx_terminal), run(it)) }
                     FluentMenuDivider()
@@ -98,6 +99,7 @@ fun ExplorerContextMenu(kind: ContextKind, expanded: Boolean, onDismiss: () -> U
                 }
                 ContextKind.More -> {
                     FluentMenuItem(actions.undoLabel ?: stringResource(R.string.undo), run(actions.onUndo), enabled = actions.undoLabel != null, icon = FluentIcons.Undo)
+                    FluentMenuItem(actions.redoLabel ?: stringResource(R.string.redo), run(actions.onRedo), enabled = actions.redoLabel != null)
                     FluentMenuDivider()
                     if (hasSel) {
                         actions.selectedIsFavorite?.let {

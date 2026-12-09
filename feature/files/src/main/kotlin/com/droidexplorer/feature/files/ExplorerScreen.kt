@@ -187,6 +187,8 @@ private fun handleExplorerKey(
         ctrl && ev.key == Key.C && hasSel -> { actions.onCopy(); true }
         ctrl && ev.key == Key.X && hasSel -> { actions.onCut(); true }
         ctrl && ev.key == Key.V -> { actions.onPaste(); true }
+        ctrl && ev.key == Key.Z && !ev.isShiftPressed && actions.undoLabel != null -> { actions.onUndo(); true }
+        ctrl && (ev.key == Key.Y || (ev.key == Key.Z && ev.isShiftPressed)) && actions.redoLabel != null -> { actions.onRedo(); true }
         ctrl && ev.key == Key.A -> { actions.onSelectAll(); true }
         ctrl && ev.key == Key.T -> { actions.onNewTab(); true }
         ctrl && ev.key == Key.W && (actions.tabTitles?.size ?: 1) > 1 -> { actions.onCloseTab(actions.selectedTab); true }

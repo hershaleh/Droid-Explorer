@@ -147,6 +147,40 @@ class ExplorerControllerTest {
         assertEquals(null, c.lastUndo)
     }
 
+    @Test fun redoRepeatsWhatUndoReversedAndANewActionClearsIt() {
+        val c = controller()
+        val old = File(root, "a/f.txt").path
+        c.navigate(File(root, "a").path); c.load()
+        assertEquals(null, c.renameTo(old, "g.txt"))
+        assertEquals(null, c.lastRedo)
+        assertEquals(null, c.undo())
+        assertTrue(c.lastRedo is UndoOp.Renamed)
+        assertEquals(null, c.redo())
+        assertTrue(File(root, "a/g.txt").exists()); assertFalse(File(root, "a/f.txt").exists())
+        assertTrue(c.lastUndo is UndoOp.Renamed); assertEquals(null, c.lastRedo)
+        // undo, then do something new: the redo history is gone
+        c.undo()
+        assertEquals(null, c.createFolder("fresh").also { c.recordUndo(UndoOp.CreatedFolder(File(root, "a/fresh").path)) })
+        assertEquals(null, c.lastRedo)
+        assertEquals(null, c.redo())
+    }
+
+    @Test fun redoCopyAndMoveAndNewFolder() {
+        val c = controller()
+        c.navigate(File(root, "a").path); c.load()
+        val f = File(root, "a/f.txt").path
+        c.toggleSelect(f); c.copySelection()
+        c.navigate(File(root, "a/b").path); c.load()
+        c.pasteWith(object : com.droidexplorer.storage.api.TransferListener {})
+        c.undo(); assertFalse(File(root, "a/b/f.txt").exists())
+        assertEquals(null, c.redo()); assertTrue(File(root, "a/b/f.txt").exists()); assertTrue(File(root, "a/f.txt").exists())
+        c.undo(); assertFalse(File(root, "a/b/f.txt").exists())
+
+        c.createFolder("nf"); c.recordUndo(UndoOp.CreatedFolder(File(root, "a/b/nf").path))
+        c.undo(); assertFalse(File(root, "a/b/nf").exists())
+        c.redo(); assertTrue(File(root, "a/b/nf").isDirectory)
+    }
+
     @Test fun undoCopyDeletesCopiesAndUndoMoveBringsBack() {
         val c = controller()
         c.navigate(File(root, "a").path); c.load()
@@ -261,6 +295,10 @@ class ExplorerControllerTest {
         assertEquals(null, c.deleteSelected())
         assertFalse(f.exists())
         assertTrue(c.lastUndo is UndoOp.Deleted)
+        assertEquals(null, c.undo())
+        assertTrue(f.exists())
+        assertEquals(null, c.redo())
+        assertFalse(f.exists())
         assertEquals(null, c.undo())
         assertTrue(f.exists())
         // delete again, then restore from the bin view
