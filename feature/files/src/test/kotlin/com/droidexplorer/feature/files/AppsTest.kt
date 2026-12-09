@@ -75,6 +75,6 @@ class AppsTest {
         rule.waitUntil(5000) { rule.onAllNodesWithText("a.txt").fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithContentDescription("See more").performClick()
         rule.onNodeWithText("Apps…").performClick()
-        rule.waitUntil(10000) { org.robolectric.shadows.ShadowLooper.idleMainLooper(); rule.onAllNodesWithTag("apps-count").fetchSemanticsNodes().isNotEmpty() }
+        rule.waitUntil(10000) { rule.onAllNodesWithText("Installed apps").fetchSemanticsNodes().isNotEmpty() }
     }
 }

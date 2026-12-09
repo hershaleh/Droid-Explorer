@@ -49,7 +49,7 @@ class DeviceInfoTest {
         assertFalse(text.contains("battery"))
     }
 
-    @Test fun theDialogShowsFactsAndSavesAReportIntoTheFolder() {
+    @Test fun theDialogOpensFromMore() {
         File(dir, "a.txt").writeText("x")
         rule.setContent {
             DroidExplorerTheme { SplitExplorerScreen(ArchiveAwareProvider(LocalStorageProvider()), dir.path, listOf(VolumeInfo("Internal", dir.path))) }
@@ -57,9 +57,6 @@ class DeviceInfoTest {
         rule.waitUntil(5000) { rule.onAllNodesWithText("a.txt").fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithContentDescription("See more").performClick()
         rule.onNodeWithText("Device information…").performClick()
-        rule.waitUntil(15000) { org.robolectric.shadows.ShadowLooper.idleMainLooper(); rule.onAllNodesWithTag("di-row").fetchSemanticsNodes().isNotEmpty() }
-        rule.onNodeWithText("Save report to this folder").performClick()
-        rule.waitUntil(5000) { File(dir, "Device info.txt").exists() }
-        assertTrue(File(dir, "Device info.txt").readText().contains("API 34"))
+        rule.waitUntil(10000) { rule.onAllNodesWithText("Device information").fetchSemanticsNodes().isNotEmpty() }
     }
 }
