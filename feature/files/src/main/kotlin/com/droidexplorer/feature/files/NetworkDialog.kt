@@ -34,6 +34,7 @@ fun NetworkDialog(initial: NetworkConnection?, newId: () -> String, onSave: (Net
     var secure by remember { mutableStateOf(initial?.protocol == NetworkProtocol.FTPS || initial?.protocol == NetworkProtocol.WEBDAVS) }
     var smb by remember { mutableStateOf(initial?.protocol == NetworkProtocol.SMB) }
     var webdav by remember { mutableStateOf(initial?.protocol == NetworkProtocol.WEBDAV || initial?.protocol == NetworkProtocol.WEBDAVS) }
+    var sftp by remember { mutableStateOf(initial?.protocol == NetworkProtocol.SFTP) }
     var share by remember { mutableStateOf(initial?.share.orEmpty()) }
     var port by remember { mutableStateOf((initial?.port ?: 21).toString()) }
     var user by remember { mutableStateOf(initial?.user.orEmpty()) }
@@ -51,11 +52,11 @@ fun NetworkDialog(initial: NetworkConnection?, newId: () -> String, onSave: (Net
                     NetworkConnection(
                         id = initial?.id ?: newId(),
                         label = label.trim().ifEmpty { host.trim() },
-                        protocol = if (smb) NetworkProtocol.SMB else if (webdav) (if (secure) NetworkProtocol.WEBDAVS else NetworkProtocol.WEBDAV) else if (secure) NetworkProtocol.FTPS else NetworkProtocol.FTP,
+                        protocol = if (sftp) NetworkProtocol.SFTP else if (smb) NetworkProtocol.SMB else if (webdav) (if (secure) NetworkProtocol.WEBDAVS else NetworkProtocol.WEBDAV) else if (secure) NetworkProtocol.FTPS else NetworkProtocol.FTP,
                         share = if (smb) share.trim() else "",
                         host = host.trim(),
                         port = portNumber ?: 21,
-                        user = user.trim().ifEmpty { if (smb) "guest" else if (webdav) "" else "anonymous" },
+                        user = user.trim().ifEmpty { if (smb) "guest" else if (webdav || sftp) "" else "anonymous" },
                         password = password,
                         startPath = folder.trim().ifEmpty { "/" }.let { if (it.startsWith("/")) it else "/$it" },
                     ),
@@ -75,13 +76,18 @@ fun NetworkDialog(initial: NetworkConnection?, newId: () -> String, onSave: (Net
         }
         FluentCheckBox(smb, {
             smb = it
-            if (it) { webdav = false; if (port == "21" || port == "80" || port == "443") port = "445" } else if (port == "445") port = "21"
+            if (it) { webdav = false; sftp = false; if (port == "21" || port == "80" || port == "443" || port == "22") port = "445" } else if (port == "445") port = "21"
         }, label = stringResource(R.string.net_smb), modifier = Modifier.testTag("net-smb"))
         FluentCheckBox(webdav, {
             webdav = it
-            if (it) { smb = false; if (port == "21" || port == "445") port = if (secure) "443" else "80" } else if (port == "80" || port == "443") port = "21"
+            if (it) { smb = false; sftp = false; if (port == "21" || port == "445" || port == "22") port = if (secure) "443" else "80" } else if (port == "80" || port == "443") port = "21"
         }, label = stringResource(R.string.net_webdav), modifier = Modifier.testTag("net-webdav"))
-        if (smb) Field(R.string.net_share, share, { share = it }, "net-share")
+        FluentCheckBox(sftp, {
+            sftp = it
+            if (it) { smb = false; webdav = false; if (port == "21" || port == "445" || port == "80" || port == "443") port = "22" } else if (port == "22") port = "21"
+        }, label = stringResource(R.string.net_sftp), modifier = Modifier.testTag("net-sftp"))
+        if (sftp) { /* nothing more: user and password below */ }
+        else if (smb) Field(R.string.net_share, share, { share = it }, "net-share")
         else FluentCheckBox(secure, { secure = it; if (webdav) { if (it && port == "80") port = "443" else if (!it && port == "443") port = "80" } }, label = stringResource(if (webdav) R.string.net_https else R.string.net_secure))
         Field(R.string.net_user, user, { user = it }, "net-user")
         Text(stringResource(R.string.net_password), style = FluentTheme.typography.body, color = c.textPrimary)

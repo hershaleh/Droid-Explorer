@@ -30,6 +30,7 @@ none of it has yet been verified on a physical device.
 - Sync and backup between two folders: backup, mirror and two-way, with a reviewable plan and a versions folder for anything replaced or removed.
 - Download manager: paste URLs, queue (2 at a time), pause, resume with Range, retries, file name from the server, never overwrites. Runs while the app is open (no background service yet).
 - WebDAV network locations (OkHttp): list, read, write, rename, delete, basic sign-in; http and https.
+- SFTP network locations (sshj): password sign-in, server key remembered on first use and refused if it changes.
 - Item check boxes in every view; Choose details (columns); per-folder view and sort.
 - Network locations (FTP, FTPS, SMB): add/edit/remove from This device, passwords encrypted with the Android Keystore, open/copy/move/rename/delete on the server, text files edited on a server are uploaded back.
 - Archives: zip (create and extract), 7z and tar/tgz/tbz2/txz (browse and extract, read-only). RAR left out for license reasons.
