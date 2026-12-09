@@ -34,6 +34,7 @@ none of it has yet been verified on a physical device.
 - Device information center: device, processor, memory, storage, display, battery, network, sensors; choose sections and save a text report.
 - Package info for APK files: name, package, version against the installed one, signer fingerprint, CPU types, permissions; install through Android's installer; bundles (.apks, .xapk) are listed only.
 - Redo next to Undo (menu, Ctrl+Y, Ctrl+Shift+Z; Ctrl+Z now undoes); a new action clears the redo history.
+- Diagnostics and support: self-tests, a local error history (also records crashes), and a support report in a ZIP that is previewed first, redacted, and never sent automatically.
 - Item check boxes in every view; Choose details (columns); per-folder view and sort.
 - Network locations (FTP, FTPS, SMB): add/edit/remove from This device, passwords encrypted with the Android Keystore, open/copy/move/rename/delete on the server, text files edited on a server are uploaded back.
 - Archives: zip (create and extract), 7z and tar/tgz/tbz2/txz (browse and extract, read-only). RAR left out for license reasons.

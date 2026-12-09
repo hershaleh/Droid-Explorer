@@ -66,6 +66,7 @@ private sealed interface Dialog {
     data class RemoveNetwork(val id: String) : Dialog
     data class Duplicates(val roots: List<String>) : Dialog
     data class Analyze(val root: String) : Dialog
+    data object Diagnostics : Dialog
     data class Apk(val path: String) : Dialog
     data object DeviceInfo : Dialog
     data object Downloads : Dialog
@@ -136,6 +137,7 @@ fun LiveExplorerScreen(
     val appContext = androidx.compose.ui.platform.LocalContext.current
     val settings = remember { PrefsSettings(appContext) }
     remember { PdfText.init(appContext); true }
+    remember { AppLog.file = File(appContext.filesDir, "logs/errors.log"); AppLog.installCrashHandler(); true }
     remember { com.droidexplorer.storage.network.SftpKnownHosts.file = File(appContext.filesDir, "sftp_known_hosts"); true }
     val sharedClipboard = clipboard ?: remember { ClipboardState() }
     val nameIndex = remember { runCatching { SqliteNameIndex(appContext) }.getOrNull() }
@@ -577,6 +579,7 @@ fun LiveExplorerScreen(
             if (!real || one == null || one.isDirectory || !ApkInfo.supports(File(one.path))) null
             else ({ dialog = Dialog.Apk(one.path) })
         },
+        onDiagnostics = { dialog = Dialog.Diagnostics },
         onAnalyze = run {
             val here = controller.currentPath
             val real = !controller.inBin && here != THIS_DEVICE && !NetPath.isNet(here) && !Archives.isInside(here) && File(here).isDirectory
@@ -929,7 +932,16 @@ fun LiveExplorerScreen(
         is Dialog.Player -> MediaPlayerDialog(d.items, d.start) { dialog = null }
         is Dialog.Pdf -> PdfViewer(d.path) { dialog = null }
         is Dialog.Editor -> TextEditor(d.path) { dialog = null; uploadBack(d.path); controller.refresh() }
-        is Dialog.Error -> ClassicMessageDialog(stringResource(R.string.dlg_error_title), d.message) { dialog = null }
+        is Dialog.Error -> {
+            androidx.compose.runtime.LaunchedEffect(d) { AppLog.error("ui", d.message) }
+            ClassicMessageDialog(stringResource(R.string.dlg_error_title), d.message) { dialog = null }
+        }
+        is Dialog.Diagnostics -> DiagnosticsDialog(
+            versionName = updater?.currentVersionName ?: "",
+            saveInto = controller.currentPath.takeIf { p -> !controller.inBin && p != THIS_DEVICE && !NetPath.isNet(p) && !Archives.isInside(p) && !controller.readOnlyHere && File(p).isDirectory },
+            onSaved = { controller.refresh() },
+            onClose = { dialog = null },
+        )
         is Dialog.PathError -> FluentContentDialog(
             title = stringResource(R.string.dlg_error_title),
             onDismissRequest = { dialog = null },
