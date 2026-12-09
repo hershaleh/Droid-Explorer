@@ -90,6 +90,12 @@ object FolderSync {
     private fun keepOld(target: File, root: File, rel: String, stamp: String) {
         if (!target.exists()) return
         val dest = File(root, "$VERSIONS/$stamp/$rel")
+        if (target.isDirectory) {
+            // Its files were moved one by one before; keep the (now empty) folder name and remove the original.
+            dest.mkdirs()
+            if (!target.delete() && target.exists()) throw IOException("not empty")
+            return
+        }
         dest.parentFile?.mkdirs()
         Files.move(target.toPath(), dest.toPath(), StandardCopyOption.REPLACE_EXISTING)
     }

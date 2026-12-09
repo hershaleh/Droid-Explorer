@@ -39,8 +39,8 @@ class SyncUiTest {
             DroidExplorerTheme { SplitExplorerScreen(ArchiveAwareProvider(LocalStorageProvider()), dir.path, listOf(VolumeInfo("Internal", dir.path))) }
         }
         rule.waitUntil(5000) { rule.onAllNodesWithText("B").fetchSemanticsNodes().isNotEmpty() }
-        rule.onNodeWithText("A").performTouchInput { longClick() }
-        rule.onNodeWithText("B").performClick()
+        rule.onAllNodesWithText("A")[0].performTouchInput { longClick() }
+        rule.onAllNodesWithText("B")[0].performClick()
         rule.onNodeWithContentDescription("See more").performClick()
         rule.onNodeWithText("Sync / backup…").performClick()
         rule.waitUntil(10000) { org.robolectric.shadows.ShadowLooper.idleMainLooper(); rule.onAllNodesWithTag("sy-row").fetchSemanticsNodes().size == 1 }
