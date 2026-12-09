@@ -45,7 +45,13 @@ class SyncUiTest {
         rule.onAllNodesWithTag("row-check")[1].performClick()
         rule.onNodeWithContentDescription("See more").performClick()
         rule.onNodeWithText("Sync / backup…").performClick()
-        rule.waitUntil(10000) { org.robolectric.shadows.ShadowLooper.idleMainLooper(); rule.onAllNodesWithTag("sy-row").fetchSemanticsNodes().size == 1 }
+        try {
+            rule.waitUntil(10000) { org.robolectric.shadows.ShadowLooper.idleMainLooper(); rule.onAllNodesWithTag("sy-row").fetchSemanticsNodes().size == 1 }
+        } catch (e: Throwable) {
+            val n = { t: String -> rule.onAllNodesWithTag(t).fetchSemanticsNodes().size }
+            val plan = rule.onAllNodesWithTag("sy-plan").fetchSemanticsNodes().firstOrNull()?.config?.toString()
+            throw AssertionError("DIAG rows=${n("sy-row")} nothing=${n("sy-nothing")} plan=$plan", e)
+        }
         rule.onNodeWithText("Run").performClick()
         rule.waitUntil(10000) { org.robolectric.shadows.ShadowLooper.idleMainLooper(); rule.onAllNodesWithTag("sy-report").fetchSemanticsNodes().isNotEmpty() }
         assertEquals("hello", File(dir, "B/doc.txt").readText())
