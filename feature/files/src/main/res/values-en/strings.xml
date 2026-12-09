@@ -254,6 +254,8 @@
     <string name="dl_resume">Resume</string>
     <string name="dl_cancel">Cancel</string>
     <string name="dl_clear">Clear finished</string>
+    <string name="net_webdav">WebDAV (web folder)</string>
+    <string name="net_https">HTTPS (encrypted)</string>
     <string name="net_remove">Remove network location</string>
     <string name="net_remove_q">Remove "%1$s" from the list? Files on the server are not deleted.</string>
     <string name="net_smb">Windows share (SMB)</string>
