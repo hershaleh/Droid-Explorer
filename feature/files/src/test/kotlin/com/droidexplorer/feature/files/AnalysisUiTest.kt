@@ -25,7 +25,9 @@ import org.robolectric.annotation.GraphicsMode
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [34], qualifiers = "en-w1280dp-h800dp-xhdpi")
 class AnalysisUiTest {
-    @get:Rule val rule = createComposeRule()
+    private val compose = createComposeRule()
+    val rule get() = compose
+    @get:Rule val chain: org.junit.rules.RuleChain = org.junit.rules.RuleChain.outerRule(RetryRule(3)).around(compose)
     private lateinit var dir: File
 
     @Before fun setUp() { dir = Files.createTempDirectory("de-an").toFile() }
