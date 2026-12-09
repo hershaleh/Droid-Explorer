@@ -42,6 +42,7 @@ fun ApkDialog(path: String, onInstall: (String) -> Unit, onClose: () -> Unit) {
         loaded = true
     }
     val d = details
+    val anyCpu = stringResource(R.string.apk_any_cpu)
     ExplorerDialog(
         title = stringResource(R.string.apk_title),
         onDismissRequest = onClose,
@@ -54,11 +55,11 @@ fun ApkDialog(path: String, onInstall: (String) -> Unit, onClose: () -> Unit) {
         when {
             !loaded -> Text(stringResource(R.string.cmp_working), color = c.textSecondary)
             d != null -> Column(Modifier.heightIn(max = 400.dp).verticalScroll(rememberScrollState())) {
-                fun line(label: Int, value: String) { if (value.isNotBlank()) Row(Modifier.fillMaxWidth().padding(vertical = 2.dp)) { Text(stringResource(label), color = c.textSecondary, modifier = Modifier.weight(1f)); Text(value, color = c.textPrimary, modifier = Modifier.weight(1.6f)) } }
+                @Composable fun line(label: Int, value: String) { if (value.isNotBlank()) Row(Modifier.fillMaxWidth().padding(vertical = 2.dp)) { Text(stringResource(label), color = c.textSecondary, modifier = Modifier.weight(1f)); Text(value, color = c.textPrimary, modifier = Modifier.weight(1.6f)) } }
                 line(R.string.apk_name, d.label); line(R.string.apk_package, d.packageName)
                 line(R.string.apk_version, "${d.versionName} (${d.versionCode})")
                 line(R.string.apk_sdk, "min ${d.minSdk} · target ${d.targetSdk}")
-                line(R.string.apk_cpu, d.abis.joinToString(", ").ifEmpty { stringResource(R.string.apk_any_cpu) })
+                line(R.string.apk_cpu, d.abis.joinToString(", ").ifEmpty { anyCpu })
                 line(R.string.apk_signer, d.certSha256.orEmpty())
                 Text(
                     when (d.state) {
