@@ -39,10 +39,11 @@ object Downloader {
 
     private fun sanitize(n: String) = n.substringAfterLast('/').substringAfterLast('\\').replace(Regex("[:*?\"<>|]"), "_").trim().trim('.').ifEmpty { "download" }
 
+    /** Picks a free name and claims it at once (an empty placeholder), so two downloads with the same name cannot pick the same one. */
     private fun freeFile(dir: File, name: String): File {
         var t = File(dir, name); var n = 2
         val stem = name.substringBeforeLast('.', name); val ext = name.substringAfterLast('.', "")
-        while (t.exists()) { t = File(dir, if (ext.isEmpty() || stem == name) "$name ($n)" else "$stem ($n).$ext"); n++ }
+        while (!t.createNewFile()) { t = File(dir, if (ext.isEmpty() || stem == name) "$name ($n)" else "$stem ($n).$ext"); n++ }
         return t
     }
 
@@ -107,7 +108,7 @@ object Downloader {
                 }
                 if (total >= 0 && part.length() != total) throw IOException("short")
                 val target = freeFile(dir, fileNameFor(conn.url.toString(), conn.getHeaderField("Content-Disposition")))
-                if (!part.renameTo(target)) throw IOException("rename")
+                if (!part.renameTo(target)) { target.delete(); throw IOException("rename") }
                 return Outcome(target, null)
             } catch (e: IOException) {
                 lastError = e.message?.takeIf { it.startsWith("HTTP") } ?: "IO"
