@@ -127,6 +127,7 @@ fun ExplorerContextMenu(kind: ContextKind, expanded: Boolean, onDismiss: () -> U
                     actions.onSplit?.let { FluentMenuItem(stringResource(R.string.sp_menu), run(it)) }
                     actions.onJoin?.let { FluentMenuItem(stringResource(R.string.sp_join_menu), run(it)) }
                     actions.onApps?.let { FluentMenuItem(stringResource(R.string.apps_menu), run(it)) }
+                    actions.onSync?.let { FluentMenuItem(stringResource(R.string.sy_menu), run(it)) }
                     actions.onAnalyze?.let { FluentMenuItem(stringResource(R.string.an_menu), run(it)) }
                     FluentMenuItem(stringResource(R.string.ctx_properties), run(actions.onProperties))
                     FluentMenuItem(stringResource(R.string.ctx_options), run(actions.onOptions), icon = FluentIcons.Settings)
