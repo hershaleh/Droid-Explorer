@@ -66,6 +66,7 @@ private sealed interface Dialog {
     data class RemoveNetwork(val id: String) : Dialog
     data class Duplicates(val roots: List<String>) : Dialog
     data class Analyze(val root: String) : Dialog
+    data object DeviceInfo : Dialog
     data object Downloads : Dialog
     data class Sync(val left: String, val right: String) : Dialog
     data object Apps : Dialog
@@ -567,6 +568,7 @@ fun LiveExplorerScreen(
             else ({ dialog = Dialog.Sync(picked[0].path, picked[1].path) })
         },
         onDownloads = { dialog = Dialog.Downloads },
+        onDeviceInfo = { dialog = Dialog.DeviceInfo },
         onAnalyze = run {
             val here = controller.currentPath
             val real = !controller.inBin && here != THIS_DEVICE && !NetPath.isNet(here) && !Archives.isInside(here) && File(here).isDirectory
@@ -850,6 +852,11 @@ fun LiveExplorerScreen(
         is Dialog.Downloads -> DownloadsDialog(
             queue = downloads,
             saveInto = controller.currentPath.takeIf { p -> !controller.inBin && p != THIS_DEVICE && !NetPath.isNet(p) && !Archives.isInside(p) && !controller.readOnlyHere && File(p).isDirectory },
+            onClose = { dialog = null },
+        )
+        is Dialog.DeviceInfo -> DeviceInfoDialog(
+            saveInto = controller.currentPath.takeIf { p -> !controller.inBin && p != THIS_DEVICE && !NetPath.isNet(p) && !Archives.isInside(p) && !controller.readOnlyHere && File(p).isDirectory },
+            onSaved = { controller.refresh() },
             onClose = { dialog = null },
         )
         is Dialog.Analyze -> AnalysisDialog(

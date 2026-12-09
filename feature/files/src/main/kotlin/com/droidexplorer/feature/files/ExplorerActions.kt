@@ -27,6 +27,8 @@ data class ExplorerActions(
     val onFindDuplicates: (() -> Unit)? = null,
     /** Non-null in a normal folder on the device: shows what takes the space in it. */
     val onAnalyze: (() -> Unit)? = null,
+    /** Always available: facts about this device. */
+    val onDeviceInfo: (() -> Unit)? = null,
     /** Always available: the download manager. */
     val onDownloads: (() -> Unit)? = null,
     /** Non-null when exactly two local folders are selected: backs up or syncs the first into the second. */
