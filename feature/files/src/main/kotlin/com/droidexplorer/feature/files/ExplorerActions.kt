@@ -27,6 +27,8 @@ data class ExplorerActions(
     val onFindDuplicates: (() -> Unit)? = null,
     /** Non-null in a normal folder on the device: shows what takes the space in it. */
     val onAnalyze: (() -> Unit)? = null,
+    /** Non-null when one local APK (or APK bundle) is selected: shows what it is and offers to install it. */
+    val onApkInfo: (() -> Unit)? = null,
     /** Always available: facts about this device. */
     val onDeviceInfo: (() -> Unit)? = null,
     /** Always available: the download manager. */
