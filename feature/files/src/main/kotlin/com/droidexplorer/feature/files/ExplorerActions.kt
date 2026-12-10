@@ -42,6 +42,7 @@ data class ExplorerActions(
     /** Always available: the installed-apps manager. */
     val onApps: (() -> Unit)? = null,
     val onTasks: (() -> Unit)? = null,
+    val onUpdatesCenter: (() -> Unit)? = null,
     /** Non-null when one local file is selected: cuts it into parts. */
     val onSplit: (() -> Unit)? = null,
     /** Non-null when a local "name.ext.001" style part is selected: joins the parts. */

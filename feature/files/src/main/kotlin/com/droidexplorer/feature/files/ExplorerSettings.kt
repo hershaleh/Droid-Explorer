@@ -12,6 +12,10 @@ interface ExplorerSettings {
     fun putText(key: String, value: String?)
     fun list(key: String): List<String>
     fun putList(key: String, value: List<String>)
+    /** Everything stored: booleans, and text (lists as lines). Used to back the settings up. */
+    fun snapshot(): Map<String, Any>
+    /** Writes back a [snapshot]; screens read their settings at start, so it applies on the next run. */
+    fun restore(values: Map<String, Any>)
 }
 
 /** Settings that live only as long as the screen; used by tests and previews. */
@@ -22,8 +26,10 @@ class InMemorySettings : ExplorerSettings {
     override fun text(key: String) = map[key] as? String
     override fun putText(key: String, value: String?) { map[key] = value }
     @Suppress("UNCHECKED_CAST")
-    override fun list(key: String) = map[key] as? List<String> ?: emptyList()
+    override fun list(key: String) = when (val v = map[key]) { is List<*> -> v as List<String>; is String -> v.split('\n').filter { it.isNotEmpty() }; else -> emptyList() }
     override fun putList(key: String, value: List<String>) { map[key] = value }
+    override fun snapshot(): Map<String, Any> = map.mapNotNull { (k, v) -> when (v) { null -> null; is List<*> -> k to v.joinToString("\n"); else -> k to v } }.toMap()
+    override fun restore(values: Map<String, Any>) { values.forEach { (k, v) -> map[k] = v } }
 }
 
 /** Settings stored in the app's private SharedPreferences. Lists are kept as lines (paths never contain a newline). */
@@ -35,6 +41,12 @@ class PrefsSettings(context: Context) : ExplorerSettings {
     override fun putText(key: String, value: String?) { prefs.edit().putString(key, value).apply() }
     override fun list(key: String): List<String> = prefs.getString(key, null)?.split('\n')?.filter { it.isNotEmpty() } ?: emptyList()
     override fun putList(key: String, value: List<String>) { prefs.edit().putString(key, value.joinToString("\n")).apply() }
+    override fun snapshot(): Map<String, Any> = prefs.all.mapNotNull { (k, v) -> if (v is Boolean || v is String) k to v else null }.toMap()
+    override fun restore(values: Map<String, Any>) {
+        val e = prefs.edit()
+        values.forEach { (k, v) -> when (v) { is Boolean -> e.putBoolean(k, v); is String -> e.putString(k, v) } }
+        e.apply()
+    }
 }
 
 /** Cut or copied items; shared by all tabs, as the Windows clipboard is. */
