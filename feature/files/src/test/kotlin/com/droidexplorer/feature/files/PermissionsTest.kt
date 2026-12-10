@@ -5,6 +5,7 @@ import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.printToString
 import androidx.compose.ui.test.performTextReplacement
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.droidexplorer.ui.design.DroidExplorerTheme
@@ -90,7 +91,7 @@ class PermissionsTest {
         rule.setContent { DroidExplorerTheme { PermissionsEditor("/x/y/z", false, "644".toInt(8), 1000, 1000) } }
         assertEquals("rw-r--r--", symbolic())
         rule.onNodeWithTag("pe-others-r").performClick(); rule.waitForIdle()
-        assertEquals("rw-r-----", symbolic())
+        assertEquals(rule.onNodeWithTag("pe-others-r").printToString() + "\n" + rule.onNodeWithTag("pe-octal").printToString(), "rw-r-----", symbolic())
         rule.onNodeWithTag("pe-group-w").performClick(); rule.waitForIdle()
         assertEquals("rw-rw----", symbolic())
     }
