@@ -46,6 +46,8 @@ dependencies {
     // Its own BouncyCastle copy clashes with the one SMB brings; PDF files with a certificate lock are not supported anyway.
     implementation(libs.pdfbox.android) { exclude(group = "org.bouncycastle") }
     implementation(libs.androidx.activity.compose)
+    implementation(libs.androidx.work)
+    testImplementation(libs.androidx.work.testing)
 
     testImplementation(libs.junit)
     testImplementation(libs.robolectric)
