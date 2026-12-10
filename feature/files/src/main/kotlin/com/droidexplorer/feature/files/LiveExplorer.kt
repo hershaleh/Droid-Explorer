@@ -66,6 +66,7 @@ private sealed interface Dialog {
     data class RemoveNetwork(val id: String) : Dialog
     data class Duplicates(val roots: List<String>) : Dialog
     object Tasks : Dialog
+    object Activity : Dialog
     object UpdatesCenter : Dialog
     data class Analyze(val root: String) : Dialog
     data object Diagnostics : Dialog
@@ -162,6 +163,9 @@ fun LiveExplorerScreen(
     LaunchedEffect(controller.refreshTick) { tree.invalidate() }
     var dialog by remember { mutableStateOf<Dialog?>(null) }
     val updateHistory = remember(settings) { UpdateHistory(settings) }
+    val activity = remember(settings) { ActivityLog(settings).also { it.recoverInterrupted() } }
+    val acDetail = stringResource(R.string.ac_detail)
+    val acFailedList = stringResource(R.string.ac_failed_list)
     LaunchedEffect(updater) { updater?.let { updateHistory.noteRun(it.currentVersionName) } }
     // A copy or move that was cut short by the app stopping is offered once, on the next start.
     LaunchedEffect(Unit) { controller.journal.take()?.let { dialog = Dialog.Resume(it) } }
@@ -292,6 +296,7 @@ fun LiveExplorerScreen(
         after: (TransferResult?) -> Unit,
     ) {
         if (transferUi != null) return
+        val activityId = activity.begin(if (kind == OpKind.Copy) (if (moving) "move" else "copy") else kind.name.lowercase(), "$from → $to")
         cancelFlag.set(false)
         pauseFlag.set(false)
         paused = false
@@ -323,6 +328,16 @@ fun LiveExplorerScreen(
             transferUi = null
             pending = null
             pendingError = null
+            outcome.getOrNull().let { r ->
+                val failedPaths = r?.outcomes?.filter { it.state == ItemState.FAILED }?.map { it.path }.orEmpty()
+                val detail = r?.let { acDetail.format(it.created.size, it.skipped, failedPaths.size) + if (failedPaths.isNotEmpty()) "\n" + acFailedList + "\n" + failedPaths.take(5).joinToString("\n") else "" }
+                    ?: outcome.exceptionOrNull()?.let { archiveText(it) }.orEmpty()
+                activity.finish(
+                    activityId,
+                    when { r == null -> ActivityStatus.FAILED; r.cancelled -> ActivityStatus.CANCELLED; failedPaths.isNotEmpty() || r.skipped > 0 -> ActivityStatus.PARTIAL; else -> ActivityStatus.DONE },
+                    detail,
+                )
+            }
             after(outcome.getOrNull())
             controller.refresh()
             outcome.exceptionOrNull()?.let { dialog = Dialog.Error(archiveText(it)) }
@@ -572,6 +587,8 @@ fun LiveExplorerScreen(
         },
         onApps = { dialog = Dialog.Apps },
         onTasks = { dialog = Dialog.Tasks },
+        onActivity = { dialog = Dialog.Activity },
+        activityUnread = activity.unread(),
         onUpdatesCenter = { dialog = Dialog.UpdatesCenter },
         home = if (controller.currentPath != HOME) null else HomeModel(
             favorites = controller.favorites,
@@ -581,6 +598,7 @@ fun LiveExplorerScreen(
                 HomeTool(stringResource(R.string.dl_menu)) { dialog = Dialog.Downloads },
                 HomeTool(stringResource(R.string.apps_menu)) { dialog = Dialog.Apps },
                 HomeTool(stringResource(R.string.tm_menu)) { dialog = Dialog.Tasks },
+                HomeTool(stringResource(R.string.ac_menu)) { dialog = Dialog.Activity },
                 HomeTool(stringResource(R.string.di_menu)) { dialog = Dialog.DeviceInfo },
                 HomeTool(stringResource(R.string.nav_recycle_bin)) { controller.navigate(RECYCLE_BIN) },
             ),
@@ -897,6 +915,7 @@ fun LiveExplorerScreen(
         is Dialog.Split -> SplitDialog(d.path, onDone = { controller.refresh() }, onClose = { dialog = null })
         is Dialog.Join -> JoinDialog(d.path, onDone = { controller.refresh() }, onClose = { dialog = null })
         is Dialog.Tasks -> TasksDialog(onClose = { dialog = null })
+        is Dialog.Activity -> ActivityDialog(activity) { dialog = null }
         is Dialog.UpdatesCenter -> UpdatesCenterDialog(
             history = updateHistory, settings = settings, version = updater?.currentVersionName ?: "",
             saveInto = controller.currentPath.takeIf { p -> !controller.inBin && p != THIS_DEVICE && p != HOME && !NetPath.isNet(p) && !Archives.isInside(p) && File(p).isDirectory },
