@@ -68,17 +68,29 @@ class PermissionsTest {
         assertNull(Permissions.refusal("/storage/emulated/0/Download", true))
     }
 
-    @Test fun theEditorTogglesTypesAndApplies() {
+    private fun message() = rule.onNodeWithTag("pe-message").fetchSemanticsNode().config[androidx.compose.ui.semantics.SemanticsProperties.Text].joinToString { it.text }
+
+    @Test fun theEditorTogglesTypesAndAppliesWithoutRoot() {
         val f = File(dir, "e.txt").also { it.writeText("x") }
         Files.setPosixFilePermissions(f.toPath(), PosixFilePermissions.fromString("rw-r--r--"))
-        rule.setContent { DroidExplorerTheme { PermissionsEditor(f.path, false, "644".toInt(8), 1000, 1000) } }
-        rule.onNodeWithTag("pe-symbolic").assertExists()
+        // The superuser command is unusable here, so only the plain path can succeed.
+        rule.setContent { DroidExplorerTheme { PermissionsEditor(f.path, false, "644".toInt(8), 1000, 1000, su = listOf("/no/such/su", "-c")) } }
         rule.onNodeWithTag("pe-others-r").performClick()
         rule.onNodeWithTag("pe-octal").performTextReplacement("640")
-        rule.onNodeWithTag("pe-others-w").performClick() // 642 after typed 640
+        rule.onNodeWithTag("pe-others-w").performClick()
         rule.onNodeWithTag("pe-apply").performClick()
         rule.waitUntil(5000) { rule.onAllNodesWithTag("pe-message").fetchSemanticsNodes().isNotEmpty() }
-        assertEquals("Permissions changed.", rule.onNodeWithTag("pe-message").fetchSemanticsNode().config[androidx.compose.ui.semantics.SemanticsProperties.Text].joinToString { it.text })
+        assertEquals("Permissions changed.", message())
         assertEquals("rw-r----w-", perms(f))
+    }
+
+    @Test fun theRootButtonUsesTheSuperuserCommand() {
+        val f = File(dir, "r.txt").also { it.writeText("x") }
+        rule.setContent { DroidExplorerTheme { PermissionsEditor(f.path, false, "644".toInt(8), 1000, 1000, su = listOf("sh", "-c")) } }
+        rule.onNodeWithTag("pe-octal").performTextReplacement("600")
+        rule.onNodeWithTag("pe-apply-root").performClick()
+        rule.waitUntil(5000) { rule.onAllNodesWithTag("pe-message").fetchSemanticsNodes().isNotEmpty() }
+        assertEquals("Permissions changed.", message())
+        assertEquals("rw-------", perms(f))
     }
 }
