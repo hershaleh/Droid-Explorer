@@ -5,7 +5,6 @@ import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.printToString
 import androidx.compose.ui.test.performTextReplacement
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.droidexplorer.ui.design.DroidExplorerTheme
@@ -75,7 +74,7 @@ class PermissionsTest {
         val f = File(dir, "e.txt").also { it.writeText("x") }
         Files.setPosixFilePermissions(f.toPath(), PosixFilePermissions.fromString("rw-r--r--"))
         // The superuser command is unusable here, so only the plain path can succeed.
-        rule.setContent { DroidExplorerTheme { PermissionsEditor(f.path, false, "644".toInt(8), 1000, 1000, su = listOf("/no/such/su", "-c")) } }
+        rule.setContent { DroidExplorerTheme { androidx.compose.foundation.layout.Column { PermissionsEditor(f.path, false, "644".toInt(8), 1000, 1000, su = listOf("/no/such/su", "-c")) } } }
         rule.onNodeWithTag("pe-others-r").performClick()
         rule.onNodeWithTag("pe-others-w").performClick()
         rule.onNodeWithTag("pe-group-w").performClick()
@@ -88,16 +87,16 @@ class PermissionsTest {
     private fun symbolic() = rule.onNodeWithTag("pe-symbolic").fetchSemanticsNode().config[androidx.compose.ui.semantics.SemanticsProperties.Text].joinToString { it.text }
 
     @Test fun clicksChangeTheRights() {
-        rule.setContent { DroidExplorerTheme { PermissionsEditor("/x/y/z", false, "644".toInt(8), 1000, 1000) } }
+        rule.setContent { DroidExplorerTheme { androidx.compose.foundation.layout.Column { PermissionsEditor("/x/y/z", false, "644".toInt(8), 1000, 1000) } } }
         assertEquals("rw-r--r--", symbolic())
         rule.onNodeWithTag("pe-others-r").performClick(); rule.waitForIdle()
-        assertEquals(rule.onNodeWithTag("pe-others-r").printToString() + "\n" + rule.onNodeWithTag("pe-octal").printToString(), "rw-r-----", symbolic())
+        assertEquals("rw-r-----", symbolic())
         rule.onNodeWithTag("pe-group-w").performClick(); rule.waitForIdle()
         assertEquals("rw-rw----", symbolic())
     }
 
     @Test fun typingTheOctalNumberUpdatesTheRights() {
-        rule.setContent { DroidExplorerTheme { PermissionsEditor("/x/y/z", false, "644".toInt(8), 1000, 1000) } }
+        rule.setContent { DroidExplorerTheme { androidx.compose.foundation.layout.Column { PermissionsEditor("/x/y/z", false, "644".toInt(8), 1000, 1000) } } }
         rule.onNodeWithTag("pe-octal").performTextReplacement("755")
         rule.waitForIdle()
         assertEquals("rwxr-xr-x", rule.onNodeWithTag("pe-symbolic").fetchSemanticsNode().config[androidx.compose.ui.semantics.SemanticsProperties.Text].joinToString { it.text })
@@ -105,7 +104,7 @@ class PermissionsTest {
 
     @Test fun theRootButtonUsesTheSuperuserCommand() {
         val f = File(dir, "r.txt").also { it.writeText("x") }
-        rule.setContent { DroidExplorerTheme { PermissionsEditor(f.path, false, "644".toInt(8), 1000, 1000, su = listOf("sh", "-c")) } }
+        rule.setContent { DroidExplorerTheme { androidx.compose.foundation.layout.Column { PermissionsEditor(f.path, false, "644".toInt(8), 1000, 1000, su = listOf("sh", "-c")) } } }
         rule.onNodeWithTag("pe-octal").performTextReplacement("600")
         rule.onNodeWithTag("pe-apply-root").performClick()
         rule.waitUntil(5000) { rule.onAllNodesWithTag("pe-message").fetchSemanticsNodes().isNotEmpty() }
