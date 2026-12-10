@@ -55,7 +55,7 @@ class ActivityTest {
         var closed = false
         rule.setContent { DroidExplorerTheme { ActivityDialog(log) { closed = true } } }
         rule.onAllNodesWithTag("ac-entry").onFirst().performClick()
-        rule.onNodeWithTag("ac-detail").assertExists()
+        rule.onNodeWithTag("ac-detail", useUnmergedTree = true).assertExists()
         assertEquals(1, log.unread())
         rule.onNodeWithTag("ac-summary").assertExists()
     }
