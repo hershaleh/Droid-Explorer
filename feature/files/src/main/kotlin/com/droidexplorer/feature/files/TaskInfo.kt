@@ -99,6 +99,7 @@ object TaskInfo {
     }
 
     /** Asks Android to end an app's background processes. Android decides; it can ignore the request. */
+    @android.annotation.SuppressLint("MissingPermission") // declared by the app module
     fun stop(context: Context, packageName: String): Boolean = try {
         (context.getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager).killBackgroundProcesses(packageName); true
     } catch (_: Exception) { false }
