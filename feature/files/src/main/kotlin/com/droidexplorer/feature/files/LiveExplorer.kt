@@ -329,7 +329,7 @@ fun LiveExplorerScreen(
             pending = null
             pendingError = null
             outcome.getOrNull().let { r ->
-                val failedPaths = r?.outcomes?.filter { it.state == ItemState.FAILED }?.map { it.path }.orEmpty()
+                val failedPaths = r?.outcomes?.filter { it.state == com.droidexplorer.storage.api.ItemState.FAILED }?.map { it.path }.orEmpty()
                 val detail = r?.let { acDetail.format(it.created.size, it.skipped, failedPaths.size) + if (failedPaths.isNotEmpty()) "\n" + acFailedList + "\n" + failedPaths.take(5).joinToString("\n") else "" }
                     ?: outcome.exceptionOrNull()?.let { archiveText(it) }.orEmpty()
                 activity.finish(
