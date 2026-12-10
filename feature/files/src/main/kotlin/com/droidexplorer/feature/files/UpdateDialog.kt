@@ -34,7 +34,7 @@ private sealed interface UpdateUi {
  * [initial] carries the result of the automatic check when the dialog opens because of it.
  */
 @Composable
-fun UpdateDialog(updater: AppUpdater, initial: UpdateCheck?, onClose: () -> Unit) {
+fun UpdateDialog(updater: AppUpdater, initial: UpdateCheck?, history: UpdateHistory? = null, onClose: () -> Unit) {
     val c = FluentTheme.colors
     val scope = rememberCoroutineScope()
     var ui by remember {
@@ -51,9 +51,9 @@ fun UpdateDialog(updater: AppUpdater, initial: UpdateCheck?, onClose: () -> Unit
         ui = UpdateUi.Checking
         scope.launch {
             ui = when (val r = updater.check()) {
-                is UpdateCheck.Available -> UpdateUi.Available(r.info)
-                UpdateCheck.UpToDate -> UpdateUi.UpToDate
-                UpdateCheck.Failed -> UpdateUi.Message(R.string.update_failed)
+                is UpdateCheck.Available -> { history?.add("available", r.info.versionName); UpdateUi.Available(r.info) }
+                UpdateCheck.UpToDate -> { history?.add("up-to-date", updater.currentVersionName); UpdateUi.UpToDate }
+                UpdateCheck.Failed -> { history?.add("check-failed"); UpdateUi.Message(R.string.update_failed) }
             }
         }
     }
@@ -65,6 +65,7 @@ fun UpdateDialog(updater: AppUpdater, initial: UpdateCheck?, onClose: () -> Unit
                 val pct = (p * 100).toInt()
                 if (pct != last) { last = pct; ui = UpdateUi.Downloading(info, p) }
             }
+            history?.add(if (result == InstallResult.Started) "install-started" else "install-failed", info.versionName)
             ui = when (result) {
                 InstallResult.Started -> UpdateUi.Message(R.string.update_started)
                 InstallResult.NeedsPermission -> UpdateUi.Message(R.string.update_permission, info)

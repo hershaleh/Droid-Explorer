@@ -66,6 +66,7 @@ private sealed interface Dialog {
     data class RemoveNetwork(val id: String) : Dialog
     data class Duplicates(val roots: List<String>) : Dialog
     object Tasks : Dialog
+    object UpdatesCenter : Dialog
     data class Analyze(val root: String) : Dialog
     data object Diagnostics : Dialog
     data class Apk(val path: String) : Dialog
@@ -160,6 +161,8 @@ fun LiveExplorerScreen(
     val tree = remember(provider) { NavTreeState(provider) }
     LaunchedEffect(controller.refreshTick) { tree.invalidate() }
     var dialog by remember { mutableStateOf<Dialog?>(null) }
+    val updateHistory = remember(settings) { UpdateHistory(settings) }
+    LaunchedEffect(updater) { updater?.let { updateHistory.noteRun(it.currentVersionName) } }
     // A copy or move that was cut short by the app stopping is offered once, on the next start.
     LaunchedEffect(Unit) { controller.journal.take()?.let { dialog = Dialog.Resume(it) } }
     // Quiet automatic check, at most every 12 hours; a new version is announced only once.
@@ -569,6 +572,7 @@ fun LiveExplorerScreen(
         },
         onApps = { dialog = Dialog.Apps },
         onTasks = { dialog = Dialog.Tasks },
+        onUpdatesCenter = { dialog = Dialog.UpdatesCenter },
         home = if (controller.currentPath != HOME) null else HomeModel(
             favorites = controller.favorites,
             recents = HomeSections.existingRecents(settings.list("recents")),
@@ -893,6 +897,11 @@ fun LiveExplorerScreen(
         is Dialog.Split -> SplitDialog(d.path, onDone = { controller.refresh() }, onClose = { dialog = null })
         is Dialog.Join -> JoinDialog(d.path, onDone = { controller.refresh() }, onClose = { dialog = null })
         is Dialog.Tasks -> TasksDialog(onClose = { dialog = null })
+        is Dialog.UpdatesCenter -> UpdatesCenterDialog(
+            history = updateHistory, settings = settings, version = updater?.currentVersionName ?: "",
+            saveInto = controller.currentPath.takeIf { p -> !controller.inBin && p != THIS_DEVICE && p != HOME && !NetPath.isNet(p) && !Archives.isInside(p) && File(p).isDirectory },
+            onCheck = updater?.let { { dialog = Dialog.Update(null) } }, onSaved = { controller.refresh() }, onClose = { dialog = null },
+        )
         is Dialog.Apps -> AppsDialog(
             saveInto = controller.currentPath.takeIf { p -> !controller.inBin && p != THIS_DEVICE && !NetPath.isNet(p) && !Archives.isInside(p) && !controller.readOnlyHere && File(p).isDirectory },
             onExtracted = { controller.refresh() },
@@ -935,7 +944,7 @@ fun LiveExplorerScreen(
                 controller.clearSelection(); controller.refresh()
             }, { dialog = null },
         )
-        is Dialog.Update -> updater?.let { UpdateDialog(it, d.initial) { dialog = null } }
+        is Dialog.Update -> updater?.let { UpdateDialog(it, d.initial, updateHistory) { dialog = null } }
         is Dialog.Delete -> DeleteConfirmDialog(
             items = controller.items.filter { it.path in controller.selection },
             onYes = { dialog = null; runOp { controller.deleteSelected(permanent = true) } },
