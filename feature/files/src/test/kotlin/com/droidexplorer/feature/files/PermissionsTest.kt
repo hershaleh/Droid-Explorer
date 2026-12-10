@@ -76,12 +76,19 @@ class PermissionsTest {
         // The superuser command is unusable here, so only the plain path can succeed.
         rule.setContent { DroidExplorerTheme { PermissionsEditor(f.path, false, "644".toInt(8), 1000, 1000, su = listOf("/no/such/su", "-c")) } }
         rule.onNodeWithTag("pe-others-r").performClick()
-        rule.onNodeWithTag("pe-octal").performTextReplacement("640")
         rule.onNodeWithTag("pe-others-w").performClick()
+        rule.onNodeWithTag("pe-group-w").performClick()
         rule.onNodeWithTag("pe-apply").performClick()
         rule.waitUntil(5000) { rule.onAllNodesWithTag("pe-message").fetchSemanticsNodes().isNotEmpty() }
         assertEquals("Permissions changed.", message())
-        assertEquals("rw-r----w-", perms(f))
+        assertEquals("rw-rw--w-", perms(f))
+    }
+
+    @Test fun typingTheOctalNumberUpdatesTheRights() {
+        rule.setContent { DroidExplorerTheme { PermissionsEditor("/x/y/z", false, "644".toInt(8), 1000, 1000) } }
+        rule.onNodeWithTag("pe-octal").performTextReplacement("755")
+        rule.waitForIdle()
+        assertEquals("rwxr-xr-x", rule.onNodeWithTag("pe-symbolic").fetchSemanticsNode().config[androidx.compose.ui.semantics.SemanticsProperties.Text].joinToString { it.text })
     }
 
     @Test fun theRootButtonUsesTheSuperuserCommand() {
