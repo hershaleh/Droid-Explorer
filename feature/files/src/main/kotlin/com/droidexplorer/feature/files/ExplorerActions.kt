@@ -27,6 +27,8 @@ data class ExplorerActions(
     val onFindDuplicates: (() -> Unit)? = null,
     /** Non-null in a normal folder on the device: shows what takes the space in it. */
     val onAnalyze: (() -> Unit)? = null,
+    /** Set while the home screen is shown; it replaces the file list. */
+    val home: HomeModel? = null,
     /** Always available: self-tests, error history and the support report. */
     val onDiagnostics: (() -> Unit)? = null,
     /** Non-null when one local APK (or APK bundle) is selected: shows what it is and offers to install it. */

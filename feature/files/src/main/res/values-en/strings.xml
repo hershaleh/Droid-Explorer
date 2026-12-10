@@ -625,4 +625,15 @@
     <string name="pdf_find_next">Next result</string>
     <string name="pdf_cannot_open">This file cannot be opened (it may be password protected or damaged)</string>
     <string name="split_view">Split view</string>
+    <string name="home">Home</string>
+    <string name="home_favorites">Favorites</string>
+    <string name="home_recent">Recent files</string>
+    <string name="home_storage">Storage</string>
+    <string name="home_tools">Tools</string>
+    <string name="home_no_favorites">No favorites yet. You can add a folder to favorites from its menu.</string>
+    <string name="home_no_recent">No files opened yet.</string>
+    <string name="home_hide">Hide</string>
+    <string name="home_clear">Clear</string>
+    <string name="home_show_hidden">Show hidden sections</string>
+    <string name="options_open_home">Home</string>
 </resources>

@@ -70,11 +70,11 @@ fun FolderOptionsDialog(
         ) {
             if (tab == 0) {
                 Text(stringResource(R.string.options_open_to), style = FluentTheme.typography.body, color = c.textPrimary)
-                val choices = listOf(stringResource(R.string.options_open_internal), stringResource(R.string.options_open_device))
+                val choices = listOf(stringResource(R.string.options_open_internal), stringResource(R.string.options_open_device), stringResource(R.string.options_open_home))
                 ExplorerComboBox(
-                    value = choices[if (o.startPage == "device") 1 else 0],
+                    value = choices[when (o.startPage) { "device" -> 1; "home" -> 2; else -> 0 }],
                     options = choices,
-                    onSelect = { o = o.copy(startPage = if (it == 1) "device" else "internal") },
+                    onSelect = { o = o.copy(startPage = when (it) { 1 -> "device"; 2 -> "home"; else -> "internal" }) },
                     modifier = Modifier.fillMaxWidth(),
                 )
                 Text(stringResource(R.string.options_open_to_note), style = FluentTheme.typography.caption, color = c.textSecondary)

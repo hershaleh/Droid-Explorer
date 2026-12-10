@@ -128,7 +128,9 @@ fun ExplorerScreen(
                             detectTapGestures(onLongPress = { p -> emptyMenuAt = androidx.compose.ui.unit.IntOffset(p.x.toInt(), p.y.toInt()) })
                         },
                     ) {
-                        if (actions.viewMode == ViewMode.Details) {
+                        if (actions.home != null) {
+                            HomeScreen(actions.home, Modifier.fillMaxSize())
+                        } else if (actions.viewMode == ViewMode.Details) {
                             ExplorerDetailsList(items, layout, Modifier.fillMaxSize(), actions, emptyText, revealPath, onRevealed)
                         } else {
                             ExplorerGridList(items, actions.viewMode, Modifier.fillMaxSize(), actions, emptyText, revealPath, onRevealed)
