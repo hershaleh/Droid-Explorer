@@ -65,6 +65,7 @@ private sealed interface Dialog {
     data class Resume(val entry: JournalEntry) : Dialog
     data class RemoveNetwork(val id: String) : Dialog
     data class Duplicates(val roots: List<String>) : Dialog
+    object Tasks : Dialog
     data class Analyze(val root: String) : Dialog
     data object Diagnostics : Dialog
     data class Apk(val path: String) : Dialog
@@ -567,6 +568,7 @@ fun LiveExplorerScreen(
             else ({ dialog = Dialog.Join(one.path) })
         },
         onApps = { dialog = Dialog.Apps },
+        onTasks = { dialog = Dialog.Tasks },
         home = if (controller.currentPath != HOME) null else HomeModel(
             favorites = controller.favorites,
             recents = HomeSections.existingRecents(settings.list("recents")),
@@ -574,6 +576,7 @@ fun LiveExplorerScreen(
             tools = listOf(
                 HomeTool(stringResource(R.string.dl_menu)) { dialog = Dialog.Downloads },
                 HomeTool(stringResource(R.string.apps_menu)) { dialog = Dialog.Apps },
+                HomeTool(stringResource(R.string.tm_menu)) { dialog = Dialog.Tasks },
                 HomeTool(stringResource(R.string.di_menu)) { dialog = Dialog.DeviceInfo },
                 HomeTool(stringResource(R.string.nav_recycle_bin)) { controller.navigate(RECYCLE_BIN) },
             ),
@@ -889,6 +892,7 @@ fun LiveExplorerScreen(
         )
         is Dialog.Split -> SplitDialog(d.path, onDone = { controller.refresh() }, onClose = { dialog = null })
         is Dialog.Join -> JoinDialog(d.path, onDone = { controller.refresh() }, onClose = { dialog = null })
+        is Dialog.Tasks -> TasksDialog(onClose = { dialog = null })
         is Dialog.Apps -> AppsDialog(
             saveInto = controller.currentPath.takeIf { p -> !controller.inBin && p != THIS_DEVICE && !NetPath.isNet(p) && !Archives.isInside(p) && !controller.readOnlyHere && File(p).isDirectory },
             onExtracted = { controller.refresh() },

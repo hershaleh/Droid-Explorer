@@ -37,6 +37,7 @@ none of it has yet been verified on a physical device.
 - Diagnostics and support: self-tests, a local error history (also records crashes), and a support report in a ZIP that is previewed first, redacted, and never sent automatically.
 - First-run guide (welcome, language, theme, access to files, start folder, tour) and saved language and theme choices; language applies on the whole app, Hebrew switches to right-to-left.
 - Home screen: favorites, recent files, storage locations and tool shortcuts; each section can be hidden; can be chosen as the start page.
+- Task manager: memory, CPU, battery and temperature as Android exposes them, recently used apps (usage access), stop request for ordinary apps, and a read-only process list on rooted phones.
 - Item check boxes in every view; Choose details (columns); per-folder view and sort.
 - Network locations (FTP, FTPS, SMB): add/edit/remove from This device, passwords encrypted with the Android Keystore, open/copy/move/rename/delete on the server, text files edited on a server are uploaded back.
 - Archives: zip (create and extract), 7z and tar/tgz/tbz2/txz (browse and extract, read-only). RAR left out for license reasons.
