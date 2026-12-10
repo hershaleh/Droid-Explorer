@@ -734,4 +734,18 @@
     <string name="sch_enable">הפעל</string>
     <string name="sch_delete">מחק</string>
     <string name="ac_k_scheduled">מתוזמנת</string>
+    <string name="pe_octal">מספר אוקטלי:</string>
+    <string name="pe_recursive">החל גם על כל מה שבתוך התיקייה</string>
+    <string name="pe_owner_group">בעלים וקבוצה (Root):</string>
+    <string name="pe_note">בלי Root אפשר לשנות רק קבצים של האפליקציה עצמה, ורק את תשע ההרשאות הרגילות. "החל עם Root" מבקש הרשאת מנהל ורק אז משנה גם בעלים וקבוצה. לא משנים אזורי מערכת.</string>
+    <string name="pe_apply">החל</string>
+    <string name="pe_apply_root">החל עם Root</string>
+    <string name="pe_done">ההרשאות שונו.</string>
+    <string name="pe_missing">הקובץ לא נמצא.</string>
+    <string name="pe_denied">אנדרואיד לא אפשרה את השינוי.</string>
+    <string name="pe_needs_root">שינוי בעלים או קבוצה דורש Root.</string>
+    <string name="pe_no_root">לא נמצא Root במכשיר, או שהבקשה נדחתה.</string>
+    <string name="pe_bad_name">שם בעלים או קבוצה לא תקין.</string>
+    <string name="pe_refuse_system">לא משנים הרשאות באזורי מערכת.</string>
+    <string name="pe_refuse_shallow">התיקייה הזאת גבוהה מדי במבנה; לא משנים בה הרשאות בכמות.</string>
 </resources>

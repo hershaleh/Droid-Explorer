@@ -734,4 +734,18 @@
     <string name="sch_enable">Turn on</string>
     <string name="sch_delete">Delete</string>
     <string name="ac_k_scheduled">Scheduled</string>
+    <string name="pe_octal">Octal number:</string>
+    <string name="pe_recursive">Apply to everything inside the folder</string>
+    <string name="pe_owner_group">Owner and group (Root):</string>
+    <string name="pe_note">Without Root only files owned by this app can be changed, and only the nine basic rights. "Apply with Root" asks for superuser permission and then also changes owner and group. System areas are not changed.</string>
+    <string name="pe_apply">Apply</string>
+    <string name="pe_apply_root">Apply with Root</string>
+    <string name="pe_done">Permissions changed.</string>
+    <string name="pe_missing">The file was not found.</string>
+    <string name="pe_denied">Android did not allow the change.</string>
+    <string name="pe_needs_root">Changing owner or group needs Root.</string>
+    <string name="pe_no_root">No Root on this device, or the request was refused.</string>
+    <string name="pe_bad_name">The owner or group name is not valid.</string>
+    <string name="pe_refuse_system">Permissions in system areas are not changed.</string>
+    <string name="pe_refuse_shallow">This folder is too high in the tree; permissions are not changed in bulk here.</string>
 </resources>
