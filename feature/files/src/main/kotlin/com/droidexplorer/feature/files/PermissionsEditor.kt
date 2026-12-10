@@ -70,7 +70,9 @@ internal fun PermissionsEditor(path: String, isFolder: Boolean, initialMode: Int
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Text(stringResource(label), color = c.textPrimary, modifier = Modifier.weight(1.4f))
             listOf(4 to "r", 2 to "w", 1 to "x").forEach { (bit, name) ->
-                FluentCheckBox(mode shr shift and bit != 0, { mode = Permissions.toggle(mode, shift, bit); octal = Permissions.octal(mode) }, Modifier.weight(1f).testTag("pe-$key-$name"))
+                androidx.compose.foundation.layout.Box(Modifier.weight(1f)) {
+                    FluentCheckBox(mode shr shift and bit != 0, { mode = Permissions.toggle(mode, shift, bit); octal = Permissions.octal(mode) }, Modifier.testTag("pe-$key-$name"))
+                }
             }
         }
     }
