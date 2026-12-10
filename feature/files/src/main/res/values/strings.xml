@@ -636,4 +636,23 @@
     <string name="home_clear">נקה</string>
     <string name="home_show_hidden">הצג אזורים מוסתרים</string>
     <string name="options_open_home">בית</string>
+    <string name="tm_menu">מנהל משימות…</string>
+    <string name="tm_title">מנהל משימות</string>
+    <string name="tm_refresh">רענן</string>
+    <string name="tm_memory">זיכרון: %1$s מתוך %2$s בשימוש</string>
+    <string name="tm_cpu">מעבד: %1$s</string>
+    <string name="tm_battery">סוללה: %1$s · טמפרטורה: %2$s</string>
+    <string name="tm_uptime">פועל מאז הפעלה אחרונה: %1$s</string>
+    <string name="tm_unavailable">אנדרואיד לא מוסרת</string>
+    <string name="tm_tab_apps">אפליקציות אחרונות</string>
+    <string name="tm_tab_procs">תהליכים (Root)</string>
+    <string name="tm_need_access">כדי לראות אילו אפליקציות היו בשימוש לאחרונה, אנדרואיד דורשת לאשר "גישת שימוש" לאפליקציה הזאת.</string>
+    <string name="tm_grant">פתח הגדרות</string>
+    <string name="tm_no_apps">לא נמצאו אפליקציות בשימוש ב-24 השעות האחרונות.</string>
+    <string name="tm_app_line">שימוש אחרון: %1$s · %2$s דקות בחזית</string>
+    <string name="tm_stop">עצור</string>
+    <string name="tm_stopped">ביקשתי מאנדרואיד לעצור את %1$s. אנדרואיד מחליטה אם לעצור.</string>
+    <string name="tm_stop_failed">לא הצלחתי לבקש עצירה.</string>
+    <string name="tm_no_root">רשימת התהליכים זמינה רק במכשיר עם Root. כאן אפשר לראות אותם בלבד; לא עוצרים תהליכי מערכת.</string>
+    <string name="tm_procs_note">%1$d תהליכים, מהגדול לקטן. להצגה בלבד.</string>
 </resources>

@@ -84,6 +84,6 @@ fun AppsDialog(saveInto: String?, onExtracted: () -> Unit, onClose: () -> Unit) 
     }
 }
 
-private fun startSafely(context: Context, intent: Intent) {
+internal fun startSafely(context: Context, intent: Intent) {
     try { context.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (_: Exception) { }
 }
