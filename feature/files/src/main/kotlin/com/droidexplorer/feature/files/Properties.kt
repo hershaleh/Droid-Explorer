@@ -239,21 +239,7 @@ private fun Security(p: PropertiesInfo) {
         return
     }
     Divider()
-    Row(Modifier.fillMaxWidth()) {
-        Text("", Modifier.weight(1.4f))
-        listOf(R.string.perm_read, R.string.perm_write, R.string.perm_exec).forEach {
-            Text(stringResource(it), style = FluentTheme.typography.caption, color = c.textSecondary, modifier = Modifier.weight(1f))
-        }
-    }
-    listOf(R.string.perm_owner to 6, R.string.perm_group to 3, R.string.perm_others to 0).forEach { (label, shift) ->
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Text(stringResource(label), style = FluentTheme.typography.body, color = c.textPrimary, modifier = Modifier.weight(1.4f))
-            listOf(4, 2, 1).forEach { bit ->
-                val on = (mode shr shift) and bit != 0
-                Text(if (on) "✓" else "–", style = FluentTheme.typography.body, color = if (on) c.textPrimary else c.textDisabled, modifier = Modifier.weight(1f))
-            }
-        }
-    }
+    PermissionsEditor(p.path, p.isFolder, mode, p.uid, p.gid)
 }
 
 @Composable

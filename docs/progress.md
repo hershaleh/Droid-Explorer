@@ -42,6 +42,7 @@ none of it has yet been verified on a physical device.
 - Activity center: every copy, move, compress and extract is recorded with how it ended, details and unread count; survives restarts and marks cut-off operations.
 - Background work: a foreground service with a notification keeps copies, compressions and downloads running with the app in the background, and a finished notice is posted; notification permission is asked once.
 - Scheduled tasks: sync/backup and temp-file cleanup that run by themselves through WorkManager, with last and next run, last result, run now, on/off.
+- Permissions editor in Properties: tick rights or type the octal number, apply recursively, change owner and group with Root; system areas refused.
 - Item check boxes in every view; Choose details (columns); per-folder view and sort.
 - Network locations (FTP, FTPS, SMB): add/edit/remove from This device, passwords encrypted with the Android Keystore, open/copy/move/rename/delete on the server, text files edited on a server are uploaded back.
 - Archives: zip (create and extract), 7z and tar/tgz/tbz2/txz (browse and extract, read-only). RAR left out for license reasons.
