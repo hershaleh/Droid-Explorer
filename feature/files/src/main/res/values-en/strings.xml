@@ -681,4 +681,22 @@
     <string name="uc_backup_restored">Settings restored. Close and reopen the app to apply them.</string>
     <string name="uc_backup_none">No settings backups in the current folder.</string>
     <string name="uc_backup_no_folder">Open an ordinary folder to save or restore.</string>
+    <string name="ac_menu">Activity center…</string>
+    <string name="ac_menu_n">Activity center (%1$d new)…</string>
+    <string name="ac_title">Activity center</string>
+    <string name="ac_summary">Running now: %1$d · Unread: %2$d</string>
+    <string name="ac_empty">No operations yet.</string>
+    <string name="ac_clear">Clear history</string>
+    <string name="ac_running">Running</string>
+    <string name="ac_done">Finished</string>
+    <string name="ac_partial">Finished with issues</string>
+    <string name="ac_failed">Failed</string>
+    <string name="ac_cancelled">Cancelled</string>
+    <string name="ac_interrupted">Interrupted</string>
+    <string name="ac_k_copy">Copy</string>
+    <string name="ac_k_move">Move</string>
+    <string name="ac_k_compress">Compress</string>
+    <string name="ac_k_extract">Extract</string>
+    <string name="ac_detail">Created: %1$d · Skipped: %2$d · Failed: %3$d</string>
+    <string name="ac_failed_list">Files that failed:</string>
 </resources>

@@ -681,4 +681,22 @@
     <string name="uc_backup_restored">ההגדרות שוחזרו. סגור ופתח את האפליקציה כדי שיחולו.</string>
     <string name="uc_backup_none">לא נמצאו גיבויי הגדרות בתיקייה הנוכחית.</string>
     <string name="uc_backup_no_folder">פתח תיקייה רגילה כדי לשמור או לשחזר.</string>
+    <string name="ac_menu">מרכז פעולות…</string>
+    <string name="ac_menu_n">מרכז פעולות (%1$d חדשות)…</string>
+    <string name="ac_title">מרכז פעולות</string>
+    <string name="ac_summary">פועלות כעת: %1$d · לא נקראו: %2$d</string>
+    <string name="ac_empty">עדיין לא בוצעו פעולות.</string>
+    <string name="ac_clear">נקה היסטוריה</string>
+    <string name="ac_running">פועלת</string>
+    <string name="ac_done">הסתיימה</string>
+    <string name="ac_partial">הסתיימה עם בעיות</string>
+    <string name="ac_failed">נכשלה</string>
+    <string name="ac_cancelled">בוטלה</string>
+    <string name="ac_interrupted">נקטעה</string>
+    <string name="ac_k_copy">העתקה</string>
+    <string name="ac_k_move">העברה</string>
+    <string name="ac_k_compress">כיווץ</string>
+    <string name="ac_k_extract">חילוץ</string>
+    <string name="ac_detail">נוצרו: %1$d · דולגו: %2$d · נכשלו: %3$d</string>
+    <string name="ac_failed_list">קבצים שנכשלו:</string>
 </resources>
