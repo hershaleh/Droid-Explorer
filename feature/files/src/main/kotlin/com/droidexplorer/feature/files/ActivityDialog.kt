@@ -48,7 +48,7 @@ fun ActivityDialog(log: ActivityLog, onClose: () -> Unit) {
                 }
                 val kind = when (e.kind) {
                     "copy" -> stringResource(R.string.ac_k_copy); "move" -> stringResource(R.string.ac_k_move)
-                    "compress" -> stringResource(R.string.ac_k_compress); "extract" -> stringResource(R.string.ac_k_extract); else -> e.kind
+                    "compress" -> stringResource(R.string.ac_k_compress); "extract" -> stringResource(R.string.ac_k_extract); "scheduled" -> stringResource(R.string.ac_k_scheduled); else -> e.kind
                 }
                 Column(Modifier.fillMaxWidth().clickable { open = if (open == e.id) null else e.id }.padding(vertical = 5.dp).testTag("ac-entry")) {
                     Text(

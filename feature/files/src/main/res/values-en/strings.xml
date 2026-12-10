@@ -733,4 +733,5 @@
     <string name="sch_disable">Turn off</string>
     <string name="sch_enable">Turn on</string>
     <string name="sch_delete">Delete</string>
+    <string name="ac_k_scheduled">Scheduled</string>
 </resources>

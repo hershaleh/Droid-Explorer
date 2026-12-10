@@ -733,4 +733,5 @@
     <string name="sch_disable">כבה</string>
     <string name="sch_enable">הפעל</string>
     <string name="sch_delete">מחק</string>
+    <string name="ac_k_scheduled">מתוזמנת</string>
 </resources>
