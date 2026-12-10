@@ -76,7 +76,7 @@ class PermissionsTest {
         rule.onNodeWithTag("pe-others-r").performClick()
         rule.onNodeWithTag("pe-octal").performTextReplacement("640")
         rule.onNodeWithTag("pe-others-w").performClick() // 642 after typed 640
-        rule.onNodeWithText("Apply").performClick()
+        rule.onNodeWithTag("pe-apply").performClick()
         rule.waitUntil(5000) { rule.onAllNodesWithTag("pe-message").fetchSemanticsNodes().isNotEmpty() }
         assertEquals("Permissions changed.", rule.onNodeWithTag("pe-message").fetchSemanticsNode().config[androidx.compose.ui.semantics.SemanticsProperties.Text].joinToString { it.text })
         assertEquals("rw-r----w-", perms(f))

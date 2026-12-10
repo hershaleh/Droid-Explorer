@@ -84,8 +84,8 @@ internal fun PermissionsEditor(path: String, isFolder: Boolean, initialMode: Int
     }
     Text(stringResource(R.string.pe_note), style = FluentTheme.typography.caption, color = c.textSecondary)
     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        ExplorerDialogButton(stringResource(R.string.pe_apply), { run(false) }, enabled = !busy)
-        ExplorerDialogButton(stringResource(R.string.pe_apply_root), { run(true) }, enabled = !busy)
+        androidx.compose.foundation.layout.Box(Modifier.testTag("pe-apply")) { ExplorerDialogButton(stringResource(R.string.pe_apply), { run(false) }, enabled = !busy) }
+        androidx.compose.foundation.layout.Box(Modifier.testTag("pe-apply-root")) { ExplorerDialogButton(stringResource(R.string.pe_apply_root), { run(true) }, enabled = !busy) }
     }
     message?.let { Text(it, color = c.textPrimary, modifier = Modifier.testTag("pe-message")) }
 }
