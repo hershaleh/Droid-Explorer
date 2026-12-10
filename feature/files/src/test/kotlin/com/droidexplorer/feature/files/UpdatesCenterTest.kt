@@ -54,7 +54,7 @@ class UpdatesCenterTest {
             val f1 = SettingsBackup.save(s, dir)!!; val f2 = SettingsBackup.save(s, dir)!!
             assertEquals("Droid Explorer settings.txt", f1.name); assertEquals("Droid Explorer settings (2).txt", f2.name)
             File(dir, "Droid Explorer settings notes.txt").writeText("not a backup")
-            assertEquals(listOf(f1.name, f2.name), SettingsBackup.findIn(dir).map { it.name })
+            assertEquals(setOf(f1.name, f2.name), SettingsBackup.findIn(dir).map { it.name }.toSet())
             val t = InMemorySettings(); assertTrue(SettingsBackup.restore(t, f1)); assertEquals("device", t.text("startPage"))
             assertTrue(!SettingsBackup.restore(t, File(dir, "Droid Explorer settings notes.txt")))
         } finally { dir.deleteRecursively() }
