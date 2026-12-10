@@ -66,6 +66,7 @@ private sealed interface Dialog {
     data class RemoveNetwork(val id: String) : Dialog
     data class Duplicates(val roots: List<String>) : Dialog
     object Tasks : Dialog
+    object Scheduled : Dialog
     object Activity : Dialog
     object UpdatesCenter : Dialog
     data class Analyze(val root: String) : Dialog
@@ -163,6 +164,9 @@ fun LiveExplorerScreen(
     LaunchedEffect(controller.refreshTick) { tree.invalidate() }
     var dialog by remember { mutableStateOf<Dialog?>(null) }
     val updateHistory = remember(settings) { UpdateHistory(settings) }
+    val scheduledStore = remember(settings) { ScheduledStore(settings) }
+    // Hand the saved schedule to Android on every start, so it survives updates and restarts.
+    LaunchedEffect(scheduledStore) { runCatching { TaskScheduler.sync(appContext, scheduledStore.all()) } }
     val activity = remember(settings) { ActivityLog(settings).also { it.recoverInterrupted() } }
     // Long work keeps the app alive in the background, with a notification. Android 13+ asks for permission once.
     val notifLauncher = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.RequestPermission()) {}
@@ -600,6 +604,7 @@ fun LiveExplorerScreen(
         },
         onApps = { dialog = Dialog.Apps },
         onTasks = { dialog = Dialog.Tasks },
+        onScheduled = { dialog = Dialog.Scheduled },
         onActivity = { dialog = Dialog.Activity },
         activityUnread = activity.unread(),
         onUpdatesCenter = { dialog = Dialog.UpdatesCenter },
@@ -611,6 +616,7 @@ fun LiveExplorerScreen(
                 HomeTool(stringResource(R.string.dl_menu)) { dialog = Dialog.Downloads },
                 HomeTool(stringResource(R.string.apps_menu)) { dialog = Dialog.Apps },
                 HomeTool(stringResource(R.string.tm_menu)) { dialog = Dialog.Tasks },
+                HomeTool(stringResource(R.string.sch_menu)) { dialog = Dialog.Scheduled },
                 HomeTool(stringResource(R.string.ac_menu)) { dialog = Dialog.Activity },
                 HomeTool(stringResource(R.string.di_menu)) { dialog = Dialog.DeviceInfo },
                 HomeTool(stringResource(R.string.nav_recycle_bin)) { controller.navigate(RECYCLE_BIN) },
@@ -928,6 +934,12 @@ fun LiveExplorerScreen(
         is Dialog.Split -> SplitDialog(d.path, onDone = { controller.refresh() }, onClose = { dialog = null })
         is Dialog.Join -> JoinDialog(d.path, onDone = { controller.refresh() }, onClose = { dialog = null })
         is Dialog.Tasks -> TasksDialog(onClose = { dialog = null })
+        is Dialog.Scheduled -> ScheduledDialog(
+            scheduledStore,
+            startFolder = controller.currentPath.takeIf { p -> !controller.inBin && p != THIS_DEVICE && p != HOME && !NetPath.isNet(p) && !Archives.isInside(p) && File(p).isDirectory },
+            onChanged = { list, before -> runCatching { TaskScheduler.sync(appContext, list, before) } },
+            onClose = { dialog = null },
+        )
         is Dialog.Activity -> ActivityDialog(activity) { dialog = null }
         is Dialog.UpdatesCenter -> UpdatesCenterDialog(
             history = updateHistory, settings = settings, version = updater?.currentVersionName ?: "",
