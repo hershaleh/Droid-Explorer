@@ -50,6 +50,7 @@ object Permissions {
      * (including setuid/setgid/sticky) is. [recursive] covers everything inside a folder. Links are never followed.
      */
     fun apply(path: String, mode: Int, recursive: Boolean, owner: String = "", group: String = "", su: List<String>? = null): Outcome {
+        if (su != null) refusal(path, recursive)?.let { return Outcome(false, it) }
         val f = File(path)
         if (!f.exists() && !Files.isSymbolicLink(f.toPath())) return Outcome(false, "missing")
         if (su == null) {
@@ -65,7 +66,6 @@ object Permissions {
             } catch (e: Exception) { Outcome(false, "denied") }
         }
         if (!validOwner(owner) || !validOwner(group)) return Outcome(false, "bad-name")
-        refusal(path, recursive)?.let { return Outcome(false, it) }
         val r = if (recursive) "-R " else ""
         val script = buildString {
             append("chmod ${r}${octal(mode).padStart(4, '0')} ${quote(path)}")
