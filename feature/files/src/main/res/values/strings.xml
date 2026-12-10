@@ -699,4 +699,12 @@
     <string name="ac_k_extract">חילוץ</string>
     <string name="ac_detail">נוצרו: %1$d · דולגו: %2$d · נכשלו: %3$d</string>
     <string name="ac_failed_list">קבצים שנכשלו:</string>
+    <string name="ka_channel_work">עבודה ברקע</string>
+    <string name="ka_channel_done">פעולות שהסתיימו</string>
+    <string name="ka_title">Droid Explorer עובד</string>
+    <string name="ka_ops">%1$d פעולות קבצים מתבצעות</string>
+    <string name="ka_downloads">%1$d הורדות מתבצעות</string>
+    <string name="ka_both">%1$d פעולות קבצים ו-%2$d הורדות</string>
+    <string name="ka_done_title">הפעולה הסתיימה</string>
+    <string name="ka_done_text">הפעולות ב-Droid Explorer הסתיימו. פרטים במרכז הפעולות.</string>
 </resources>

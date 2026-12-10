@@ -164,6 +164,19 @@ fun LiveExplorerScreen(
     var dialog by remember { mutableStateOf<Dialog?>(null) }
     val updateHistory = remember(settings) { UpdateHistory(settings) }
     val activity = remember(settings) { ActivityLog(settings).also { it.recoverInterrupted() } }
+    // Long work keeps the app alive in the background, with a notification. Android 13+ asks for permission once.
+    val notifLauncher = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.RequestPermission()) {}
+    val busyText = KeepAlive.describe(
+        appContext, activity.running(),
+        downloads.items.count { it.state == DownloadState.RUNNING || it.state == DownloadState.QUEUED },
+    )
+    LaunchedEffect(busyText) {
+        KeepAlive.update(appContext, busyText)
+        if (busyText != null && !KeepAlive.canNotify(appContext) && settings.text("notifAsked") == null) {
+            settings.putText("notifAsked", "1")
+            runCatching { notifLauncher.launch("android.permission.POST_NOTIFICATIONS") }
+        }
+    }
     val acDetail = stringResource(R.string.ac_detail)
     val acFailedList = stringResource(R.string.ac_failed_list)
     LaunchedEffect(updater) { updater?.let { updateHistory.noteRun(it.currentVersionName) } }
