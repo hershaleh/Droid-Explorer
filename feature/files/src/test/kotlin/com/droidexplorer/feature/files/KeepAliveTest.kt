@@ -41,6 +41,7 @@ class KeepAliveTest {
     }
 
     @Test fun aFinishedNoticeIsPostedOnlyWhenTheAppIsInTheBackground() {
+        shadowOf(context as android.app.Application).grantPermissions("android.permission.POST_NOTIFICATIONS")
         val nm = shadowOf(context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager)
         KeepAlive.update(context, "x") { false }
         KeepAlive.update(context, null) { false }
