@@ -699,4 +699,12 @@
     <string name="ac_k_extract">Extract</string>
     <string name="ac_detail">Created: %1$d · Skipped: %2$d · Failed: %3$d</string>
     <string name="ac_failed_list">Files that failed:</string>
+    <string name="ka_channel_work">Background work</string>
+    <string name="ka_channel_done">Finished operations</string>
+    <string name="ka_title">Droid Explorer is working</string>
+    <string name="ka_ops">%1$d file operations in progress</string>
+    <string name="ka_downloads">%1$d downloads in progress</string>
+    <string name="ka_both">%1$d file operations and %2$d downloads</string>
+    <string name="ka_done_title">Operation finished</string>
+    <string name="ka_done_text">Droid Explorer has finished. Details are in the Activity center.</string>
 </resources>
