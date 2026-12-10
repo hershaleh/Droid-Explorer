@@ -84,6 +84,17 @@ class PermissionsTest {
         assertEquals("rw-rw--w-", perms(f))
     }
 
+    private fun symbolic() = rule.onNodeWithTag("pe-symbolic").fetchSemanticsNode().config[androidx.compose.ui.semantics.SemanticsProperties.Text].joinToString { it.text }
+
+    @Test fun clicksChangeTheRights() {
+        rule.setContent { DroidExplorerTheme { PermissionsEditor("/x/y/z", false, "644".toInt(8), 1000, 1000) } }
+        assertEquals("rw-r--r--", symbolic())
+        rule.onNodeWithTag("pe-others-r").performClick(); rule.waitForIdle()
+        assertEquals("rw-r-----", symbolic())
+        rule.onNodeWithTag("pe-group-w").performClick(); rule.waitForIdle()
+        assertEquals("rw-rw----", symbolic())
+    }
+
     @Test fun typingTheOctalNumberUpdatesTheRights() {
         rule.setContent { DroidExplorerTheme { PermissionsEditor("/x/y/z", false, "644".toInt(8), 1000, 1000) } }
         rule.onNodeWithTag("pe-octal").performTextReplacement("755")
