@@ -635,6 +635,8 @@ fun LiveExplorerScreen(
                 HomeTool(stringResource(R.string.nav_recycle_bin)) { controller.navigate(RECYCLE_BIN) },
             ),
             hidden = controller.homeHidden,
+            order = controller.homeOrder,
+            onMove = controller::moveHomeSection,
             onOpenFolder = controller::navigate,
             onOpenFile = ::openFile,
             onSetHidden = controller::setHomeHidden,

@@ -2,6 +2,7 @@ package com.droidexplorer.feature.files
 
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -76,5 +77,40 @@ class HomeTest {
         rule.onNodeWithTag("home-title-recent").assertDoesNotExist()
         rule.onNodeWithTag("home-show-hidden").performClick()
         rule.onNodeWithTag("home-title-recent").assertExists()
+    }
+
+    @Test fun sectionsCanBeMovedAndTheOrderIsRemembered() {
+        assertEquals(listOf("storage", "tools", "favorites", "recent"), HomeSections.normalize(listOf("storage", "bogus", "tools", "storage")))
+        assertEquals(HomeSections.all, HomeSections.normalize(emptyList()))
+        assertEquals(listOf("recent", "favorites", "storage", "tools"), HomeSections.moved(HomeSections.all, "recent", -1))
+        assertEquals(HomeSections.all, HomeSections.moved(HomeSections.all, "favorites", -1))
+        val root = Files.createTempDirectory("de-home2").toFile()
+        try {
+            val settings = InMemorySettings()
+            val c = ExplorerController(LocalStorageProvider(), root.path, settings = settings)
+            c.moveHomeSection("tools", -1)
+            assertEquals(listOf("favorites", "recent", "tools", "storage"), c.homeOrder)
+            c.setHomeHidden("tools", true)
+            c.moveHomeSection("storage", -1) // moves past the hidden section, so what the person sees changes
+            assertEquals(listOf("favorites", "recent", "storage", "tools"), c.homeOrder)
+            assertEquals(listOf("favorites", "recent", "storage", "tools"), ExplorerController(LocalStorageProvider(), root.path, settings = settings).homeOrder)
+        } finally { root.deleteRecursively() }
+    }
+
+    @Test fun homeScreenFollowsTheOrderAndOffersMoves() {
+        var moved = ""
+        rule.setContent {
+            DroidExplorerTheme {
+                HomeScreen(HomeModel(
+                    favorites = emptyList(), recents = emptyList(), volumes = emptyList(), tools = emptyList(), hidden = emptySet(),
+                    onOpenFolder = {}, onOpenFile = {}, onSetHidden = { _, _ -> }, onClearRecents = {},
+                    order = listOf("tools", "storage", "recent", "favorites"), onMove = { id, d -> moved = "$id$d" },
+                ))
+            }
+        }
+        rule.onNodeWithTag("home-down-tools").performClick(); assertEquals("tools1", moved)
+        rule.onNodeWithTag("home-up-storage").performClick(); assertEquals("storage-1", moved)
+        assertEquals(0, rule.onAllNodesWithTag("home-up-tools").fetchSemanticsNodes().size)
+        assertEquals(0, rule.onAllNodesWithTag("home-down-favorites").fetchSemanticsNodes().size)
     }
 }
