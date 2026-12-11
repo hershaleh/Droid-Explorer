@@ -36,4 +36,7 @@
     <string name="wz_next">הבא</string>
     <string name="wz_later">אחר כך</string>
     <string name="wz_finish">התחל</string>
+    <string name="locked_title">נעול</string>
+    <string name="locked_body">אימות</string>
+    <string name="locked_button">פתיחה</string>
 </resources>

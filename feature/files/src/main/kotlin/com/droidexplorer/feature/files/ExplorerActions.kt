@@ -44,6 +44,7 @@ data class ExplorerActions(
     val onTasks: (() -> Unit)? = null,
     val onSystemFiles: (() -> Unit)? = null,
     val onTags: (() -> Unit)? = null,
+    val onLock: (() -> Unit)? = null,
     val onFonts: (() -> Unit)? = null,
     val onScheduled: (() -> Unit)? = null,
     val onActivity: (() -> Unit)? = null,

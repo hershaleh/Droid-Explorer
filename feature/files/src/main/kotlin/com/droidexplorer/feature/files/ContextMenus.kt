@@ -64,6 +64,7 @@ fun ExplorerContextMenu(kind: ContextKind, expanded: Boolean, onDismiss: () -> U
                     actions.onActivity?.let { FluentMenuItem(if (actions.activityUnread > 0) stringResource(R.string.ac_menu_n, actions.activityUnread) else stringResource(R.string.ac_menu), run(it)) }
                     actions.onScheduled?.let { FluentMenuItem(stringResource(R.string.sch_menu), run(it)) }
                     actions.onFonts?.let { FluentMenuItem(stringResource(R.string.ft_menu), run(it)) }
+                    actions.onLock?.let { FluentMenuItem(stringResource(R.string.lk_menu), run(it)) }
                     actions.onTags?.let { FluentMenuItem(stringResource(R.string.tg_menu), run(it)) }
                     actions.onSystemFiles?.let { FluentMenuItem(stringResource(R.string.sf_menu), run(it)) }
                     actions.onTasks?.let { FluentMenuItem(stringResource(R.string.tm_menu), run(it)) }
