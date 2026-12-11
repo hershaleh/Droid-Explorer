@@ -36,7 +36,7 @@ object HomeSections {
     fun moved(order: List<String>, id: String, delta: Int): List<String> {
         val i = order.indexOf(id); val j = i + delta
         if (i < 0 || j < 0 || j > order.lastIndex) return order
-        return order.toMutableList().also { it[i] = it[j]; it[j] = id }
+        return order.toMutableList().also { it.removeAt(i); it.add(j, id) }
     }
 
     /** The most recent files that still exist, newest first. */
