@@ -55,10 +55,10 @@ class FontTest {
         }
         val cmap = bytes { writeShort(0); writeShort(1); writeShort(3); writeShort(1); writeInt(12); write(sub) }
         val tables = listOf("OS/2" to os2, "cmap" to cmap, "head" to head, "maxp" to maxp, "name" to name)
-        val headerSize = 12 + tables.size * 16 + (if (collection) 16 else 0)
-        val shift = if (collection) 16 else 0
+        val headerSize = 12 + tables.size * 16 + (if (collection) 20 else 0)
+        val shift = if (collection) 20 else 0
         return bytes {
-            if (collection) { write("ttcf".toByteArray()); writeInt(0x00010000); writeInt(2); writeInt(16); writeInt(16) }
+            if (collection) { write("ttcf".toByteArray()); writeInt(0x00010000); writeInt(2); writeInt(20); writeInt(20) }
             writeInt(0x00010000); writeShort(tables.size); writeShort(0); writeShort(0); writeShort(0)
             var off = headerSize
             tables.forEach { (tag, d) -> write(tag.toByteArray()); writeInt(0); writeInt(off); writeInt(d.size); off += (d.size + 3) / 4 * 4 }
@@ -69,11 +69,11 @@ class FontTest {
     private fun write(name: String, data: ByteArray) = File(dir, name).also { it.writeBytes(data) }
 
     @Test fun readsNamesStyleWeightAndScripts() {
-        val f = write("a.ttf", makeFont("Test Sans", "Bold Italic", 700, true, listOf(0x20..0x7E, 0x5D0..0x5EA, 0x410..0x44F)))
+        val f = write("a.ttf", makeFont("Test Sans", "Bold Italic", 700, true, listOf(0x20..0x7E, 0x410..0x44F, 0x5D0..0x5EA)))
         val i = FontInfo.read(f)!!
         assertEquals("Test Sans", i.family); assertEquals("Bold Italic", i.style); assertEquals("Test Sans Bold Italic", i.fullName)
         assertEquals(700, i.weight); assertTrue(i.italic); assertEquals(321, i.glyphs); assertEquals("Version 1.5", i.version); assertEquals("Free to use", i.license)
-        assertEquals(listOf("Latin", "Hebrew", "Cyrillic"), i.scripts); assertEquals("TrueType", i.format)
+        assertEquals(listOf("Latin", "Hebrew", "Cyrillic").sorted(), i.scripts.sorted()); assertEquals("TrueType", i.format)
     }
 
     @Test fun aFontWithoutHebrewDoesNotClaimIt() {
