@@ -36,6 +36,9 @@ import androidx.core.content.FileProvider
 import java.io.File
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
+import com.droidexplorer.feature.files.LocalLockGate
+import com.droidexplorer.feature.files.LockGate
+import com.droidexplorer.feature.files.LockPolicy
 import com.droidexplorer.feature.files.SplitExplorerScreen
 import com.droidexplorer.feature.files.ConnectionStore
 import com.droidexplorer.feature.files.PrefsSettings
@@ -70,6 +73,7 @@ class MainActivity : ComponentActivity() {
                     )
                     return@DroidExplorerTheme
                 }
+                AppLock(appPrefsSettings = remember { PrefsSettings(this@MainActivity) }) {
                 StorageGate {
                     val context = LocalContext.current
                     val connections = remember { ConnectionStore(PrefsSettings(context)) }
@@ -87,6 +91,7 @@ class MainActivity : ComponentActivity() {
                         bin = remember(volumes) { LocalRecycleBin(volumes.map { it.path }) },
                         connections = connections,
                     )
+                }
                 }
             }
         }

@@ -67,6 +67,7 @@ private sealed interface Dialog {
     data class Duplicates(val roots: List<String>) : Dialog
     object Tasks : Dialog
     object SystemFiles : Dialog
+    object Lock : Dialog
     data class Tags(val targets: List<String>) : Dialog
     data class Font(val path: String?) : Dialog
     object Scheduled : Dialog
@@ -170,6 +171,8 @@ fun LiveExplorerScreen(
     val fontCollection = remember { FontCollection(File(appContext.filesDir, "fonts")) }
     val scheduledStore = remember(settings) { ScheduledStore(settings) }
     val tagStore = remember(settings) { TagStore(settings) }
+    val lockGate = LocalLockGate.current
+    val lockTitle = stringResource(R.string.lk_prompt)
     // Hand the saved schedule to Android on every start, so it survives updates and restarts.
     LaunchedEffect(scheduledStore) { runCatching { TaskScheduler.sync(appContext, scheduledStore.all()) } }
     val activity = remember(settings) { ActivityLog(settings).also { it.recoverInterrupted() } }
@@ -610,7 +613,8 @@ fun LiveExplorerScreen(
         },
         onApps = { dialog = Dialog.Apps },
         onTasks = { dialog = Dialog.Tasks },
-        onSystemFiles = { dialog = Dialog.SystemFiles },
+        onSystemFiles = { LockPolicy.guard(settings, lockGate, lockTitle) { dialog = Dialog.SystemFiles } },
+        onLock = { dialog = Dialog.Lock },
         onTags = { dialog = Dialog.Tags(controller.selection.toList()) },
         onFonts = { dialog = Dialog.Font(null) },
         onScheduled = { dialog = Dialog.Scheduled },
@@ -943,6 +947,7 @@ fun LiveExplorerScreen(
         is Dialog.Split -> SplitDialog(d.path, onDone = { controller.refresh() }, onClose = { dialog = null })
         is Dialog.Join -> JoinDialog(d.path, onDone = { controller.refresh() }, onClose = { dialog = null })
         is Dialog.Tasks -> TasksDialog(onClose = { dialog = null })
+        is Dialog.Lock -> LockDialog(settings, lockGate) { dialog = null }
         is Dialog.Tags -> TagsDialog(tagStore, d.targets, onShow = { p ->
             dialog = null
             File(p).parent?.let { parent -> controller.navigate(parent); controller.selectAndReveal(listOf(p)) }

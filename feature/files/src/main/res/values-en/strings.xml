@@ -802,4 +802,12 @@
     <string name="dl_limit">Speed limit (KB per second)</string>
     <string name="dl_unlimited">No limit</string>
     <string name="dl_parallel">Simultaneous downloads (1-5)</string>
+    <string name="lk_menu">Lock…</string>
+    <string name="lk_title">Lock</string>
+    <string name="lk_note">You can use the phone\'s own screen lock (fingerprint, face, PIN or pattern) to protect the app and sensitive places.</string>
+    <string name="lk_none">This phone has no screen lock set up, so locking cannot be turned on. Set one up in the phone settings.</string>
+    <string name="lk_app">Ask to unlock when the app opens</string>
+    <string name="lk_protected">Ask to unlock before protected places (system files)</string>
+    <string name="lk_grace">The app locks again after more than a minute in the background.</string>
+    <string name="lk_prompt">Unlock to open a protected place</string>
 </resources>

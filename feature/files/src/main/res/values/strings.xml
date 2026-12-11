@@ -802,4 +802,12 @@
     <string name="dl_limit">הגבלת מהירות (KB לשנייה)</string>
     <string name="dl_unlimited">ללא הגבלה</string>
     <string name="dl_parallel">הורדות במקביל (1-5)</string>
+    <string name="lk_menu">נעילה…</string>
+    <string name="lk_title">נעילה</string>
+    <string name="lk_note">אפשר להשתמש בנעילת המסך של הטלפון (טביעת אצבע, פנים, קוד או תבנית) כדי להגן על האפליקציה ועל מקומות רגישים.</string>
+    <string name="lk_none">בטלפון הזה לא מוגדרת נעילת מסך, ולכן אי אפשר להפעיל נעילה. הגדירו נעילה בהגדרות הטלפון.</string>
+    <string name="lk_app">לבקש אימות בפתיחת האפליקציה</string>
+    <string name="lk_protected">לבקש אימות לפני מקומות מוגנים (קבצי מערכת)</string>
+    <string name="lk_grace">האפליקציה נעולה שוב אחרי שהייתה ברקע יותר מדקה.</string>
+    <string name="lk_prompt">אימות לפתיחת מקום מוגן</string>
 </resources>

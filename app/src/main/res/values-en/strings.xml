@@ -35,4 +35,7 @@
     <string name="wz_next">Next</string>
     <string name="wz_later">Later</string>
     <string name="wz_finish">Start</string>
+    <string name="locked_title">Locked</string>
+    <string name="locked_body">Unlock to continue</string>
+    <string name="locked_button">Unlock</string>
 </resources>
