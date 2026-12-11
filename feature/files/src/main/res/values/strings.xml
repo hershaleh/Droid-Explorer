@@ -816,4 +816,11 @@
     <string name="apk_bundle_chosen">%1$d חלקים מתאימים למכשיר הזה ויותקנו (✓). השאר לא נדרשים.</string>
     <string name="apk_bundle_done">ההתקנה הסתיימה.</string>
     <string name="apk_bundle_failed">ההתקנה נכשלה: %1$s</string>
+    <string name="eq_button">אקולייזר</string>
+    <string name="eq_none">למכשיר הזה אין אקולייזר לשמע.</string>
+    <string name="eq_flat">שטוח</string>
+    <string name="eq_bass">בס</string>
+    <string name="eq_treble">גבהים</string>
+    <string name="eq_vocal">קול</string>
+    <string name="eq_rock">רוק</string>
 </resources>

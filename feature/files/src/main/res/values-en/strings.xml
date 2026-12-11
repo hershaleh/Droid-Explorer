@@ -816,4 +816,11 @@
     <string name="apk_bundle_chosen">%1$d parts fit this phone and will be installed (✓). The rest are not needed.</string>
     <string name="apk_bundle_done">Installation finished.</string>
     <string name="apk_bundle_failed">Installation failed: %1$s</string>
+    <string name="eq_button">EQ</string>
+    <string name="eq_none">This phone has no sound equalizer.</string>
+    <string name="eq_flat">Flat</string>
+    <string name="eq_bass">Bass</string>
+    <string name="eq_treble">Treble</string>
+    <string name="eq_vocal">Vocal</string>
+    <string name="eq_rock">Rock</string>
 </resources>
