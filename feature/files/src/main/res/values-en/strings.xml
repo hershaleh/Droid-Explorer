@@ -810,4 +810,6 @@
     <string name="lk_protected">Ask to unlock before protected places (system files)</string>
     <string name="lk_grace">The app locks again after more than a minute in the background.</string>
     <string name="lk_prompt">Unlock to open a protected place</string>
+    <string name="pe_undo">Undo the last change (back to the previous values)</string>
+    <string name="pe_restored">The previous values were restored.</string>
 </resources>

@@ -111,4 +111,18 @@ class PermissionsTest {
         assertEquals("Permissions changed.", message())
         assertEquals("rw-------", perms(f))
     }
+
+    @Test fun aRootChangeCanBeTakenBack() {
+        val f = File(dir, "u.txt").also { it.writeText("x"); Files.setPosixFilePermissions(it.toPath(), PosixFilePermissions.fromString("rw-r--r--")) }
+        rule.setContent { DroidExplorerTheme { androidx.compose.foundation.layout.Column { PermissionsEditor(f.path, false, "644".toInt(8), 1000, 1000, su = listOf("sh", "-c")) } } }
+        assertEquals(0, rule.onAllNodesWithTag("pe-undo").fetchSemanticsNodes().size)
+        rule.onNodeWithTag("pe-octal").performTextReplacement("600")
+        rule.onNodeWithTag("pe-apply-root").performClick()
+        rule.waitUntil(5000) { rule.onAllNodesWithTag("pe-undo").fetchSemanticsNodes().isNotEmpty() }
+        assertEquals("rw-------", perms(f))
+        rule.onNodeWithTag("pe-undo").performClick()
+        rule.waitUntil(5000) { rule.onAllNodesWithTag("pe-undo").fetchSemanticsNodes().isEmpty() }
+        assertEquals("rw-r--r--", perms(f))
+        assertEquals("rw-r--r--", rule.onNodeWithTag("pe-symbolic").fetchSemanticsNode().config[androidx.compose.ui.semantics.SemanticsProperties.Text].joinToString { it.text })
+    }
 }

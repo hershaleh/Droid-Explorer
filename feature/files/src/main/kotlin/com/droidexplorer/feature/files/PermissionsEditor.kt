@@ -46,14 +46,34 @@ internal fun PermissionsEditor(path: String, isFolder: Boolean, initialMode: Int
         "system" to stringResource(R.string.pe_refuse_system), "shallow" to stringResource(R.string.pe_refuse_shallow),
     )
     val unchangedOwner = uid?.toString().orEmpty() to gid?.toString().orEmpty()
+    // What the item had before the last change made with Root, so that change can be taken back (not for whole folders).
+    var current by remember(path) { mutableStateOf(Triple(initialMode and 0xFFF, unchangedOwner.first, unchangedOwner.second)) }
+    var undo by remember(path) { mutableStateOf<Triple<Int, String, String>?>(null) }
+    val restored = stringResource(R.string.pe_restored)
     fun run(root: Boolean) {
         busy = true; message = null
         scope.launch {
-            val chown = owner != unchangedOwner.first || group != unchangedOwner.second
+            val chown = owner != current.second || group != current.third
+            val deep = recursive && isFolder
             val out = withContext(Dispatchers.IO) {
-                Permissions.apply(path, mode, recursive && isFolder, if (root && chown) owner else "", if (root && chown) group else "", if (root) su else null)
+                Permissions.apply(path, mode, deep, if (root && chown) owner else "", if (root && chown) group else "", if (root) su else null)
             }
+            if (out.ok && root) {
+                undo = if (deep) null else current
+                current = Triple(mode, if (chown) owner else current.second, if (chown) group else current.third)
+            } else if (out.ok && !root && !deep) current = current.copy(first = mode)
             message = if (out.ok) done else msgs[out.message] ?: out.message
+            busy = false
+        }
+    }
+    fun undoLast() {
+        val u = undo ?: return
+        busy = true; message = null
+        scope.launch {
+            val chown = u.second != current.second || u.third != current.third
+            val out = withContext(Dispatchers.IO) { Permissions.apply(path, u.first, false, if (chown) u.second else "", if (chown) u.third else "", su) }
+            if (out.ok) { mode = u.first; octal = Permissions.octal(mode); owner = u.second; group = u.third; current = u; undo = null }
+            message = if (out.ok) restored else msgs[out.message] ?: out.message
             busy = false
         }
     }
@@ -87,5 +107,6 @@ internal fun PermissionsEditor(path: String, isFolder: Boolean, initialMode: Int
         androidx.compose.foundation.layout.Box(Modifier.testTag("pe-apply")) { ExplorerDialogButton(stringResource(R.string.pe_apply), { run(false) }, enabled = !busy) }
         androidx.compose.foundation.layout.Box(Modifier.testTag("pe-apply-root")) { ExplorerDialogButton(stringResource(R.string.pe_apply_root), { run(true) }, enabled = !busy) }
     }
+    if (undo != null) androidx.compose.foundation.layout.Box(Modifier.testTag("pe-undo")) { ExplorerDialogButton(stringResource(R.string.pe_undo), { undoLast() }, enabled = !busy) }
     message?.let { Text(it, color = c.textPrimary, modifier = Modifier.testTag("pe-message")) }
 }
