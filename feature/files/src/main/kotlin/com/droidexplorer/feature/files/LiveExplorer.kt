@@ -66,6 +66,7 @@ private sealed interface Dialog {
     data class RemoveNetwork(val id: String) : Dialog
     data class Duplicates(val roots: List<String>) : Dialog
     object Tasks : Dialog
+    object SystemFiles : Dialog
     data class Font(val path: String?) : Dialog
     object Scheduled : Dialog
     object Activity : Dialog
@@ -607,6 +608,7 @@ fun LiveExplorerScreen(
         },
         onApps = { dialog = Dialog.Apps },
         onTasks = { dialog = Dialog.Tasks },
+        onSystemFiles = { dialog = Dialog.SystemFiles },
         onFonts = { dialog = Dialog.Font(null) },
         onScheduled = { dialog = Dialog.Scheduled },
         onActivity = { dialog = Dialog.Activity },
@@ -938,6 +940,12 @@ fun LiveExplorerScreen(
         is Dialog.Split -> SplitDialog(d.path, onDone = { controller.refresh() }, onClose = { dialog = null })
         is Dialog.Join -> JoinDialog(d.path, onDone = { controller.refresh() }, onClose = { dialog = null })
         is Dialog.Tasks -> TasksDialog(onClose = { dialog = null })
+        is Dialog.SystemFiles -> SystemFilesDialog(
+            hasRoot = connections?.get(NetworkConnection.ROOT_ID) != null,
+            onOpen = { dialog = null; controller.navigate(it) },
+            onOpenWithRoot = { dialog = null; controller.navigate(com.droidexplorer.storage.network.NetPath.make(NetworkConnection.ROOT_ID, it)) },
+            onClose = { dialog = null },
+        )
         is Dialog.Font -> FontDialog(d.path, fontCollection, onOpen = { dialog = Dialog.Font(it) }) { dialog = null }
         is Dialog.Scheduled -> ScheduledDialog(
             scheduledStore,

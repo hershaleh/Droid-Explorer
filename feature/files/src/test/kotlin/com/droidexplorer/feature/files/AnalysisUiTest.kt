@@ -40,6 +40,7 @@ class AnalysisUiTest {
         }
         rule.waitUntil(5000) { rule.onAllNodesWithText("b.txt").fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithContentDescription("See more").performClick()
+        rule.onNodeWithText("Tools").performClick()
         rule.onNodeWithText("Analyze storage…").performClick()
         // The scan runs in the background; its result is checked by StorageAnalyzerTest. Here: the dialog opens.
         rule.waitUntil(10000) { rule.onAllNodesWithText("Storage analysis").fetchSemanticsNodes().isNotEmpty() }

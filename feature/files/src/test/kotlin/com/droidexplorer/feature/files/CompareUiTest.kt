@@ -42,6 +42,7 @@ class CompareUiTest {
         rule.onNodeWithText("a.txt").performTouchInput { longClick() }
         rule.onNodeWithText("b.txt").performClick()
         rule.onNodeWithContentDescription("See more").performClick()
+        rule.onNodeWithText("Tools").performClick()
         rule.onNodeWithText("Compare…").performClick()
         rule.waitUntil(8000) { rule.onAllNodesWithTag("cmp-file-result").fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithText("The files are different").assertExists()

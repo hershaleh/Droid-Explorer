@@ -71,6 +71,7 @@ class ApkInfoTest {
         rule.waitUntil(5000) { rule.onAllNodesWithText("junk.apk").fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithText("junk.apk").performTouchInput { longClick() }
         rule.onNodeWithContentDescription("See more").performClick()
+        rule.onNodeWithText("Tools").performClick()
         rule.onNodeWithText("Package info / install…").performClick()
         rule.waitUntil(10000) { rule.onAllNodesWithText("Package info").fetchSemanticsNodes().isNotEmpty() }
     }

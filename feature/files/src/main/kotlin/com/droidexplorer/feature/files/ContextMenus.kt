@@ -14,7 +14,7 @@ import com.droidexplorer.ui.design.icons.FluentIcons
 
 enum class ContextKind { EmptyArea, Item, More }
 
-private enum class Page { Main, View, Sort, Group }
+private enum class Page { Main, View, Sort, Group, Tools }
 
 /**
  * The File Explorer right-click menus, reached on touch by a long press: on empty space ([ContextKind.EmptyArea]),
@@ -52,6 +52,27 @@ fun ExplorerContextMenu(kind: ContextKind, expanded: Boolean, onDismiss: () -> U
                 FluentMenuItem(stringResource(R.string.group_none), run { actions.onGroupBy(GroupBy.None) }, checked = actions.groupBy == GroupBy.None)
                 FluentMenuItem(stringResource(R.string.col_modified), run { actions.onGroupBy(GroupBy.Date) }, checked = actions.groupBy == GroupBy.Date)
                 FluentMenuItem(stringResource(R.string.col_type), run { actions.onGroupBy(GroupBy.Type) }, checked = actions.groupBy == GroupBy.Type)
+            }
+            Page.Tools -> {
+                SubHeader(R.string.menu_tools) { page = Page.Main }
+                    actions.onFindDuplicates?.let { FluentMenuItem(stringResource(R.string.dup_menu), run(it)) }
+                    actions.onCompare?.let { FluentMenuItem(stringResource(R.string.cmp_menu), run(it)) }
+                    actions.onCleanup?.let { FluentMenuItem(stringResource(R.string.cl_menu), run(it)) }
+                    actions.onSplit?.let { FluentMenuItem(stringResource(R.string.sp_menu), run(it)) }
+                    actions.onJoin?.let { FluentMenuItem(stringResource(R.string.sp_join_menu), run(it)) }
+                    actions.onUpdatesCenter?.let { FluentMenuItem(stringResource(R.string.uc_menu), run(it)) }
+                    actions.onActivity?.let { FluentMenuItem(if (actions.activityUnread > 0) stringResource(R.string.ac_menu_n, actions.activityUnread) else stringResource(R.string.ac_menu), run(it)) }
+                    actions.onScheduled?.let { FluentMenuItem(stringResource(R.string.sch_menu), run(it)) }
+                    actions.onFonts?.let { FluentMenuItem(stringResource(R.string.ft_menu), run(it)) }
+                    actions.onSystemFiles?.let { FluentMenuItem(stringResource(R.string.sf_menu), run(it)) }
+                    actions.onTasks?.let { FluentMenuItem(stringResource(R.string.tm_menu), run(it)) }
+                    actions.onApps?.let { FluentMenuItem(stringResource(R.string.apps_menu), run(it)) }
+                    actions.onSync?.let { FluentMenuItem(stringResource(R.string.sy_menu), run(it)) }
+                    actions.onDownloads?.let { FluentMenuItem(stringResource(R.string.dl_menu), run(it)) }
+                    actions.onDeviceInfo?.let { FluentMenuItem(stringResource(R.string.di_menu), run(it)) }
+                    actions.onApkInfo?.let { FluentMenuItem(stringResource(R.string.apk_menu), run(it)) }
+                    actions.onDiagnostics?.let { FluentMenuItem(stringResource(R.string.dg_menu), run(it)) }
+                    actions.onAnalyze?.let { FluentMenuItem(stringResource(R.string.an_menu), run(it)) }
             }
             Page.Main -> when (kind) {
                 ContextKind.EmptyArea -> {
@@ -123,23 +144,7 @@ fun ExplorerContextMenu(kind: ContextKind, expanded: Boolean, onDismiss: () -> U
                     FluentMenuItem(stringResource(R.string.select_none), run(actions.onSelectNone))
                     FluentMenuItem(stringResource(R.string.select_invert), run(actions.onInvertSelection))
                     FluentMenuDivider()
-                    actions.onFindDuplicates?.let { FluentMenuItem(stringResource(R.string.dup_menu), run(it)) }
-                    actions.onCompare?.let { FluentMenuItem(stringResource(R.string.cmp_menu), run(it)) }
-                    actions.onCleanup?.let { FluentMenuItem(stringResource(R.string.cl_menu), run(it)) }
-                    actions.onSplit?.let { FluentMenuItem(stringResource(R.string.sp_menu), run(it)) }
-                    actions.onJoin?.let { FluentMenuItem(stringResource(R.string.sp_join_menu), run(it)) }
-                    actions.onUpdatesCenter?.let { FluentMenuItem(stringResource(R.string.uc_menu), run(it)) }
-                    actions.onActivity?.let { FluentMenuItem(if (actions.activityUnread > 0) stringResource(R.string.ac_menu_n, actions.activityUnread) else stringResource(R.string.ac_menu), run(it)) }
-                    actions.onScheduled?.let { FluentMenuItem(stringResource(R.string.sch_menu), run(it)) }
-                    actions.onFonts?.let { FluentMenuItem(stringResource(R.string.ft_menu), run(it)) }
-                    actions.onTasks?.let { FluentMenuItem(stringResource(R.string.tm_menu), run(it)) }
-                    actions.onApps?.let { FluentMenuItem(stringResource(R.string.apps_menu), run(it)) }
-                    actions.onSync?.let { FluentMenuItem(stringResource(R.string.sy_menu), run(it)) }
-                    actions.onDownloads?.let { FluentMenuItem(stringResource(R.string.dl_menu), run(it)) }
-                    actions.onDeviceInfo?.let { FluentMenuItem(stringResource(R.string.di_menu), run(it)) }
-                    actions.onApkInfo?.let { FluentMenuItem(stringResource(R.string.apk_menu), run(it)) }
-                    actions.onDiagnostics?.let { FluentMenuItem(stringResource(R.string.dg_menu), run(it)) }
-                    actions.onAnalyze?.let { FluentMenuItem(stringResource(R.string.an_menu), run(it)) }
+                    FluentMenuItem(stringResource(R.string.menu_tools), { page = Page.Tools }, chevron = true)
                     FluentMenuItem(stringResource(R.string.ctx_properties), run(actions.onProperties))
                     FluentMenuItem(stringResource(R.string.ctx_options), run(actions.onOptions), icon = FluentIcons.Settings)
                     actions.onAbout?.let { FluentMenuItem(stringResource(R.string.update_title), run(it)) }

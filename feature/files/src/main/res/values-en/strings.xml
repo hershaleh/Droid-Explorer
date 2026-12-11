@@ -764,4 +764,26 @@
     <string name="ft_collection_empty">The collection is empty. Open a font file (ttf, otf) and add it.</string>
     <string name="ft_show">Show</string>
     <string name="ft_remove">Remove</string>
+    <string name="sf_menu">System files…</string>
+    <string name="sf_title">System files</string>
+    <string name="sf_note">These locations open read-only. Android hides some of them from ordinary apps, and access to every file or partition is not guaranteed.</string>
+    <string name="sf_root_on">Root is connected: "Open with Root" lets you see and change what Android blocks. Changing system files can damage the device.</string>
+    <string name="sf_root_off">Without Root you can only read what Android allows. To connect Root: "Add root access" on the This device screen.</string>
+    <string name="sf_open">Open (read-only)</string>
+    <string name="sf_open_root">Open with Root</string>
+    <string name="sf_missing">Does not exist on this device.</string>
+    <string name="sf_readable">Readable · rights: %1$s</string>
+    <string name="sf_blocked">Android does not let this app read here · rights: %1$s</string>
+    <string name="sf_d_system">The operating system: system apps and programs.</string>
+    <string name="sf_d_vendor">Manufacturer and hardware files.</string>
+    <string name="sf_d_product">Manufacturer and carrier customizations.</string>
+    <string name="sf_d_apex">Updatable system components.</string>
+    <string name="sf_d_etc">System settings (a link to /system/etc).</string>
+    <string name="sf_d_data">App data. Usually blocked without Root.</string>
+    <string name="sf_d_storage">All storage volumes (internal, card, USB).</string>
+    <string name="sf_d_proc">Live process and kernel information. Not real files.</string>
+    <string name="sf_d_sys">Live hardware and kernel information. Not real files.</string>
+    <string name="sf_d_dev">Hardware devices (special files).</string>
+    <string name="sf_d_mnt">Storage mount points.</string>
+    <string name="menu_tools">Tools</string>
 </resources>

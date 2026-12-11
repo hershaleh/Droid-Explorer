@@ -44,6 +44,7 @@ none of it has yet been verified on a physical device.
 - Scheduled tasks: sync/backup and temp-file cleanup that run by themselves through WorkManager, with last and next run, last result, run now, on/off.
 - Permissions editor in Properties: tick rights or type the octal number, apply recursively, change owner and group with Root; system areas refused.
 - Font manager: opening ttf/otf/ttc shows family, style, weight, scripts (Hebrew etc.), glyph count, license, a live preview with editable text and size, and a personal font collection.
+- System files: list of special locations (/system, /data, /storage, /proc ...) with what Android lets the app do in each, opened read-only; "Open with Root" when Root is connected.
 - Item check boxes in every view; Choose details (columns); per-folder view and sort.
 - Network locations (FTP, FTPS, SMB): add/edit/remove from This device, passwords encrypted with the Android Keystore, open/copy/move/rename/delete on the server, text files edited on a server are uploaded back.
 - Archives: zip (create and extract), 7z and tar/tgz/tbz2/txz (browse and extract, read-only). RAR left out for license reasons.

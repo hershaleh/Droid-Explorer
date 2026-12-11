@@ -42,6 +42,7 @@ data class ExplorerActions(
     /** Always available: the installed-apps manager. */
     val onApps: (() -> Unit)? = null,
     val onTasks: (() -> Unit)? = null,
+    val onSystemFiles: (() -> Unit)? = null,
     val onFonts: (() -> Unit)? = null,
     val onScheduled: (() -> Unit)? = null,
     val onActivity: (() -> Unit)? = null,

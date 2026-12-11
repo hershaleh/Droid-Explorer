@@ -44,6 +44,7 @@ class SyncUiTest {
         rule.onAllNodesWithTag("row-check")[0].performClick()
         rule.onAllNodesWithTag("row-check")[1].performClick()
         rule.onNodeWithContentDescription("See more").performClick()
+        rule.onNodeWithText("Tools").performClick()
         rule.onNodeWithText("Sync / backup…").performClick()
         // The plan and the run are checked by FolderSyncTest. Here: two ticked folders open the sync dialog.
         rule.waitUntil(10000) { rule.onAllNodesWithText("Sync folders").fetchSemanticsNodes().isNotEmpty() }
