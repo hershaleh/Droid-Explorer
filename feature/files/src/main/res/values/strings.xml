@@ -748,4 +748,20 @@
     <string name="pe_bad_name">שם בעלים או קבוצה לא תקין.</string>
     <string name="pe_refuse_system">לא משנים הרשאות באזורי מערכת.</string>
     <string name="pe_refuse_shallow">התיקייה הזאת גבוהה מדי במבנה; לא משנים בה הרשאות בכמות.</string>
+    <string name="ft_menu">גופנים…</string>
+    <string name="ft_title">גופנים</string>
+    <string name="ft_unreadable">לא הצלחתי לקרוא את הגופן הזה. ייתכן שהקובץ פגום או בפורמט שלא נתמך.</string>
+    <string name="ft_weight">משקל</string>
+    <string name="ft_italic">נטוי</string>
+    <string name="ft_scripts">שפות וכתבים: %1$s</string>
+    <string name="ft_glyphs">%1$d תווים בגופן</string>
+    <string name="ft_faces">%1$d סגנונות באוסף</string>
+    <string name="ft_license">רישיון: %1$s</string>
+    <string name="ft_add">הוסף לאוסף שלי</string>
+    <string name="ft_added">נוסף לאוסף.</string>
+    <string name="ft_add_failed">ההוספה נכשלה.</string>
+    <string name="ft_collection">האוסף שלי (%1$d)</string>
+    <string name="ft_collection_empty">האוסף ריק. פתח קובץ גופן (ttf, otf) והוסף אותו.</string>
+    <string name="ft_show">הצג</string>
+    <string name="ft_remove">הסר</string>
 </resources>

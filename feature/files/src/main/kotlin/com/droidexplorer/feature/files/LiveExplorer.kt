@@ -66,6 +66,7 @@ private sealed interface Dialog {
     data class RemoveNetwork(val id: String) : Dialog
     data class Duplicates(val roots: List<String>) : Dialog
     object Tasks : Dialog
+    data class Font(val path: String?) : Dialog
     object Scheduled : Dialog
     object Activity : Dialog
     object UpdatesCenter : Dialog
@@ -164,6 +165,7 @@ fun LiveExplorerScreen(
     LaunchedEffect(controller.refreshTick) { tree.invalidate() }
     var dialog by remember { mutableStateOf<Dialog?>(null) }
     val updateHistory = remember(settings) { UpdateHistory(settings) }
+    val fontCollection = remember { FontCollection(File(appContext.filesDir, "fonts")) }
     val scheduledStore = remember(settings) { ScheduledStore(settings) }
     // Hand the saved schedule to Android on every start, so it survives updates and restarts.
     LaunchedEffect(scheduledStore) { runCatching { TaskScheduler.sync(appContext, scheduledStore.all()) } }
@@ -449,6 +451,7 @@ fun LiveExplorerScreen(
                 val pics = controller.items.filter { !it.isDirectory && ImageLoading.isViewable(it.name) }.map { it.path }
                 if (path in pics) dialog = Dialog.Viewer(pics, pics.indexOf(path)) else dialog = Dialog.Viewer(listOf(path), 0)
             }
+            FontInfo.isFont(path) && File(path).isFile -> dialog = Dialog.Font(path)
             TextFile.canEdit(File(path)) -> dialog = Dialog.Editor(path)
             path.endsWith(".pdf", ignoreCase = true) && File(path).isFile -> dialog = Dialog.Pdf(path)
             MediaKinds.isPlayable(path) && File(path).isFile -> {
@@ -604,6 +607,7 @@ fun LiveExplorerScreen(
         },
         onApps = { dialog = Dialog.Apps },
         onTasks = { dialog = Dialog.Tasks },
+        onFonts = { dialog = Dialog.Font(null) },
         onScheduled = { dialog = Dialog.Scheduled },
         onActivity = { dialog = Dialog.Activity },
         activityUnread = activity.unread(),
@@ -934,6 +938,7 @@ fun LiveExplorerScreen(
         is Dialog.Split -> SplitDialog(d.path, onDone = { controller.refresh() }, onClose = { dialog = null })
         is Dialog.Join -> JoinDialog(d.path, onDone = { controller.refresh() }, onClose = { dialog = null })
         is Dialog.Tasks -> TasksDialog(onClose = { dialog = null })
+        is Dialog.Font -> FontDialog(d.path, fontCollection, onOpen = { dialog = Dialog.Font(it) }) { dialog = null }
         is Dialog.Scheduled -> ScheduledDialog(
             scheduledStore,
             startFolder = controller.currentPath.takeIf { p -> !controller.inBin && p != THIS_DEVICE && p != HOME && !NetPath.isNet(p) && !Archives.isInside(p) && File(p).isDirectory },
