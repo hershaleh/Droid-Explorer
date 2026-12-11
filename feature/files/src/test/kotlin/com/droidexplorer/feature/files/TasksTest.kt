@@ -72,6 +72,7 @@ class TasksTest {
             }
             rule.waitUntil(5000) { rule.onAllNodesWithText("a.txt").fetchSemanticsNodes().isNotEmpty() }
             rule.onNodeWithContentDescription("See more").performClick()
+            rule.onNodeWithText("Tools").performClick()
             rule.onNodeWithText("Task manager…").performClick()
             rule.waitUntil(10000) { rule.onAllNodesWithText("Recent apps").fetchSemanticsNodes().isNotEmpty() }
         } finally { dir.deleteRecursively() }

@@ -785,4 +785,5 @@
     <string name="sf_d_sys">מידע חי על החומרה והליבה. אינו קבצים אמיתיים.</string>
     <string name="sf_d_dev">התקני החומרה (קבצים מיוחדים).</string>
     <string name="sf_d_mnt">נקודות עגינה של אחסון.</string>
+    <string name="menu_tools">כלים</string>
 </resources>

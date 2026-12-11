@@ -785,4 +785,5 @@
     <string name="sf_d_sys">Live hardware and kernel information. Not real files.</string>
     <string name="sf_d_dev">Hardware devices (special files).</string>
     <string name="sf_d_mnt">Storage mount points.</string>
+    <string name="menu_tools">Tools</string>
 </resources>

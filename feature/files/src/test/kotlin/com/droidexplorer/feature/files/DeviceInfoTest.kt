@@ -56,6 +56,7 @@ class DeviceInfoTest {
         }
         rule.waitUntil(5000) { rule.onAllNodesWithText("a.txt").fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithContentDescription("See more").performClick()
+        rule.onNodeWithText("Tools").performClick()
         rule.onNodeWithText("Device information…").performClick()
         rule.waitUntil(10000) { rule.onAllNodesWithText("Device information").fetchSemanticsNodes().isNotEmpty() }
     }

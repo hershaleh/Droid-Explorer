@@ -64,6 +64,7 @@ class CleanupTest {
         }
         rule.waitUntil(5000) { rule.onAllNodesWithText("keep.txt").fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithContentDescription("See more").performClick()
+        rule.onNodeWithText("Tools").performClick()
         rule.onNodeWithText("Clean up…").performClick()
         rule.waitUntil(8000) { rule.onAllNodesWithTag("cl-summary").fetchSemanticsNodes().isNotEmpty() }
         assertEquals(2, rule.onAllNodesWithTag("cl-item").fetchSemanticsNodes().size)
