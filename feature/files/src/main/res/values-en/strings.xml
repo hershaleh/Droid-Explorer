@@ -792,4 +792,11 @@
     <string name="editor_config_warning">Configuration file: a wrong change can break the program that uses it. A backup copy (.bak) is made before the first save.</string>
     <string name="editor_valid">valid</string>
     <string name="editor_backup_made">Backup: %1$s</string>
+    <string name="tg_menu">Tags…</string>
+    <string name="tg_title">Tags</string>
+    <string name="tg_selected">Tags for the selected items (%1$d)</string>
+    <string name="tg_new">New tag</string>
+    <string name="tg_add">Add</string>
+    <string name="tg_hint">To tag items, select files or folders and open this again. Tap a tag to see its items.</string>
+    <string name="tg_none">No tags yet.</string>
 </resources>

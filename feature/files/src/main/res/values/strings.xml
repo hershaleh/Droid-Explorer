@@ -792,4 +792,11 @@
     <string name="editor_config_warning">קובץ תצורה: שינוי שגוי עלול לשבש את התוכנה שמשתמשת בו. לפני השמירה הראשונה נוצר עותק גיבוי (.bak).</string>
     <string name="editor_valid">תקין</string>
     <string name="editor_backup_made">גיבוי: %1$s</string>
+    <string name="tg_menu">תגיות…</string>
+    <string name="tg_title">תגיות</string>
+    <string name="tg_selected">תגיות לפריטים שנבחרו (%1$d)</string>
+    <string name="tg_new">תגית חדשה</string>
+    <string name="tg_add">הוספה</string>
+    <string name="tg_hint">כדי לתייג, בחרו קבצים או תיקיות ופתחו שוב. לחיצה על תגית מראה את הפריטים שלה.</string>
+    <string name="tg_none">עדיין אין תגיות.</string>
 </resources>

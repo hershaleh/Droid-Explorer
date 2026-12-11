@@ -67,6 +67,7 @@ private sealed interface Dialog {
     data class Duplicates(val roots: List<String>) : Dialog
     object Tasks : Dialog
     object SystemFiles : Dialog
+    data class Tags(val targets: List<String>) : Dialog
     data class Font(val path: String?) : Dialog
     object Scheduled : Dialog
     object Activity : Dialog
@@ -168,6 +169,7 @@ fun LiveExplorerScreen(
     val updateHistory = remember(settings) { UpdateHistory(settings) }
     val fontCollection = remember { FontCollection(File(appContext.filesDir, "fonts")) }
     val scheduledStore = remember(settings) { ScheduledStore(settings) }
+    val tagStore = remember(settings) { TagStore(settings) }
     // Hand the saved schedule to Android on every start, so it survives updates and restarts.
     LaunchedEffect(scheduledStore) { runCatching { TaskScheduler.sync(appContext, scheduledStore.all()) } }
     val activity = remember(settings) { ActivityLog(settings).also { it.recoverInterrupted() } }
@@ -609,6 +611,7 @@ fun LiveExplorerScreen(
         onApps = { dialog = Dialog.Apps },
         onTasks = { dialog = Dialog.Tasks },
         onSystemFiles = { dialog = Dialog.SystemFiles },
+        onTags = { dialog = Dialog.Tags(controller.selection.toList()) },
         onFonts = { dialog = Dialog.Font(null) },
         onScheduled = { dialog = Dialog.Scheduled },
         onActivity = { dialog = Dialog.Activity },
@@ -940,6 +943,10 @@ fun LiveExplorerScreen(
         is Dialog.Split -> SplitDialog(d.path, onDone = { controller.refresh() }, onClose = { dialog = null })
         is Dialog.Join -> JoinDialog(d.path, onDone = { controller.refresh() }, onClose = { dialog = null })
         is Dialog.Tasks -> TasksDialog(onClose = { dialog = null })
+        is Dialog.Tags -> TagsDialog(tagStore, d.targets, onShow = { p ->
+            dialog = null
+            File(p).parent?.let { parent -> controller.navigate(parent); controller.selectAndReveal(listOf(p)) }
+        }, onClose = { dialog = null })
         is Dialog.SystemFiles -> SystemFilesDialog(
             hasRoot = connections?.get(NetworkConnection.ROOT_ID) != null,
             onOpen = { dialog = null; controller.navigate(it) },
