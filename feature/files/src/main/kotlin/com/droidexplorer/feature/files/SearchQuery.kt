@@ -29,12 +29,15 @@ class SearchQuery private constructor(
     private val until: Long?,
     /** Words that must all appear inside the file (`content:`); checked separately by [ContentSearch]. */
     val contentTerms: List<String> = emptyList(),
+    /** Labels (`tag:`) the item must carry, all of them; [tagsOf] says which labels an item has. */
+    private val tagTerms: List<String> = emptyList(),
+    private val tagsOf: (String) -> List<String> = { emptyList() },
 ) {
     val needsContent: Boolean get() = contentTerms.isNotEmpty()
 
     val isEmpty: Boolean
         get() = clauses.isEmpty() && excluded.isEmpty() && kinds == null && extensions == null &&
-            minSize == null && maxSize == null && from == null && until == null && contentTerms.isEmpty()
+            minSize == null && maxSize == null && from == null && until == null && contentTerms.isEmpty() && tagTerms.isEmpty()
 
     fun matches(item: StorageItem): Boolean {
         val name = item.name
@@ -47,6 +50,10 @@ class SearchQuery private constructor(
             if (item.isDirectory) return false
             if (minSize != null && item.sizeBytes < minSize) return false
             if (maxSize != null && item.sizeBytes >= maxSize) return false
+        }
+        if (tagTerms.isNotEmpty()) {
+            val have = tagsOf(item.path)
+            if (!tagTerms.all { t -> have.any { it.equals(t, ignoreCase = true) } }) return false
         }
         if (from != null && item.modifiedMillis < from) return false
         if (until != null && item.modifiedMillis >= until) return false
@@ -62,6 +69,7 @@ class SearchQuery private constructor(
             "modified" to "modified", "date" to "modified", "datemodified" to "modified", "שונה" to "modified", "תאריך" to "modified",
             "ext" to "ext", "extension" to "ext", "סיומת" to "ext",
             "content" to "content", "contents" to "content", "תוכן" to "content",
+            "tag" to "tag", "tags" to "tag", "label" to "tag", "תגית" to "tag", "תגיות" to "tag",
         )
 
         val textExtensions = setOf("txt", "md", "log", "csv", "json", "xml", "html", "htm", "css", "js", "kt", "java", "py", "c", "cpp", "h", "sh", "ini", "yml", "yaml")
@@ -107,7 +115,7 @@ class SearchQuery private constructor(
                 else "content:" + (if (t.startsWith("\"")) t else "\"$t\"")
             }
 
-        fun parse(text: String, now: Long = System.currentTimeMillis(), zone: ZoneId = ZoneId.systemDefault()): SearchQuery {
+        fun parse(text: String, now: Long = System.currentTimeMillis(), zone: ZoneId = ZoneId.systemDefault(), tagsOf: (String) -> List<String> = { emptyList() }): SearchQuery {
             val clauses = mutableListOf<MutableList<String>>()
             val excluded = mutableListOf<String>()
             var kinds: MutableList<(StorageItem) -> Boolean>? = null
@@ -117,6 +125,7 @@ class SearchQuery private constructor(
             var from: Long? = null
             var until: Long? = null
             val content = mutableListOf<String>()
+            val tagWords = mutableListOf<String>()
             var orNext = false
             for (token in tokens(text)) {
                 if (token.equals("OR", ignoreCase = true) || token == "או") { orNext = clauses.isNotEmpty(); continue }
@@ -126,6 +135,7 @@ class SearchQuery private constructor(
                     token.startsWith("-") && token.length > 1 && key == null -> excluded += unquote(token.substring(1))
                     key == "kind" -> (kinds ?: mutableListOf<(StorageItem) -> Boolean>().also { kinds = it }) += kindTest(value)
                     key == "content" -> if (value.isNotEmpty()) content += value
+                    key == "tag" -> if (value.isNotEmpty()) tagWords += value
                     key == "ext" -> (extensions ?: mutableSetOf<String>().also { extensions = it }) += value.trimStart('.').lowercase()
                     key == "size" -> sizeRange(value)?.let { (lo, hi) -> minSize = lo; maxSize = hi }
                     key == "modified" -> dateRange(value, now, zone)?.let { (a, b) -> from = a; until = b }
@@ -137,7 +147,7 @@ class SearchQuery private constructor(
                     }
                 }
             }
-            return SearchQuery(clauses, excluded, kinds, extensions, minSize, maxSize, from, until, content)
+            return SearchQuery(clauses, excluded, kinds, extensions, minSize, maxSize, from, until, content, tagWords, tagsOf)
         }
 
         private fun kindTest(value: String): (StorageItem) -> Boolean {

@@ -121,6 +121,10 @@ class ExplorerController(
     val volumes: List<VolumeInfo> get() = deviceVolumes + networkVolumes
 
     // ---- Name index options (Folder Options > Search)
+    /** The labels put on items; read fresh each time, so every tab and dialog sees the same ones. */
+    private val tagStore get() = TagStore(settings)
+    /** The labels as they are now, read once for a whole search; only when the search uses a `tag:` word. */
+    private fun tagLookup(): (String) -> List<String> = if (query.contains("tag", true) || query.contains("תגית") || query.contains("label", true)) tagStore.snapshot().let { s -> { p -> s[p].orEmpty() } } else { _ -> emptyList() }
     var useIndex by mutableStateOf(settings.bool("useIndex", true)); private set
     fun changeUseIndex(value: Boolean) { useIndex = value; settings.putBool("useIndex", value) }
     private val index: NameIndex? get() = if (useIndex) nameIndex else null
@@ -267,7 +271,8 @@ class ExplorerController(
 
     fun renameSelected(newName: String): String? = attempt {
         val path = selection.singleOrNull() ?: error("Select exactly one item")
-        provider.rename(path, newName)
+        val new = provider.rename(path, newName)
+        runCatching { tagStore.moved(path, new.path) } // a renamed item keeps its labels
     }
 
     // ---- Recycle bin
@@ -392,6 +397,7 @@ class ExplorerController(
         val error = attempt { renamed = provider.rename(path, name).path }
         renamed?.let { new ->
             recordUndo(UndoOp.Renamed(path, new))
+            runCatching { tagStore.moved(path, new) }
             if (path in selection) selection = selection - path + new
         }
         return error
@@ -528,7 +534,7 @@ class ExplorerController(
     /** Blocking; call from an IO dispatcher. [isActive] lets a long search stop when the query changes. */
     fun load(isActive: () -> Boolean = { true }) {
         val path = currentPath
-        val parsed = SearchQuery.parse(query)
+        val parsed = SearchQuery.parse(query, tagsOf = tagLookup())
         if (path == RECYCLE_BIN) {
             val entries = bin?.list().orEmpty()
             binEntries = entries.associateBy { it.item.path }
@@ -566,7 +572,7 @@ class ExplorerController(
 
     /** Breadth-first search of [root] and everything below it for items matching [query] (see [SearchQuery]), at most 2000 hits. */
     /** Runs the current search synchronously (tests). */
-    internal fun searchNow(): List<StorageItem> = search(currentPath, SearchQuery.parse(query)) { true }
+    internal fun searchNow(): List<StorageItem> = search(currentPath, SearchQuery.parse(query, tagsOf = tagLookup())) { true }
 
     private fun search(root: String, query: SearchQuery, isActive: () -> Boolean): List<StorageItem> {
         val hits = mutableListOf<StorageItem>()
