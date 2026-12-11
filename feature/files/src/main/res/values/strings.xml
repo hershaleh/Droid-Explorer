@@ -764,4 +764,25 @@
     <string name="ft_collection_empty">האוסף ריק. פתח קובץ גופן (ttf, otf) והוסף אותו.</string>
     <string name="ft_show">הצג</string>
     <string name="ft_remove">הסר</string>
+    <string name="sf_menu">קובצי מערכת…</string>
+    <string name="sf_title">קובצי מערכת</string>
+    <string name="sf_note">מיקומים אלה נפתחים לקריאה בלבד. אנדרואיד מסתירה חלק מהם מאפליקציות רגילות, ואין הבטחה לגישה לכל קובץ או מחיצה.</string>
+    <string name="sf_root_on">Root מחובר: "פתח עם Root" מאפשר לראות ולשנות גם מה שאנדרואיד חוסמת. שינוי קובצי מערכת עלול לפגוע במכשיר.</string>
+    <string name="sf_root_off">בלי Root אפשר רק לקרוא את מה שאנדרואיד מאפשרת. לחיבור Root: "הוסף גישת Root" במסך "מכשיר זה".</string>
+    <string name="sf_open">פתח לקריאה</string>
+    <string name="sf_open_root">פתח עם Root</string>
+    <string name="sf_missing">לא קיים במכשיר הזה.</string>
+    <string name="sf_readable">אפשר לקרוא · הרשאות: %1$s</string>
+    <string name="sf_blocked">אנדרואיד לא מאפשרת לאפליקציה לקרוא כאן · הרשאות: %1$s</string>
+    <string name="sf_d_system">מערכת ההפעלה: אפליקציות ותוכניות המערכת.</string>
+    <string name="sf_d_vendor">קבצי היצרן והחומרה.</string>
+    <string name="sf_d_product">התאמות של היצרן והמפעיל.</string>
+    <string name="sf_d_apex">רכיבי מערכת הניתנים לעדכון.</string>
+    <string name="sf_d_etc">הגדרות מערכת (קישור ל-/system/etc).</string>
+    <string name="sf_d_data">נתוני האפליקציות. בדרך כלל חסום ללא Root.</string>
+    <string name="sf_d_storage">כל נפחי האחסון (פנימי, כרטיס, USB).</string>
+    <string name="sf_d_proc">מידע חי על תהליכים ועל הליבה. אינו קבצים אמיתיים.</string>
+    <string name="sf_d_sys">מידע חי על החומרה והליבה. אינו קבצים אמיתיים.</string>
+    <string name="sf_d_dev">התקני החומרה (קבצים מיוחדים).</string>
+    <string name="sf_d_mnt">נקודות עגינה של אחסון.</string>
 </resources>

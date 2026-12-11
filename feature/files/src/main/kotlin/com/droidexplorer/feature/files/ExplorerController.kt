@@ -158,7 +158,7 @@ class ExplorerController(
     var startPage by mutableStateOf(settings.text("startPage") ?: "internal"); private set
     fun changeStartPage(value: String) { startPage = value; settings.putText("startPage", value) }
     /** True inside an archive: it can be browsed and copied from, but not changed. */
-    val readOnlyHere: Boolean get() = currentPath == RECYCLE_BIN || currentPath == THIS_DEVICE || currentPath == HOME || provider.isReadOnly(currentPath)
+    val readOnlyHere: Boolean get() = currentPath == RECYCLE_BIN || currentPath == THIS_DEVICE || currentPath == HOME || SystemLocations.isSystemPath(currentPath) || provider.isReadOnly(currentPath)
     var showStatusBar by mutableStateOf(settings.bool("statusBar", true)); private set
     fun changeShowStatusBar(value: Boolean) { showStatusBar = value; settings.putBool("statusBar", value) }
     var query by mutableStateOf(""); private set
