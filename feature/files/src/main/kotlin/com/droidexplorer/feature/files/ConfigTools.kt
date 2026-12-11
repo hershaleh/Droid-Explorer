@@ -135,8 +135,8 @@ object ConfigTools {
         while (i < x.size || j < y.size) {
             when {
                 i < x.size && j < y.size && x[i] == y[j] -> { out.add(DiffLine(' ', x[i])); i++; j++ }
-                j < y.size && (i == x.size || lcs[i][j + 1] >= lcs[i + 1][j]) -> { out.add(DiffLine('+', y[j])); j++ }
-                else -> { out.add(DiffLine('-', x[i])); i++ }
+                i < x.size && (j == y.size || lcs[i + 1][j] >= lcs[i][j + 1]) -> { out.add(DiffLine('-', x[i])); i++ }
+                else -> { out.add(DiffLine('+', y[j])); j++ }
             }
         }
         a.subList(a.size - suf, a.size).forEach { out.add(DiffLine(' ', it)) }
