@@ -27,7 +27,7 @@ class TagsTest {
         val s = InMemorySettings(); val t = TagStore(s)
         assertTrue(t.add(listOf("/a/x.txt", "/a/y.txt"), " Work, urgent "))
         assertFalse(t.add(listOf("/a/x.txt"), " ,, "))
-        t.add(listOf("/a/x.txt"), "work"); t.add(listOf("/a/x.txt"), "Home")
+        t.add(listOf("/a/x.txt"), "WORK URGENT"); t.add(listOf("/a/x.txt"), "Home")
         assertEquals(listOf("Work urgent", "Home"), t.tagsOf("/a/x.txt"))
         assertEquals(listOf("/a/x.txt", "/a/y.txt"), t.pathsWith("work urgent"))
         assertEquals(listOf("Work urgent" to 2, "Home" to 1), t.all())

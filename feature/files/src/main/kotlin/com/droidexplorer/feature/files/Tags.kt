@@ -14,7 +14,7 @@ class TagStore(private val settings: ExplorerSettings) {
     private fun save() = settings.putList(KEY, map.filterValues { it.isNotEmpty() }.map { (p, t) -> p + "\t" + t.joinToString(",") })
 
     /** A label without commas, tabs or line breaks, at most 30 characters; empty when nothing usable is left. */
-    fun clean(label: String) = label.replace(Regex("[,\\t\\r\\n]"), " ").trim().take(30).trim()
+    fun clean(label: String) = label.replace(Regex("[,\\t\\r\\n]"), " ").replace(Regex(" +"), " ").trim().take(30).trim()
 
     fun tagsOf(path: String): List<String> = map[path]?.toList().orEmpty()
     fun add(paths: Collection<String>, label: String): Boolean {
