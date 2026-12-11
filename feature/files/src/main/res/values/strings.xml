@@ -810,4 +810,6 @@
     <string name="lk_protected">לבקש אימות לפני מקומות מוגנים (קבצי מערכת)</string>
     <string name="lk_grace">האפליקציה נעולה שוב אחרי שהייתה ברקע יותר מדקה.</string>
     <string name="lk_prompt">אימות לפתיחת מקום מוגן</string>
+    <string name="pe_undo">ביטול השינוי האחרון (חזרה לערכים הקודמים)</string>
+    <string name="pe_restored">הערכים הקודמים הוחזרו.</string>
 </resources>
