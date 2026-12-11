@@ -1034,7 +1034,7 @@ fun LiveExplorerScreen(
             onDelete = { p -> scope.launch { withContext(Dispatchers.IO) { controller.deletePaths(listOf(p)) }; controller.refresh() } },
             onClose = { dialog = null },
         )
-        is Dialog.Player -> MediaPlayerDialog(d.items, d.start) { dialog = null }
+        is Dialog.Player -> MediaPlayerDialog(d.items, d.start, settings) { dialog = null }
         is Dialog.Pdf -> PdfViewer(d.path) { dialog = null }
         is Dialog.Editor -> TextEditor(d.path) { dialog = null; uploadBack(d.path); controller.refresh() }
         is Dialog.Error -> {

@@ -58,7 +58,7 @@ object MediaKinds {
  * and automatic advance. Uses Android's VideoView, which also plays audio.
  */
 @Composable
-fun MediaPlayerDialog(items: List<String>, startIndex: Int, onClose: () -> Unit) {
+fun MediaPlayerDialog(items: List<String>, startIndex: Int, settings: ExplorerSettings? = null, onClose: () -> Unit) {
     if (items.isEmpty()) { LaunchedEffect(Unit) { onClose() }; return }
     var index by remember { mutableIntStateOf(startIndex.coerceIn(0, items.lastIndex)) }
     val path = items[index]
@@ -68,6 +68,8 @@ fun MediaPlayerDialog(items: List<String>, startIndex: Int, onClose: () -> Unit)
     var position by remember(path) { mutableFloatStateOf(0f) }
     var dragging by remember(path) { mutableStateOf(false) }
     var view by remember { mutableStateOf<VideoView?>(null) }
+    var eq by remember { mutableStateOf<EqualizerEngine?>(null) }
+    var eqOpen by remember { mutableStateOf(false) }
 
     fun go(d: Int) { if (items.size > 1) index = (index + d + items.size) % items.size }
 
@@ -78,7 +80,7 @@ fun MediaPlayerDialog(items: List<String>, startIndex: Int, onClose: () -> Unit)
             delay(400)
         }
     }
-    DisposableEffect(Unit) { onDispose { view?.stopPlayback() } }
+    DisposableEffect(Unit) { onDispose { view?.stopPlayback(); eq?.release() } }
 
     Dialog(onDismissRequest = onClose, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
         Column(Modifier.fillMaxSize().background(Color.Black).testTag("media-player")) {
@@ -92,7 +94,10 @@ fun MediaPlayerDialog(items: List<String>, startIndex: Int, onClose: () -> Unit)
                     factory = { ctx ->
                         VideoView(ctx).apply {
                             keepScreenOn = true
-                            setOnPreparedListener { duration = it.duration; start() }
+                            setOnPreparedListener {
+                                duration = it.duration; start()
+                                if (eq == null) AndroidEqualizer.create(audioSessionId)?.let { e -> EqPresets.restore(settings, e); eq = e }
+                            }
                             setOnCompletionListener { playing = false; if (items.size > 1) go(1) }
                             setOnErrorListener { _, _, _ -> failed = true; true }
                             view = this
@@ -110,6 +115,7 @@ fun MediaPlayerDialog(items: List<String>, startIndex: Int, onClose: () -> Unit)
                     )
                 }
             }
+            if (eqOpen) EqualizerPanel(eq, settings)
             Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp)) {
                 Slider(
                     value = position.coerceIn(0f, duration.coerceAtLeast(1).toFloat()),
@@ -127,6 +133,7 @@ fun MediaPlayerDialog(items: List<String>, startIndex: Int, onClose: () -> Unit)
                     })
                     PlayerButton(FluentIcons.Forward, stringResource(R.string.viewer_next), { go(1) }, enabled = items.size > 1)
                     Text(MediaKinds.clock(duration), color = Color(0xFFCCCCCC))
+                    Box(Modifier.clickable { eqOpen = !eqOpen }.padding(8.dp).testTag("player-eq")) { Text(stringResource(R.string.eq_button), color = if (eqOpen) Color(0xFF60CDFF) else Color.White) }
                 }
             }
         }
