@@ -748,4 +748,20 @@
     <string name="pe_bad_name">The owner or group name is not valid.</string>
     <string name="pe_refuse_system">Permissions in system areas are not changed.</string>
     <string name="pe_refuse_shallow">This folder is too high in the tree; permissions are not changed in bulk here.</string>
+    <string name="ft_menu">Fonts…</string>
+    <string name="ft_title">Fonts</string>
+    <string name="ft_unreadable">Could not read this font. The file may be damaged or in an unsupported format.</string>
+    <string name="ft_weight">Weight</string>
+    <string name="ft_italic">Italic</string>
+    <string name="ft_scripts">Languages and scripts: %1$s</string>
+    <string name="ft_glyphs">%1$d glyphs</string>
+    <string name="ft_faces">%1$d faces in the collection</string>
+    <string name="ft_license">License: %1$s</string>
+    <string name="ft_add">Add to my collection</string>
+    <string name="ft_added">Added to the collection.</string>
+    <string name="ft_add_failed">Could not add it.</string>
+    <string name="ft_collection">My collection (%1$d)</string>
+    <string name="ft_collection_empty">The collection is empty. Open a font file (ttf, otf) and add it.</string>
+    <string name="ft_show">Show</string>
+    <string name="ft_remove">Remove</string>
 </resources>
