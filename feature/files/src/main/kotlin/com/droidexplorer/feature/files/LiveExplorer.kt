@@ -161,7 +161,7 @@ fun LiveExplorerScreen(
     LaunchedEffect(netVolumes, tabs.size) { tabs.forEach { it.networkVolumes = netVolumes } }
     val scope = rememberCoroutineScope()
     val activeController = androidx.compose.runtime.rememberUpdatedState(controller)
-    val downloads = remember { DownloadQueue(scope, onFinished = { activeController.value.refresh() }) }
+    val downloads = remember { DownloadQueue(scope, onFinished = { activeController.value.refresh() }).also { DownloadSettings.load(it, settings) } }
     val context = androidx.compose.ui.platform.LocalContext.current
     val tree = remember(provider) { NavTreeState(provider) }
     LaunchedEffect(controller.refreshTick) { tree.invalidate() }
@@ -974,6 +974,7 @@ fun LiveExplorerScreen(
         is Dialog.Sync -> SyncDialog(d.left, d.right, onDone = { controller.refresh() }, onClose = { dialog = null })
         is Dialog.Downloads -> DownloadsDialog(
             queue = downloads,
+            settings = settings,
             saveInto = controller.currentPath.takeIf { p -> !controller.inBin && p != THIS_DEVICE && !NetPath.isNet(p) && !Archives.isInside(p) && !controller.readOnlyHere && File(p).isDirectory },
             onClose = { dialog = null },
         )

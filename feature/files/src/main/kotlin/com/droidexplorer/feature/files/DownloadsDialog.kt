@@ -28,7 +28,7 @@ import com.droidexplorer.ui.design.controls.FluentTextBox
 
 /** "Downloads": paste web addresses, watch progress, pause, resume, cancel. Files land in [saveInto]. */
 @Composable
-fun DownloadsDialog(queue: DownloadQueue, saveInto: String?, onClose: () -> Unit) {
+fun DownloadsDialog(queue: DownloadQueue, saveInto: String?, settings: ExplorerSettings? = null, onClose: () -> Unit) {
     var url by remember { mutableStateOf("") }
     val c = FluentTheme.colors
     ExplorerDialog(
@@ -46,6 +46,24 @@ fun DownloadsDialog(queue: DownloadQueue, saveInto: String?, onClose: () -> Unit
             ExplorerDialogButton(stringResource(R.string.dl_add), {
                 if (saveInto != null && queue.importUrls(url, saveInto) > 0) url = ""
             }, enabled = saveInto != null && url.isNotBlank())
+        }
+        var limitText by remember { mutableStateOf(if (queue.limitBytesPerSec > 0) (queue.limitBytesPerSec / 1024).toString() else "") }
+        var parallelText by remember { mutableStateOf(queue.maxParallel.toString()) }
+        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            Column(Modifier.weight(1f)) {
+                Text(stringResource(R.string.dl_limit), color = c.textSecondary, style = FluentTheme.typography.caption)
+                FluentTextBox(limitText, { v ->
+                    limitText = v.filter { it.isDigit() }.take(7)
+                    DownloadSettings.applyLimit(queue, settings, limitText)
+                }, Modifier.fillMaxWidth().testTag("dl-limit"), placeholder = stringResource(R.string.dl_unlimited))
+            }
+            Column(Modifier.weight(1f)) {
+                Text(stringResource(R.string.dl_parallel), color = c.textSecondary, style = FluentTheme.typography.caption)
+                FluentTextBox(parallelText, { v ->
+                    parallelText = v.filter { it.isDigit() }.take(1)
+                    DownloadSettings.applyParallel(queue, settings, parallelText)
+                }, Modifier.fillMaxWidth().testTag("dl-parallel"))
+            }
         }
         Column(Modifier.heightIn(max = 380.dp).verticalScroll(rememberScrollState())) {
             if (queue.items.isEmpty()) Text(stringResource(R.string.dl_none), color = c.textSecondary, modifier = Modifier.testTag("dl-none"))

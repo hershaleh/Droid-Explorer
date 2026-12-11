@@ -799,4 +799,7 @@
     <string name="tg_add">הוספה</string>
     <string name="tg_hint">כדי לתייג, בחרו קבצים או תיקיות ופתחו שוב. לחיצה על תגית מראה את הפריטים שלה.</string>
     <string name="tg_none">עדיין אין תגיות.</string>
+    <string name="dl_limit">הגבלת מהירות (KB לשנייה)</string>
+    <string name="dl_unlimited">ללא הגבלה</string>
+    <string name="dl_parallel">הורדות במקביל (1-5)</string>
 </resources>
