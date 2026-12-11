@@ -16,7 +16,19 @@ object TextFile {
     const val MAX_BYTES = 1024L * 1024
 
     fun canEdit(file: File) = file.isFile && file.length() <= MAX_BYTES &&
-        file.name.substringAfterLast('.', "").lowercase() in SearchQuery.textExtensions
+        file.name.substringAfterLast('.', "").lowercase().let { it in SearchQuery.textExtensions || it in ConfigTools.editableExtras }
+
+    /** The encodings the editor offers; the first is the usual one. */
+    val ENCODINGS = listOf("UTF-8", "windows-1255", "windows-1252", "ISO-8859-1")
+
+    /** The file read as [charsetName] (a BOM is dropped for UTF-8 and remembered). */
+    fun readAs(file: File, charsetName: String): TextDoc {
+        var bytes = file.readBytes()
+        val bom = charsetName == "UTF-8" && bytes.size >= 3 && bytes[0] == 0xEF.toByte() && bytes[1] == 0xBB.toByte() && bytes[2] == 0xBF.toByte()
+        if (bom) bytes = bytes.copyOfRange(3, bytes.size)
+        val raw = String(bytes, Charset.forName(charsetName))
+        return TextDoc(raw.replace("\r\n", "\n"), charsetName, bom, raw.contains("\r\n"))
+    }
 
     /** UTF-8 when the bytes are valid UTF-8, otherwise Windows-1255 (the Hebrew code page older files use). */
     fun read(file: File): TextDoc {

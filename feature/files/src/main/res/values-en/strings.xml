@@ -786,4 +786,10 @@
     <string name="sf_d_dev">Hardware devices (special files).</string>
     <string name="sf_d_mnt">Storage mount points.</string>
     <string name="menu_tools">Tools</string>
+    <string name="editor_changes">Changes compared to the original</string>
+    <string name="editor_no_changes">No changes compared to the original.</string>
+    <string name="editor_diff_too_big">The file is too large for a quick comparison.</string>
+    <string name="editor_config_warning">Configuration file: a wrong change can break the program that uses it. A backup copy (.bak) is made before the first save.</string>
+    <string name="editor_valid">valid</string>
+    <string name="editor_backup_made">Backup: %1$s</string>
 </resources>

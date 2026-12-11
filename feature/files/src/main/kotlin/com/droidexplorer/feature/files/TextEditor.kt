@@ -16,6 +16,7 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
@@ -35,6 +36,13 @@ import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.text.input.OffsetMapping
+import androidx.compose.ui.text.input.TransformedText
+import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.graphics.luminance
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.withContext
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
@@ -61,12 +69,25 @@ fun TextEditor(path: String, onClose: () -> Unit) {
     var find by remember { mutableStateOf("") }
     var replace by remember { mutableStateOf("") }
     var askClose by remember { mutableStateOf(false) }
+    val lang = remember(path) { ConfigTools.langOf(file.name) }
+    val config = remember(path) { ConfigTools.isConfig(file.name) }
+    var problem by remember(path) { mutableStateOf<String?>(null) }
+    var charset by remember(path) { mutableStateOf(doc?.charsetName ?: "UTF-8") }
+    var showDiff by remember(path) { mutableStateOf(false) }
+    var backedUp by remember(path) { mutableStateOf<String?>(null) }
+    val original = remember(path) { doc?.text ?: "" }
     val undo = remember(path) { mutableStateListOf<String>() }
     val redo = remember(path) { mutableStateListOf<String>() }
     var lastPush by remember { mutableStateOf(0L) }
     val dirty = value.text != saved
     val c = FluentTheme.colors
     val saveFailed = stringResource(R.string.editor_save_failed)
+    val colors = if (c.windowBackground.luminance() < 0.5f) SyntaxColors.Dark else SyntaxColors.Light
+    val highlighter = remember(lang, colors) { VisualTransformation { t -> TransformedText(ConfigTools.highlight(t.text, lang, colors), OffsetMapping.Identity) } }
+    LaunchedEffect(value.text, lang) {
+        delay(300)
+        problem = withContext(Dispatchers.Default) { ConfigTools.validate(value.text, lang) }
+    }
 
     fun edit(new: TextFieldValue) {
         if (new.text != value.text) {
@@ -78,7 +99,10 @@ fun TextEditor(path: String, onClose: () -> Unit) {
     }
     fun save() {
         val d = doc ?: return
-        try { TextFile.write(file, value.text, d); saved = value.text; error = null } catch (_: Exception) { error = saveFailed }
+        try {
+            if (config && backedUp == null) backedUp = ConfigTools.backupFile(file)?.name ?: ""
+            TextFile.write(file, value.text, TextDoc(d.text, charset, d.bom && charset == "UTF-8", d.crlf)); saved = value.text; error = null
+        } catch (_: Exception) { error = saveFailed }
     }
     fun close() { if (dirty) askClose = true else onClose() }
     fun selectMatch() {
@@ -104,6 +128,7 @@ fun TextEditor(path: String, onClose: () -> Unit) {
                 EditorButton(FluentIcons.Refresh, stringResource(R.string.editor_redo), {
                     redo.removeLastOrNull()?.let { next -> undo.add(value.text); value = TextFieldValue(next, TextRange(next.length)); lastPush = 0 }
                 }, enabled = redo.isNotEmpty())
+                EditorButton(FluentIcons.Compare, stringResource(R.string.editor_changes), { showDiff = !showDiff })
                 EditorButton(FluentIcons.Search, stringResource(R.string.editor_find), { findOpen = !findOpen })
                 EditorButton(FluentIcons.List, stringResource(R.string.editor_wrap), { wrap = !wrap })
                 ExplorerDialogButton(stringResource(R.string.editor_save), ::save, enabled = dirty && doc != null)
@@ -119,9 +144,24 @@ fun TextEditor(path: String, onClose: () -> Unit) {
                     }, enabled = find.isNotEmpty())
                 }
             }
+            if (config) Text(stringResource(R.string.editor_config_warning), color = c.textSecondary, style = FluentTheme.typography.caption, modifier = Modifier.padding(horizontal = 12.dp, vertical = 2.dp).testTag("editor-config-warning"))
             error?.let { Text(it, color = c.textSecondary, modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp)) }
             if (doc == null) {
                 Text(stringResource(R.string.editor_cannot_open), color = c.textPrimary, modifier = Modifier.padding(16.dp))
+            } else if (showDiff) {
+                val diff = remember(value.text) { ConfigTools.diff(original, value.text) }
+                Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(8.dp).testTag("editor-diff")) {
+                    if (diff == null) Text(stringResource(R.string.editor_diff_too_big), color = c.textSecondary)
+                    else if (diff.none { it.kind != ' ' }) Text(stringResource(R.string.editor_no_changes), color = c.textSecondary, modifier = Modifier.testTag("editor-no-changes"))
+                    else diff.forEach { l ->
+                        Text(
+                            "${l.kind} ${l.text}",
+                            style = TextStyle(fontFamily = FontFamily.Monospace, fontSize = 13.sp, textDirection = TextDirection.Content),
+                            color = when (l.kind) { '+' -> colors.string; '-' -> androidx.compose.ui.graphics.Color(0xFFD1242F); else -> c.textSecondary },
+                            modifier = Modifier.testTag("editor-diff-line"),
+                        )
+                    }
+                }
             } else {
                 val style = TextStyle(color = c.textPrimary, fontFamily = FontFamily.Monospace, fontSize = 14.sp, textDirection = TextDirection.Content)
                 val lines = value.text.count { it == '\n' } + 1
@@ -137,16 +177,30 @@ fun TextEditor(path: String, onClose: () -> Unit) {
                         value = value,
                         onValueChange = ::edit,
                         textStyle = style,
+                        visualTransformation = highlighter,
                         cursorBrush = SolidColor(c.textPrimary),
                         modifier = Modifier.weight(1f).then(if (wrap) Modifier else Modifier.horizontalScroll(rememberScrollState()))
                             .padding(8.dp).testTag("editor-text"),
                     )
                 }
-                Text(
-                    "${doc.charsetName}  ·  ${if (doc.crlf) "CRLF" else "LF"}  ·  $lines",
-                    color = c.textSecondary, style = FluentTheme.typography.caption,
-                    modifier = Modifier.fillMaxWidth().background(c.windowBackgroundSecondary).padding(horizontal = 12.dp, vertical = 4.dp),
-                )
+                Row(Modifier.fillMaxWidth().background(c.windowBackgroundSecondary).padding(horizontal = 12.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Text(
+                        charset, color = c.accent, style = FluentTheme.typography.caption,
+                        modifier = Modifier.clickable {
+                            val next = TextFile.ENCODINGS[(TextFile.ENCODINGS.indexOf(charset) + 1) % TextFile.ENCODINGS.size]
+                            charset = next
+                            // Unedited: read the file again in that encoding. Edited: only the encoding used when saving changes.
+                            if (!dirty) runCatching { TextFile.readAs(file, next) }.getOrNull()?.let { value = TextFieldValue(it.text); saved = it.text; undo.clear(); redo.clear() }
+                        }.testTag("editor-encoding"),
+                    )
+                    Text("${if (doc.crlf) "CRLF" else "LF"}  ·  $lines", color = c.textSecondary, style = FluentTheme.typography.caption)
+                    if (lang == Lang.JSON || lang == Lang.XML || lang == Lang.YAML) Text(
+                        problem?.let { "✗ $it" } ?: ("✓ " + stringResource(R.string.editor_valid)),
+                        color = if (problem == null) c.textSecondary else androidx.compose.ui.graphics.Color(0xFFD1242F),
+                        style = FluentTheme.typography.caption, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f).testTag("editor-validation"),
+                    )
+                    backedUp?.takeIf { it.isNotEmpty() }?.let { Text(stringResource(R.string.editor_backup_made, it), color = c.textSecondary, style = FluentTheme.typography.caption, modifier = Modifier.testTag("editor-backup")) }
+                }
             }
         }
         if (askClose) {

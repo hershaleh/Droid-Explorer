@@ -786,4 +786,10 @@
     <string name="sf_d_dev">התקני החומרה (קבצים מיוחדים).</string>
     <string name="sf_d_mnt">נקודות עגינה של אחסון.</string>
     <string name="menu_tools">כלים</string>
+    <string name="editor_changes">שינויים לעומת המקור</string>
+    <string name="editor_no_changes">אין שינויים לעומת הקובץ המקורי.</string>
+    <string name="editor_diff_too_big">הקובץ גדול מדי להשוואה מהירה.</string>
+    <string name="editor_config_warning">קובץ תצורה: שינוי שגוי עלול לשבש את התוכנה שמשתמשת בו. לפני השמירה הראשונה נוצר עותק גיבוי (.bak).</string>
+    <string name="editor_valid">תקין</string>
+    <string name="editor_backup_made">גיבוי: %1$s</string>
 </resources>
