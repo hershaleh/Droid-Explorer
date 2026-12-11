@@ -28,7 +28,7 @@ object ItemMapping {
         return when (Sorting.extension(item.name)) {
             "pdf" -> ItemKind.Pdf
             "zip", "rar", "7z", "tar", "gz", "tgz", "bz2", "xz", "tbz2", "txz" -> ItemKind.Zip
-            "jpg", "jpeg", "png", "gif", "webp", "bmp", "heic" -> ItemKind.Image
+            "jpg", "jpeg", "png", "gif", "webp", "bmp", "heic", "heif", "avif", "svg", "tif", "tiff", "dng", "nef", "cr2", "cr3", "arw", "orf", "rw2", "raf", "srw", "pef" -> ItemKind.Image
             "mp3", "m4a", "wav", "flac", "ogg", "aac" -> ItemKind.Audio
             "mp4", "mkv", "avi", "mov", "webm", "3gp" -> ItemKind.Video
             "doc", "docx", "odt", "xls", "xlsx", "ppt", "pptx" -> ItemKind.Document
