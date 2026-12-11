@@ -988,7 +988,10 @@ fun LiveExplorerScreen(
             onSaved = { controller.refresh() },
             onClose = { dialog = null },
         )
-        is Dialog.Apk -> ApkDialog(d.path, onInstall = { p -> onOpenFile(p) }, onClose = { dialog = null })
+        is Dialog.Apk -> ApkDialog(d.path, onInstall = { p -> onOpenFile(p) }, onInstallBundle = { p ->
+            val r = BundleInstall.install(appContext, File(p)) { res -> android.os.Handler(android.os.Looper.getMainLooper()).post { android.widget.Toast.makeText(appContext, if (res == "done") appContext.getString(R.string.apk_bundle_done) else appContext.getString(R.string.apk_bundle_failed, res), android.widget.Toast.LENGTH_LONG).show() } }
+            if (r != "started" && r != "needs-permission") android.widget.Toast.makeText(appContext, appContext.getString(R.string.apk_bundle_failed, r), android.widget.Toast.LENGTH_LONG).show()
+        }, onClose = { dialog = null })
         is Dialog.Analyze -> AnalysisDialog(
             root = d.root,
             onOpenFolder = { dialog = null; controller.navigate(it) },

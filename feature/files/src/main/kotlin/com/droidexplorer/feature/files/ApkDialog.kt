@@ -28,7 +28,7 @@ import kotlinx.coroutines.withContext
 
 /** "Package info": what an APK is, its version against the installed one, signer, CPU types and permissions; then Install through Android's own installer. */
 @Composable
-fun ApkDialog(path: String, onInstall: (String) -> Unit, onClose: () -> Unit) {
+fun ApkDialog(path: String, onInstall: (String) -> Unit, onInstallBundle: ((String) -> Unit)? = null, onClose: () -> Unit) {
     val context = LocalContext.current
     val file = File(path)
     var loaded by remember { mutableStateOf(false) }
@@ -42,12 +42,14 @@ fun ApkDialog(path: String, onInstall: (String) -> Unit, onClose: () -> Unit) {
         loaded = true
     }
     val d = details
+    val chosen = remember(bundle) { BundleInstall.select(bundle, BundleInstall.profile(context)) }
     val anyCpu = stringResource(R.string.apk_any_cpu)
     ExplorerDialog(
         title = stringResource(R.string.apk_title),
         onDismissRequest = onClose,
         buttons = {
             if (d != null) ExplorerDialogButton(stringResource(if (d.state == InstallState.NOT_INSTALLED) R.string.apk_install else R.string.apk_update), { onInstall(path); onClose() }, isDefault = true, enabled = d.sameSigner != false && d.state != InstallState.DOWNGRADE)
+            if (d == null && chosen.isNotEmpty() && onInstallBundle != null) androidx.compose.foundation.layout.Box(Modifier.testTag("apk-install-bundle")) { ExplorerDialogButton(stringResource(R.string.apk_install_parts, chosen.size), { onInstallBundle(path); onClose() }, isDefault = true) }
             ExplorerDialogButton(stringResource(R.string.viewer_close), onClose)
         },
     ) {
@@ -78,7 +80,8 @@ fun ApkDialog(path: String, onInstall: (String) -> Unit, onClose: () -> Unit) {
             }
             bundle.isNotEmpty() -> {
                 Text(stringResource(R.string.apk_bundle, bundle.size), color = c.textPrimary, modifier = Modifier.testTag("apk-bundle"))
-                Column(Modifier.heightIn(max = 300.dp).verticalScroll(rememberScrollState())) { bundle.forEach { Text(it, color = c.textSecondary, style = FluentTheme.typography.caption) } }
+                Text(stringResource(R.string.apk_bundle_chosen, chosen.size), color = c.textPrimary, modifier = Modifier.testTag("apk-bundle-chosen"))
+                Column(Modifier.heightIn(max = 300.dp).verticalScroll(rememberScrollState())) { bundle.forEach { Text((if (it in chosen) "✓ " else "– ") + it, color = c.textSecondary, style = FluentTheme.typography.caption) } }
             }
             else -> Text(stringResource(R.string.apk_unreadable), color = c.critical, modifier = Modifier.testTag("apk-unreadable"))
         }

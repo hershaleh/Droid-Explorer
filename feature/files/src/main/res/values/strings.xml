@@ -812,4 +812,8 @@
     <string name="lk_prompt">אימות לפתיחת מקום מוגן</string>
     <string name="pe_undo">ביטול השינוי האחרון (חזרה לערכים הקודמים)</string>
     <string name="pe_restored">הערכים הקודמים הוחזרו.</string>
+    <string name="apk_install_parts">התקנה (%1$d חלקים)</string>
+    <string name="apk_bundle_chosen">%1$d חלקים מתאימים למכשיר הזה ויותקנו (✓). השאר לא נדרשים.</string>
+    <string name="apk_bundle_done">ההתקנה הסתיימה.</string>
+    <string name="apk_bundle_failed">ההתקנה נכשלה: %1$s</string>
 </resources>
