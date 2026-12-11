@@ -799,4 +799,7 @@
     <string name="tg_add">Add</string>
     <string name="tg_hint">To tag items, select files or folders and open this again. Tap a tag to see its items.</string>
     <string name="tg_none">No tags yet.</string>
+    <string name="dl_limit">Speed limit (KB per second)</string>
+    <string name="dl_unlimited">No limit</string>
+    <string name="dl_parallel">Simultaneous downloads (1-5)</string>
 </resources>

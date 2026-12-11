@@ -47,6 +47,7 @@ none of it has yet been verified on a physical device.
 - System files: list of special locations (/system, /data, /storage, /proc ...) with what Android lets the app do in each, opened read-only; "Open with Root" when Root is connected.
 - Config editor: syntax colors (JSON, XML, YAML, INI/conf/properties, shell), validity check with the line of the mistake, backup (.bak) before the first save, changes compared to the original, encoding switch, warning for config files.
 - Tags: labels on files and folders (Tools menu), a list of every label with its items, show an item in its folder.
+- Downloads: speed limit and number of simultaneous downloads can be set in the Downloads window and are remembered.
 - Item check boxes in every view; Choose details (columns); per-folder view and sort.
 - Network locations (FTP, FTPS, SMB): add/edit/remove from This device, passwords encrypted with the Android Keystore, open/copy/move/rename/delete on the server, text files edited on a server are uploaded back.
 - Archives: zip (create and extract), 7z and tar/tgz/tbz2/txz (browse and extract, read-only). RAR left out for license reasons.
