@@ -58,8 +58,10 @@ fun AnalysisDialog(
     root: String,
     onOpenFolder: (String) -> Unit,
     onReveal: (String) -> Unit,
+    history: UsageHistory? = null,
     onClose: () -> Unit,
 ) {
+    var earlier by remember(root) { mutableStateOf<UsageSnapshot?>(null) }
     var result by remember(root) { mutableStateOf<Analysis?>(null) }
     var progress by remember(root) { mutableStateOf("") }
     val c = FluentTheme.colors
@@ -67,6 +69,16 @@ fun AnalysisDialog(
     LaunchedEffect(root) {
         result = withContext(Dispatchers.IO) {
             StorageAnalyzer.scan(File(root), { isActive }, { files, bytes -> progress = scanning.format(files, formatBytes(bytes)) })
+        }
+    }
+    LaunchedEffect(result) {
+        val a = result ?: return@LaunchedEffect
+        val h = history ?: return@LaunchedEffect
+        withContext(Dispatchers.IO) {
+            if (a.unreadable == 0) {
+                earlier = h.of(root).firstOrNull()
+                h.record(UsageSnapshot(root, System.currentTimeMillis(), a.totalBytes, a.children.associate { it.name to it.bytes }))
+            }
         }
     }
     ExplorerDialog(
@@ -87,6 +99,16 @@ fun AnalysisDialog(
             if (a.unreadable > 0) {
                 Text(stringResource(R.string.an_partial, a.unreadable), style = FluentTheme.typography.body, color = c.critical, modifier = Modifier.testTag("an-partial"))
             }
+            earlier?.let { old ->
+                val ch = UsageHistory.compare(old, UsageSnapshot(root, 0, a.totalBytes, a.children.associate { it.name to it.bytes }))
+                val date = java.text.DateFormat.getDateTimeInstance(java.text.DateFormat.SHORT, java.text.DateFormat.SHORT).format(java.util.Date(old.millis))
+                Text(stringResource(R.string.an_since, date, (if (ch.totalDelta >= 0) "+" else "-") + formatBytes(Math.abs(ch.totalDelta))), style = FluentTheme.typography.bodyStrong, color = c.textPrimary, modifier = Modifier.padding(top = 6.dp).testTag("an-since"))
+                ch.changes.take(6).forEach { (n, d) ->
+                    Text((if (d >= 0) "▲ " else "▼ ") + n + "  " + (if (d >= 0) "+" else "-") + formatBytes(Math.abs(d)) + (if (n in ch.added) "  " + stringResource(R.string.an_new) else "") , color = c.textSecondary, style = FluentTheme.typography.caption, modifier = Modifier.testTag("an-change"))
+                }
+                if (ch.changes.isEmpty()) Text(stringResource(R.string.an_no_change), color = c.textSecondary, style = FluentTheme.typography.caption, modifier = Modifier.testTag("an-no-change"))
+            }
+            if (history != null) com.droidexplorer.ui.design.controls.FluentCheckBox(history.enabled, { history.enabled = it }, label = stringResource(R.string.an_remember), modifier = Modifier.testTag("an-remember"))
             if (a.totalBytes > 0) {
                 Text(stringResource(R.string.an_by_item), style = FluentTheme.typography.bodyStrong, color = c.textPrimary, modifier = Modifier.padding(top = 6.dp))
                 TreemapView(a.children.take(24), a.totalBytes, onOpenFolder, onReveal)

@@ -823,4 +823,8 @@
     <string name="eq_treble">Treble</string>
     <string name="eq_vocal">Vocal</string>
     <string name="eq_rock">Rock</string>
+    <string name="an_since">Since the last scan (%1$s): %2$s</string>
+    <string name="an_new">new</string>
+    <string name="an_no_change">No significant change since the last scan.</string>
+    <string name="an_remember">Remember scan results to show changes (kept on this phone only)</string>
 </resources>

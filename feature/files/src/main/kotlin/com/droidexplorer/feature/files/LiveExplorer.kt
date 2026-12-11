@@ -996,6 +996,7 @@ fun LiveExplorerScreen(
         }, onClose = { dialog = null })
         is Dialog.Analyze -> AnalysisDialog(
             root = d.root,
+            history = remember(settings) { UsageHistory(settings) },
             onOpenFolder = { dialog = null; controller.navigate(it) },
             onReveal = { path ->
                 dialog = null
