@@ -21,7 +21,7 @@ class ImageFormatsTest {
     }
 
     @Test fun aRawFileWithoutAPreviewIsReportedAsUnreadableNotACrash() {
-        val f = java.io.File.createTempFile("x", ".dng").also { it.writeBytes(ByteArray(64)) }
+        val f = java.io.File.createTempFile("raw", ".dng").also { it.writeBytes(ByteArray(64)) }
         try { assertNull(ImageLoading.load(f.path)) } finally { f.delete() }
     }
 }
