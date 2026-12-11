@@ -823,4 +823,8 @@
     <string name="eq_treble">גבהים</string>
     <string name="eq_vocal">קול</string>
     <string name="eq_rock">רוק</string>
+    <string name="an_since">מאז הסריקה הקודמת (%1$s): %2$s</string>
+    <string name="an_new">חדש</string>
+    <string name="an_no_change">אין שינוי משמעותי מאז הסריקה הקודמת.</string>
+    <string name="an_remember">לזכור תוצאות סריקה כדי להראות שינויים (נשמר רק בטלפון)</string>
 </resources>
