@@ -11,7 +11,9 @@ class LoadedImage(val bitmap: Bitmap, val width: Int, val height: Int)
 /** Reads pictures for the viewer with Android's own decoders (no extra libraries), shrinking big ones to fit memory. */
 object ImageLoading {
     /** Formats Android can decode on every supported version, plus HEIF where the device supports it. */
-    val extensions = setOf("jpg", "jpeg", "png", "gif", "bmp", "webp", "heic", "heif", "svg")
+    /** Camera "raw" files; only the preview picture stored inside them is shown (full raw development is not done). */
+    val rawExtensions = setOf("dng", "nef", "cr2", "cr3", "arw", "orf", "rw2", "raf", "srw", "pef")
+    val extensions = setOf("jpg", "jpeg", "png", "gif", "bmp", "webp", "heic", "heif", "avif", "svg", "tif", "tiff") + rawExtensions
 
     fun isViewable(name: String) = name.substringAfterLast('.', "").lowercase() in extensions
 
@@ -23,7 +25,18 @@ object ImageLoading {
     }
 
     /** Decodes [path] (longer side at most [max] pixels) and applies the camera rotation from EXIF. Null when unreadable. */
-    fun load(path: String, max: Int = 2048): LoadedImage? = if (path.endsWith(".svg", ignoreCase = true)) loadSvg(path, max) else loadBitmap(path, max)
+    fun load(path: String, max: Int = 2048): LoadedImage? =
+        if (path.endsWith(".svg", ignoreCase = true)) loadSvg(path, max)
+        else loadBitmap(path, max) ?: if (needsPreview(path)) loadEmbeddedPreview(path) else null
+
+    private fun needsPreview(path: String) = path.substringAfterLast('.', "").lowercase().let { it in rawExtensions || it == "tif" || it == "tiff" }
+
+    /** The small picture many camera and TIFF files carry inside; null when there is none. */
+    private fun loadEmbeddedPreview(path: String): LoadedImage? = try {
+        val bytes = ExifInterface(path).thumbnailBytes
+        val bmp = bytes?.let { BitmapFactory.decodeByteArray(it, 0, it.size) }
+        if (bmp == null) null else LoadedImage(bmp, bmp.width, bmp.height)
+    } catch (_: Exception) { null } catch (_: OutOfMemoryError) { null }
 
     /** Draws an SVG picture at a size whose longer side is [max] pixels (smaller pictures are enlarged up to 1024). */
     private fun loadSvg(path: String, max: Int): LoadedImage? = try {

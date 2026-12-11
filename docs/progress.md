@@ -51,6 +51,7 @@ none of it has yet been verified on a physical device.
 - Lock: the phone's own screen lock (fingerprint, face, PIN, pattern) can protect the app at start (and after a minute in the background) and the system-files window.
 - Permissions editor: the last change made with Root can be undone (back to the previous rights and owner).
 - Split-APK bundles (.apks, .xapk, .apkm): the parts that fit the phone (CPU, screen, language) are chosen and installed with Android's installer.
+- Pictures: AVIF, HEIF, TIFF and camera raw files (DNG, NEF, CR2, ARW and others) open in the viewer; for raw and TIFF the picture stored inside the file is shown.
 - Item check boxes in every view; Choose details (columns); per-folder view and sort.
 - Network locations (FTP, FTPS, SMB): add/edit/remove from This device, passwords encrypted with the Android Keystore, open/copy/move/rename/delete on the server, text files edited on a server are uploaded back.
 - Archives: zip (create and extract), 7z and tar/tgz/tbz2/txz (browse and extract, read-only). RAR left out for license reasons.
