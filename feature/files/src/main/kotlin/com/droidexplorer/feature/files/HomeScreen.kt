@@ -29,6 +29,16 @@ object HomeSections {
     const val TOOLS = "tools"
     val all = listOf(FAVORITES, RECENT, STORAGE, TOOLS)
 
+    /** The saved order with unknown names dropped and any missing section added at the end. */
+    fun normalize(saved: List<String>): List<String> = saved.filter { it in all }.distinct().let { s -> s + all.filter { it !in s } }
+
+    /** [order] with [id] moved one place up (delta -1) or down (+1); unchanged at the ends. */
+    fun moved(order: List<String>, id: String, delta: Int): List<String> {
+        val i = order.indexOf(id); val j = i + delta
+        if (i < 0 || j < 0 || j > order.lastIndex) return order
+        return order.toMutableList().also { it.removeAt(i); it.add(j, id) }
+    }
+
     /** The most recent files that still exist, newest first. */
     fun existingRecents(paths: List<String>, limit: Int = 12, exists: (String) -> Boolean = { File(it).isFile }): List<String> =
         paths.filter(exists).take(limit)
@@ -48,6 +58,8 @@ data class HomeModel(
     val onOpenFile: (String) -> Unit,
     val onSetHidden: (String, Boolean) -> Unit,
     val onClearRecents: () -> Unit,
+    val order: List<String> = HomeSections.all,
+    val onMove: (String, Int) -> Unit = { _, _ -> },
 )
 
 @Composable
@@ -60,6 +72,9 @@ fun HomeScreen(model: HomeModel, modifier: Modifier = Modifier) {
         Row(Modifier.fillMaxWidth().padding(top = 14.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(title, style = FluentTheme.typography.subtitle, color = c.textPrimary, modifier = Modifier.weight(1f).testTag("home-title-$id"))
             extra?.invoke()
+            val visible = model.order.filter { it !in model.hidden }
+            if (visible.indexOf(id) > 0) Text("▲", color = c.textSecondary, modifier = Modifier.clickable { model.onMove(id, -1) }.testTag("home-up-$id"))
+            if (visible.indexOf(id) in 0 until visible.lastIndex) Text("▼", color = c.textSecondary, modifier = Modifier.clickable { model.onMove(id, 1) }.testTag("home-down-$id"))
             Text(stringResource(R.string.home_hide), color = c.textSecondary, style = FluentTheme.typography.caption, modifier = Modifier.clickable { model.onSetHidden(id, true) }.testTag("home-hide-$id"))
         }
         body()
@@ -72,11 +87,12 @@ fun HomeScreen(model: HomeModel, modifier: Modifier = Modifier) {
         }
     }
     Column(modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 8.dp).testTag("home")) {
-        section(HomeSections.FAVORITES, stringResource(R.string.home_favorites)) {
+        model.order.forEach { id -> when (id) {
+        HomeSections.FAVORITES -> section(HomeSections.FAVORITES, stringResource(R.string.home_favorites)) {
             if (model.favorites.isEmpty()) Text(stringResource(R.string.home_no_favorites), color = c.textSecondary, modifier = Modifier.testTag("home-no-favorites"))
             model.favorites.forEach { p -> line(p.substringAfterLast('/'), p.substringBeforeLast('/'), "home-fav-$p") { model.onOpenFolder(p) } }
         }
-        section(
+        HomeSections.RECENT -> section(
             HomeSections.RECENT, stringResource(R.string.home_recent),
             extra = if (model.recents.isNotEmpty()) {
                 { Text(stringResource(R.string.home_clear), color = c.textSecondary, style = FluentTheme.typography.caption, modifier = Modifier.clickable { model.onClearRecents() }.testTag("home-clear-recent")) }
@@ -85,10 +101,10 @@ fun HomeScreen(model: HomeModel, modifier: Modifier = Modifier) {
             if (model.recents.isEmpty()) Text(stringResource(R.string.home_no_recent), color = c.textSecondary, modifier = Modifier.testTag("home-no-recent"))
             model.recents.forEach { p -> line(p.substringAfterLast('/'), p.substringBeforeLast('/'), "home-recent-$p") { model.onOpenFile(p) } }
         }
-        section(HomeSections.STORAGE, stringResource(R.string.home_storage)) {
+        HomeSections.STORAGE -> section(HomeSections.STORAGE, stringResource(R.string.home_storage)) {
             model.volumes.forEach { v -> line(v.label.ifEmpty { internal }, v.path, "home-vol-${v.path}") { model.onOpenFolder(v.path) } }
         }
-        section(HomeSections.TOOLS, stringResource(R.string.home_tools)) {
+        HomeSections.TOOLS -> section(HomeSections.TOOLS, stringResource(R.string.home_tools)) {
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 model.tools.chunked(3).forEach { rowTools ->
                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -97,6 +113,7 @@ fun HomeScreen(model: HomeModel, modifier: Modifier = Modifier) {
                 }
             }
         }
+        } }
         if (model.hidden.isNotEmpty()) {
             Text(
                 stringResource(R.string.home_show_hidden), color = c.accent,

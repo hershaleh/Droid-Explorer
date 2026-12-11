@@ -490,6 +490,14 @@ class ExplorerController(
         settings.putList("recents", recents)
     }
     fun clearRecents() { recents = emptyList(); settings.putList("recents", recents) }
+    var homeOrder by mutableStateOf(HomeSections.normalize(settings.list("homeOrder"))); private set
+    fun moveHomeSection(id: String, delta: Int) {
+        // Hidden sections are skipped, so one press always changes what the person sees.
+        val visibleOrder = homeOrder.filter { it !in homeHidden }
+        val target = visibleOrder.getOrNull(visibleOrder.indexOf(id) + delta) ?: return
+        homeOrder = HomeSections.moved(homeOrder, id, homeOrder.indexOf(target) - homeOrder.indexOf(id))
+        settings.putList("homeOrder", homeOrder)
+    }
     var homeHidden by mutableStateOf(settings.list("homeHidden").toSet()); private set
     fun setHomeHidden(id: String, hidden: Boolean) {
         homeHidden = if (hidden) homeHidden + id else homeHidden - id
