@@ -54,6 +54,7 @@ none of it has yet been verified on a physical device.
 - Pictures: AVIF, HEIF, TIFF and camera raw files (DNG, NEF, CR2, ARW and others) open in the viewer; for raw and TIFF the picture stored inside the file is shown.
 - Music and video player: a sound equalizer (bands and presets: flat, bass, treble, vocal, rock), remembered between plays; it depends on the phone offering one.
 - Home screen: sections can be moved up and down (order remembered), besides hiding them.
+- Search: `tag:name` finds labelled items (also Hebrew `תגית:`); a renamed item keeps its labels.
 - Item check boxes in every view; Choose details (columns); per-folder view and sort.
 - Network locations (FTP, FTPS, SMB): add/edit/remove from This device, passwords encrypted with the Android Keystore, open/copy/move/rename/delete on the server, text files edited on a server are uploaded back.
 - Archives: zip (create and extract), 7z and tar/tgz/tbz2/txz (browse and extract, read-only). RAR left out for license reasons.
