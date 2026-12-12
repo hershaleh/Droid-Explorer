@@ -68,6 +68,7 @@ private sealed interface Dialog {
     object Tasks : Dialog
     object SystemFiles : Dialog
     object Lock : Dialog
+    object Automations : Dialog
     data class Tags(val targets: List<String>) : Dialog
     data class Font(val path: String?) : Dialog
     object Scheduled : Dialog
@@ -615,6 +616,7 @@ fun LiveExplorerScreen(
         onTasks = { dialog = Dialog.Tasks },
         onSystemFiles = { LockPolicy.guard(settings, lockGate, lockTitle) { dialog = Dialog.SystemFiles } },
         onLock = { dialog = Dialog.Lock },
+        onAutomations = { dialog = Dialog.Automations },
         onTags = { dialog = Dialog.Tags(controller.selection.toList()) },
         onFonts = { dialog = Dialog.Font(null) },
         onScheduled = { dialog = Dialog.Scheduled },
@@ -949,6 +951,13 @@ fun LiveExplorerScreen(
         is Dialog.Split -> SplitDialog(d.path, onDone = { controller.refresh() }, onClose = { dialog = null })
         is Dialog.Join -> JoinDialog(d.path, onDone = { controller.refresh() }, onClose = { dialog = null })
         is Dialog.Tasks -> TasksDialog(onClose = { dialog = null })
+        is Dialog.Automations -> AutomationsDialog(
+            store = remember(settings) { AutomationStore(settings) }, tags = tagStore, currentFolder = controller.currentPath,
+            downloads = android.os.Environment.getExternalStoragePublicDirectory(android.os.Environment.DIRECTORY_DOWNLOADS).path,
+            pictures = android.os.Environment.getExternalStoragePublicDirectory(android.os.Environment.DIRECTORY_PICTURES).path,
+            onRan = { title, ok, detail -> activity.note("automation", if (ok) ActivityStatus.DONE else ActivityStatus.PARTIAL, title, detail); controller.refresh() },
+            onClose = { dialog = null },
+        )
         is Dialog.Lock -> LockDialog(settings, lockGate) { dialog = null }
         is Dialog.Tags -> TagsDialog(tagStore, d.targets, onShow = { p ->
             dialog = null
