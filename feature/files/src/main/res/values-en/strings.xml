@@ -870,4 +870,6 @@
     <string name="au_r_same">The target is the same as the source.</string>
     <string name="au_r_system">The rule touches a protected system folder, so it will not run.</string>
     <string name="au_r_other">The rule did not run.</string>
+    <string name="sch_k_rule">Automation rule</string>
+    <string name="sch_rule_note">The rule runs each time the task is due, without a preview. Try it by hand first under "Automations".</string>
 </resources>

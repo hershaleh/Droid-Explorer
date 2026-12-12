@@ -57,6 +57,7 @@ none of it has yet been verified on a physical device.
 - Search: `tag:name` finds labelled items (also Hebrew `תגית:`); a renamed item keeps its labels.
 - Storage analysis: remembers earlier scans of a folder (up to 12, can be switched off) and shows what grew, shrank or appeared since the last scan.
 - Automations (Tools menu): rules "files in a folder that match (type, name, size, age) are moved, copied or labelled", with a preview, a run button, ready-made templates, never overwriting, refusing rules without a condition or touching system folders, logged in the activity center. Run by hand for now.
+- Scheduled tasks can run an automation rule (kind "Automation rule"), so rules also run by themselves in the background.
 - Item check boxes in every view; Choose details (columns); per-folder view and sort.
 - Network locations (FTP, FTPS, SMB): add/edit/remove from This device, passwords encrypted with the Android Keystore, open/copy/move/rename/delete on the server, text files edited on a server are uploaded back.
 - Archives: zip (create and extract), 7z and tar/tgz/tbz2/txz (browse and extract, read-only). RAR left out for license reasons.
