@@ -94,7 +94,7 @@ class TerminalTest {
         assertEquals(listOf("pwd", "echo a"), t.history)
         assertEquals(listOf("cp", "cd", "clear").sorted(), t.complete("c").sorted())
         assertEquals(listOf("docs/"), t.complete("cd d"))
-        assertEquals(listOf("a.txt"), t.complete("cat docs/a"))
+        assertEquals(listOf("docs/a.txt"), t.complete("cat docs/a"))
         assertEquals(listOf("docs/", "My Files/", "b.log").sortedBy { it.lowercase() }, t.complete("ls ").sortedBy { it.lowercase() })
         assertEquals("cd docs/", t.applyCompletion("cd d", "docs/"))
         assertEquals("cd \"My Files/\"", t.applyCompletion("cd M", "My Files/"))
