@@ -872,8 +872,8 @@
     <string name="au_r_other">The rule did not run.</string>
     <string name="sch_k_rule">Automation rule</string>
     <string name="sch_rule_note">The rule runs each time the task is due, without a preview. Try it by hand first under "Automations".</string>
-    <string name="tm_menu">Command line…</string>
-    <string name="tm_title">Command line</string>
+    <string name="term_menu">Command line…</string>
+    <string name="term_title">Command line</string>
     <string name="tm_run">Run</string>
     <string name="tm_hint">File commands only (help lists them). No programs, no deleting, and nothing is overwritten.</string>
 </resources>

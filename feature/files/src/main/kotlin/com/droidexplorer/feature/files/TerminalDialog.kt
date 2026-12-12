@@ -55,7 +55,7 @@ fun TerminalDialog(session: TerminalSession, onClose: () -> Unit) {
     }
     val mono = TextStyle(fontFamily = FontFamily.Monospace, fontSize = 12.sp, textDirection = TextDirection.Ltr)
     ExplorerDialog(
-        title = stringResource(R.string.tm_title),
+        title = stringResource(R.string.term_title),
         onDismissRequest = onClose,
         buttons = { ExplorerDialogButton(stringResource(R.string.viewer_close), onClose, isDefault = true) },
     ) {
