@@ -971,8 +971,8 @@ fun LiveExplorerScreen(
         )
         is Dialog.Font -> FontDialog(d.path, fontCollection, onOpen = { dialog = Dialog.Font(it) }) { dialog = null }
         is Dialog.Scheduled -> ScheduledDialog(
+            store = scheduledStore,
             rules = remember(settings) { AutomationStore(settings) }, tags = tagStore,
-            scheduledStore,
             startFolder = controller.currentPath.takeIf { p -> !controller.inBin && p != THIS_DEVICE && p != HOME && !NetPath.isNet(p) && !Archives.isInside(p) && File(p).isDirectory },
             onChanged = { list, before -> runCatching { TaskScheduler.sync(appContext, list, before) } },
             onClose = { dialog = null },
