@@ -65,7 +65,8 @@ class TerminalSession(
         return try { run(cmd, a) } catch (e: Exception) { err(e.message ?: e.javaClass.simpleName) }
     }
 
-    private fun run(cmd: String, a: List<String>): List<String> = when (cmd) {
+    private fun run(cmd: String, a: List<String>): List<String> {
+      return when (cmd) {
         "help" -> if (a.isEmpty()) listOf("Commands: " + COMMANDS.joinToString(" "), "help <command> explains one. This is not a full shell: it cannot run programs or delete.") else listOf(HELP[a[0].lowercase()] ?: "no such command: ${a[0]}")
         "pwd" -> listOf(cwd)
         "echo" -> listOf(a.joinToString(" "))
@@ -166,6 +167,7 @@ class TerminalSession(
             }
         }
         else -> err("unknown command: $cmd (try help)")
+      }
     }
 
     /** Command names or paths that continue [line] at its end; used by the Tab button. */
