@@ -870,4 +870,6 @@
     <string name="au_r_same">תיקיית היעד זהה למקור.</string>
     <string name="au_r_system">הכלל נוגע בתיקיית מערכת מוגנת, לכן לא יופעל.</string>
     <string name="au_r_other">הכלל לא הופעל.</string>
+    <string name="sch_k_rule">כלל אוטומציה</string>
+    <string name="sch_rule_note">הכלל יופעל בכל פעם שהמשימה מתוזמנת, בלי תצוגה מקדימה. אפשר להפעיל קודם ידנית ב"אוטומציות".</string>
 </resources>

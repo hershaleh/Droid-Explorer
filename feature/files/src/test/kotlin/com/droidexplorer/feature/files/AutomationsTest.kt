@@ -99,4 +99,16 @@ class AutomationsTest {
         rule.onNodeWithTag("au-delete").performClick()
         rule.waitUntil(5000) { rule.onAllNodesWithTag("au-none").fetchSemanticsNodes().isNotEmpty() }
     }
+
+    @Test fun aScheduledTaskCanRunARule() {
+        val s = InMemorySettings(); val rules = AutomationStore(s); rules.put(rule())
+        val task = ScheduledTask("t1", TaskKind.RULE, "x", "r1", "", SyncMode.BACKUP, 24, true, 0)
+        val out = TaskRunner.run(task, rules = rules, tags = TagStore(s))
+        assertTrue(out.text, out.ok); assertEquals("2 done", out.text)
+        assertEquals("Nothing to do", TaskRunner.run(task, rules = rules, tags = TagStore(s)).text)
+        assertFalse(TaskRunner.run(task.copy(left = "gone"), rules = rules).ok)
+        rules.put(rule({ it.copy(enabled = false) })); assertEquals("The rule is turned off", TaskRunner.run(task, rules = rules).text)
+        rules.put(rule({ it.copy(extensions = "") })); assertFalse(TaskRunner.run(task, rules = rules).ok)
+        assertFalse(TaskRunner.run(task).ok) // no rule store: cannot run
+    }
 }
