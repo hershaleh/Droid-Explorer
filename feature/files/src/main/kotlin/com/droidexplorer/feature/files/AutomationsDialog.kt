@@ -38,6 +38,12 @@ fun AutomationsDialog(
     var message by remember { mutableStateOf<String?>(null) }
     val doneText = stringResource(R.string.au_done)
     val failedText = stringResource(R.string.au_failed)
+    val reasons = mapOf(
+        "no-condition" to stringResource(R.string.au_r_no_condition), "no-source" to stringResource(R.string.au_r_no_source), "no-target" to stringResource(R.string.au_r_no_target),
+        "no-tag" to stringResource(R.string.au_r_no_tag), "same-folder" to stringResource(R.string.au_r_same), "system" to stringResource(R.string.au_r_system),
+    )
+    val otherReason = stringResource(R.string.au_r_other)
+    fun reason(code: String) = reasons[code] ?: otherReason
     val templateNames = listOf(stringResource(R.string.au_t_photos), stringResource(R.string.au_t_installers), stringResource(R.string.au_t_old))
     ExplorerDialog(
         title = stringResource(R.string.au_title),
@@ -81,12 +87,6 @@ fun AutomationsDialog(
         }
     }
 }
-
-@Composable
-private fun reason(code: String) = stringResource(when (code) {
-    "no-condition" -> R.string.au_r_no_condition; "no-source" -> R.string.au_r_no_source; "no-target" -> R.string.au_r_no_target
-    "no-tag" -> R.string.au_r_no_tag; "same-folder" -> R.string.au_r_same; "system" -> R.string.au_r_system; else -> R.string.au_r_other
-})
 
 @Composable
 private fun describe(r: AutoRule): String {
