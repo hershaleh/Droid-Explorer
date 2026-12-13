@@ -916,4 +916,9 @@
     <string name="acc_default">ברירת מחדל</string>
     <string name="player_subs">כתוביות</string>
     <string name="player_audio">שמע %1$d/%2$d</string>
+    <string name="ach_menu">בדוק תקינות הארכיון</string>
+    <string name="ach_title">בדיקת ארכיון</string>
+    <string name="ach_working">בודק… נבדקו %1$d קבצים</string>
+    <string name="ach_ok">הארכיון תקין. נבדקו %1$d קבצים.</string>
+    <string name="ach_bad">נמצאו %1$d קבצים פגומים. אל תסמוך על הארכיון הזה.</string>
 </resources>
