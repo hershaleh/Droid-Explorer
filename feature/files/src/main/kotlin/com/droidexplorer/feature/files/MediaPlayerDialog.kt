@@ -19,6 +19,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -70,6 +71,9 @@ fun MediaPlayerDialog(items: List<String>, startIndex: Int, settings: ExplorerSe
     var view by remember { mutableStateOf<VideoView?>(null) }
     var eq by remember { mutableStateOf<EqualizerEngine?>(null) }
     var eqOpen by remember { mutableStateOf(false) }
+    var sleepEnds by remember { mutableLongStateOf(0L) }
+    var sleepMinutes by remember { mutableIntStateOf(0) }
+    var nowMs by remember { mutableLongStateOf(System.currentTimeMillis()) }
 
     fun go(d: Int) { if (items.size > 1) index = (index + d + items.size) % items.size }
 
@@ -78,6 +82,13 @@ fun MediaPlayerDialog(items: List<String>, startIndex: Int, settings: ExplorerSe
             val v = view
             if (v != null && !dragging && duration > 0) position = v.currentPosition.toFloat()
             delay(400)
+        }
+    }
+    LaunchedEffect(sleepEnds) {
+        while (sleepEnds > 0) {
+            nowMs = System.currentTimeMillis()
+            if (SleepTimer.expired(sleepEnds, nowMs)) { view?.pause(); playing = false; sleepEnds = 0; sleepMinutes = 0 }
+            delay(500)
         }
     }
     DisposableEffect(Unit) { onDispose { view?.stopPlayback(); eq?.release() } }
@@ -133,6 +144,9 @@ fun MediaPlayerDialog(items: List<String>, startIndex: Int, settings: ExplorerSe
                     })
                     PlayerButton(FluentIcons.Forward, stringResource(R.string.viewer_next), { go(1) }, enabled = items.size > 1)
                     Text(MediaKinds.clock(duration), color = Color(0xFFCCCCCC))
+                    Box(Modifier.clickable { sleepMinutes = SleepTimer.next(sleepMinutes); sleepEnds = if (sleepMinutes == 0) 0 else System.currentTimeMillis() + sleepMinutes * 60_000L; nowMs = System.currentTimeMillis() }.padding(8.dp).testTag("player-sleep")) {
+                        Text(if (sleepEnds > 0) stringResource(R.string.player_sleep_on, SleepTimer.label(SleepTimer.remaining(sleepEnds, nowMs))) else stringResource(R.string.player_sleep), color = if (sleepEnds > 0) Color(0xFF60CDFF) else Color.White)
+                    }
                     Box(Modifier.clickable { eqOpen = !eqOpen }.padding(8.dp).testTag("player-eq")) { Text(stringResource(R.string.eq_button), color = if (eqOpen) Color(0xFF60CDFF) else Color.White) }
                 }
             }

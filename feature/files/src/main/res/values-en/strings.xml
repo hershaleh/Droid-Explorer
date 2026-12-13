@@ -908,4 +908,6 @@
     <string name="uh_do">Undo</string>
     <string name="uh_more">(+%1$d more)</string>
     <string name="editor_preview">Preview</string>
+    <string name="player_sleep">Sleep timer</string>
+    <string name="player_sleep_on">Sleep %1$s</string>
 </resources>
