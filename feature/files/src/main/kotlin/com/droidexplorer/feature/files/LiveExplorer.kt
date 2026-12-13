@@ -69,6 +69,7 @@ private sealed interface Dialog {
     object SystemFiles : Dialog
     object Lock : Dialog
     object Automations : Dialog
+    data class Terminal(val start: String) : Dialog
     data class Tags(val targets: List<String>) : Dialog
     data class Font(val path: String?) : Dialog
     object Scheduled : Dialog
@@ -617,6 +618,7 @@ fun LiveExplorerScreen(
         onSystemFiles = { LockPolicy.guard(settings, lockGate, lockTitle) { dialog = Dialog.SystemFiles } },
         onLock = { dialog = Dialog.Lock },
         onAutomations = { dialog = Dialog.Automations },
+        onTerminal = { dialog = Dialog.Terminal(controller.currentPath.takeIf { p -> File(p).isDirectory } ?: rootPath) },
         onTags = { dialog = Dialog.Tags(controller.selection.toList()) },
         onFonts = { dialog = Dialog.Font(null) },
         onScheduled = { dialog = Dialog.Scheduled },
@@ -951,6 +953,7 @@ fun LiveExplorerScreen(
         is Dialog.Split -> SplitDialog(d.path, onDone = { controller.refresh() }, onClose = { dialog = null })
         is Dialog.Join -> JoinDialog(d.path, onDone = { controller.refresh() }, onClose = { dialog = null })
         is Dialog.Tasks -> TasksDialog(onClose = { dialog = null })
+        is Dialog.Terminal -> TerminalDialog(remember(d.start) { TerminalSession(d.start, tagStore, AutomationStore(settings)) }) { dialog = null }
         is Dialog.Automations -> AutomationsDialog(
             store = remember(settings) { AutomationStore(settings) }, tags = tagStore, currentFolder = controller.currentPath,
             downloads = android.os.Environment.getExternalStoragePublicDirectory(android.os.Environment.DIRECTORY_DOWNLOADS).path,

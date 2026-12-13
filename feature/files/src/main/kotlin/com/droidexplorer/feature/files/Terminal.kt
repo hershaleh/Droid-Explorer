@@ -1,0 +1,192 @@
+package com.droidexplorer.feature.files
+
+import java.io.File
+import java.security.MessageDigest
+
+/**
+ * The internal command line: a small set of file commands, not a system shell. It cannot run programs, never overwrites,
+ * never deletes, and refuses to write into protected system folders.
+ */
+class TerminalSession(
+    start: String,
+    private val tags: TagStore? = null,
+    private val rules: AutomationStore? = null,
+) {
+    var cwd: String = File(start).path; private set
+    val history = ArrayList<String>()
+
+    companion object {
+        val COMMANDS = listOf("cd", "clear", "cp", "echo", "find", "hash", "help", "history", "ls", "mkdir", "mv", "pwd", "rule", "size", "tag", "tags", "untag")
+        const val MAX_FIND = 200
+        private val HELP = mapOf(
+            "cd" to "cd <folder>  –  go to a folder (.. goes up)",
+            "ls" to "ls [-l] [folder]  –  list a folder; -l adds size and date",
+            "pwd" to "pwd  –  show the current folder",
+            "find" to "find <text> [folder]  –  names containing the text, in the folder and below (at most $MAX_FIND)",
+            "cp" to "cp <from> <to>  –  copy a file or folder; never overwrites",
+            "mv" to "mv <from> <to>  –  move or rename; never overwrites",
+            "mkdir" to "mkdir <name>  –  new folder",
+            "hash" to "hash [md5|sha1|sha256] <file>  –  checksum (sha256 by default)",
+            "size" to "size <path>  –  total size of a file or folder",
+            "tag" to "tag <path> <label>  –  put a label on an item",
+            "untag" to "untag <path> <label>  –  take a label off",
+            "tags" to "tags [label]  –  all labels, or the items with a label",
+            "rule" to "rule list | rule run <name>  –  automation rules",
+            "echo" to "echo <text>",
+            "history" to "history  –  earlier commands",
+            "clear" to "clear  –  clear the screen",
+        )
+    }
+
+    /** Splits a line into words; "double quotes" keep spaces together. */
+    fun split(line: String): List<String> {
+        val out = ArrayList<String>(); val cur = StringBuilder(); var q = false; var has = false
+        for (ch in line) when {
+            ch == '"' -> { q = !q; has = true }
+            ch.isWhitespace() && !q -> if (has || cur.isNotEmpty()) { out.add(cur.toString()); cur.clear(); has = false }
+            else -> cur.append(ch)
+        }
+        if (has || cur.isNotEmpty()) out.add(cur.toString())
+        return out
+    }
+
+    private fun resolve(p: String): File {
+        val f = if (p.startsWith("/")) File(p) else File(cwd, p)
+        return File(f.toPath().normalize().toString())
+    }
+    private fun protectedPath(f: File) = SystemLocations.isSystemPath(f.path)
+    private fun err(t: String) = listOf("error: $t")
+
+    /** Runs one line and returns what to print. `clear` returns an empty list and the screen should be cleared by the caller. */
+    fun exec(line: String): List<String> {
+        val words = split(line.trim()); if (words.isEmpty()) return emptyList()
+        if (history.lastOrNull() != line.trim()) history.add(line.trim())
+        val cmd = words[0].lowercase(); val a = words.drop(1)
+        return try { run(cmd, a) } catch (e: Exception) { err(e.message ?: e.javaClass.simpleName) }
+    }
+
+    private fun run(cmd: String, a: List<String>): List<String> {
+      return when (cmd) {
+        "help" -> if (a.isEmpty()) listOf("Commands: " + COMMANDS.joinToString(" "), "help <command> explains one. This is not a full shell: it cannot run programs or delete.") else listOf(HELP[a[0].lowercase()] ?: "no such command: ${a[0]}")
+        "pwd" -> listOf(cwd)
+        "echo" -> listOf(a.joinToString(" "))
+        "history" -> history.mapIndexed { i, h -> "${i + 1}  $h" }
+        "clear" -> emptyList()
+        "cd" -> {
+            val t = resolve(a.firstOrNull() ?: cwd)
+            if (!t.isDirectory) err("not a folder: ${t.path}") else { cwd = t.path; listOf(cwd) }
+        }
+        "ls" -> {
+            val long = a.contains("-l"); val target = resolve(a.firstOrNull { !it.startsWith("-") } ?: cwd)
+            val list = target.listFiles() ?: return err("cannot read ${target.path}")
+            list.sortedWith(compareBy({ !it.isDirectory }, { it.name.lowercase() })).map { f ->
+                val n = f.name + if (f.isDirectory) "/" else ""
+                if (long) "%10s  %s  %s".format(if (f.isDirectory) "<dir>" else formatBytes(f.length()), java.text.SimpleDateFormat("yyyy-MM-dd HH:mm", java.util.Locale.US).format(java.util.Date(f.lastModified())), n) else n
+            }.ifEmpty { listOf("(empty)") }
+        }
+        "find" -> {
+            val text = a.firstOrNull() ?: return err("usage: find <text> [folder]")
+            val root = resolve(a.getOrNull(1) ?: cwd)
+            if (!root.isDirectory) return err("not a folder: ${root.path}")
+            val hits = ArrayList<String>(); val queue = ArrayDeque(listOf(root))
+            while (queue.isNotEmpty() && hits.size < MAX_FIND) {
+                val d = queue.removeFirst()
+                for (c in d.listFiles().orEmpty()) {
+                    if (c.name.contains(text, ignoreCase = true)) hits.add(c.path)
+                    if (c.isDirectory && !java.nio.file.Files.isSymbolicLink(c.toPath())) queue.addLast(c)
+                    if (hits.size >= MAX_FIND) break
+                }
+            }
+            hits.ifEmpty { listOf("(nothing found)") } + if (hits.size >= MAX_FIND) listOf("… stopped at $MAX_FIND results") else emptyList()
+        }
+        "mkdir" -> {
+            val t = resolve(a.firstOrNull() ?: return err("usage: mkdir <name>"))
+            when {
+                protectedPath(t) -> err("protected folder")
+                t.exists() -> err("already exists")
+                t.mkdirs() -> listOf("created ${t.path}")
+                else -> err("could not create it")
+            }
+        }
+        "cp", "mv" -> {
+            if (a.size != 2) return err("usage: $cmd <from> <to>")
+            val src = resolve(a[0]); var dst = resolve(a[1])
+            if (!src.exists()) return err("not found: ${src.path}")
+            if (dst.isDirectory) dst = File(dst, src.name)
+            when {
+                protectedPath(dst) || (cmd == "mv" && protectedPath(src)) -> err("protected folder")
+                dst.exists() -> err("already exists: ${dst.path} (nothing is overwritten)")
+                src.isDirectory && dst.canonicalPath.startsWith(src.canonicalPath + File.separator) -> err("cannot put a folder inside itself")
+                cmd == "cp" -> { if (src.isDirectory) check(src.copyRecursively(dst)) { "copy failed" } else src.copyTo(dst); listOf("copied to ${dst.path}") }
+                else -> {
+                    dst.parentFile?.mkdirs()
+                    if (src.renameTo(dst)) { tags?.moved(src.path, dst.path); listOf("moved to ${dst.path}") }
+                    else if (src.isFile) { src.copyTo(dst); check(dst.length() == src.length()) { "copy failed" }; check(src.delete()) { "copied, but the original could not be removed" }; tags?.moved(src.path, dst.path); listOf("moved to ${dst.path}") }
+                    else err("cannot move a folder to another storage; use cp")
+                }
+            }
+        }
+        "hash" -> {
+            val algo = when (a.firstOrNull()?.lowercase()) { "md5" -> "MD5"; "sha1" -> "SHA-1"; "sha256" -> "SHA-256"; else -> null }
+            val file = resolve((if (algo != null) a.getOrNull(1) else a.firstOrNull()) ?: return err("usage: hash [md5|sha1|sha256] <file>"))
+            if (!file.isFile) return err("not a file: ${file.path}")
+            val md = MessageDigest.getInstance(algo ?: "SHA-256")
+            file.inputStream().use { i -> val b = ByteArray(64 * 1024); while (true) { val n = i.read(b); if (n < 0) break; md.update(b, 0, n) } }
+            listOf(md.digest().joinToString("") { "%02x".format(it) } + "  " + file.name)
+        }
+        "size" -> {
+            val t = resolve(a.firstOrNull() ?: cwd)
+            if (!t.exists()) return err("not found: ${t.path}")
+            var total = 0L; var files = 0
+            t.walkTopDown().onEnter { !java.nio.file.Files.isSymbolicLink(it.toPath()) }.filter { it.isFile }.forEach { total += it.length(); files++ }
+            listOf("${formatBytes(total)}  ($files files)")
+        }
+        "tag", "untag" -> {
+            val store = tags ?: return err("labels are not available")
+            if (a.size != 2) return err("usage: $cmd <path> <label>")
+            val t = resolve(a[0]); if (!t.exists()) return err("not found: ${t.path}")
+            if (cmd == "tag") { if (store.add(listOf(t.path), a[1])) listOf("tagged ${t.name}: ${store.clean(a[1])}") else err("not a usable label") }
+            else { store.remove(listOf(t.path), a[1]); listOf("removed ${a[1]} from ${t.name}") }
+        }
+        "tags" -> {
+            val store = tags ?: return err("labels are not available")
+            if (a.isEmpty()) store.all().map { "${it.first}  (${it.second})" }.ifEmpty { listOf("(no labels yet)") } else store.pathsWith(a[0]).ifEmpty { listOf("(nothing has this label)") }
+        }
+        "rule" -> {
+            val store = rules ?: return err("rules are not available")
+            when (a.firstOrNull()?.lowercase()) {
+                "list" -> store.all().map { (if (it.enabled) "  " else "x ") + it.name.ifBlank { it.id } }.ifEmpty { listOf("(no rules yet)") }
+                "run" -> {
+                    val name = a.drop(1).joinToString(" ")
+                    val r = store.all().firstOrNull { it.name.equals(name, true) || it.id == name } ?: return err("no rule called \"$name\"")
+                    if (!r.enabled) return err("the rule is turned off")
+                    val res = AutomationStore.run(r, tags)
+                    if (res.done == 0 && res.failed == 0 && res.firstError != null) err("rule not run: ${res.firstError}") else listOf("${res.done} done" + if (res.failed > 0) ", ${res.failed} failed (${res.firstError})" else "")
+                }
+                else -> err("usage: rule list | rule run <name>")
+            }
+        }
+        else -> err("unknown command: $cmd (try help)")
+      }
+    }
+
+    /** Command names or paths that continue [line] at its end; used by the Tab button. */
+    fun complete(line: String): List<String> {
+        val words = split(line.trimStart()); val endsSpace = line.endsWith(" ")
+        if (words.isEmpty() || (words.size == 1 && !endsSpace)) return COMMANDS.filter { it.startsWith(words.firstOrNull()?.lowercase().orEmpty()) }
+        val part = if (endsSpace) "" else words.last()
+        val dirPart = part.substringBeforeLast('/', "").let { if (part.contains('/')) "$it/" else "" }
+        val base = if (dirPart.isEmpty()) File(cwd) else resolve(dirPart)
+        val name = part.substringAfterLast('/')
+        return base.listFiles().orEmpty().filter { it.name.startsWith(name, ignoreCase = true) }.sortedBy { it.name.lowercase() }
+            .map { dirPart + it.name + if (it.isDirectory) "/" else "" }
+    }
+
+    /** [line] with its last word replaced by [completion] (quoted when it has spaces). */
+    fun applyCompletion(line: String, completion: String): String {
+        val endsSpace = line.endsWith(" ")
+        val head = if (endsSpace) line else line.substringBeforeLast(' ', "").let { if (it.isEmpty() && !line.contains(' ')) "" else "$it " }
+        val word = if (completion.contains(' ')) "\"$completion\"" else completion
+        return head + word
+    }
+}
