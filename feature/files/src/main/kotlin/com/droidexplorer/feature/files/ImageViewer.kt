@@ -3,6 +3,7 @@ package com.droidexplorer.feature.files
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.detectTransformGestures
@@ -151,7 +152,7 @@ fun ImageViewer(
                     modifier = Modifier.fillMaxSize()
                         .pointerInput(path) {
                             // Watches (without consuming) a one-finger horizontal drag, to move to the next or previous picture.
-                            androidx.compose.foundation.gestures.awaitEachGesture {
+                            awaitEachGesture {
                                 awaitFirstDown(requireUnconsumed = false, pass = androidx.compose.ui.input.pointer.PointerEventPass.Initial)
                                 var dx = 0f; var multi = false
                                 do {
