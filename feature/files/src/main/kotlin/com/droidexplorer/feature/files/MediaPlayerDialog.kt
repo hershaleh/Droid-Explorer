@@ -71,6 +71,13 @@ fun MediaPlayerDialog(items: List<String>, startIndex: Int, settings: ExplorerSe
     var view by remember { mutableStateOf<VideoView?>(null) }
     var eq by remember { mutableStateOf<EqualizerEngine?>(null) }
     var eqOpen by remember { mutableStateOf(false) }
+    val resume = remember(settings) { settings?.let { PlaybackResume(it) } }
+    var speed by remember { mutableFloatStateOf(1f) }
+    var mp by remember { mutableStateOf<android.media.MediaPlayer?>(null) }
+    var audioTracks by remember(path) { mutableStateOf<List<Int>>(emptyList()) }
+    var audioIndex by remember(path) { mutableIntStateOf(0) }
+    val cues = remember(path) { Subtitles.findFor(File(path))?.let { Subtitles.load(it) }.orEmpty() }
+    var subsOn by remember { mutableStateOf(true) }
     var sleepEnds by remember { mutableLongStateOf(0L) }
     var sleepMinutes by remember { mutableIntStateOf(0) }
     var nowMs by remember { mutableLongStateOf(System.currentTimeMillis()) }
@@ -91,6 +98,10 @@ fun MediaPlayerDialog(items: List<String>, startIndex: Int, settings: ExplorerSe
             delay(500)
         }
     }
+    LaunchedEffect(path, duration) {
+        while (duration > 0) { delay(5000); view?.let { v -> resume?.save(path, v.currentPosition.toLong(), duration.toLong()) } }
+    }
+    DisposableEffect(path) { onDispose { view?.let { v -> if (duration > 0) resume?.save(path, v.currentPosition.toLong(), duration.toLong()) } } }
     DisposableEffect(Unit) { onDispose { view?.stopPlayback(); eq?.release() } }
 
     Dialog(onDismissRequest = onClose, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
@@ -106,7 +117,11 @@ fun MediaPlayerDialog(items: List<String>, startIndex: Int, settings: ExplorerSe
                         VideoView(ctx).apply {
                             keepScreenOn = true
                             setOnPreparedListener {
-                                duration = it.duration; start()
+                                duration = it.duration; mp = it
+                                resume?.get(path)?.takeIf { p -> p > 0 && p < it.duration }?.let { p -> seekTo(p.toInt()) }
+                                runCatching { it.playbackParams = it.playbackParams.setSpeed(speed) }
+                                audioTracks = runCatching { it.trackInfo.mapIndexedNotNull { i, t -> if (t.trackType == android.media.MediaPlayer.TrackInfo.MEDIA_TRACK_TYPE_AUDIO) i else null } }.getOrDefault(emptyList())
+                                start()
                                 if (eq == null) AndroidEqualizer.create(audioSessionId)?.let { e -> EqPresets.restore(settings, e); eq = e }
                             }
                             setOnCompletionListener { playing = false; if (items.size > 1) go(1) }
@@ -126,6 +141,9 @@ fun MediaPlayerDialog(items: List<String>, startIndex: Int, settings: ExplorerSe
                     )
                 }
             }
+            if (subsOn) Subtitles.at(cues, position.toLong())?.let { line ->
+                Text(line, color = Color.White, modifier = Modifier.fillMaxWidth().background(Color(0x99000000)).padding(8.dp).testTag("player-subtitle"), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+            }
             if (eqOpen) EqualizerPanel(eq, settings)
             Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp)) {
                 Slider(
@@ -144,6 +162,11 @@ fun MediaPlayerDialog(items: List<String>, startIndex: Int, settings: ExplorerSe
                     })
                     PlayerButton(FluentIcons.Forward, stringResource(R.string.viewer_next), { go(1) }, enabled = items.size > 1)
                     Text(MediaKinds.clock(duration), color = Color(0xFFCCCCCC))
+                    Box(Modifier.clickable { speed = PlayerSpeeds.next(speed); mp?.let { m -> runCatching { m.playbackParams = m.playbackParams.setSpeed(speed) } } }.padding(8.dp).testTag("player-speed")) { Text(PlayerSpeeds.label(speed), color = if (speed != 1f) Color(0xFF60CDFF) else Color.White) }
+                    Box(Modifier.clickable { view?.let { v -> v.seekTo((v.currentPosition - 10_000).coerceAtLeast(0)) } }.padding(8.dp).testTag("player-back10")) { Text("-10", color = Color.White) }
+                    Box(Modifier.clickable { view?.let { v -> v.seekTo((v.currentPosition + 10_000).coerceAtMost(duration)) } }.padding(8.dp).testTag("player-fwd10")) { Text("+10", color = Color.White) }
+                    if (cues.isNotEmpty()) Box(Modifier.clickable { subsOn = !subsOn }.padding(8.dp).testTag("player-subs")) { Text(stringResource(R.string.player_subs), color = if (subsOn) Color(0xFF60CDFF) else Color.White) }
+                    if (audioTracks.size > 1) Box(Modifier.clickable { audioIndex = (audioIndex + 1) % audioTracks.size; mp?.let { m -> runCatching { m.selectTrack(audioTracks[audioIndex]) } } }.padding(8.dp).testTag("player-audio")) { Text(stringResource(R.string.player_audio, audioIndex + 1, audioTracks.size), color = Color.White) }
                     Box(Modifier.clickable { sleepMinutes = SleepTimer.next(sleepMinutes); sleepEnds = if (sleepMinutes == 0) 0 else System.currentTimeMillis() + sleepMinutes * 60_000L; nowMs = System.currentTimeMillis() }.padding(8.dp).testTag("player-sleep")) {
                         Text(if (sleepEnds > 0) stringResource(R.string.player_sleep_on, SleepTimer.label(SleepTimer.remaining(sleepEnds, nowMs))) else stringResource(R.string.player_sleep), color = if (sleepEnds > 0) Color(0xFF60CDFF) else Color.White)
                     }
