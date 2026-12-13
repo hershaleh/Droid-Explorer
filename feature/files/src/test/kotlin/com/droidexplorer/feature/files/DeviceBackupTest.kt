@@ -1,11 +1,10 @@
 package com.droidexplorer.feature.files
 
 import java.io.File
-import kotlin.test.Test
-import kotlin.test.assertEquals
-import kotlin.test.assertNotNull
-import kotlin.test.assertNull
-import kotlin.test.assertTrue
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
 
 class DeviceBackupTest {
     private fun tmp(): File = java.nio.file.Files.createTempDirectory("bkup").toFile()
@@ -22,7 +21,7 @@ class DeviceBackupTest {
         val apps = listOf(app(apks, "com.one"), app(apks, "com.two", 2), app(apks, "sys.x").copy(isSystem = true))
         val r = DeviceBackup.backup(target, apps, listOf(src), true, true, now = 1000)
         assertEquals(3, r.appsListed); assertEquals(2, r.apksSaved); assertEquals(1, r.filesCopied); assertTrue(r.failed.isEmpty())
-        val s = assertNotNull(DeviceBackup.summary(target))
+        val s = DeviceBackup.summary(target)!!
         assertEquals(3, s.appsListed); assertEquals(4, s.apkCount); assertEquals(1000L, s.lastRun)
         assertEquals(listOf("Pictures" to 1), s.folders)
         val again = DeviceBackup.backup(target, apps, listOf(src), true, true, now = 2000)
@@ -42,9 +41,9 @@ class DeviceBackupTest {
         val target = File(root, "sd").apply { mkdirs() }
         DeviceBackup.backup(target, emptyList(), listOf(src), false, false, now = 1)
         File(src, "lost.txt").delete(); File(src, "new.txt").writeText("later")
-        val plan = assertNotNull(DeviceBackup.restorePlan(target, "Documents", src))
+        val plan = DeviceBackup.restorePlan(target, "Documents", src)!!
         assertEquals(1, plan.count(SyncOp.COPY_TO_RIGHT))
-        val r = assertNotNull(DeviceBackup.restore(target, "Documents", src))
+        val r = DeviceBackup.restore(target, "Documents", src)!!
         assertEquals(1, r.done)
         assertEquals("two", File(src, "lost.txt").readText()); assertTrue(File(src, "new.txt").exists())
     }
