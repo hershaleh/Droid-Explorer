@@ -66,6 +66,7 @@ none of it has yet been verified on a physical device.
 - Accent colour (Tools menu): nine colours for buttons, selections and links, applied at once and remembered.
 - Video player: playback speed (0.5-2x), resume where it stopped, subtitles (SRT/VTT next to the video, on/off), audio track switch, jump back/forward 10 seconds.
 - Archive test: right-click an archive > "Test archive" reads every file and verifies it (ZIP, TAR family, 7z, RAR); damaged files are listed; nothing is written.
+- Picture viewer: swipe to the next/previous picture, tap to hide the bars, pan limited to the picture, slideshow (3 s), information panel (size, date, dimensions, camera, exposure, ISO).
 - Sleep timer in the media player (off / 15 / 30 / 60 minutes); playback pauses when it ends.
 - Item check boxes in every view; Choose details (columns); per-folder view and sort.
 - Network locations (FTP, FTPS, SMB): add/edit/remove from This device, passwords encrypted with the Android Keystore, open/copy/move/rename/delete on the server, text files edited on a server are uploaded back.

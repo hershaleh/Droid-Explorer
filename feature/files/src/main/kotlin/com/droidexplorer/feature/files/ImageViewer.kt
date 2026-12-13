@@ -3,6 +3,7 @@ package com.droidexplorer.feature.files
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.layout.Arrangement
@@ -101,8 +102,13 @@ fun ImageViewer(
     }
     val edited = turns % 4 != 0 || shape != ImageEditing.Shape.FREE
     val scope = androidx.compose.runtime.rememberCoroutineScope()
+    var bars by remember { mutableStateOf(true) }
+    var slideshow by remember { mutableStateOf(false) }
+    var infoOpen by remember { mutableStateOf(false) }
+    val rtl = androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl
 
     fun go(delta: Int) { if (list.size > 1) index = (index + delta + list.size) % list.size }
+    LaunchedEffect(slideshow, index) { if (slideshow && list.size > 1) { kotlinx.coroutines.delay(3000); go(1) } }
     val focus = remember { FocusRequester() }
     LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
 
@@ -144,21 +150,46 @@ fun ImageViewer(
                     contentScale = ContentScale.Fit,
                     modifier = Modifier.fillMaxSize()
                         .pointerInput(path) {
-                            detectTapGestures(onDoubleTap = {
-                                if (scale > 1f) { scale = 1f; offset = Offset.Zero } else scale = 2.5f
+                            // Watches (without consuming) a one-finger horizontal drag, to move to the next or previous picture.
+                            androidx.compose.foundation.gestures.awaitEachGesture {
+                                awaitFirstDown(requireUnconsumed = false, pass = androidx.compose.ui.input.pointer.PointerEventPass.Initial)
+                                var dx = 0f; var multi = false
+                                do {
+                                    val ev = awaitPointerEvent(androidx.compose.ui.input.pointer.PointerEventPass.Initial)
+                                    if (ev.changes.size > 1) multi = true
+                                    ev.changes.firstOrNull()?.let { dx += it.positionChange().x }
+                                } while (ev.changes.any { it.pressed })
+                                if (!multi) { val s = ViewerMath.swipe(dx, scale, box.width.toFloat(), rtl); if (s != 0) go(s) }
+                            }
+                        }
+                        .pointerInput(path) {
+                            detectTapGestures(onTap = { bars = !bars }, onDoubleTap = {
+                                scale = ViewerMath.toggleZoom(scale); offset = Offset.Zero
                             })
                         }
                         .pointerInput(path) {
                             detectTransformGestures { _, pan, zoom, _ ->
                                 scale = (scale * zoom).coerceIn(1f, 16f)
-                                offset = if (scale <= 1f) Offset.Zero else offset + pan
+                                offset = ViewerMath.clampOffset(offset + pan, scale, box.width.toFloat(), box.height.toFloat())
                             }
                         }
                         .graphicsLayer(scaleX = scale, scaleY = scale, translationX = offset.x, translationY = offset.y),
                 )
             }
+            if (infoOpen) {
+                val lines = remember(path, loaded) { ImageInfo.lines(File(path), loaded?.width ?: 0, loaded?.height ?: 0, { n -> android.text.format.Formatter.formatFileSize(null, n) }, ImageInfo.exifReader(path)) }
+                val names = mapOf(
+                    InfoKey.SIZE to stringResource(R.string.vi_size), InfoKey.MODIFIED to stringResource(R.string.vi_modified), InfoKey.DIMENSIONS to stringResource(R.string.vi_dimensions),
+                    InfoKey.CAMERA to stringResource(R.string.vi_camera), InfoKey.TAKEN to stringResource(R.string.vi_taken), InfoKey.EXPOSURE to stringResource(R.string.vi_exposure),
+                    InfoKey.ISO to stringResource(R.string.vi_iso), InfoKey.FOCAL to stringResource(R.string.vi_focal),
+                )
+                androidx.compose.foundation.layout.Column(
+                    Modifier.align(Alignment.CenterEnd).padding(top = 56.dp, bottom = 56.dp, start = 8.dp, end = 8.dp).background(Color(0xCC000000)).padding(12.dp).testTag("viewer-info"),
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                ) { lines.forEach { (k, v) -> Text("${names[k]}: $v", color = Color.White) } }
+            }
             val info = if (result?.first != path) "" else loaded?.let { "${it.width} × ${it.height}" } ?: stringResource(R.string.viewer_cannot_open)
-            Row(
+            if (bars) Row(
                 Modifier.fillMaxWidth().background(Color(0x99000000)).padding(horizontal = 8.dp, vertical = 6.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -173,7 +204,7 @@ fun ImageViewer(
                 if (note != null) Text(note, color = Color(0xFF9FE0A0), maxLines = 1, modifier = Modifier.testTag("viewer-note"))
                 Text("${index + 1} / ${list.size}  ·  $info", color = Color(0xFFCCCCCC), maxLines = 1)
             }
-            Row(
+            if (bars) Row(
                 Modifier.align(Alignment.BottomCenter).fillMaxWidth().background(Color(0x99000000)).padding(8.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterHorizontally),
@@ -193,6 +224,8 @@ fun ImageViewer(
                         }
                     })
                 }
+                if (list.size > 1) ViewerButton(if (slideshow) FluentIcons.Pause else FluentIcons.Play, stringResource(R.string.vi_slideshow), { slideshow = !slideshow })
+                androidx.compose.foundation.layout.Box(Modifier.size(44.dp).clickable { infoOpen = !infoOpen }.testTag("viewer-info-button"), contentAlignment = Alignment.Center) { Text("ⓘ", color = if (infoOpen) Color(0xFF60CDFF) else Color.White) }
                 ViewerButton(FluentIcons.View, stringResource(if (scale > 1f) R.string.viewer_fit else R.string.viewer_zoom), {
                     if (scale > 1f) { scale = 1f; offset = Offset.Zero } else scale = 2.5f
                 })

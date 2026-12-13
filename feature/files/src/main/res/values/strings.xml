@@ -921,4 +921,13 @@
     <string name="ach_working">בודק… נבדקו %1$d קבצים</string>
     <string name="ach_ok">הארכיון תקין. נבדקו %1$d קבצים.</string>
     <string name="ach_bad">נמצאו %1$d קבצים פגומים. אל תסמוך על הארכיון הזה.</string>
+    <string name="vi_size">גודל</string>
+    <string name="vi_modified">שונה</string>
+    <string name="vi_dimensions">מידות</string>
+    <string name="vi_camera">מצלמה</string>
+    <string name="vi_taken">צולם</string>
+    <string name="vi_exposure">חשיפה</string>
+    <string name="vi_iso">ISO</string>
+    <string name="vi_focal">אורך מוקד</string>
+    <string name="vi_slideshow">מצגת</string>
 </resources>
