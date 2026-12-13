@@ -80,7 +80,7 @@ object Markdown {
             when {
                 s.startsWith("**", i) && until("**", i + 2) != null -> { val e = until("**", i + 2)!!; withStyle(SpanStyle(fontWeight = FontWeight.Bold)) { append(s.substring(i + 2, e)) }; i = e + 2 }
                 s.startsWith("`", i) && until("`", i + 1) != null -> { val e = until("`", i + 1)!!; withStyle(code) { append(s.substring(i + 1, e)) }; i = e + 1 }
-                (s[i] == '*' || s[i] == '_') && until(s[i].toString(), i + 1) != null && !s.startsWith("**", i) -> { val e = until(s[i].toString(), i + 1)!!; withStyle(SpanStyle(fontStyle = FontStyle.Italic)) { append(s.substring(i + 1, e)) }; i = e + 1 }
+                (s[i] == '*' || s[i] == '_') && !s.startsWith("**", i) && i + 1 < s.length && !s[i + 1].isWhitespace() && until(s[i].toString(), i + 1)?.let { !s[it - 1].isWhitespace() } == true -> { val e = until(s[i].toString(), i + 1)!!; withStyle(SpanStyle(fontStyle = FontStyle.Italic)) { append(s.substring(i + 1, e)) }; i = e + 1 }
                 s[i] == '[' && Regex("^\\[([^\\]]+)]\\(([^)]*)\\)").find(s.substring(i)) != null -> { val m = Regex("^\\[([^\\]]+)]\\(([^)]*)\\)").find(s.substring(i))!!; append(m.groupValues[1]); i += m.value.length }
                 else -> { append(s[i]); i++ }
             }
