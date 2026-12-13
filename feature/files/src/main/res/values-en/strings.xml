@@ -907,4 +907,5 @@
     <string name="uh_empty">Nothing to undo</string>
     <string name="uh_do">Undo</string>
     <string name="uh_more">(+%1$d more)</string>
+    <string name="editor_preview">Preview</string>
 </resources>

@@ -62,6 +62,7 @@ none of it has yet been verified on a physical device.
 - Device backup (Tools menu): saves the app list, install files of user apps and chosen folders (DCIM, Pictures, Documents...) incrementally, never deleting; restore brings back only missing/different files; saved APKs can be installed again. App data is not included (Android does not allow it).
 - Share receiver: "Save to Droid Explorer" appears in the Android share sheet; files or text shared from other apps are saved into a chosen folder (remembered), never overwriting.
 - Undo history (Tools menu): list of the last 20 undoable actions with what they touched; choosing one undoes it and everything newer.
+- Markdown preview in the text editor (.md): headings, lists, quotes, code blocks, simple tables, bold/italic/code.
 - Item check boxes in every view; Choose details (columns); per-folder view and sort.
 - Network locations (FTP, FTPS, SMB): add/edit/remove from This device, passwords encrypted with the Android Keystore, open/copy/move/rename/delete on the server, text files edited on a server are uploaded back.
 - Archives: zip (create and extract), 7z and tar/tgz/tbz2/txz (browse and extract, read-only). RAR left out for license reasons.

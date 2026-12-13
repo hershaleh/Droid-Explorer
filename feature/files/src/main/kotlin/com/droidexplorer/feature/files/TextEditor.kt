@@ -74,6 +74,8 @@ fun TextEditor(path: String, onClose: () -> Unit) {
     var problem by remember(path) { mutableStateOf<String?>(null) }
     var charset by remember(path) { mutableStateOf(doc?.charsetName ?: "UTF-8") }
     var showDiff by remember(path) { mutableStateOf(false) }
+    var preview by remember(path) { mutableStateOf(false) }
+    val isMarkdown = file.extension.lowercase() in setOf("md", "markdown")
     var backedUp by remember(path) { mutableStateOf<String?>(null) }
     val original = remember(path) { doc?.text ?: "" }
     val undo = remember(path) { mutableStateListOf<String>() }
@@ -128,7 +130,8 @@ fun TextEditor(path: String, onClose: () -> Unit) {
                 EditorButton(FluentIcons.Refresh, stringResource(R.string.editor_redo), {
                     redo.removeLastOrNull()?.let { next -> undo.add(value.text); value = TextFieldValue(next, TextRange(next.length)); lastPush = 0 }
                 }, enabled = redo.isNotEmpty())
-                EditorButton(FluentIcons.Compare, stringResource(R.string.editor_changes), { showDiff = !showDiff })
+                if (isMarkdown) EditorButton(FluentIcons.View, stringResource(R.string.editor_preview), { preview = !preview; if (preview) showDiff = false })
+                EditorButton(FluentIcons.Compare, stringResource(R.string.editor_changes), { showDiff = !showDiff; if (showDiff) preview = false })
                 EditorButton(FluentIcons.Search, stringResource(R.string.editor_find), { findOpen = !findOpen })
                 EditorButton(FluentIcons.List, stringResource(R.string.editor_wrap), { wrap = !wrap })
                 ExplorerDialogButton(stringResource(R.string.editor_save), ::save, enabled = dirty && doc != null)
@@ -148,6 +151,8 @@ fun TextEditor(path: String, onClose: () -> Unit) {
             error?.let { Text(it, color = c.textSecondary, modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp)) }
             if (doc == null) {
                 Text(stringResource(R.string.editor_cannot_open), color = c.textPrimary, modifier = Modifier.padding(16.dp))
+            } else if (preview) {
+                MarkdownPreview(value.text, Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).testTag("editor-preview"))
             } else if (showDiff) {
                 val diff = remember(value.text) { ConfigTools.diff(original, value.text) }
                 Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(8.dp).testTag("editor-diff")) {
