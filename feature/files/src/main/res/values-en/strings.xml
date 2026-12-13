@@ -916,4 +916,9 @@
     <string name="acc_default">Default</string>
     <string name="player_subs">Subtitles</string>
     <string name="player_audio">Audio %1$d/%2$d</string>
+    <string name="ach_menu">Test archive</string>
+    <string name="ach_title">Archive test</string>
+    <string name="ach_working">Testing… %1$d files checked</string>
+    <string name="ach_ok">The archive is healthy. %1$d files checked.</string>
+    <string name="ach_bad">%1$d damaged files found. Do not rely on this archive.</string>
 </resources>

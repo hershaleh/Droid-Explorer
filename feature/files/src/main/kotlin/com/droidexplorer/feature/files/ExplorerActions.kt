@@ -109,6 +109,7 @@ data class ExplorerActions(
     /** True when the single selected file is a .zip, which can be extracted. */
     val canExtract: Boolean = false,
     val onExtract: () -> Unit = {},
+    val onTestArchive: (() -> Unit)? = null,
     val showStatusBar: Boolean = true,
     /** Opens "About and updates"; null hides the menu item (previews). */
     val onAbout: (() -> Unit)? = null,

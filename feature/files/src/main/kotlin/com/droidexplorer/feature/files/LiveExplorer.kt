@@ -72,6 +72,7 @@ private sealed interface Dialog {
     object Backup : Dialog
     object UndoHistory : Dialog
     object Accent : Dialog
+    data class ArchiveTest(val path: String) : Dialog
     data class Terminal(val start: String) : Dialog
     data class Tags(val targets: List<String>) : Dialog
     data class Font(val path: String?) : Dialog
@@ -715,6 +716,7 @@ fun LiveExplorerScreen(
         onCompress = ::startCompress,
         canExtract = controller.selection.singleOrNull()?.let { Archives.isArchive(it) && File(it).isFile } == true,
         onExtract = { controller.selection.singleOrNull()?.let { dialog = Dialog.Extract(it) } },
+        onTestArchive = { controller.selection.singleOrNull()?.let { dialog = Dialog.ArchiveTest(it) } },
         onAbout = updater?.let { { dialog = Dialog.Update(null) } },
         tabTitles = tabs.map { t ->
             when {
@@ -969,6 +971,7 @@ fun LiveExplorerScreen(
             onRan = { title, ok, detail -> activity.note("automation", if (ok) ActivityStatus.DONE else ActivityStatus.PARTIAL, title, detail); controller.refresh() },
             onClose = { dialog = null },
         )
+        is Dialog.ArchiveTest -> ArchiveTestDialog(d.path, ::archiveText) { dialog = null }
         is Dialog.Accent -> AccentDialog(accent, onPick = { onAccent?.invoke(it) }, onClose = { dialog = null })
         is Dialog.UndoHistory -> UndoHistoryDialog(
             ops = controller.undoHistory,

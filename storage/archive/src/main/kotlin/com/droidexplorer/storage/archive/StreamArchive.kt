@@ -119,6 +119,27 @@ object StreamArchive {
         throw ArchiveException(ArchiveError.CORRUPT, file.name, e)
     }
 
+    /** Reads every entry to its end so damaged data shows up; nothing is written. Stops at the first unreadable entry (the data after it cannot be trusted). */
+    internal fun verify(archive: File, isActive: () -> Boolean, progress: (Int) -> Unit): ArchiveCheckResult {
+        val source = open(archive)
+        var count = 0; var bytes = 0L; val bad = ArrayList<String>()
+        var last = ""
+        try {
+            source.use { s ->
+                val buf = ByteArray(64 * 1024)
+                while (isActive()) {
+                    val e = s.next() ?: break
+                    last = e.name
+                    if (e.isDirectory) continue
+                    val input = s.input()
+                    while (true) { val n = input.read(buf); if (n < 0) break; bytes += n }
+                    count++; progress(count)
+                }
+            }
+        } catch (e: IOException) { bad += last.ifEmpty { archive.name } } catch (e: RuntimeException) { bad += last.ifEmpty { archive.name } }
+        return ArchiveCheckResult(count, bytes, bad)
+    }
+
     /** The items directly inside folder [inner] ("" is the top level), with implied folders included. */
     fun list(archive: File, inner: String): List<ZipArchive.ArchiveChild> {
         val prefix = if (inner.trim('/').isEmpty()) "" else inner.trim('/') + "/"
