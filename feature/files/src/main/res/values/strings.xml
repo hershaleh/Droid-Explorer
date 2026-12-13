@@ -907,4 +907,5 @@
     <string name="uh_empty">אין מה לבטל</string>
     <string name="uh_do">בטל</string>
     <string name="uh_more">(ועוד %1$d)</string>
+    <string name="editor_preview">תצוגה מקדימה</string>
 </resources>
