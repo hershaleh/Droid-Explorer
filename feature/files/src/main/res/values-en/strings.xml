@@ -901,4 +901,10 @@
     <string name="bk_r_inside">The target is inside a folder being backed up</string>
     <string name="bk_r_system">Cannot back up into a system folder</string>
     <string name="bk_r_none">Nothing chosen to back up</string>
+    <string name="uh_menu">Undo history…</string>
+    <string name="uh_title">Undo history</string>
+    <string name="uh_note">The latest actions, newest first. Undoing one also undoes everything after it.</string>
+    <string name="uh_empty">Nothing to undo</string>
+    <string name="uh_do">Undo</string>
+    <string name="uh_more">(+%1$d more)</string>
 </resources>

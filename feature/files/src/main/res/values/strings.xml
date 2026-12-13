@@ -901,4 +901,10 @@
     <string name="bk_r_inside">היעד נמצא בתוך אחת התיקיות שמגבים</string>
     <string name="bk_r_system">אי אפשר לגבות אל תיקיית מערכת</string>
     <string name="bk_r_none">לא נבחר מה לגבות</string>
+    <string name="uh_menu">היסטוריית ביטולים…</string>
+    <string name="uh_title">היסטוריית ביטולים</string>
+    <string name="uh_note">הפעולות האחרונות, החדשה למעלה. ביטול של פעולה מבטל גם את כל מה שאחריה.</string>
+    <string name="uh_empty">אין מה לבטל</string>
+    <string name="uh_do">בטל</string>
+    <string name="uh_more">(ועוד %1$d)</string>
 </resources>

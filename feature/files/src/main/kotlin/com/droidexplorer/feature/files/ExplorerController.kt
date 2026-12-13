@@ -438,6 +438,13 @@ class ExplorerController(
     // ---- Undo (Windows "Undo": rename, new folder, copy, move)
     private val undoStack = mutableStateListOf<UndoOp>()
     val lastUndo: UndoOp? get() = undoStack.lastOrNull()
+    /** The recorded actions that can still be undone, newest first. */
+    val undoHistory: List<UndoOp> get() = undoStack.reversed()
+    /** Undoes the [count] newest actions, newest first. Blocking; stops at the first error and returns it. */
+    fun undoMany(count: Int): String? {
+        repeat(count) { val e = undo(); if (e != null) return e }
+        return null
+    }
     private val redoStack = mutableStateListOf<UndoOp>()
     val lastRedo: UndoOp? get() = redoStack.lastOrNull()
 

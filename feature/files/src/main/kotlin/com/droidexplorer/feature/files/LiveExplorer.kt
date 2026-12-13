@@ -70,6 +70,7 @@ private sealed interface Dialog {
     object Lock : Dialog
     object Automations : Dialog
     object Backup : Dialog
+    object UndoHistory : Dialog
     data class Terminal(val start: String) : Dialog
     data class Tags(val targets: List<String>) : Dialog
     data class Font(val path: String?) : Dialog
@@ -620,6 +621,7 @@ fun LiveExplorerScreen(
         onLock = { dialog = Dialog.Lock },
         onAutomations = { dialog = Dialog.Automations },
         onBackup = { dialog = Dialog.Backup },
+        onUndoHistory = { dialog = Dialog.UndoHistory },
         onTerminal = { dialog = Dialog.Terminal(controller.currentPath.takeIf { p -> File(p).isDirectory } ?: rootPath) },
         onTags = { dialog = Dialog.Tags(controller.selection.toList()) },
         onFonts = { dialog = Dialog.Font(null) },
@@ -961,6 +963,18 @@ fun LiveExplorerScreen(
             downloads = android.os.Environment.getExternalStoragePublicDirectory(android.os.Environment.DIRECTORY_DOWNLOADS).path,
             pictures = android.os.Environment.getExternalStoragePublicDirectory(android.os.Environment.DIRECTORY_PICTURES).path,
             onRan = { title, ok, detail -> activity.note("automation", if (ok) ActivityStatus.DONE else ActivityStatus.PARTIAL, title, detail); controller.refresh() },
+            onClose = { dialog = null },
+        )
+        is Dialog.UndoHistory -> UndoHistoryDialog(
+            ops = controller.undoHistory,
+            onUndo = { n ->
+                dialog = null
+                scope.launch {
+                    val error = withContext(Dispatchers.IO) { controller.undoMany(n) }
+                    controller.refresh()
+                    if (error != null) dialog = Dialog.Error(error)
+                }
+            },
             onClose = { dialog = null },
         )
         is Dialog.Backup -> {
