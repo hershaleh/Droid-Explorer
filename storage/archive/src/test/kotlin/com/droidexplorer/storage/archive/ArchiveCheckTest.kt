@@ -19,12 +19,18 @@ class ArchiveCheckTest {
     @Before fun setUp() { dir = Files.createTempDirectory("arc-check").toFile() }
     @After fun tearDown() { dir.deleteRecursively() }
 
+    private fun ZipOutputStream.stored(name: String, text: String) {
+        val b = text.toByteArray()
+        putNextEntry(ZipEntry(name).apply { method = ZipEntry.STORED; size = b.size.toLong(); compressedSize = b.size.toLong(); crc = java.util.zip.CRC32().also { it.update(b) }.value })
+        write(b); closeEntry()
+    }
+
     private fun zip(): File {
         val f = File(dir, "a.zip")
         ZipOutputStream(f.outputStream()).use { z ->
-            z.putNextEntry(ZipEntry("one.txt")); z.write("hello world hello world".toByteArray()); z.closeEntry()
+            z.stored("one.txt", "hello world hello world")
             z.putNextEntry(ZipEntry("d/")); z.closeEntry()
-            z.putNextEntry(ZipEntry("d/two.txt")); z.write("second file".toByteArray()); z.closeEntry()
+            z.stored("d/two.txt", "second file")
         }
         return f
     }
