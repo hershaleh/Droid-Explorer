@@ -16,7 +16,7 @@ object Subtitles {
 
     fun parse(text: String): List<Cue> {
         val out = ArrayList<Cue>()
-        for (block in text.replace("\r\n", "\n").replace('\r', '\n').removePrefix("﻿").split(Regex("\n{2,}"))) {
+        for (block in text.replace("\r\n", "\n").replace('\r', '\n').removePrefix("\uFEFF").split(Regex("\n{2,}"))) {
             val lines = block.split('\n').filter { it.isNotBlank() }
             val at = lines.indexOfFirst { "-->" in it }; if (at < 0) continue
             val parts = lines[at].split("-->")
