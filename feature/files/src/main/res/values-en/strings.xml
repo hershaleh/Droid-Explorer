@@ -694,6 +694,7 @@
     <string name="ac_cancelled">Cancelled</string>
     <string name="ac_interrupted">Interrupted</string>
     <string name="ac_k_automation">Automation</string>
+    <string name="ac_k_backup">Backup</string>
     <string name="ac_k_copy">Copy</string>
     <string name="ac_k_move">Move</string>
     <string name="ac_k_compress">Compress</string>
@@ -876,4 +877,28 @@
     <string name="term_title">Command line</string>
     <string name="tm_run">Run</string>
     <string name="tm_hint">File commands only (help lists them). No programs, no deleting, and nothing is overwritten.</string>
+    <string name="bk_menu">Back up device…</string>
+    <string name="bk_title">Device backup</string>
+    <string name="bk_note">Saves the app list, the apps\' install files and the folders you pick. App data itself is not included. Nothing is deleted.</string>
+    <string name="bk_target">Back up to (a folder, ideally on an SD card)</string>
+    <string name="bk_backup">Back up</string>
+    <string name="bk_restore">Restore</string>
+    <string name="bk_list">List of apps</string>
+    <string name="bk_apks">Install files of the apps</string>
+    <string name="bk_folders">Folders to back up</string>
+    <string name="bk_go">Back up now</string>
+    <string name="bk_done">Backup finished: %1$d apps listed, %2$d new install files, %3$d already there, %4$d files copied</string>
+    <string name="bk_failed">%1$d failed</string>
+    <string name="bk_restored">%1$d files restored</string>
+    <string name="bk_none">No backup found here</string>
+    <string name="bk_found">Backup found: %1$d apps, %2$d install files, last backup: %3$s</string>
+    <string name="bk_check">Check</string>
+    <string name="bk_restore_one">Restore</string>
+    <string name="bk_would">%1$d files would be restored</string>
+    <string name="bk_apk_list">Saved install files</string>
+    <string name="bk_install">Install</string>
+    <string name="bk_r_no_target">Choose a target folder</string>
+    <string name="bk_r_inside">The target is inside a folder being backed up</string>
+    <string name="bk_r_system">Cannot back up into a system folder</string>
+    <string name="bk_r_none">Nothing chosen to back up</string>
 </resources>

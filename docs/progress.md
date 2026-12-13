@@ -59,6 +59,7 @@ none of it has yet been verified on a physical device.
 - Automations (Tools menu): rules "files in a folder that match (type, name, size, age) are moved, copied or labelled", with a preview, a run button, ready-made templates, never overwriting, refusing rules without a condition or touching system folders, logged in the activity center. Run by hand for now.
 - Scheduled tasks can run an automation rule (kind "Automation rule"), so rules also run by themselves in the background.
 - Command line (Tools menu): file commands (ls, cd, find, cp, mv, mkdir, hash, size, tag, rule run...) with history and Tab completion. Not a shell: no programs, no deleting, nothing overwritten, protected folders refused.
+- Device backup (Tools menu): saves the app list, install files of user apps and chosen folders (DCIM, Pictures, Documents...) incrementally, never deleting; restore brings back only missing/different files; saved APKs can be installed again. App data is not included (Android does not allow it).
 - Item check boxes in every view; Choose details (columns); per-folder view and sort.
 - Network locations (FTP, FTPS, SMB): add/edit/remove from This device, passwords encrypted with the Android Keystore, open/copy/move/rename/delete on the server, text files edited on a server are uploaded back.
 - Archives: zip (create and extract), 7z and tar/tgz/tbz2/txz (browse and extract, read-only). RAR left out for license reasons.
