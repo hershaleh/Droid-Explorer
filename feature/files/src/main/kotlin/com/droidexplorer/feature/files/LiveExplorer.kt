@@ -964,10 +964,9 @@ fun LiveExplorerScreen(
             onClose = { dialog = null },
         )
         is Dialog.Backup -> {
-            val env = android.os.Environment
             DeviceBackupDialog(
-                defaultTarget = env.getExternalStorageDirectory().path,
-                candidates = listOf(env.DIRECTORY_DCIM, env.DIRECTORY_PICTURES, env.DIRECTORY_DOCUMENTS, env.DIRECTORY_DOWNLOADS, env.DIRECTORY_MUSIC, env.DIRECTORY_MOVIES).map { env.getExternalStoragePublicDirectory(it) },
+                defaultTarget = android.os.Environment.getExternalStorageDirectory().path,
+                candidates = listOf(android.os.Environment.DIRECTORY_DCIM, android.os.Environment.DIRECTORY_PICTURES, android.os.Environment.DIRECTORY_DOCUMENTS, android.os.Environment.DIRECTORY_DOWNLOADS, android.os.Environment.DIRECTORY_MUSIC, android.os.Environment.DIRECTORY_MOVIES).map { android.os.Environment.getExternalStoragePublicDirectory(it) },
                 loadApps = { AppInventory.list(appContext.packageManager, false) },
                 onInstall = { p -> dialog = null; onOpenFile(p) },
                 onDone = { title, ok, detail -> activity.note("backup", if (ok) ActivityStatus.DONE else ActivityStatus.PARTIAL, title, detail); controller.refresh() },
