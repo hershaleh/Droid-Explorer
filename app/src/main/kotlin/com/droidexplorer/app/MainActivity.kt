@@ -65,7 +65,9 @@ class MainActivity : ComponentActivity() {
             val appPrefs = remember { AppPrefs(this) }
             var themeChoice by remember { mutableStateOf(appPrefs.theme) }
             var guideDone by remember { mutableStateOf(appPrefs.onboardingDone) }
-            DroidExplorerTheme(darkTheme = when (themeChoice) { "dark" -> true; "light" -> false; else -> androidx.compose.foundation.isSystemInDarkTheme() }) {
+            val accentSettings = remember { PrefsSettings(this@MainActivity) }
+            var accentKey by remember { mutableStateOf(accentSettings.text("accent")) }
+            DroidExplorerTheme(accent = com.droidexplorer.ui.design.AccentPalette.color(accentKey), darkTheme = when (themeChoice) { "dark" -> true; "light" -> false; else -> androidx.compose.foundation.isSystemInDarkTheme() }) {
                 if (!guideDone) {
                     GuideWithAccess(
                         appPrefs, onTheme = { themeChoice = it }, onLanguage = { recreate() },
@@ -90,6 +92,8 @@ class MainActivity : ComponentActivity() {
                         updater = remember { HttpAppUpdater(context, UPDATE_MANIFEST_URL) },
                         bin = remember(volumes) { LocalRecycleBin(volumes.map { it.path }) },
                         connections = connections,
+                        accent = accentKey,
+                        onAccent = { accentKey = it; accentSettings.putText("accent", it) },
                     )
                 }
                 }

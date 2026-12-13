@@ -910,4 +910,8 @@
     <string name="editor_preview">תצוגה מקדימה</string>
     <string name="player_sleep">טיימר שינה</string>
     <string name="player_sleep_on">שינה %1$s</string>
+    <string name="acc_menu">צבע הדגשה…</string>
+    <string name="acc_title">צבע הדגשה</string>
+    <string name="acc_note">הצבע של כפתורים, בחירות וקישורים. השינוי חל מיד.</string>
+    <string name="acc_default">ברירת מחדל</string>
 </resources>

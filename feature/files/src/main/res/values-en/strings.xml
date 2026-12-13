@@ -910,4 +910,8 @@
     <string name="editor_preview">Preview</string>
     <string name="player_sleep">Sleep timer</string>
     <string name="player_sleep_on">Sleep %1$s</string>
+    <string name="acc_menu">Accent colour…</string>
+    <string name="acc_title">Accent colour</string>
+    <string name="acc_note">The colour of buttons, selections and links. The change applies at once.</string>
+    <string name="acc_default">Default</string>
 </resources>
