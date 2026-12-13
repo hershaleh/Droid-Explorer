@@ -38,4 +38,13 @@
     <string name="locked_title">Locked</string>
     <string name="locked_body">Unlock to continue</string>
     <string name="locked_button">Unlock</string>
+    <string name="share_label">Save to Droid Explorer</string>
+    <string name="share_title">Save shared files</string>
+    <string name="share_count">%1$d items to save. Which folder?</string>
+    <string name="share_save">Save</string>
+    <string name="share_close">Close</string>
+    <string name="share_done">%1$d files saved</string>
+    <string name="share_failed">%1$d failed</string>
+    <string name="share_r_target">Choose a valid folder</string>
+    <string name="share_r_system">Cannot save into a system folder</string>
 </resources>

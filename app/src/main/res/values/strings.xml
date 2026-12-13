@@ -39,4 +39,13 @@
     <string name="locked_title">נעול</string>
     <string name="locked_body">אימות</string>
     <string name="locked_button">פתיחה</string>
+    <string name="share_label">שמור ב-Droid Explorer</string>
+    <string name="share_title">שמירת קבצים משותפים</string>
+    <string name="share_count">%1$d פריטים לשמירה. לאיזו תיקייה?</string>
+    <string name="share_save">שמור</string>
+    <string name="share_close">סגור</string>
+    <string name="share_done">נשמרו %1$d קבצים</string>
+    <string name="share_failed">%1$d נכשלו</string>
+    <string name="share_r_target">בחר תיקייה תקינה</string>
+    <string name="share_r_system">אי אפשר לשמור בתיקיית מערכת</string>
 </resources>
