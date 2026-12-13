@@ -694,6 +694,7 @@
     <string name="ac_cancelled">בוטלה</string>
     <string name="ac_interrupted">נקטעה</string>
     <string name="ac_k_automation">אוטומציה</string>
+    <string name="ac_k_backup">גיבוי</string>
     <string name="ac_k_copy">העתקה</string>
     <string name="ac_k_move">העברה</string>
     <string name="ac_k_compress">כיווץ</string>
@@ -876,4 +877,28 @@
     <string name="term_title">שורת פקודה</string>
     <string name="tm_run">הרץ</string>
     <string name="tm_hint">פקודות לקבצים בלבד (help מציג את הרשימה). אין כאן הרצת תוכנות ואין מחיקה, ושום דבר לא נדרס.</string>
+    <string name="bk_menu">גיבוי המכשיר…</string>
+    <string name="bk_title">גיבוי המכשיר</string>
+    <string name="bk_note">נשמרים רשימת האפליקציות, קובצי ההתקנה שלהן והתיקיות שבחרת. נתוני האפליקציות עצמן לא נשמרים. שום דבר לא נמחק.</string>
+    <string name="bk_target">לאן לגבות (תיקייה, מומלץ כרטיס זיכרון)</string>
+    <string name="bk_backup">גיבוי</string>
+    <string name="bk_restore">שחזור</string>
+    <string name="bk_list">רשימת האפליקציות</string>
+    <string name="bk_apks">קובצי התקנה של האפליקציות</string>
+    <string name="bk_folders">תיקיות לגיבוי</string>
+    <string name="bk_go">גבה עכשיו</string>
+    <string name="bk_done">הגיבוי הסתיים: %1$d אפליקציות ברשימה, %2$d קובצי התקנה חדשים, %3$d כבר היו, %4$d קבצים הועתקו</string>
+    <string name="bk_failed">%1$d נכשלו</string>
+    <string name="bk_restored">שוחזרו %1$d קבצים</string>
+    <string name="bk_none">לא נמצא גיבוי במקום הזה</string>
+    <string name="bk_found">נמצא גיבוי: %1$d אפליקציות, %2$d קובצי התקנה, גיבוי אחרון: %3$s</string>
+    <string name="bk_check">בדוק</string>
+    <string name="bk_restore_one">שחזר</string>
+    <string name="bk_would">%1$d קבצים יוחזרו</string>
+    <string name="bk_apk_list">קובצי התקנה שמורים</string>
+    <string name="bk_install">התקן</string>
+    <string name="bk_r_no_target">בחר תיקיית יעד</string>
+    <string name="bk_r_inside">היעד נמצא בתוך אחת התיקיות שמגבים</string>
+    <string name="bk_r_system">אי אפשר לגבות אל תיקיית מערכת</string>
+    <string name="bk_r_none">לא נבחר מה לגבות</string>
 </resources>

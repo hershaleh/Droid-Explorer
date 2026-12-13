@@ -69,6 +69,7 @@ private sealed interface Dialog {
     object SystemFiles : Dialog
     object Lock : Dialog
     object Automations : Dialog
+    object Backup : Dialog
     data class Terminal(val start: String) : Dialog
     data class Tags(val targets: List<String>) : Dialog
     data class Font(val path: String?) : Dialog
@@ -618,6 +619,7 @@ fun LiveExplorerScreen(
         onSystemFiles = { LockPolicy.guard(settings, lockGate, lockTitle) { dialog = Dialog.SystemFiles } },
         onLock = { dialog = Dialog.Lock },
         onAutomations = { dialog = Dialog.Automations },
+        onBackup = { dialog = Dialog.Backup },
         onTerminal = { dialog = Dialog.Terminal(controller.currentPath.takeIf { p -> File(p).isDirectory } ?: rootPath) },
         onTags = { dialog = Dialog.Tags(controller.selection.toList()) },
         onFonts = { dialog = Dialog.Font(null) },
@@ -961,6 +963,17 @@ fun LiveExplorerScreen(
             onRan = { title, ok, detail -> activity.note("automation", if (ok) ActivityStatus.DONE else ActivityStatus.PARTIAL, title, detail); controller.refresh() },
             onClose = { dialog = null },
         )
+        is Dialog.Backup -> {
+            val env = android.os.Environment
+            DeviceBackupDialog(
+                defaultTarget = env.getExternalStorageDirectory().path,
+                candidates = listOf(env.DIRECTORY_DCIM, env.DIRECTORY_PICTURES, env.DIRECTORY_DOCUMENTS, env.DIRECTORY_DOWNLOADS, env.DIRECTORY_MUSIC, env.DIRECTORY_MOVIES).map { env.getExternalStoragePublicDirectory(it) },
+                loadApps = { AppInventory.list(appContext.packageManager, false) },
+                onInstall = { p -> dialog = null; onOpenFile(p) },
+                onDone = { title, ok, detail -> activity.note("backup", if (ok) ActivityStatus.DONE else ActivityStatus.PARTIAL, title, detail); controller.refresh() },
+                onClose = { dialog = null },
+            )
+        }
         is Dialog.Lock -> LockDialog(settings, lockGate) { dialog = null }
         is Dialog.Tags -> TagsDialog(tagStore, d.targets, onShow = { p ->
             dialog = null
