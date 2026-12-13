@@ -26,7 +26,11 @@ object ArchiveCheck {
                 val e = all.nextElement()
                 if (e.isDirectory) continue
                 try {
-                    it.getInputStream(e).use { s -> while (true) { val n = s.read(buf); if (n < 0) break; bytes += n } }
+                    val crc = java.util.zip.CRC32()
+                    var size = 0L
+                    it.getInputStream(e).use { s -> while (true) { val n = s.read(buf); if (n < 0) break; bytes += n; size += n; crc.update(buf, 0, n) } }
+                    // The JDK does not check the stored checksum itself, so it is compared here.
+                    if ((e.crc != -1L && crc.value != e.crc) || (e.size >= 0 && size != e.size)) bad += e.name
                 } catch (x: IOException) { bad += e.name } catch (x: RuntimeException) { bad += e.name }
                 count++; progress(count)
             }
