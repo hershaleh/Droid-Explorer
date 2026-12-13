@@ -67,6 +67,7 @@ none of it has yet been verified on a physical device.
 - Video player: playback speed (0.5-2x), resume where it stopped, subtitles (SRT/VTT next to the video, on/off), audio track switch, jump back/forward 10 seconds.
 - Archive test: right-click an archive > "Test archive" reads every file and verifies it (ZIP, TAR family, 7z, RAR); damaged files are listed; nothing is written.
 - Picture viewer: swipe to the next/previous picture, tap to hide the bars, pan limited to the picture, slideshow (3 s), information panel (size, date, dimensions, camera, exposure, ISO).
+- Search: wildcards (* and ?, e.g. IMG_*.jpg), matching that ignores accents, Hebrew vowel points and final letters, and ranges (size:10mb..50mb, modified:2026-01-01..2026-03-01).
 - Sleep timer in the media player (off / 15 / 30 / 60 minutes); playback pauses when it ends.
 - Item check boxes in every view; Choose details (columns); per-folder view and sort.
 - Network locations (FTP, FTPS, SMB): add/edit/remove from This device, passwords encrypted with the Android Keystore, open/copy/move/rename/delete on the server, text files edited on a server are uploaded back.

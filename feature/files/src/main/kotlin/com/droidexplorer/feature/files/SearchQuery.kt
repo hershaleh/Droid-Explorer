@@ -19,8 +19,8 @@ import java.util.Locale
  * The same words in Hebrew work as well (סוג, גודל, שונה, סיומת, תמונה, היום...).
  */
 class SearchQuery private constructor(
-    private val clauses: List<List<String>>,
-    private val excluded: List<String>,
+    private val clauses: List<List<Term>>,
+    private val excluded: List<Term>,
     private val kinds: List<(StorageItem) -> Boolean>?,
     private val extensions: Set<String>?,
     private val minSize: Long?,
@@ -42,8 +42,8 @@ class SearchQuery private constructor(
     fun matches(item: StorageItem): Boolean {
         val name = item.name
         if (contentTerms.isNotEmpty() && item.isDirectory) return false
-        if (excluded.any { name.contains(it, ignoreCase = true) }) return false
-        if (!clauses.all { alternatives -> alternatives.any { name.contains(it, ignoreCase = true) } }) return false
+        if (excluded.any { it.test(name) }) return false
+        if (!clauses.all { alternatives -> alternatives.any { it.test(name) } }) return false
         kinds?.let { tests -> if (tests.none { it(item) }) return false }
         extensions?.let { if (item.isDirectory || item.name.substringAfterLast('.', "").lowercase() !in it) return false }
         if (minSize != null || maxSize != null) {
@@ -60,7 +60,34 @@ class SearchQuery private constructor(
         return true
     }
 
+    /**
+     * A word of the name search. Letters are compared without case, accents and Hebrew points, and with Hebrew final
+     * letters equal to the normal ones. `*` (any text) and `?` (one character) work like in Windows: `IMG_*.jpg` must match
+     * the whole name, while a plain word may be anywhere in it.
+     */
+    class Term(raw: String) {
+        private val folded = fold(raw)
+        private val glob: Regex? = if (raw.contains('*') || raw.contains('?'))
+            Regex(folded.map { when (it) { '*' -> ".*"; '?' -> "."; else -> Regex.escape(it.toString()) } }.joinToString(""), RegexOption.DOT_MATCHES_ALL) else null
+        fun test(name: String): Boolean { val n = fold(name); return if (glob != null) glob.matches(n) else n.contains(folded) }
+    }
+
     companion object {
+        private val finals = mapOf('ך' to 'כ', 'ם' to 'מ', 'ן' to 'נ', 'ף' to 'פ', 'ץ' to 'צ')
+
+        /** Lower case, without accents and Hebrew points, final Hebrew letters as normal ones. */
+        fun fold(s: String): String {
+            if (s.all { it.code < 128 }) return s.lowercase()
+            val d = java.text.Normalizer.normalize(s, java.text.Normalizer.Form.NFD)
+            val sb = StringBuilder(d.length)
+            for (ch in d) {
+                val type = Character.getType(ch)
+                if (type == Character.NON_SPACING_MARK.toInt() || type == Character.COMBINING_SPACING_MARK.toInt() || ch.code in 0x0591..0x05C7) continue
+                sb.append(finals[ch] ?: ch.lowercaseChar())
+            }
+            return sb.toString()
+        }
+
         private val tokenPattern = Regex("""[^\s":]*:?-?"[^"]*"|\S+""")
 
         private val keyAliases = mapOf(
@@ -116,8 +143,8 @@ class SearchQuery private constructor(
             }
 
         fun parse(text: String, now: Long = System.currentTimeMillis(), zone: ZoneId = ZoneId.systemDefault(), tagsOf: (String) -> List<String> = { emptyList() }): SearchQuery {
-            val clauses = mutableListOf<MutableList<String>>()
-            val excluded = mutableListOf<String>()
+            val clauses = mutableListOf<MutableList<Term>>()
+            val excluded = mutableListOf<Term>()
             var kinds: MutableList<(StorageItem) -> Boolean>? = null
             var extensions: MutableSet<String>? = null
             var minSize: Long? = null
@@ -132,7 +159,7 @@ class SearchQuery private constructor(
                 val key = keyOf(token)
                 val value = if (key != null) unquote(token.substringAfter(':')) else ""
                 when {
-                    token.startsWith("-") && token.length > 1 && key == null -> excluded += unquote(token.substring(1))
+                    token.startsWith("-") && token.length > 1 && key == null -> excluded += Term(unquote(token.substring(1)))
                     key == "kind" -> (kinds ?: mutableListOf<(StorageItem) -> Boolean>().also { kinds = it }) += kindTest(value)
                     key == "content" -> if (value.isNotEmpty()) content += value
                     key == "tag" -> if (value.isNotEmpty()) tagWords += value
@@ -142,7 +169,8 @@ class SearchQuery private constructor(
                     else -> {
                         val word = unquote(token)
                         if (word.isEmpty()) continue
-                        if (orNext && clauses.isNotEmpty()) clauses.last() += word else clauses += mutableListOf(word)
+                        val term = Term(word)
+                        if (orNext && clauses.isNotEmpty()) clauses.last() += term else clauses += mutableListOf(term)
                         orNext = false
                     }
                 }
@@ -171,6 +199,11 @@ class SearchQuery private constructor(
         private const val GB = MB * 1024
 
         private fun sizeRange(value: String): Pair<Long?, Long?>? {
+            if (value.contains("..")) {
+                val lo = sizeRange(value.substringBefore("..").trim().ifEmpty { return null })?.first
+                val hi = sizeRange(value.substringAfter("..").trim().ifEmpty { return null })?.second
+                return if (lo != null && hi != null) lo to hi else null
+            }
             when (value.lowercase()) {
                 "empty", "ריק" -> return 0L to 1L
                 "tiny" -> return 1L to 10 * KB
@@ -193,6 +226,11 @@ class SearchQuery private constructor(
         }
 
         private fun dateRange(value: String, now: Long, zone: ZoneId): Pair<Long?, Long?>? {
+            if (value.contains("..")) {
+                val lo = dateRange(value.substringBefore("..").trim().ifEmpty { return null }, now, zone)?.first
+                val hi = dateRange(value.substringAfter("..").trim().ifEmpty { return null }, now, zone)?.second
+                return if (lo != null && hi != null) lo to hi else null
+            }
             fun ms(d: LocalDate) = d.atStartOfDay(zone).toInstant().toEpochMilli()
             val today = java.time.Instant.ofEpochMilli(now).atZone(zone).toLocalDate()
             val weekStart = today.with(TemporalAdjusters.previousOrSame(firstDayOfWeek()))
