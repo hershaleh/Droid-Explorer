@@ -63,6 +63,7 @@ object DeviceBackup {
             if (!isActive()) break
             progress(f.name)
             val dst = File(root, "Files/${safe(f.name)}")
+            dst.mkdirs()
             val plan = FolderSync.plan(f, dst, SyncMode.BACKUP)
             if (plan == null) { failed += f.name; continue }
             val r = FolderSync.run(f, dst, plan, SimpleDateFormat("yyyy-MM-dd HH.mm.ss", Locale.US).format(Date(now)))
