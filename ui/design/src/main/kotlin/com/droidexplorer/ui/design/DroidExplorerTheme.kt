@@ -38,9 +38,16 @@ object FluentTheme {
 @Composable
 fun DroidExplorerTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
+    accent: androidx.compose.ui.graphics.Color? = null,
     content: @Composable () -> Unit,
 ) {
-    val colors = remember(darkTheme) { if (darkTheme) darkFluentColors() else lightFluentColors() }
+    val colors = remember(darkTheme, accent) {
+        when {
+            accent == null -> if (darkTheme) darkFluentColors() else lightFluentColors()
+            darkTheme -> darkFluentColors(accent, AccentPalette.textFor(accent, true))
+            else -> lightFluentColors(accent, AccentPalette.textFor(accent, false))
+        }
+    }
     val typography = remember { fluentTypography() }
     val materialColors = remember(colors) {
         if (darkTheme) {

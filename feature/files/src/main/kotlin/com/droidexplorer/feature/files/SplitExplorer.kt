@@ -40,6 +40,8 @@ fun SplitExplorerScreen(
     updater: AppUpdater? = null,
     bin: RecycleBin? = null,
     connections: ConnectionStore? = null,
+    accent: String? = null,
+    onAccent: ((String?) -> Unit)? = null,
 ) {
     val context = LocalContext.current
     val settings = remember { PrefsSettings(context) }
@@ -55,7 +57,7 @@ fun SplitExplorerScreen(
                 LiveExplorerScreen(
                     provider, rootPath, volumes, onOpenFile, onShare, onOpenWith, onOpenTerminal,
                     updater = if (withUpdater) updater else null,
-                    bin = bin, clipboard = clipboard, onToggleSplit = toggle, splitOn = split, connections = connections,
+                    bin = bin, clipboard = clipboard, onToggleSplit = toggle, splitOn = split, connections = connections, accent = accent, onAccent = onAccent,
                 )
             }
         }

@@ -63,6 +63,7 @@ none of it has yet been verified on a physical device.
 - Share receiver: "Save to Droid Explorer" appears in the Android share sheet; files or text shared from other apps are saved into a chosen folder (remembered), never overwriting.
 - Undo history (Tools menu): list of the last 20 undoable actions with what they touched; choosing one undoes it and everything newer.
 - Markdown preview in the text editor (.md): headings, lists, quotes, code blocks, simple tables, bold/italic/code.
+- Accent colour (Tools menu): nine colours for buttons, selections and links, applied at once and remembered.
 - Sleep timer in the media player (off / 15 / 30 / 60 minutes); playback pauses when it ends.
 - Item check boxes in every view; Choose details (columns); per-folder view and sort.
 - Network locations (FTP, FTPS, SMB): add/edit/remove from This device, passwords encrypted with the Android Keystore, open/copy/move/rename/delete on the server, text files edited on a server are uploaded back.

@@ -71,6 +71,7 @@ private sealed interface Dialog {
     object Automations : Dialog
     object Backup : Dialog
     object UndoHistory : Dialog
+    object Accent : Dialog
     data class Terminal(val start: String) : Dialog
     data class Tags(val targets: List<String>) : Dialog
     data class Font(val path: String?) : Dialog
@@ -137,6 +138,8 @@ fun LiveExplorerScreen(
     onOpenTerminal: ((String) -> Unit)? = null,
     /** Null when the build has no update source (previews, tests). */
     updater: AppUpdater? = null,
+    accent: String? = null,
+    onAccent: ((String?) -> Unit)? = null,
     /** Null when the build has no recycle bin (previews, tests); deleting is then permanent. */
     bin: RecycleBin? = null,
     /** Shared between the two panes so Copy in one and Paste in the other works. */
@@ -622,6 +625,7 @@ fun LiveExplorerScreen(
         onAutomations = { dialog = Dialog.Automations },
         onBackup = { dialog = Dialog.Backup },
         onUndoHistory = { dialog = Dialog.UndoHistory },
+        onAccent = onAccent?.let { { dialog = Dialog.Accent } },
         onTerminal = { dialog = Dialog.Terminal(controller.currentPath.takeIf { p -> File(p).isDirectory } ?: rootPath) },
         onTags = { dialog = Dialog.Tags(controller.selection.toList()) },
         onFonts = { dialog = Dialog.Font(null) },
@@ -965,6 +969,7 @@ fun LiveExplorerScreen(
             onRan = { title, ok, detail -> activity.note("automation", if (ok) ActivityStatus.DONE else ActivityStatus.PARTIAL, title, detail); controller.refresh() },
             onClose = { dialog = null },
         )
+        is Dialog.Accent -> AccentDialog(accent, onPick = { onAccent?.invoke(it) }, onClose = { dialog = null })
         is Dialog.UndoHistory -> UndoHistoryDialog(
             ops = controller.undoHistory,
             onUndo = { n ->
