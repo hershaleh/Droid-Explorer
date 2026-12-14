@@ -35,6 +35,10 @@ object Archives {
         destDir: File,
         listener: com.droidexplorer.storage.api.TransferListener = object : com.droidexplorer.storage.api.TransferListener {},
         select: List<String>? = null,
+        password: String? = null,
     ): com.droidexplorer.storage.api.TransferResult =
-        if (isZip(archive.name)) ZipArchive.extract(archive, destDir, listener, select = select) else StreamArchive.extract(archive, destDir, listener, select = select)
+        if (isZip(archive.name) && ZipPassword.isEncrypted(archive)) {
+            if (password.isNullOrEmpty()) throw ArchiveException(ArchiveError.ENCRYPTED, archive.name)
+            ZipPassword.extract(archive, destDir, password, listener, select = select)
+        } else if (isZip(archive.name)) ZipArchive.extract(archive, destDir, listener, select = select) else StreamArchive.extract(archive, destDir, listener, select = select)
 }

@@ -113,6 +113,7 @@ fun ExplorerContextMenu(kind: ContextKind, expanded: Boolean, onDismiss: () -> U
                         FluentMenuItem(stringResource(if (it) R.string.fav_remove else R.string.fav_add), run(actions.onToggleFavorite))
                     }
                     FluentMenuItem(stringResource(R.string.cmd_compress), run(actions.onCompress), enabled = !actions.readOnly)
+                    actions.onCompressOptions?.let { FluentMenuItem(stringResource(R.string.zp_menu), run(it), enabled = !actions.readOnly) }
                     if (actions.canExtract) FluentMenuItem(stringResource(R.string.cmd_extract), run(actions.onExtract))
                     if (actions.canExtract) actions.onTestArchive?.let { FluentMenuItem(stringResource(R.string.ach_menu), run(it)) }
                     FluentMenuItem(stringResource(R.string.cmd_share), run(actions.onShare), icon = FluentIcons.Share, enabled = !actions.singleIsFolder || !single)
@@ -136,6 +137,7 @@ fun ExplorerContextMenu(kind: ContextKind, expanded: Boolean, onDismiss: () -> U
                         }
                         if (single && !actions.singleIsFolder) FluentMenuItem(stringResource(R.string.ctx_open_with), run(actions.onOpenWith))
                         FluentMenuItem(stringResource(R.string.cmd_compress), run(actions.onCompress), enabled = !actions.readOnly)
+                    actions.onCompressOptions?.let { FluentMenuItem(stringResource(R.string.zp_menu), run(it), enabled = !actions.readOnly) }
                         actions.onBulkRename?.let { FluentMenuItem(stringResource(R.string.cmd_rename_many), run(it), icon = FluentIcons.Rename) }
                         if (actions.canExtract) FluentMenuItem(stringResource(R.string.cmd_extract), run(actions.onExtract))
                         FluentMenuItem(stringResource(R.string.ctx_copy_path), run(actions.onCopyPath))

@@ -17,7 +17,7 @@ import java.util.zip.ZipException
 import java.util.zip.ZipFile
 import java.util.zip.ZipOutputStream
 
-enum class ArchiveError { UNSAFE_PATH, TOO_MANY_ENTRIES, TOO_LARGE, BOMB, NO_SPACE, CORRUPT, UNREADABLE, MISSING_SOURCE, TARGET_EXISTS, ENCRYPTED, UNSUPPORTED }
+enum class ArchiveError { WRONG_PASSWORD, UNSAFE_PATH, TOO_MANY_ENTRIES, TOO_LARGE, BOMB, NO_SPACE, CORRUPT, UNREADABLE, MISSING_SOURCE, TARGET_EXISTS, ENCRYPTED, UNSUPPORTED }
 
 /** [error] says what went wrong (the UI shows a translated message); [detail] is a name or number for the log. */
 class ArchiveException(val error: ArchiveError, val detail: String = "", cause: Throwable? = null) :
@@ -50,7 +50,7 @@ object ZipArchive {
         return if (target.path == root.path || target.path.startsWith(root.path + File.separator)) target else null
     }
 
-    private class Meter(val listener: TransferListener, val totalBytes: Long, val totalItems: Int) {
+    internal class Meter(val listener: TransferListener, val totalBytes: Long, val totalItems: Int) {
         private val start = System.nanoTime()
         private var last = 0L
         var doneBytes = 0L
@@ -386,7 +386,7 @@ object ZipArchive {
         }
     }
 
-    private fun topLevel(names: List<String>, destDir: File): List<String> =
+    internal fun topLevel(names: List<String>, destDir: File): List<String> =
         names.map { it.replace('\\', '/').trimStart('/').substringBefore('/') }
             .filter { it.isNotEmpty() }.distinct().map { File(destDir, it).path }
 
