@@ -22,6 +22,14 @@ object ZipPassword {
 
     fun isEncrypted(zip: File): Boolean = try { ZipFile(zip).isEncrypted } catch (e: Exception) { false }
 
+    class Listed(val name: String, val isDirectory: Boolean, val size: Long, val time: Long)
+
+    /** The entries of an encrypted ZIP (their names are readable without the password), or null when the ZIP is not encrypted. */
+    fun entryList(zip: File): List<Listed>? = try {
+        val z = ZipFile(zip)
+        if (!z.isEncrypted) null else z.fileHeaders.map { Listed(it.fileName, it.isDirectory, it.uncompressedSize, it.lastModifiedTimeEpoch) }
+    } catch (e: Exception) { null }
+
     /** True when [password] opens the first encrypted file of [zip] (an archive without encrypted files accepts any). */
     fun passwordFits(zip: File, password: String): Boolean = try {
         val z = ZipFile(zip, password.toCharArray())

@@ -267,22 +267,24 @@ object ZipArchive {
     fun list(zip: File, inner: String): List<ArchiveChild> {
         val prefix = if (inner.trim('/').isEmpty()) "" else inner.trim('/') + "/"
         val found = LinkedHashMap<String, ArchiveChild>()
-        openZip(zip).use { z ->
-            for (e in z.entries()) {
-                val n = e.name.replace('\\', '/').trimStart('/')
-                if (!n.startsWith(prefix) || n.length == prefix.length) continue
-                val rest = n.substring(prefix.length)
-                val first = rest.substringBefore('/')
-                if (first.isEmpty()) continue
-                val isDir = rest.contains('/') || e.isDirectory
-                val old = found[first]
-                if (isDir) {
-                    if (old == null || !old.isDirectory) found[first] = ArchiveChild(first, true, 0, e.time)
-                } else if (old == null) {
-                    found[first] = ArchiveChild(first, false, e.size.coerceAtLeast(0), e.time)
-                }
+        fun add(name: String, directory: Boolean, size: Long, time: Long) {
+            val n = name.replace('\\', '/').trimStart('/')
+            if (!n.startsWith(prefix) || n.length == prefix.length) return
+            val rest = n.substring(prefix.length)
+            val first = rest.substringBefore('/')
+            if (first.isEmpty()) return
+            val isDir = rest.contains('/') || directory
+            val old = found[first]
+            if (isDir) {
+                if (old == null || !old.isDirectory) found[first] = ArchiveChild(first, true, 0, time)
+            } else if (old == null) {
+                found[first] = ArchiveChild(first, false, size.coerceAtLeast(0), time)
             }
         }
+        // java.util.zip cannot read the AES-encrypted kind, so those are listed (names only, no password needed) by ZipPassword.
+        val encrypted = ZipPassword.entryList(zip)
+        if (encrypted != null) encrypted.forEach { add(it.name, it.isDirectory, it.size, it.time) }
+        else openZip(zip).use { z -> for (e in z.entries()) add(e.name, e.isDirectory, e.size, e.time) }
         return found.values.toList()
     }
 
