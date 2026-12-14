@@ -25,6 +25,7 @@ data class ExplorerActions(
     val onRename: () -> Unit = {},
     /** Non-null in a normal folder on the device: looks for identical files in it (or in the selected folders). */
     val onFindDuplicates: (() -> Unit)? = null,
+    val onFindSimilar: (() -> Unit)? = null,
     /** Non-null in a normal folder on the device: shows what takes the space in it. */
     val onAnalyze: (() -> Unit)? = null,
     /** Set while the home screen is shown; it replaces the file list. */
