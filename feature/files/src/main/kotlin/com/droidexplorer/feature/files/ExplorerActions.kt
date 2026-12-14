@@ -106,6 +106,7 @@ data class ExplorerActions(
     /** The current folder cannot be changed (inside an archive): editing commands are greyed out. */
     val readOnly: Boolean = false,
     val onCompress: () -> Unit = {},
+    val onCompressOptions: (() -> Unit)? = null,
     /** True when the single selected file is a .zip, which can be extracted. */
     val canExtract: Boolean = false,
     val onExtract: () -> Unit = {},

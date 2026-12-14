@@ -32,9 +32,17 @@ fun ArchiveTestDialog(path: String, errorText: (Throwable) -> String, onClose: (
     var failure by remember(path) { mutableStateOf<String?>(null) }
     var count by remember(path) { mutableIntStateOf(0) }
     var active by remember(path) { mutableStateOf(true) }
-    LaunchedEffect(path) {
+    var password by remember(path) { mutableStateOf<String?>(null) }
+    var typed by remember(path) { mutableStateOf("") }
+    var askPassword by remember(path) { mutableStateOf(false) }
+    LaunchedEffect(path, password) {
+        askPassword = false; failure = null; count = 0
         withContext(Dispatchers.IO) {
-            try { done = ArchiveCheck.test(File(path), isActive = { active }, progress = { count = it }) } catch (e: Exception) { failure = errorText(e) }
+            try { done = ArchiveCheck.test(File(path), isActive = { active }, progress = { count = it }, password = password) }
+            catch (e: com.droidexplorer.storage.archive.ArchiveException) {
+                if (e.error == com.droidexplorer.storage.archive.ArchiveError.ENCRYPTED || e.error == com.droidexplorer.storage.archive.ArchiveError.WRONG_PASSWORD) askPassword = true
+                failure = errorText(e)
+            } catch (e: Exception) { failure = errorText(e) }
         }
     }
     ExplorerDialog(
@@ -45,7 +53,13 @@ fun ArchiveTestDialog(path: String, errorText: (Throwable) -> String, onClose: (
         Text(File(path).name, color = c.textPrimary)
         val r = done
         when {
-            failure != null -> Text(failure!!, color = c.textPrimary, modifier = Modifier.testTag("ach-failure"))
+            failure != null -> {
+                Text(failure!!, color = c.textPrimary, modifier = Modifier.testTag("ach-failure"))
+                if (askPassword) {
+                    com.droidexplorer.ui.design.controls.FluentTextBox(typed, { typed = it }, Modifier.testTag("ach-password"), visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation())
+                    androidx.compose.foundation.layout.Box(Modifier.testTag("ach-password-ok")) { ExplorerDialogButton(stringResource(R.string.zp_ok), { if (typed.isNotEmpty()) password = typed }) }
+                }
+            }
             r == null -> Text(stringResource(R.string.ach_working, count), color = c.textSecondary, modifier = Modifier.testTag("ach-working"))
             r.ok -> Text(stringResource(R.string.ach_ok, r.entries), color = c.textPrimary, modifier = Modifier.testTag("ach-ok"))
             else -> {

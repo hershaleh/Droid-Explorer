@@ -11,9 +11,28 @@ data class ArchiveCheckResult(val entries: Int, val bytes: Long, val bad: List<S
 
 /** Integrity test of an archive (like "Test" in 7-Zip): every file is read to its end and its checksum verified; nothing is written to disk. */
 object ArchiveCheck {
-    fun test(archive: File, isActive: () -> Boolean = { true }, progress: (Int) -> Unit = {}): ArchiveCheckResult {
+    fun test(archive: File, isActive: () -> Boolean = { true }, progress: (Int) -> Unit = {}, password: String? = null): ArchiveCheckResult {
         if (!archive.isFile) throw ArchiveException(ArchiveError.UNREADABLE, archive.name)
+        if (Archives.isZip(archive.name) && ZipPassword.isEncrypted(archive)) {
+            if (password.isNullOrEmpty()) throw ArchiveException(ArchiveError.ENCRYPTED, archive.name)
+            if (!ZipPassword.passwordFits(archive, password)) throw ArchiveException(ArchiveError.WRONG_PASSWORD, archive.name)
+            return encryptedZip(archive, password, isActive, progress)
+        }
         return if (Archives.isZip(archive.name)) zip(archive, isActive, progress) else StreamArchive.verify(archive, isActive, progress)
+    }
+
+    private fun encryptedZip(archive: File, password: String, isActive: () -> Boolean, progress: (Int) -> Unit): ArchiveCheckResult {
+        var count = 0; var bytes = 0L; val bad = ArrayList<String>()
+        val z = try { net.lingala.zip4j.ZipFile(archive, password.toCharArray()) } catch (e: Exception) { throw ArchiveException(ArchiveError.CORRUPT, archive.name, e) }
+        val buf = ByteArray(64 * 1024)
+        for (h in z.fileHeaders) {
+            if (!isActive()) break
+            if (h.isDirectory) continue
+            try { z.getInputStream(h).use { s -> while (true) { val n = s.read(buf); if (n < 0) break; bytes += n } } }
+            catch (e: IOException) { bad += h.fileName } catch (e: RuntimeException) { bad += h.fileName }
+            count++; progress(count)
+        }
+        return ArchiveCheckResult(count, bytes, bad)
     }
 
     private fun zip(archive: File, isActive: () -> Boolean, progress: (Int) -> Unit): ArchiveCheckResult {

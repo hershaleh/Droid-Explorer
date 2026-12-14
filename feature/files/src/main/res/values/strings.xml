@@ -930,4 +930,21 @@
     <string name="vi_iso">ISO</string>
     <string name="vi_focal">אורך מוקד</string>
     <string name="vi_slideshow">מצגת</string>
+    <string name="zp_menu">דחיסה עם אפשרויות…</string>
+    <string name="zp_title">דחיסה עם אפשרויות</string>
+    <string name="zp_name">שם הארכיון</string>
+    <string name="zp_level">רמת דחיסה</string>
+    <string name="zp_l_store">ללא דחיסה (הכי מהיר)</string>
+    <string name="zp_l_normal">רגילה</string>
+    <string name="zp_l_max">מרבית (הכי קטן)</string>
+    <string name="zp_pw_optional">סיסמה (לא חובה)</string>
+    <string name="zp_repeat">הקלד שוב את הסיסמה</string>
+    <string name="zp_mismatch">הסיסמאות לא זהות</string>
+    <string name="zp_pw_note">הקבצים יוצפנו (AES-256). בלי הסיסמה אי אפשר לפתוח אותם, גם לא אני.</string>
+    <string name="zp_create">צור</string>
+    <string name="zp_cancel">ביטול</string>
+    <string name="zp_ok">אישור</string>
+    <string name="zp_ask_title">נדרשת סיסמה</string>
+    <string name="zp_ask">הארכיון %1$s מוגן בסיסמה. הקלד אותה:</string>
+    <string name="arch_err_wrong_password">הסיסמה שגויה</string>
 </resources>

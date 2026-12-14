@@ -20,6 +20,7 @@ import com.droidexplorer.storage.archive.ArchiveError
 import com.droidexplorer.storage.archive.ArchiveException
 import com.droidexplorer.storage.archive.Archives
 import com.droidexplorer.storage.archive.ZipArchive
+import com.droidexplorer.storage.archive.ZipPassword
 import com.droidexplorer.storage.api.Conflict
 import com.droidexplorer.storage.api.ConflictChoice
 import com.droidexplorer.storage.api.ErrorChoice
@@ -72,6 +73,8 @@ private sealed interface Dialog {
     object Backup : Dialog
     object UndoHistory : Dialog
     object Accent : Dialog
+    data class CompressOptions(val defaultName: String) : Dialog
+    data class ArchivePassword(val zip: String, val dest: String, val show: Boolean, val wrong: Boolean) : Dialog
     data class ArchiveTest(val path: String) : Dialog
     data class Terminal(val start: String) : Dialog
     data class Tags(val targets: List<String>) : Dialog
@@ -304,6 +307,7 @@ fun LiveExplorerScreen(
     val rootLabel = stringResource(R.string.root_label)
     val rootDenied = stringResource(R.string.root_denied)
     val archEncrypted = stringResource(R.string.arch_err_encrypted)
+    val archWrongPassword = stringResource(R.string.arch_err_wrong_password)
     val archUnsupported = stringResource(R.string.arch_err_unsupported)
     fun archiveText(e: Throwable): String = if (e.message == ARCHIVE_READ_ONLY) archReadOnly else if (e is ArchiveException) {
         when (e.error) {
@@ -314,6 +318,7 @@ fun LiveExplorerScreen(
             ArchiveError.NO_SPACE -> archNoSpace
             ArchiveError.CORRUPT -> archCorrupt
             ArchiveError.ENCRYPTED -> archEncrypted
+            ArchiveError.WRONG_PASSWORD -> archWrongPassword
             ArchiveError.UNSUPPORTED -> archUnsupported
             ArchiveError.UNREADABLE, ArchiveError.MISSING_SOURCE, ArchiveError.TARGET_EXISTS -> archUnreadable
         }
@@ -388,17 +393,17 @@ fun LiveExplorerScreen(
         }
     }
 
-    fun startCompress() {
+    fun startCompress(chosenName: String? = null, level: Int = -1, password: String? = null) {
         val sources = controller.selection.map { File(it) }
         if (sources.isEmpty() || transferUi != null) return
         val first = sources.first()
         val base = if (first.isDirectory) first.name else first.nameWithoutExtension.ifEmpty { first.name }
         val taken = controller.items.map { it.name }.toSet()
-        var name = "$base.zip"
+        var name = chosenName?.trim()?.let { if (it.endsWith(".zip", true)) it else "$it.zip" } ?: "$base.zip"
         var n = 2
-        while (name in taken) name = "$base ($n).zip".also { n++ }
+        while (name in taken) name = (chosenName?.trim()?.removeSuffix(".zip")?.removeSuffix(".ZIP") ?: base).let { b -> "$b ($n).zip" }.also { n++ }
         val target = File(controller.currentPath, name)
-        startOp(OpKind.Compress, false, File(controller.currentPath).name, name, { l -> runCatching { ZipArchive.create(sources, target, listener = l) } }) { result ->
+        startOp(OpKind.Compress, false, File(controller.currentPath).name, name, { l -> runCatching { if (!password.isNullOrEmpty()) ZipPassword.create(sources, target, password, if (level < 0) 5 else level, l) else ZipArchive.create(sources, target, level = level, listener = l) } }) { result ->
             if (result != null && !result.cancelled) {
                 // Like Windows: the new archive is selected with its name open for editing.
                 controller.refresh()
@@ -408,11 +413,23 @@ fun LiveExplorerScreen(
         }
     }
 
-    fun startExtract(zip: File, destination: File, showFiles: Boolean) {
-        if (transferUi != null) return
-        startOp(OpKind.Extract, false, zip.name, destination.name, { l -> runCatching { Archives.extract(zip, destination, l) } }) { result ->
+    fun runExtract(zip: File, destination: File, showFiles: Boolean, password: String?) {
+        startOp(OpKind.Extract, false, zip.name, destination.name, { l -> runCatching { Archives.extract(zip, destination, l, password = password) } }) { result ->
             if (result != null && !result.cancelled && showFiles) controller.navigate(destination.path)
             else controller.clearSelection()
+        }
+    }
+
+    /** Extracts [zip]; a password-protected one first asks for the password (asking again when it was wrong). */
+    fun startExtract(zip: File, destination: File, showFiles: Boolean, password: String? = null) {
+        if (transferUi != null) return
+        scope.launch {
+            val needs = withContext(Dispatchers.IO) { Archives.isZip(zip.name) && ZipPassword.isEncrypted(zip) }
+            if (needs) {
+                val fits = password != null && withContext(Dispatchers.IO) { ZipPassword.passwordFits(zip, password) }
+                if (!fits) { dialog = Dialog.ArchivePassword(zip.path, destination.path, showFiles, wrong = password != null); return@launch }
+            }
+            runExtract(zip, destination, showFiles, password)
         }
     }
 
@@ -713,7 +730,8 @@ fun LiveExplorerScreen(
         onOptions = { dialog = Dialog.Options },
         showStatusBar = controller.showStatusBar,
         readOnly = controller.readOnlyHere,
-        onCompress = ::startCompress,
+        onCompress = { startCompress() },
+        onCompressOptions = { controller.selection.firstOrNull()?.let { f -> File(f).let { dialog = Dialog.CompressOptions(if (it.isDirectory) it.name else it.nameWithoutExtension.ifEmpty { it.name }) } } },
         canExtract = controller.selection.singleOrNull()?.let { Archives.isArchive(it) && File(it).isFile } == true,
         onExtract = { controller.selection.singleOrNull()?.let { dialog = Dialog.Extract(it) } },
         onTestArchive = { controller.selection.singleOrNull()?.let { dialog = Dialog.ArchiveTest(it) } },
@@ -884,6 +902,16 @@ fun LiveExplorerScreen(
             },
             onClose = { dialog = null },
         )
+        is Dialog.ArchivePassword -> ArchivePasswordDialog(
+            name = File(d.zip).name, wrong = d.wrong,
+            onOk = { pw -> dialog = null; startExtract(File(d.zip), File(d.dest), d.show, pw) },
+            onClose = { dialog = null },
+        )
+        is Dialog.CompressOptions -> CompressOptionsDialog(
+            defaultName = d.defaultName,
+            onOk = { name, level, pw -> dialog = null; startCompress(name, level, pw) },
+            onClose = { dialog = null },
+        )
         is Dialog.Extract -> ExtractDialog(
             zipName = File(d.zipPath).name,
             defaultDestination = File(File(d.zipPath).parentFile, Archives.baseName(File(d.zipPath).name)).path,
@@ -971,7 +999,7 @@ fun LiveExplorerScreen(
             onRan = { title, ok, detail -> activity.note("automation", if (ok) ActivityStatus.DONE else ActivityStatus.PARTIAL, title, detail); controller.refresh() },
             onClose = { dialog = null },
         )
-        is Dialog.ArchiveTest -> ArchiveTestDialog(d.path, ::archiveText) { dialog = null }
+        is Dialog.ArchiveTest -> ArchiveTestDialog(d.path, ::archiveText, { dialog = null })
         is Dialog.Accent -> AccentDialog(accent, onPick = { onAccent?.invoke(it) }, onClose = { dialog = null })
         is Dialog.UndoHistory -> UndoHistoryDialog(
             ops = controller.undoHistory,

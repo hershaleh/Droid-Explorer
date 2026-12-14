@@ -17,7 +17,7 @@ import java.util.zip.ZipException
 import java.util.zip.ZipFile
 import java.util.zip.ZipOutputStream
 
-enum class ArchiveError { UNSAFE_PATH, TOO_MANY_ENTRIES, TOO_LARGE, BOMB, NO_SPACE, CORRUPT, UNREADABLE, MISSING_SOURCE, TARGET_EXISTS, ENCRYPTED, UNSUPPORTED }
+enum class ArchiveError { WRONG_PASSWORD, UNSAFE_PATH, TOO_MANY_ENTRIES, TOO_LARGE, BOMB, NO_SPACE, CORRUPT, UNREADABLE, MISSING_SOURCE, TARGET_EXISTS, ENCRYPTED, UNSUPPORTED }
 
 /** [error] says what went wrong (the UI shows a translated message); [detail] is a name or number for the log. */
 class ArchiveException(val error: ArchiveError, val detail: String = "", cause: Throwable? = null) :
@@ -50,7 +50,7 @@ object ZipArchive {
         return if (target.path == root.path || target.path.startsWith(root.path + File.separator)) target else null
     }
 
-    private class Meter(val listener: TransferListener, val totalBytes: Long, val totalItems: Int) {
+    internal class Meter(val listener: TransferListener, val totalBytes: Long, val totalItems: Int) {
         private val start = System.nanoTime()
         private var last = 0L
         var doneBytes = 0L
@@ -267,22 +267,24 @@ object ZipArchive {
     fun list(zip: File, inner: String): List<ArchiveChild> {
         val prefix = if (inner.trim('/').isEmpty()) "" else inner.trim('/') + "/"
         val found = LinkedHashMap<String, ArchiveChild>()
-        openZip(zip).use { z ->
-            for (e in z.entries()) {
-                val n = e.name.replace('\\', '/').trimStart('/')
-                if (!n.startsWith(prefix) || n.length == prefix.length) continue
-                val rest = n.substring(prefix.length)
-                val first = rest.substringBefore('/')
-                if (first.isEmpty()) continue
-                val isDir = rest.contains('/') || e.isDirectory
-                val old = found[first]
-                if (isDir) {
-                    if (old == null || !old.isDirectory) found[first] = ArchiveChild(first, true, 0, e.time)
-                } else if (old == null) {
-                    found[first] = ArchiveChild(first, false, e.size.coerceAtLeast(0), e.time)
-                }
+        fun add(name: String, directory: Boolean, size: Long, time: Long) {
+            val n = name.replace('\\', '/').trimStart('/')
+            if (!n.startsWith(prefix) || n.length == prefix.length) return
+            val rest = n.substring(prefix.length)
+            val first = rest.substringBefore('/')
+            if (first.isEmpty()) return
+            val isDir = rest.contains('/') || directory
+            val old = found[first]
+            if (isDir) {
+                if (old == null || !old.isDirectory) found[first] = ArchiveChild(first, true, 0, time)
+            } else if (old == null) {
+                found[first] = ArchiveChild(first, false, size.coerceAtLeast(0), time)
             }
         }
+        // java.util.zip cannot read the AES-encrypted kind, so those are listed (names only, no password needed) by ZipPassword.
+        val encrypted = ZipPassword.entryList(zip)
+        if (encrypted != null) encrypted.forEach { add(it.name, it.isDirectory, it.size, it.time) }
+        else openZip(zip).use { z -> for (e in z.entries()) add(e.name, e.isDirectory, e.size, e.time) }
         return found.values.toList()
     }
 
@@ -386,7 +388,7 @@ object ZipArchive {
         }
     }
 
-    private fun topLevel(names: List<String>, destDir: File): List<String> =
+    internal fun topLevel(names: List<String>, destDir: File): List<String> =
         names.map { it.replace('\\', '/').trimStart('/').substringBefore('/') }
             .filter { it.isNotEmpty() }.distinct().map { File(destDir, it).path }
 
