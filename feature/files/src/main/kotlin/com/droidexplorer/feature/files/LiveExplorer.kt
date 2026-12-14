@@ -21,6 +21,8 @@ import com.droidexplorer.storage.archive.ArchiveException
 import com.droidexplorer.storage.archive.Archives
 import com.droidexplorer.storage.archive.ZipArchive
 import com.droidexplorer.storage.archive.ZipPassword
+import com.droidexplorer.storage.archive.ArchiveFormat
+import com.droidexplorer.storage.archive.ArchiveWriter
 import com.droidexplorer.storage.api.Conflict
 import com.droidexplorer.storage.api.ConflictChoice
 import com.droidexplorer.storage.api.ErrorChoice
@@ -393,17 +395,18 @@ fun LiveExplorerScreen(
         }
     }
 
-    fun startCompress(chosenName: String? = null, level: Int = -1, password: String? = null) {
+    fun startCompress(chosenName: String? = null, level: Int = -1, password: String? = null, format: ArchiveFormat = ArchiveFormat.ZIP) {
         val sources = controller.selection.map { File(it) }
         if (sources.isEmpty() || transferUi != null) return
         val first = sources.first()
         val base = if (first.isDirectory) first.name else first.nameWithoutExtension.ifEmpty { first.name }
         val taken = controller.items.map { it.name }.toSet()
-        var name = chosenName?.trim()?.let { if (it.endsWith(".zip", true)) it else "$it.zip" } ?: "$base.zip"
+        val stem = chosenName?.trim()?.takeIf { it.isNotEmpty() }?.let { if (Archives.isArchive(it)) Archives.baseName(it) else it } ?: base
+        var name = stem + format.extension
         var n = 2
-        while (name in taken) name = (chosenName?.trim()?.removeSuffix(".zip")?.removeSuffix(".ZIP") ?: base).let { b -> "$b ($n).zip" }.also { n++ }
+        while (name in taken) name = "$stem ($n)${format.extension}".also { n++ }
         val target = File(controller.currentPath, name)
-        startOp(OpKind.Compress, false, File(controller.currentPath).name, name, { l -> runCatching { if (!password.isNullOrEmpty()) ZipPassword.create(sources, target, password, if (level < 0) 5 else level, l) else ZipArchive.create(sources, target, level = level, listener = l) } }) { result ->
+        startOp(OpKind.Compress, false, File(controller.currentPath).name, name, { l -> runCatching { if (format != ArchiveFormat.ZIP) ArchiveWriter.create(sources, target, format, if (level < 0) 5 else level, l) else if (!password.isNullOrEmpty()) ZipPassword.create(sources, target, password, if (level < 0) 5 else level, l) else ZipArchive.create(sources, target, level = level, listener = l) } }) { result ->
             if (result != null && !result.cancelled) {
                 // Like Windows: the new archive is selected with its name open for editing.
                 controller.refresh()
@@ -909,7 +912,7 @@ fun LiveExplorerScreen(
         )
         is Dialog.CompressOptions -> CompressOptionsDialog(
             defaultName = d.defaultName,
-            onOk = { name, level, pw -> dialog = null; startCompress(name, level, pw) },
+            onOk = { name, level, pw, format -> dialog = null; startCompress(name, level, pw, format) },
             onClose = { dialog = null },
         )
         is Dialog.Extract -> ExtractDialog(

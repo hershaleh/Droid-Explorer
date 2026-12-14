@@ -947,4 +947,6 @@
     <string name="zp_ask_title">Password required</string>
     <string name="zp_ask">The archive %1$s is protected by a password. Enter it:</string>
     <string name="arch_err_wrong_password">The password is wrong</string>
+    <string name="zp_format">Archive type</string>
+    <string name="zp_no_password">A password is possible only for ZIP archives.</string>
 </resources>
