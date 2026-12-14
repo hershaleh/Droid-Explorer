@@ -954,4 +954,8 @@
     <string name="sim_title">Similar pictures</string>
     <string name="sim_note">These pictures look alike but are not necessarily identical. Check before deleting. The biggest one is usually the best quality.</string>
     <string name="sim_keep_largest">Keep the largest</string>
+    <string name="player_shuffle">Shuffle</string>
+    <string name="player_repeat_off">No repeat</string>
+    <string name="player_repeat_all">Repeat all</string>
+    <string name="player_repeat_one">Repeat one</string>
 </resources>

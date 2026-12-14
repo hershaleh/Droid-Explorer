@@ -61,3 +61,29 @@ object PlayerSpeeds {
     fun next(current: Float): Float = VALUES[(VALUES.indexOfFirst { it == current }.let { if (it < 0) VALUES.indexOf(1f) else it } + 1) % VALUES.size]
     fun label(s: Float): String = (if (s == s.toInt().toFloat()) s.toInt().toString() else s.toString().trimEnd('0')) + "×"
 }
+
+enum class RepeatMode { OFF, ALL, ONE; fun next(): RepeatMode = values()[(ordinal + 1) % values().size] }
+
+/** Which track plays next in the media player: in order, shuffled, repeating the list or one track. */
+object PlayOrder {
+    /** The track after the pressed "next"/"previous" ([delta] is 1 or -1). [random] gives a number below its argument. */
+    fun manual(index: Int, size: Int, delta: Int, shuffle: Boolean, random: (Int) -> Int): Int {
+        if (size <= 1) return index
+        return if (shuffle) otherRandom(index, size, random) else (index + delta + size) % size
+    }
+
+    /** The track to play when [index] has ended by itself, or null to stop. Shuffle keeps playing (it has no last track). */
+    fun afterEnd(index: Int, size: Int, repeat: RepeatMode, shuffle: Boolean, random: (Int) -> Int): Int? = when {
+        repeat == RepeatMode.ONE -> index
+        size <= 1 -> if (repeat == RepeatMode.ALL) index else null
+        shuffle -> otherRandom(index, size, random)
+        index < size - 1 -> index + 1
+        repeat == RepeatMode.ALL -> 0
+        else -> null
+    }
+
+    private fun otherRandom(index: Int, size: Int, random: (Int) -> Int): Int {
+        val r = random(size - 1).coerceIn(0, size - 2)
+        return if (r >= index) r + 1 else r
+    }
+}
