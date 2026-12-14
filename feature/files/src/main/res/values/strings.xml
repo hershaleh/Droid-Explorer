@@ -954,4 +954,8 @@
     <string name="sim_title">תמונות דומות</string>
     <string name="sim_note">אלה תמונות שנראות דומות, לא בהכרח זהות. בדוק לפני שמוחקים. התמונה הגדולה ביותר היא בדרך כלל האיכותית.</string>
     <string name="sim_keep_largest">השאר את הגדולה</string>
+    <string name="player_shuffle">ערבוב</string>
+    <string name="player_repeat_off">ללא חזרה</string>
+    <string name="player_repeat_all">חזרה על הכול</string>
+    <string name="player_repeat_one">חזרה על אחד</string>
 </resources>

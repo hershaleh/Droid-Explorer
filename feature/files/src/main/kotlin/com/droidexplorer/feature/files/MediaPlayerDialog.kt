@@ -82,7 +82,9 @@ fun MediaPlayerDialog(items: List<String>, startIndex: Int, settings: ExplorerSe
     var sleepMinutes by remember { mutableIntStateOf(0) }
     var nowMs by remember { mutableLongStateOf(System.currentTimeMillis()) }
 
-    fun go(d: Int) { if (items.size > 1) index = (index + d + items.size) % items.size }
+    var shuffle by remember { mutableStateOf(false) }
+    var repeat by remember { mutableStateOf(RepeatMode.OFF) }
+    fun go(d: Int) { index = PlayOrder.manual(index, items.size, d, shuffle) { n -> kotlin.random.Random.nextInt(n) } }
 
     LaunchedEffect(view, path) {
         while (true) {
@@ -124,7 +126,12 @@ fun MediaPlayerDialog(items: List<String>, startIndex: Int, settings: ExplorerSe
                                 start()
                                 if (eq == null) AndroidEqualizer.create(audioSessionId)?.let { e -> EqPresets.restore(settings, e); eq = e }
                             }
-                            setOnCompletionListener { playing = false; if (items.size > 1) go(1) }
+                            setOnCompletionListener {
+                                val next = PlayOrder.afterEnd(index, items.size, repeat, shuffle) { n -> kotlin.random.Random.nextInt(n) }
+                                if (next == null) playing = false
+                                else if (next == index) { seekTo(0); start(); playing = true }
+                                else { playing = false; index = next }
+                            }
                             setOnErrorListener { _, _, _ -> failed = true; true }
                             view = this
                         }
@@ -162,6 +169,10 @@ fun MediaPlayerDialog(items: List<String>, startIndex: Int, settings: ExplorerSe
                     })
                     PlayerButton(FluentIcons.Forward, stringResource(R.string.viewer_next), { go(1) }, enabled = items.size > 1)
                     Text(MediaKinds.clock(duration), color = Color(0xFFCCCCCC))
+                    Box(Modifier.clickable { shuffle = !shuffle }.padding(8.dp).testTag("player-shuffle")) { Text(stringResource(R.string.player_shuffle), color = if (shuffle) Color(0xFF60CDFF) else Color.White) }
+                    Box(Modifier.clickable { repeat = repeat.next() }.padding(8.dp).testTag("player-repeat")) {
+                        Text(stringResource(when (repeat) { RepeatMode.OFF -> R.string.player_repeat_off; RepeatMode.ALL -> R.string.player_repeat_all; RepeatMode.ONE -> R.string.player_repeat_one }), color = if (repeat != RepeatMode.OFF) Color(0xFF60CDFF) else Color.White)
+                    }
                     Box(Modifier.clickable { speed = PlayerSpeeds.next(speed); mp?.let { m -> runCatching { m.playbackParams = m.playbackParams.setSpeed(speed) } } }.padding(8.dp).testTag("player-speed")) { Text(PlayerSpeeds.label(speed), color = if (speed != 1f) Color(0xFF60CDFF) else Color.White) }
                     Box(Modifier.clickable { view?.let { v -> v.seekTo((v.currentPosition - 10_000).coerceAtLeast(0)) } }.padding(8.dp).testTag("player-back10")) { Text("-10", color = Color.White) }
                     Box(Modifier.clickable { view?.let { v -> v.seekTo((v.currentPosition + 10_000).coerceAtMost(duration)) } }.padding(8.dp).testTag("player-fwd10")) { Text("+10", color = Color.White) }
