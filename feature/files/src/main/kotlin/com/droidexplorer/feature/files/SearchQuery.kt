@@ -13,6 +13,7 @@ import java.util.Locale
  *  - `kind:` folder, image, video, audio, document, pdf, text, archive, app
  *  - `ext:` a file extension, for example `ext:txt`
  *  - `size:` `>10mb`, `<500kb`, or a Windows size name: tiny small medium large huge gigantic
+ *  - `path:` (or `folder:`) a word that must be in the folders above the item, for example `path:WhatsApp kind:image`
  *  - `content:` words that must appear inside the file (text files, Word .docx and .odt), for example `content:"budget"`
  *  - `modified:` (or `date:`) today, yesterday, thisweek, lastweek, thismonth, lastmonth, thisyear, lastyear,
  *    a date such as `2026-11-29`, or `>2026-01-01` / `<2026-06-30`
@@ -32,12 +33,14 @@ class SearchQuery private constructor(
     /** Labels (`tag:`) the item must carry, all of them; [tagsOf] says which labels an item has. */
     private val tagTerms: List<String> = emptyList(),
     private val tagsOf: (String) -> List<String> = { emptyList() },
+    /** Words (`path:`) that must all be in the folder part of the item's location, name excluded. */
+    private val pathTerms: List<Term> = emptyList(),
 ) {
     val needsContent: Boolean get() = contentTerms.isNotEmpty()
 
     val isEmpty: Boolean
         get() = clauses.isEmpty() && excluded.isEmpty() && kinds == null && extensions == null &&
-            minSize == null && maxSize == null && from == null && until == null && contentTerms.isEmpty() && tagTerms.isEmpty()
+            minSize == null && maxSize == null && from == null && until == null && contentTerms.isEmpty() && tagTerms.isEmpty() && pathTerms.isEmpty()
 
     fun matches(item: StorageItem): Boolean {
         val name = item.name
@@ -50,6 +53,10 @@ class SearchQuery private constructor(
             if (item.isDirectory) return false
             if (minSize != null && item.sizeBytes < minSize) return false
             if (maxSize != null && item.sizeBytes >= maxSize) return false
+        }
+        if (pathTerms.isNotEmpty()) {
+            val folder = item.path.substringBeforeLast('/', "")
+            if (!pathTerms.all { it.test(folder) }) return false
         }
         if (tagTerms.isNotEmpty()) {
             val have = tagsOf(item.path)
@@ -96,6 +103,7 @@ class SearchQuery private constructor(
             "modified" to "modified", "date" to "modified", "datemodified" to "modified", "שונה" to "modified", "תאריך" to "modified",
             "ext" to "ext", "extension" to "ext", "סיומת" to "ext",
             "content" to "content", "contents" to "content", "תוכן" to "content",
+            "path" to "path", "folder" to "path", "נתיב" to "path", "בתיקייה" to "path",
             "tag" to "tag", "tags" to "tag", "label" to "tag", "תגית" to "tag", "תגיות" to "tag",
         )
 
@@ -153,6 +161,7 @@ class SearchQuery private constructor(
             var until: Long? = null
             val content = mutableListOf<String>()
             val tagWords = mutableListOf<String>()
+            val pathWords = mutableListOf<Term>()
             var orNext = false
             for (token in tokens(text)) {
                 if (token.equals("OR", ignoreCase = true) || token == "או") { orNext = clauses.isNotEmpty(); continue }
@@ -163,6 +172,7 @@ class SearchQuery private constructor(
                     key == "kind" -> (kinds ?: mutableListOf<(StorageItem) -> Boolean>().also { kinds = it }) += kindTest(value)
                     key == "content" -> if (value.isNotEmpty()) content += value
                     key == "tag" -> if (value.isNotEmpty()) tagWords += value
+                    key == "path" -> if (value.isNotEmpty()) pathWords += Term(value)
                     key == "ext" -> (extensions ?: mutableSetOf<String>().also { extensions = it }) += value.trimStart('.').lowercase()
                     key == "size" -> sizeRange(value)?.let { (lo, hi) -> minSize = lo; maxSize = hi }
                     key == "modified" -> dateRange(value, now, zone)?.let { (a, b) -> from = a; until = b }
@@ -175,7 +185,7 @@ class SearchQuery private constructor(
                     }
                 }
             }
-            return SearchQuery(clauses, excluded, kinds, extensions, minSize, maxSize, from, until, content, tagWords, tagsOf)
+            return SearchQuery(clauses, excluded, kinds, extensions, minSize, maxSize, from, until, content, tagWords, tagsOf, pathWords)
         }
 
         private fun kindTest(value: String): (StorageItem) -> Boolean {

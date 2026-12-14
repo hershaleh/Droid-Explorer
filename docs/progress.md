@@ -70,6 +70,7 @@ none of it has yet been verified on a physical device.
 - Search: wildcards (* and ?, e.g. IMG_*.jpg), matching that ignores accents, Hebrew vowel points and final letters, and ranges (size:10mb..50mb, modified:2026-01-01..2026-03-01).
 - Password-protected ZIP (AES-256): "Compress with options" (name, level, password); extracting or testing an encrypted ZIP asks for the password (and asks again if it is wrong). Empty folders are not kept in password archives.
 - Create 7z, tar.gz and tar.xz archives (Compress with options > Archive type), with a compression level; they open, test and extract like any archive. RAR cannot be created (licence).
+- Search: path: (or folder:) filter, e.g. path:WhatsApp kind:image; the status bar says "2000+" when a search hit its limit.
 - Sleep timer in the media player (off / 15 / 30 / 60 minutes); playback pauses when it ends.
 - Item check boxes in every view; Choose details (columns); per-folder view and sort.
 - Network locations (FTP, FTPS, SMB): add/edit/remove from This device, passwords encrypted with the Android Keystore, open/copy/move/rename/delete on the server, text files edited on a server are uploaded back.

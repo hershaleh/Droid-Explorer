@@ -949,4 +949,5 @@
     <string name="arch_err_wrong_password">הסיסמה שגויה</string>
     <string name="zp_format">סוג הארכיון</string>
     <string name="zp_no_password">סיסמה אפשרית רק בארכיון ZIP.</string>
+    <string name="status_items_limited">%1$d+ פריטים (התוצאות הוגבלו, צמצם את החיפוש)</string>
 </resources>

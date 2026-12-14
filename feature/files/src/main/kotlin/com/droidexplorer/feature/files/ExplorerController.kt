@@ -554,7 +554,7 @@ class ExplorerController(
             // Show what the index already knows at once; the real scan below replaces it.
             val idx = index
             if (idx != null && !parsed.needsContent) {
-                val quick = idx.search(path, parsed, 2000).filter { (showHidden || !it.isHidden) && java.io.File(it.path).exists() }
+                val quick = idx.search(path, parsed, SEARCH_LIMIT).filter { (showHidden || !it.isHidden) && java.io.File(it.path).exists() }
                 if (quick.isNotEmpty() && isActive()) { items = Sorting.sort(quick, sort); error = null }
             }
             val found = search(path, parsed, isActive)
@@ -584,7 +584,7 @@ class ExplorerController(
     private fun search(root: String, query: SearchQuery, isActive: () -> Boolean): List<StorageItem> {
         val hits = mutableListOf<StorageItem>()
         val queue = ArrayDeque(listOf(root))
-        while (queue.isNotEmpty() && hits.size < 2000 && isActive()) {
+        while (queue.isNotEmpty() && hits.size < SEARCH_LIMIT && isActive()) {
             val folder = queue.removeFirst()
             val children = try { provider.list(folder, showHidden) } catch (_: Exception) { continue }
             if (!com.droidexplorer.storage.archive.Archives.isInside(folder) && !provider.isReadOnly(folder)) index?.replaceFolder(folder, children)
@@ -607,6 +607,9 @@ class ExplorerController(
 
     private fun parentOf(path: String): String? = path.trimEnd('/').substringBeforeLast('/', "").ifEmpty { null }
 }
+
+/** A search stops after this many hits. */
+const val SEARCH_LIMIT = 2000
 
 /** The Details columns that can be switched off. */
 val OPTIONAL_COLUMNS = setOf("modified", "type", "size")
