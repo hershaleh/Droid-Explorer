@@ -947,4 +947,6 @@
     <string name="zp_ask_title">נדרשת סיסמה</string>
     <string name="zp_ask">הארכיון %1$s מוגן בסיסמה. הקלד אותה:</string>
     <string name="arch_err_wrong_password">הסיסמה שגויה</string>
+    <string name="zp_format">סוג הארכיון</string>
+    <string name="zp_no_password">סיסמה אפשרית רק בארכיון ZIP.</string>
 </resources>
