@@ -56,6 +56,7 @@ fun ExplorerContextMenu(kind: ContextKind, expanded: Boolean, onDismiss: () -> U
             Page.Tools -> {
                 SubHeader(R.string.menu_tools) { page = Page.Main }
                     actions.onFindDuplicates?.let { FluentMenuItem(stringResource(R.string.dup_menu), run(it)) }
+                    actions.onFindSimilar?.let { FluentMenuItem(stringResource(R.string.sim_menu), run(it)) }
                     actions.onCompare?.let { FluentMenuItem(stringResource(R.string.cmp_menu), run(it)) }
                     actions.onCleanup?.let { FluentMenuItem(stringResource(R.string.cl_menu), run(it)) }
                     actions.onSplit?.let { FluentMenuItem(stringResource(R.string.sp_menu), run(it)) }

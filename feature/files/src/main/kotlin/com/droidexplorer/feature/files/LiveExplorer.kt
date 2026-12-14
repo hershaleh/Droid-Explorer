@@ -67,7 +67,7 @@ private sealed interface Dialog {
     data class Network(val editId: String?) : Dialog
     data class Resume(val entry: JournalEntry) : Dialog
     data class RemoveNetwork(val id: String) : Dialog
-    data class Duplicates(val roots: List<String>) : Dialog
+    data class Duplicates(val roots: List<String>, val similar: Boolean = false) : Dialog
     object Tasks : Dialog
     object SystemFiles : Dialog
     object Lock : Dialog
@@ -698,6 +698,14 @@ fun LiveExplorerScreen(
                 dialog = Dialog.Analyze(folder ?: here)
             })
         },
+        onFindSimilar = run {
+            val here = controller.currentPath
+            val real = !controller.inBin && here != THIS_DEVICE && !NetPath.isNet(here) && !Archives.isInside(here) && File(here).isDirectory
+            if (!real) null else ({
+                val folders = controller.items.filter { it.path in controller.selection && it.isDirectory }.map { it.path }
+                dialog = Dialog.Duplicates(folders.ifEmpty { listOf(here) }, similar = true)
+            })
+        },
         onFindDuplicates = run {
             val here = controller.currentPath
             val real = !controller.inBin && here != THIS_DEVICE && !NetPath.isNet(here) && !Archives.isInside(here) && File(here).isDirectory
@@ -1089,6 +1097,7 @@ fun LiveExplorerScreen(
             toBin = controller.canBin(d.roots.take(1)),
             onDelete = { paths -> controller.deletePaths(paths).also { controller.refresh() } },
             onClose = { dialog = null },
+            similar = d.similar,
         )
         is Dialog.RemoveNetwork -> ClassicQuestionDialog(
             stringResource(R.string.net_remove), stringResource(R.string.net_remove_q, connections?.get(d.id)?.label.orEmpty()),

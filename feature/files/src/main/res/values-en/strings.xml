@@ -950,4 +950,8 @@
     <string name="zp_format">Archive type</string>
     <string name="zp_no_password">A password is possible only for ZIP archives.</string>
     <string name="status_items_limited">%1$d+ items (results limited, narrow the search)</string>
+    <string name="sim_menu">Find similar pictures…</string>
+    <string name="sim_title">Similar pictures</string>
+    <string name="sim_note">These pictures look alike but are not necessarily identical. Check before deleting. The biggest one is usually the best quality.</string>
+    <string name="sim_keep_largest">Keep the largest</string>
 </resources>

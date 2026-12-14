@@ -40,6 +40,8 @@ fun DuplicatesDialog(
     toBin: Boolean,
     onDelete: (List<String>) -> String?,
     onClose: () -> Unit,
+    /** Look for pictures that look alike instead of files that are identical. */
+    similar: Boolean = false,
 ) {
     var groups by remember(roots) { mutableStateOf<List<DupGroup>?>(null) }
     var progress by remember(roots) { mutableStateOf("") }
@@ -51,16 +53,16 @@ fun DuplicatesDialog(
     val comparing = stringResource(R.string.dup_comparing)
     LaunchedEffect(roots) {
         groups = withContext(Dispatchers.IO) {
-            DuplicateFinder.scan(roots.map { File(it) }, isActive = { isActive }, onProgress = { phase, done, total ->
-                progress = if (phase == DupPhase.LISTING) listing.format(done) else comparing.format(done, total)
-            })
+            val report = { phase: DupPhase, done: Int, total: Int -> progress = if (phase == DupPhase.LISTING) listing.format(done) else comparing.format(done, total) }
+            if (similar) SimilarImages.scan(roots.map { File(it) }, isActive = { isActive }, onProgress = report)
+            else DuplicateFinder.scan(roots.map { File(it) }, isActive = { isActive }, onProgress = report)
         } ?: emptyList()
     }
 
     val shown = groups
     val pickedSize = shown?.sumOf { g -> g.files.count { it.path in picked } * g.size } ?: 0L
     ExplorerDialog(
-        title = stringResource(R.string.dup_title),
+        title = stringResource(if (similar) R.string.sim_title else R.string.dup_title),
         onDismissRequest = onClose,
         buttons = {
             ExplorerDialogButton(
@@ -75,11 +77,13 @@ fun DuplicatesDialog(
         } else if (shown.isEmpty()) {
             Text(stringResource(R.string.dup_none), style = FluentTheme.typography.body, color = c.textPrimary, modifier = Modifier.testTag("dup-none"))
         } else {
+            if (similar) Text(stringResource(R.string.sim_note), style = FluentTheme.typography.caption, color = c.textSecondary, modifier = Modifier.testTag("sim-note"))
             Text(
                 stringResource(R.string.dup_summary, shown.size, formatBytes(shown.sumOf { it.wasted })),
                 style = FluentTheme.typography.bodyStrong, color = c.textPrimary, modifier = Modifier.testTag("dup-summary"),
             )
             Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                if (similar) androidx.compose.foundation.layout.Box(Modifier.testTag("sim-keep-largest")) { ExplorerDialogButton(stringResource(R.string.sim_keep_largest), { picked = SimilarImages.allButLargest(shown) }) }
                 ExplorerDialogButton(stringResource(R.string.dup_keep_newest), { picked = DuplicateFinder.allButOne(shown, keepNewest = true) })
                 ExplorerDialogButton(stringResource(R.string.dup_keep_oldest), { picked = DuplicateFinder.allButOne(shown, keepNewest = false) })
                 ExplorerDialogButton(stringResource(R.string.dup_clear), { picked = emptySet() })

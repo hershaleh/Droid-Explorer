@@ -950,4 +950,8 @@
     <string name="zp_format">סוג הארכיון</string>
     <string name="zp_no_password">סיסמה אפשרית רק בארכיון ZIP.</string>
     <string name="status_items_limited">%1$d+ פריטים (התוצאות הוגבלו, צמצם את החיפוש)</string>
+    <string name="sim_menu">חפש תמונות דומות…</string>
+    <string name="sim_title">תמונות דומות</string>
+    <string name="sim_note">אלה תמונות שנראות דומות, לא בהכרח זהות. בדוק לפני שמוחקים. התמונה הגדולה ביותר היא בדרך כלל האיכותית.</string>
+    <string name="sim_keep_largest">השאר את הגדולה</string>
 </resources>
