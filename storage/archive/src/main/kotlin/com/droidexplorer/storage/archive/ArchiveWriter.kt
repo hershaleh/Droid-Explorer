@@ -65,7 +65,7 @@ object ArchiveWriter {
             val finished = if (format == ArchiveFormat.SEVEN_Z) {
                 SevenZOutputFile(part).use { z ->
                     z.setContentCompression(if (lvl == 0) org.apache.commons.compress.archivers.sevenz.SevenZMethod.COPY else org.apache.commons.compress.archivers.sevenz.SevenZMethod.LZMA2)
-                    if (lvl > 0) z.setContentMethods(listOf(org.apache.commons.compress.archivers.sevenz.SevenZMethodConfiguration(org.apache.commons.compress.archivers.sevenz.SevenZMethod.LZMA2, lvl)))
+                    if (lvl > 0) z.setContentMethods(listOf(org.apache.commons.compress.archivers.sevenz.SevenZMethodConfiguration(org.apache.commons.compress.archivers.sevenz.SevenZMethod.LZMA2, org.tukaani.xz.LZMA2Options(lvl))))
                     walk({ f, name, _ -> z.putArchiveEntry(z.createArchiveEntry(f, name)) }, { b, n -> z.write(b, 0, n) }, { z.closeArchiveEntry() })
                 }
             } else {
