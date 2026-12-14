@@ -54,3 +54,22 @@ class SearchMatchingTest {
         assertFalse(SearchQuery.parse("modified:2026-01-01..", now, zone).matches(c) && false)
     }
 }
+
+class SearchPathTest {
+    private fun at(path: String) = StorageItem(path, path.substringAfterLast('/'), false, 10, 0, false)
+    private fun hit(q: String, path: String) = SearchQuery.parse(q).matches(at(path))
+
+    @Test fun pathWordMustBeInAFolderAboveTheItem() {
+        assertTrue(hit("path:WhatsApp", "/sdcard/Android/media/WhatsApp/Images/a.jpg"))
+        assertFalse(hit("path:WhatsApp", "/sdcard/DCIM/a.jpg"))
+        assertFalse(hit("path:a.jpg", "/sdcard/DCIM/a.jpg"))
+    }
+
+    @Test fun pathCombinesWithOtherFiltersAndHebrew() {
+        assertTrue(hit("path:whatsapp ext:jpg", "/sdcard/WhatsApp/x.jpg"))
+        assertFalse(hit("path:whatsapp ext:png", "/sdcard/WhatsApp/x.jpg"))
+        assertTrue(hit("נתיב:תמונות", "/sdcard/תמונות/x.jpg"))
+        assertTrue(hit("folder:dcim -tmp", "/sdcard/DCIM/x.jpg"))
+        assertFalse(SearchQuery.parse("path:x").isEmpty)
+    }
+}

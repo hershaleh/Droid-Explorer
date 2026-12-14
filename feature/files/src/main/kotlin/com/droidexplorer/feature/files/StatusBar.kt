@@ -42,13 +42,15 @@ fun ExplorerStatusBar(
     viewMode: ViewMode = ViewMode.Details,
     onViewMode: (ViewMode) -> Unit = {},
     modifier: Modifier = Modifier,
+    /** The list is a search that stopped at its limit: more items may exist. */
+    limited: Boolean = false,
 ) {
     val c = FluentTheme.colors
     val selected = items.filter { it.selected }
     val total = if (items.size == 1) {
         stringResource(R.string.status_items_one)
     } else {
-        stringResource(R.string.status_items_many, items.size)
+        if (limited) stringResource(R.string.status_items_limited, items.size) else stringResource(R.string.status_items_many, items.size)
     }
     Row(
         modifier = modifier.fillMaxWidth().height(32.dp).padding(horizontal = 12.dp),

@@ -112,6 +112,8 @@ data class ExplorerActions(
     val onExtract: () -> Unit = {},
     val onTestArchive: (() -> Unit)? = null,
     val showStatusBar: Boolean = true,
+    /** The shown list is a search that hit its 2000-result limit. */
+    val searchLimited: Boolean = false,
     /** Opens "About and updates"; null hides the menu item (previews). */
     val onAbout: (() -> Unit)? = null,
     /** Tab titles of the window; null shows a single static tab (previews). */

@@ -732,6 +732,7 @@ fun LiveExplorerScreen(
         onHideExtensions = controller::changeHideExtensions,
         onOptions = { dialog = Dialog.Options },
         showStatusBar = controller.showStatusBar,
+        searchLimited = controller.query.isNotBlank() && controller.items.size >= SEARCH_LIMIT,
         readOnly = controller.readOnlyHere,
         onCompress = { startCompress() },
         onCompressOptions = { controller.selection.firstOrNull()?.let { f -> File(f).let { dialog = Dialog.CompressOptions(if (it.isDirectory) it.name else it.nameWithoutExtension.ifEmpty { it.name }) } } },
