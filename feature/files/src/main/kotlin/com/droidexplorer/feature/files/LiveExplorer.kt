@@ -20,6 +20,7 @@ import com.droidexplorer.storage.archive.ArchiveError
 import com.droidexplorer.storage.archive.ArchiveException
 import com.droidexplorer.storage.archive.Archives
 import com.droidexplorer.storage.archive.ZipArchive
+import com.droidexplorer.storage.archive.ZipPassword
 import com.droidexplorer.storage.api.Conflict
 import com.droidexplorer.storage.api.ConflictChoice
 import com.droidexplorer.storage.api.ErrorChoice
