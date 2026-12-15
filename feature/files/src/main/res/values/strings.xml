@@ -959,4 +959,5 @@
     <string name="player_repeat_all">חזרה על הכול</string>
     <string name="player_repeat_one">חזרה על אחד</string>
     <string name="cl_ignore">לא להציע שוב</string>
+    <string name="home_fav_missing">לא נמצאה, לחץ להסרה</string>
 </resources>

@@ -656,6 +656,7 @@ fun LiveExplorerScreen(
         onUpdatesCenter = { dialog = Dialog.UpdatesCenter },
         home = if (controller.currentPath != HOME) null else HomeModel(
             favorites = controller.favorites,
+            onRemoveFavorite = { controller.toggleFavorite(it) },
             recents = HomeSections.existingRecents(settings.list("recents")),
             volumes = controller.volumes,
             tools = listOf(
