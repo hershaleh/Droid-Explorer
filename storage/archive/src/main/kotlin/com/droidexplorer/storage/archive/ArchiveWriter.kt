@@ -25,8 +25,8 @@ enum class ArchiveFormat(val extension: String) {
 object ArchiveWriter {
     private const val BUFFER = 64 * 1024
 
-    /** Creates a 7z, tar.gz or tar.xz of [sources] (folders keep their structure) at [target], which must not exist. [level] is 0 to 9. */
-    fun create(sources: List<File>, target: File, format: ArchiveFormat, level: Int = 5, listener: TransferListener = object : TransferListener {}): TransferResult {
+    /** Creates a 7z, tar.gz or tar.xz of [sources] (folders keep their structure) at [target], which must not exist. [level] is 0 to 9. A [password] (7z only) encrypts the archive with AES-256. */
+    fun create(sources: List<File>, target: File, format: ArchiveFormat, level: Int = 5, listener: TransferListener = object : TransferListener {}, password: String? = null): TransferResult {
         require(format != ArchiveFormat.ZIP) { "ZIP is created by ZipArchive" }
         if (target.exists()) throw ArchiveException(ArchiveError.TARGET_EXISTS, target.name)
         sources.firstOrNull { !it.exists() }?.let { throw ArchiveException(ArchiveError.MISSING_SOURCE, it.name) }
@@ -63,7 +63,7 @@ object ArchiveWriter {
 
         try {
             val finished = if (format == ArchiveFormat.SEVEN_Z) {
-                SevenZOutputFile(part).use { z ->
+                (if (password.isNullOrEmpty()) SevenZOutputFile(part) else SevenZOutputFile(part, password.toCharArray())).use { z ->
                     z.setContentCompression(if (lvl == 0) org.apache.commons.compress.archivers.sevenz.SevenZMethod.COPY else org.apache.commons.compress.archivers.sevenz.SevenZMethod.LZMA2)
                     if (lvl > 0) z.setContentMethods(listOf(org.apache.commons.compress.archivers.sevenz.SevenZMethodConfiguration(org.apache.commons.compress.archivers.sevenz.SevenZMethod.LZMA2, org.tukaani.xz.LZMA2Options(lvl))))
                     walk({ f, name, _ -> z.putArchiveEntry(z.createArchiveEntry(f, name)) }, { b, n -> z.write(b, 0, n) }, { z.closeArchiveEntry() })

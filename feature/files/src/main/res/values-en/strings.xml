@@ -948,7 +948,7 @@
     <string name="zp_ask">The archive %1$s is protected by a password. Enter it:</string>
     <string name="arch_err_wrong_password">The password is wrong</string>
     <string name="zp_format">Archive type</string>
-    <string name="zp_no_password">A password is possible only for ZIP archives.</string>
+    <string name="zp_no_password">A password is possible only for ZIP and 7z archives.</string>
     <string name="status_items_limited">%1$d+ items (results limited, narrow the search)</string>
     <string name="sim_menu">Find similar pictures…</string>
     <string name="sim_title">Similar pictures</string>

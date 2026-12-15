@@ -948,7 +948,7 @@
     <string name="zp_ask">הארכיון %1$s מוגן בסיסמה. הקלד אותה:</string>
     <string name="arch_err_wrong_password">הסיסמה שגויה</string>
     <string name="zp_format">סוג הארכיון</string>
-    <string name="zp_no_password">סיסמה אפשרית רק בארכיון ZIP.</string>
+    <string name="zp_no_password">סיסמה אפשרית רק בארכיון ZIP או 7z.</string>
     <string name="status_items_limited">%1$d+ פריטים (התוצאות הוגבלו, צמצם את החיפוש)</string>
     <string name="sim_menu">חפש תמונות דומות…</string>
     <string name="sim_title">תמונות דומות</string>
