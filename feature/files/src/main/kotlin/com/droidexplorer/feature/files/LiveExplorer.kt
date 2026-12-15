@@ -999,6 +999,8 @@ fun LiveExplorerScreen(
             toBin = controller.canBin(listOf(d.root)),
             onDelete = { paths -> controller.deletePaths(paths).also { controller.refresh() } },
             onClose = { dialog = null },
+            ignored = settings.list("cleanupIgnore").toSet(),
+            onIgnore = { paths -> settings.putList("cleanupIgnore", (settings.list("cleanupIgnore") + paths).distinct()) },
         )
         is Dialog.Split -> SplitDialog(d.path, onDone = { controller.refresh() }, onClose = { dialog = null })
         is Dialog.Join -> JoinDialog(d.path, onDone = { controller.refresh() }, onClose = { dialog = null })
