@@ -18,6 +18,11 @@ object ArchiveCheck {
             if (!ZipPassword.passwordFits(archive, password)) throw ArchiveException(ArchiveError.WRONG_PASSWORD, archive.name)
             return encryptedZip(archive, password, isActive, progress)
         }
+        if (!Archives.isZip(archive.name) && StreamArchive.isEncrypted7z(archive)) {
+            if (password.isNullOrEmpty()) throw ArchiveException(ArchiveError.ENCRYPTED, archive.name)
+            if (!StreamArchive.passwordFits7z(archive, password)) throw ArchiveException(ArchiveError.WRONG_PASSWORD, archive.name)
+            return StreamArchive.verify(archive, isActive, progress, password)
+        }
         return if (Archives.isZip(archive.name)) zip(archive, isActive, progress) else StreamArchive.verify(archive, isActive, progress)
     }
 

@@ -406,7 +406,7 @@ fun LiveExplorerScreen(
         var n = 2
         while (name in taken) name = "$stem ($n)${format.extension}".also { n++ }
         val target = File(controller.currentPath, name)
-        startOp(OpKind.Compress, false, File(controller.currentPath).name, name, { l -> runCatching { if (format != ArchiveFormat.ZIP) ArchiveWriter.create(sources, target, format, if (level < 0) 5 else level, l) else if (!password.isNullOrEmpty()) ZipPassword.create(sources, target, password, if (level < 0) 5 else level, l) else ZipArchive.create(sources, target, level = level, listener = l) } }) { result ->
+        startOp(OpKind.Compress, false, File(controller.currentPath).name, name, { l -> runCatching { if (format != ArchiveFormat.ZIP) ArchiveWriter.create(sources, target, format, if (level < 0) 5 else level, l, password) else if (!password.isNullOrEmpty()) ZipPassword.create(sources, target, password, if (level < 0) 5 else level, l) else ZipArchive.create(sources, target, level = level, listener = l) } }) { result ->
             if (result != null && !result.cancelled) {
                 // Like Windows: the new archive is selected with its name open for editing.
                 controller.refresh()
@@ -427,9 +427,9 @@ fun LiveExplorerScreen(
     fun startExtract(zip: File, destination: File, showFiles: Boolean, password: String? = null) {
         if (transferUi != null) return
         scope.launch {
-            val needs = withContext(Dispatchers.IO) { Archives.isZip(zip.name) && ZipPassword.isEncrypted(zip) }
+            val needs = withContext(Dispatchers.IO) { Archives.isEncrypted(zip) }
             if (needs) {
-                val fits = password != null && withContext(Dispatchers.IO) { ZipPassword.passwordFits(zip, password) }
+                val fits = password != null && withContext(Dispatchers.IO) { Archives.passwordFits(zip, password) }
                 if (!fits) { dialog = Dialog.ArchivePassword(zip.path, destination.path, showFiles, wrong = password != null); return@launch }
             }
             runExtract(zip, destination, showFiles, password)

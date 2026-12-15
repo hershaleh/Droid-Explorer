@@ -47,18 +47,18 @@ fun CompressOptionsDialog(defaultName: String, onOk: (name: String, level: Int, 
     var levelIndex by remember { mutableIntStateOf(1) }
     var formatIndex by remember { mutableIntStateOf(0) }
     val formats = ArchiveFormat.values()
-    val zip = formats[formatIndex] == ArchiveFormat.ZIP
+    val canPw = formats[formatIndex] == ArchiveFormat.ZIP || formats[formatIndex] == ArchiveFormat.SEVEN_Z
     var pw by remember { mutableStateOf("") }
     var pw2 by remember { mutableStateOf("") }
     val labels = listOf(stringResource(R.string.zp_l_store), stringResource(R.string.zp_l_normal), stringResource(R.string.zp_l_max))
     val levels = listOf(0, 5, 9)
-    val mismatch = zip && pw != pw2
+    val mismatch = canPw && pw != pw2
     ExplorerDialog(
         title = stringResource(R.string.zp_title),
         onDismissRequest = onClose,
         buttons = {
             Box(Modifier.testTag("zp-create")) {
-                ExplorerDialogButton(stringResource(R.string.zp_create), { if (name.isNotBlank() && !mismatch) onOk(name, levels[levelIndex], if (zip) pw.ifEmpty { null } else null, formats[formatIndex]) }, isDefault = true)
+                ExplorerDialogButton(stringResource(R.string.zp_create), { if (name.isNotBlank() && !mismatch) onOk(name, levels[levelIndex], if (canPw) pw.ifEmpty { null } else null, formats[formatIndex]) }, isDefault = true)
             }
             ExplorerDialogButton(stringResource(R.string.zp_cancel), onClose)
         },
@@ -69,7 +69,7 @@ fun CompressOptionsDialog(defaultName: String, onOk: (name: String, level: Int, 
         ExplorerComboBox(formats[formatIndex].extension, formats.map { it.extension }, { formatIndex = it }, Modifier.fillMaxWidth().testTag("zp-format"))
         Text(stringResource(R.string.zp_level), color = c.textSecondary)
         ExplorerComboBox(labels[levelIndex], labels, { levelIndex = it }, Modifier.fillMaxWidth())
-        if (!zip) Text(stringResource(R.string.zp_no_password), color = c.textSecondary, modifier = Modifier.testTag("zp-no-password")) else {
+        if (!canPw) Text(stringResource(R.string.zp_no_password), color = c.textSecondary, modifier = Modifier.testTag("zp-no-password")) else {
         Text(stringResource(R.string.zp_pw_optional), color = c.textSecondary)
         FluentTextBox(pw, { pw = it }, Modifier.fillMaxWidth().testTag("zp-new-password"), visualTransformation = PasswordVisualTransformation())
         FluentTextBox(pw2, { pw2 = it }, Modifier.fillMaxWidth().testTag("zp-new-password2"), placeholder = stringResource(R.string.zp_repeat), visualTransformation = PasswordVisualTransformation())

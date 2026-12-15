@@ -62,8 +62,14 @@ object StreamArchive {
         override fun close() = tar.close()
     }
 
-    private class SevenSource(file: File) : Source() {
-        private val z = SevenZFile.builder().setFile(file).get()
+    private class SevenSource(file: File, password: String?) : Source() {
+        private val z = try {
+            val b = SevenZFile.builder().setFile(file)
+            if (!password.isNullOrEmpty()) b.setPassword(password)
+            b.get()
+        } catch (e: org.apache.commons.compress.PasswordRequiredException) {
+            throw ArchiveException(ArchiveError.ENCRYPTED, file.name, e)
+        }
         override fun next(): Entry? {
             while (true) {
                 val e = z.nextEntry ?: return null
@@ -72,8 +78,8 @@ object StreamArchive {
             }
         }
         override fun input(): InputStream = object : InputStream() {
-            override fun read(): Int = z.read()
-            override fun read(b: ByteArray, off: Int, len: Int): Int = z.read(b, off, len)
+            override fun read(): Int = try { z.read() } catch (e: org.apache.commons.compress.PasswordRequiredException) { throw ArchiveException(ArchiveError.ENCRYPTED, "7z", e) }
+            override fun read(b: ByteArray, off: Int, len: Int): Int = try { z.read(b, off, len) } catch (e: org.apache.commons.compress.PasswordRequiredException) { throw ArchiveException(ArchiveError.ENCRYPTED, "7z", e) }
         }
         override fun close() = z.close()
     }
@@ -97,17 +103,51 @@ object StreamArchive {
         override fun close() = rar.close()
     }
 
-    private fun open(file: File): Source = try {
+    private fun open(file: File, password: String? = null): Source = try {
         when {
-            file.name.endsWith(".7z", ignoreCase = true) -> SevenSource(file)
+            file.name.endsWith(".7z", ignoreCase = true) -> SevenSource(file, password)
             file.name.endsWith(".rar", ignoreCase = true) -> RarSource(file)
             else -> TarSource(file)
         }
+    } catch (e: ArchiveException) {
+        throw e
     } catch (e: IOException) {
         throw ArchiveException(ArchiveError.UNREADABLE, file.name, e)
     } catch (e: RuntimeException) {
         throw ArchiveException(ArchiveError.CORRUPT, file.name, e)
     }
+
+    /** True when a 7z archive needs a password (to see its names or to read its files). */
+    fun isEncrypted7z(file: File): Boolean {
+        if (!file.name.endsWith(".7z", ignoreCase = true)) return false
+        return try {
+            open(file).use { s ->
+                val buf = ByteArray(4096)
+                while (true) {
+                    val e = s.next() ?: break
+                    if (e.isDirectory || e.size == 0L) continue
+                    s.input().read(buf); break
+                }
+            }
+            false
+        } catch (e: ArchiveException) { e.error == ArchiveError.ENCRYPTED } catch (e: Exception) { false }
+    }
+
+    /** True when [password] opens the 7z archive: its first non-empty file reads through without error. */
+    fun passwordFits7z(file: File, password: String): Boolean = try {
+        open(file, password).use { s ->
+            val buf = ByteArray(64 * 1024)
+            var left = 4L * 1024 * 1024
+            while (true) {
+                val e = s.next() ?: break
+                if (e.isDirectory || e.size == 0L) continue
+                val ins = s.input()
+                while (left > 0) { val n = ins.read(buf); if (n < 0) break; left -= n }
+                break
+            }
+        }
+        true
+    } catch (e: Exception) { false }
 
     private inline fun <T> guarded(file: File, block: () -> T): T = try {
         block()
@@ -120,8 +160,8 @@ object StreamArchive {
     }
 
     /** Reads every entry to its end so damaged data shows up; nothing is written. Stops at the first unreadable entry (the data after it cannot be trusted). */
-    internal fun verify(archive: File, isActive: () -> Boolean, progress: (Int) -> Unit): ArchiveCheckResult {
-        val source = open(archive)
+    internal fun verify(archive: File, isActive: () -> Boolean, progress: (Int) -> Unit, password: String? = null): ArchiveCheckResult {
+        val source = open(archive, password)
         var count = 0; var bytes = 0L; val bad = ArrayList<String>()
         var last = ""
         try {
@@ -141,10 +181,10 @@ object StreamArchive {
     }
 
     /** The items directly inside folder [inner] ("" is the top level), with implied folders included. */
-    fun list(archive: File, inner: String): List<ZipArchive.ArchiveChild> {
+    fun list(archive: File, inner: String, password: String? = null): List<ZipArchive.ArchiveChild> {
         val prefix = if (inner.trim('/').isEmpty()) "" else inner.trim('/') + "/"
         val found = LinkedHashMap<String, ZipArchive.ArchiveChild>()
-        open(archive).use { src ->
+        open(archive, password).use { src ->
             guarded(archive) {
                 var count = 0
                 while (true) {
@@ -178,6 +218,7 @@ object StreamArchive {
         listener: TransferListener = object : TransferListener {},
         limits: ArchiveLimits = ArchiveLimits(),
         select: List<String>? = null,
+        password: String? = null,
     ): TransferResult {
         val picked = select?.map { it.trim('/') }
         fun mapName(raw: String): String? {
@@ -192,7 +233,7 @@ object StreamArchive {
         val plans = HashMap<Int, Plan>()
         var total = 0L
         var fileCount = 0
-        open(archive).use { src ->
+        open(archive, password).use { src ->
             guarded(archive) {
                 var i = 0
                 while (true) {
@@ -235,7 +276,7 @@ object StreamArchive {
             return true
         }
         val buf = ByteArray(BUFFER)
-        open(archive).use { src ->
+        open(archive, password).use { src ->
             guarded(archive) {
                 var i = 0
                 while (true) {

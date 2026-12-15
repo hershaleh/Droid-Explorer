@@ -30,6 +30,14 @@ object Archives {
     fun list(archive: File, inner: String): List<ZipArchive.ArchiveChild> =
         if (isZip(archive.name)) ZipArchive.list(archive, inner) else StreamArchive.list(archive, inner)
 
+    /** True when the archive needs a password (ZIP with AES or ZipCrypto, or 7z). */
+    fun isEncrypted(archive: File): Boolean =
+        if (isZip(archive.name)) ZipPassword.isEncrypted(archive) else StreamArchive.isEncrypted7z(archive)
+
+    /** True when [password] opens the encrypted [archive]. */
+    fun passwordFits(archive: File, password: String): Boolean =
+        if (isZip(archive.name)) ZipPassword.passwordFits(archive, password) else StreamArchive.passwordFits7z(archive, password)
+
     fun extract(
         archive: File,
         destDir: File,
@@ -40,5 +48,11 @@ object Archives {
         if (isZip(archive.name) && ZipPassword.isEncrypted(archive)) {
             if (password.isNullOrEmpty()) throw ArchiveException(ArchiveError.ENCRYPTED, archive.name)
             ZipPassword.extract(archive, destDir, password, listener, select = select)
-        } else if (isZip(archive.name)) ZipArchive.extract(archive, destDir, listener, select = select) else StreamArchive.extract(archive, destDir, listener, select = select)
+        } else if (isZip(archive.name)) ZipArchive.extract(archive, destDir, listener, select = select) else {
+            if (archive.name.endsWith(".7z", ignoreCase = true) && StreamArchive.isEncrypted7z(archive)) {
+                if (password.isNullOrEmpty()) throw ArchiveException(ArchiveError.ENCRYPTED, archive.name)
+                if (!StreamArchive.passwordFits7z(archive, password)) throw ArchiveException(ArchiveError.WRONG_PASSWORD, archive.name)
+            }
+            StreamArchive.extract(archive, destDir, listener, select = select, password = password)
+        }
 }
