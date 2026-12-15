@@ -1,6 +1,7 @@
 package com.droidexplorer.feature.files
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -28,14 +29,14 @@ import kotlinx.coroutines.withContext
 
 /** "Clean up": lists empty folders, empty files and leftovers; the person ticks what to remove, then confirms. */
 @Composable
-fun CleanupDialog(root: String, toBin: Boolean, onDelete: (List<String>) -> String?, onClose: () -> Unit) {
+fun CleanupDialog(root: String, toBin: Boolean, onDelete: (List<String>) -> String?, onClose: () -> Unit, ignored: Set<String> = emptySet(), onIgnore: (List<String>) -> Unit = {}) {
     var scan by remember(root) { mutableStateOf<CleanScan?>(null) }
     var picked by remember(root) { mutableStateOf<Set<String>>(emptySet()) }
     var confirming by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
     val c = FluentTheme.colors
     LaunchedEffect(root) {
-        val s = withContext(Dispatchers.IO) { Cleanup.scan(File(root)) { isActive } }
+        val s = withContext(Dispatchers.IO) { Cleanup.scan(File(root), ignored) { isActive } }
         scan = s ?: CleanScan(emptyList(), 0)
         // Empty folders and leftovers start ticked; empty files may be placeholders, so they start unticked.
         picked = s?.items?.filter { it.kind != CleanKind.EMPTY_FILE }?.map { it.path }?.toSet().orEmpty()
@@ -48,6 +49,14 @@ fun CleanupDialog(root: String, toBin: Boolean, onDelete: (List<String>) -> Stri
         onDismissRequest = onClose,
         buttons = {
             ExplorerDialogButton(stringResource(R.string.cl_delete, pickedItems.size, formatBytes(pickedBytes)), { confirming = true }, isDefault = true, enabled = pickedItems.isNotEmpty())
+            Box(Modifier.testTag("cl-ignore")) {
+                ExplorerDialogButton(stringResource(R.string.cl_ignore), {
+                    val chosen = pickedItems.map { it.path }
+                    onIgnore(chosen)
+                    scan = scan?.let { CleanScan(it.items.filter { i -> i.path !in chosen }, it.unreadable) }
+                    picked = emptySet()
+                }, enabled = pickedItems.isNotEmpty())
+            }
             ExplorerDialogButton(stringResource(R.string.viewer_close), onClose)
         },
     ) {

@@ -21,8 +21,12 @@ object Cleanup {
         return n in tempNames || n.endsWith("~") || n.substringAfterLast('.', "") in tempExt
     }
 
-    /** Null when cancelled. Shortcuts are never followed and the Recycle Bin folder is left alone. */
-    fun scan(root: File, isActive: () -> Boolean = { true }): CleanScan? {
+    /** True when [path] is one of the [ignore]d paths or lies inside one. */
+    fun ignored(path: String, ignore: Set<String>): Boolean =
+        ignore.any { path == it || path.startsWith(it.trimEnd('/') + "/") }
+
+    /** Null when cancelled. Shortcuts are never followed and the Recycle Bin folder is left alone; [ignore]d paths are skipped. */
+    fun scan(root: File, ignore: Set<String> = emptySet(), isActive: () -> Boolean = { true }): CleanScan? {
         val out = ArrayList<CleanItem>()
         var unreadable = 0
         var stopped = false
@@ -39,6 +43,7 @@ object Cleanup {
             for (f in list) {
                 if (stopped) return false
                 if (Files.isSymbolicLink(f.toPath())) { onlyEmpty = false; continue }
+                if (ignore.isNotEmpty() && ignored(f.path, ignore)) { onlyEmpty = false; continue }
                 if (f.isDirectory) {
                     when {
                         f.name == LocalRecycleBin.BIN_NAME -> onlyEmpty = false
