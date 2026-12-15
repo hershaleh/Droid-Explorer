@@ -958,5 +958,5 @@
     <string name="player_repeat_off">No repeat</string>
     <string name="player_repeat_all">Repeat all</string>
     <string name="player_repeat_one">Repeat one</string>
-    <string name="cl_ignore">Don't suggest again</string>
+    <string name="cl_ignore">Don\'t suggest again</string>
 </resources>
