@@ -63,7 +63,7 @@ class HomeTest {
                         volumes = listOf(VolumeInfo("Internal", "/s")), tools = listOf(HomeTool("Apps") { tool = true }),
                         hidden = hidden.value, onOpenFolder = { folder = it }, onOpenFile = { file = it },
                         onSetHidden = { id, h -> hidden.value = if (h) hidden.value + id else hidden.value - id },
-                        onClearRecents = { cleared = true },
+                        onClearRecents = { cleared = true }, exists = { true },
                     ),
                 )
             }
@@ -112,5 +112,23 @@ class HomeTest {
         rule.onNodeWithTag("home-up-storage").performClick(); assertEquals("storage-1", moved)
         assertEquals(0, rule.onAllNodesWithTag("home-up-tools").fetchSemanticsNodes().size)
         assertEquals(0, rule.onAllNodesWithTag("home-down-favorites").fetchSemanticsNodes().size)
+    }
+
+    @Test fun missingFavoriteIsMarkedAndRemovedOnTap() {
+        var removed = ""; var opened = ""
+        rule.setContent {
+            DroidExplorerTheme {
+                HomeScreen(
+                    HomeModel(
+                        favorites = listOf("/s/Gone", "/s/Here"), recents = emptyList(), volumes = emptyList(), tools = emptyList(),
+                        hidden = emptySet(), onOpenFolder = { opened = it }, onOpenFile = {}, onSetHidden = { _, _ -> }, onClearRecents = {},
+                        onRemoveFavorite = { removed = it }, exists = { it == "/s/Here" },
+                    ),
+                )
+            }
+        }
+        rule.onNodeWithTag("home-fav-/s/Here").performClick(); assertEquals("/s/Here", opened)
+        rule.onNodeWithTag("home-fav-missing-/s/Gone").performClick(); assertEquals("/s/Gone", removed)
+        assertEquals(0, rule.onAllNodesWithTag("home-fav-/s/Gone").fetchSemanticsNodes().size)
     }
 }

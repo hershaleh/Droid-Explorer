@@ -74,6 +74,7 @@ none of it has yet been verified on a physical device.
 - Similar pictures (See more): finds pictures that look alike (resized, recompressed, brightness changed) with a visual fingerprint; "keep the largest" helper; never picks automatically; removal goes to the Recycle Bin when possible.
 - Media player: shuffle and repeat (off / all / one); without repeat the list now stops after the last track instead of wrapping.
 - Cleanup: "Don't suggest again" keeps chosen folders and files out of future clean-up scans (saved list).
+- Home: favorites whose folder no longer exists are marked "not found" and a tap removes them.
 - Sleep timer in the media player (off / 15 / 30 / 60 minutes); playback pauses when it ends.
 - Item check boxes in every view; Choose details (columns); per-folder view and sort.
 - Network locations (FTP, FTPS, SMB): add/edit/remove from This device, passwords encrypted with the Android Keystore, open/copy/move/rename/delete on the server, text files edited on a server are uploaded back.

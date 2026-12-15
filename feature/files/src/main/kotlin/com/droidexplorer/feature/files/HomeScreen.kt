@@ -60,6 +60,9 @@ data class HomeModel(
     val onClearRecents: () -> Unit,
     val order: List<String> = HomeSections.all,
     val onMove: (String, Int) -> Unit = { _, _ -> },
+    val onRemoveFavorite: (String) -> Unit = {},
+    /** Decides whether a favorite still exists; replaced in tests. */
+    val exists: (String) -> Boolean = { java.io.File(it).exists() },
 )
 
 @Composable
@@ -90,7 +93,12 @@ fun HomeScreen(model: HomeModel, modifier: Modifier = Modifier) {
         model.order.forEach { id -> when (id) {
         HomeSections.FAVORITES -> section(HomeSections.FAVORITES, stringResource(R.string.home_favorites)) {
             if (model.favorites.isEmpty()) Text(stringResource(R.string.home_no_favorites), color = c.textSecondary, modifier = Modifier.testTag("home-no-favorites"))
-            model.favorites.forEach { p -> line(p.substringAfterLast('/'), p.substringBeforeLast('/'), "home-fav-$p") { model.onOpenFolder(p) } }
+            val gone = androidx.compose.runtime.remember(model.favorites) { model.favorites.filter { !model.exists(it) }.toSet() }
+            val missingText = stringResource(R.string.home_fav_missing)
+            model.favorites.forEach { p ->
+                if (p in gone) line(p.substringAfterLast('/'), missingText + " · " + p.substringBeforeLast('/'), "home-fav-missing-$p") { model.onRemoveFavorite(p) }
+                else line(p.substringAfterLast('/'), p.substringBeforeLast('/'), "home-fav-$p") { model.onOpenFolder(p) }
+            }
         }
         HomeSections.RECENT -> section(
             HomeSections.RECENT, stringResource(R.string.home_recent),
