@@ -19,6 +19,14 @@ class BulkRenameTest {
         assertEquals(listOf("a.jpg"), names(listOf(file("a.jpg")), BulkRenameRules(find = "jpg", replace = "x")))
     }
 
+    @Test fun regexReplaceUsesGroupsAndAnInvalidPatternChangesNothing() {
+        val items = listOf(file("IMG_2026-11-29_a.jpg"), file("notes.txt"))
+        assertEquals(listOf("29.11.2026_a.jpg", "notes.txt"), names(items, BulkRenameRules(find = "IMG_(\\d{4})-(\\d{2})-(\\d{2})", replace = "$3.$2.$1", regex = true)))
+        assertEquals(listOf("IMG_2026-11-29_a.jpg", "notes.txt"), names(items, BulkRenameRules(find = "([", replace = "x", regex = true)))
+        assertEquals(listOf("X_2026-11-29_a.jpg", "notes.txt"), names(items, BulkRenameRules(find = "^img", replace = "X", regex = true)))
+        assertEquals(listOf("IMG_2026-11-29_a.jpg", "notes.txt"), names(items, BulkRenameRules(find = "^img", replace = "X", regex = true, matchCase = true)))
+    }
+
     @Test fun removeCharactersFromTheStartAndEnd() {
         assertEquals(listOf("report.pdf"), names(listOf(file("copy of report-final.pdf")), BulkRenameRules(removeFirst = 8, removeLast = 6)))
     }
