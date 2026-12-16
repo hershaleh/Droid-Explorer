@@ -963,4 +963,15 @@
     <string name="cl_clear_ignored">נקה רשימת התעלמות (%1$d)</string>
     <string name="an_growth">התיקייה גדלה מהר: +%1$s</string>
     <string name="an_growth_top">הכי הרבה: %1$s</string>
+    <string name="ip_menu">הסרת מידע פרטי מתמונה…</string>
+    <string name="ip_title">הסרת מידע פרטי</string>
+    <string name="ip_remove_location">הסר מיקום</string>
+    <string name="ip_remove_all">הסר הכול</string>
+    <string name="ip_saved">נשמר עותק נקי: %1$s</string>
+    <string name="ip_unreadable">אי אפשר לקרוא את המידע שבתמונה.</string>
+    <string name="ip_has_location">בתמונה יש מיקום (GPS).</string>
+    <string name="ip_no_location">בתמונה אין מיקום.</string>
+    <string name="ip_device_tags">פרטי מצלמה ותאריכים: %1$d</string>
+    <string name="ip_note">נשמר עותק חדש. המקור לא משתנה.</string>
+    <string name="ip_failed">השמירה נכשלה.</string>
 </resources>

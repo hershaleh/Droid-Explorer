@@ -963,4 +963,15 @@
     <string name="cl_clear_ignored">Clear ignore list (%1$d)</string>
     <string name="an_growth">This folder grew fast: +%1$s</string>
     <string name="an_growth_top">Mostly: %1$s</string>
+    <string name="ip_menu">Remove private info from picture…</string>
+    <string name="ip_title">Remove private info</string>
+    <string name="ip_remove_location">Remove location</string>
+    <string name="ip_remove_all">Remove all</string>
+    <string name="ip_saved">Clean copy saved: %1$s</string>
+    <string name="ip_unreadable">The picture\'s information cannot be read.</string>
+    <string name="ip_has_location">This picture contains a location (GPS).</string>
+    <string name="ip_no_location">This picture has no location.</string>
+    <string name="ip_device_tags">Camera details and dates: %1$d</string>
+    <string name="ip_note">A new copy is saved. The original is not changed.</string>
+    <string name="ip_failed">Saving failed.</string>
 </resources>

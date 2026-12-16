@@ -78,6 +78,7 @@ private sealed interface Dialog {
     data class CompressOptions(val defaultName: String) : Dialog
     data class ArchivePassword(val zip: String, val dest: String, val show: Boolean, val wrong: Boolean) : Dialog
     data class ArchiveTest(val path: String) : Dialog
+    data class ImagePrivacy(val path: String) : Dialog
     data class Terminal(val start: String) : Dialog
     data class Tags(val targets: List<String>) : Dialog
     data class Font(val path: String?) : Dialog
@@ -748,6 +749,7 @@ fun LiveExplorerScreen(
         canExtract = controller.selection.singleOrNull()?.let { Archives.isArchive(it) && File(it).isFile } == true,
         onExtract = { controller.selection.singleOrNull()?.let { dialog = Dialog.Extract(it) } },
         onTestArchive = { controller.selection.singleOrNull()?.let { dialog = Dialog.ArchiveTest(it) } },
+        onImagePrivacy = controller.selection.singleOrNull()?.takeIf { com.droidexplorer.feature.files.ImagePrivacy.isJpeg(it) && File(it).isFile }?.let { p -> { dialog = Dialog.ImagePrivacy(p) } },
         onAbout = updater?.let { { dialog = Dialog.Update(null) } },
         tabTitles = tabs.map { t ->
             when {
@@ -1015,6 +1017,7 @@ fun LiveExplorerScreen(
             onRan = { title, ok, detail -> activity.note("automation", if (ok) ActivityStatus.DONE else ActivityStatus.PARTIAL, title, detail); controller.refresh() },
             onClose = { dialog = null },
         )
+        is Dialog.ImagePrivacy -> ImagePrivacyDialog(d.path, onDone = { controller.refresh() }, onClose = { dialog = null })
         is Dialog.ArchiveTest -> ArchiveTestDialog(d.path, ::archiveText, { dialog = null })
         is Dialog.Accent -> AccentDialog(accent, onPick = { onAccent?.invoke(it) }, onClose = { dialog = null })
         is Dialog.UndoHistory -> UndoHistoryDialog(
