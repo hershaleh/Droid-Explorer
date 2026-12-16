@@ -27,6 +27,13 @@ object ViewerMath {
     fun toggleZoom(scale: Float): Float = if (scale > 1f) 1f else 2.5f
 }
 
+/** Seconds between pictures in the slideshow; each tap on the speed label moves to the next one. */
+object SlideshowSpeeds {
+    val SECONDS = listOf(2, 3, 5, 10)
+    const val DEFAULT = 3
+    fun next(current: Int): Int = SECONDS[(SECONDS.indexOf(current).let { if (it < 0) SECONDS.indexOf(DEFAULT) else it } + 1) % SECONDS.size]
+}
+
 object ImageInfo {
     /** File facts plus camera facts from EXIF when the picture has them. [exif] returns a tag's text or null. */
     fun lines(file: File, width: Int, height: Int, format: (Long) -> String, exif: (String) -> String?): List<Pair<InfoKey, String>> {
