@@ -131,4 +131,27 @@ class HomeTest {
         rule.onNodeWithTag("home-fav-missing-/s/Gone").performClick(); assertEquals("/s/Gone", removed)
         assertEquals(0, rule.onAllNodesWithTag("home-fav-/s/Gone").fetchSemanticsNodes().size)
     }
+
+    @Test fun oneRecentCanBeRemovedWithoutClearingTheRest() {
+        val root = Files.createTempDirectory("de-rm").toFile()
+        try {
+            val c = ExplorerController(LocalStorageProvider(), root.path, settings = InMemorySettings())
+            c.noteOpened("/a"); c.noteOpened("/b"); c.noteOpened("/c")
+            c.removeRecent("/b")
+            assertEquals(listOf("/c", "/a"), c.recents)
+        } finally { root.deleteRecursively() }
+        var removed = ""
+        rule.setContent {
+            DroidExplorerTheme {
+                HomeScreen(
+                    HomeModel(
+                        favorites = emptyList(), recents = listOf("/s/x.txt"), volumes = emptyList(), tools = emptyList(),
+                        hidden = emptySet(), onOpenFolder = {}, onOpenFile = {}, onSetHidden = { _, _ -> }, onClearRecents = {},
+                        onRemoveRecent = { removed = it },
+                    ),
+                )
+            }
+        }
+        rule.onNodeWithTag("home-recent-remove-/s/x.txt").performClick(); assertEquals("/s/x.txt", removed)
+    }
 }

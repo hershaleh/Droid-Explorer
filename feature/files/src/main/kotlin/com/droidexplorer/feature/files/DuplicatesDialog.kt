@@ -86,6 +86,9 @@ fun DuplicatesDialog(
                 if (similar) androidx.compose.foundation.layout.Box(Modifier.testTag("sim-keep-largest")) { ExplorerDialogButton(stringResource(R.string.sim_keep_largest), { picked = SimilarImages.allButLargest(shown) }) }
                 ExplorerDialogButton(stringResource(R.string.dup_keep_newest), { picked = DuplicateFinder.allButOne(shown, keepNewest = true) })
                 ExplorerDialogButton(stringResource(R.string.dup_keep_oldest), { picked = DuplicateFinder.allButOne(shown, keepNewest = false) })
+                if (roots.size > 1) androidx.compose.foundation.layout.Box(Modifier.testTag("dup-keep-first")) {
+                    ExplorerDialogButton(stringResource(R.string.dup_keep_in, File(roots.first()).name), { picked = DuplicateFinder.allOutside(shown, roots.first()) })
+                }
                 ExplorerDialogButton(stringResource(R.string.dup_clear), { picked = emptySet() })
             }
             error?.let { Text(it, color = c.critical, style = FluentTheme.typography.body) }

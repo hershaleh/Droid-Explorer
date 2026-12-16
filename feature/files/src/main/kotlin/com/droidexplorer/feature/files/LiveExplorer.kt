@@ -676,6 +676,7 @@ fun LiveExplorerScreen(
             onOpenFile = ::openFile,
             onSetHidden = controller::setHomeHidden,
             onClearRecents = controller::clearRecents,
+            onRemoveRecent = controller::removeRecent,
         ),
         onSync = run {
             val picked = controller.items.filter { it.path in controller.selection }

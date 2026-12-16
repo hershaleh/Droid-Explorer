@@ -93,4 +93,12 @@ object DuplicateFinder {
         else g.files.minWith(compareBy<DupFile> { it.modified }.thenBy { it.path })
         g.files.filter { it !== keep }.map { it.path }
     }.toSet()
+
+    /** True when [path] is [folder] or inside it. */
+    fun isUnder(path: String, folder: String) = path == folder || path.startsWith(folder.trimEnd('/') + "/")
+
+    /** In every group that has a copy inside [folder], picks the copies outside it; groups with no copy there are left alone, so one copy is always kept. */
+    fun allOutside(groups: List<DupGroup>, folder: String): Set<String> = groups.flatMap { g ->
+        if (g.files.any { isUnder(it.path, folder) }) g.files.filter { !isUnder(it.path, folder) }.map { it.path } else emptyList()
+    }.toSet()
 }

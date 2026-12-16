@@ -502,6 +502,7 @@ class ExplorerController(
         recents = (listOf(path) + recents.filter { it != path }).take(30)
         settings.putList("recents", recents)
     }
+    fun removeRecent(path: String) { recents = recents.filter { it != path }; settings.putList("recents", recents) }
     fun clearRecents() { recents = emptyList(); settings.putList("recents", recents) }
     var homeOrder by mutableStateOf(HomeSections.normalize(settings.list("homeOrder"))); private set
     fun moveHomeSection(id: String, delta: Int) {

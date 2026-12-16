@@ -974,4 +974,5 @@
     <string name="ip_device_tags">Camera details and dates: %1$d</string>
     <string name="ip_note">A new copy is saved. The original is not changed.</string>
     <string name="ip_failed">Saving failed.</string>
+    <string name="dup_keep_in">Keep only those in %1$s</string>
 </resources>

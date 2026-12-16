@@ -12,6 +12,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.foundation.layout.Box
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
@@ -61,6 +62,7 @@ data class HomeModel(
     val order: List<String> = HomeSections.all,
     val onMove: (String, Int) -> Unit = { _, _ -> },
     val onRemoveFavorite: (String) -> Unit = {},
+    val onRemoveRecent: (String) -> Unit = {},
     /** Decides whether a favorite still exists; replaced in tests. */
     val exists: (String) -> Boolean = { java.io.File(it).exists() },
 )
@@ -107,7 +109,12 @@ fun HomeScreen(model: HomeModel, modifier: Modifier = Modifier) {
             } else null,
         ) {
             if (model.recents.isEmpty()) Text(stringResource(R.string.home_no_recent), color = c.textSecondary, modifier = Modifier.testTag("home-no-recent"))
-            model.recents.forEach { p -> line(p.substringAfterLast('/'), p.substringBeforeLast('/'), "home-recent-$p") { model.onOpenFile(p) } }
+            model.recents.forEach { p ->
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Box(Modifier.weight(1f)) { line(p.substringAfterLast('/'), p.substringBeforeLast('/'), "home-recent-$p") { model.onOpenFile(p) } }
+                    Text("✕", color = c.textSecondary, modifier = Modifier.clickable { model.onRemoveRecent(p) }.padding(horizontal = 12.dp, vertical = 8.dp).testTag("home-recent-remove-$p"))
+                }
+            }
         }
         HomeSections.STORAGE -> section(HomeSections.STORAGE, stringResource(R.string.home_storage)) {
             model.volumes.forEach { v -> line(v.label.ifEmpty { internal }, v.path, "home-vol-${v.path}") { model.onOpenFolder(v.path) } }
