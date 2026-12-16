@@ -16,8 +16,11 @@ class TerminalSession(
     val history = ArrayList<String>()
 
     companion object {
-        val COMMANDS = listOf("cd", "clear", "cp", "echo", "find", "hash", "help", "history", "ls", "mkdir", "mv", "pwd", "rule", "size", "tag", "tags", "untag")
+        val COMMANDS = listOf("cat", "cd", "clear", "cp", "du", "echo", "find", "grep", "hash", "help", "history", "ls", "mkdir", "mv", "pwd", "rule", "size", "tag", "tags", "untag")
         const val MAX_FIND = 200
+        const val MAX_GREP = 100
+        const val MAX_CAT = 200
+        private const val MAX_TEXT_BYTES = 2L * 1024 * 1024
         private val HELP = mapOf(
             "cd" to "cd <folder>  –  go to a folder (.. goes up)",
             "ls" to "ls [-l] [folder]  –  list a folder; -l adds size and date",
@@ -25,6 +28,9 @@ class TerminalSession(
             "find" to "find <text> [folder]  –  names containing the text, in the folder and below (at most $MAX_FIND)",
             "cp" to "cp <from> <to>  –  copy a file or folder; never overwrites",
             "mv" to "mv <from> <to>  –  move or rename; never overwrites",
+            "grep" to "grep <text> [folder]  –  lines containing the text in text files, in the folder and below (at most $MAX_GREP)",
+            "du" to "du [folder]  –  the biggest items directly inside a folder",
+            "cat" to "cat <file>  –  the first $MAX_CAT lines of a text file",
             "mkdir" to "mkdir <name>  –  new folder",
             "hash" to "hash [md5|sha1|sha256] <file>  –  checksum (sha256 by default)",
             "size" to "size <path>  –  total size of a file or folder",
@@ -56,6 +62,8 @@ class TerminalSession(
     }
     private fun protectedPath(f: File) = SystemLocations.isSystemPath(f.path)
     private fun err(t: String) = listOf("error: $t")
+    /** A NUL byte in the first 4 KB means binary. */
+    private fun looksBinary(f: File): Boolean = try { f.inputStream().use { i -> val b = ByteArray(4096); val n = i.read(b); (0 until maxOf(n, 0)).any { b[it] == 0.toByte() } } } catch (e: Exception) { true }
 
     /** Runs one line and returns what to print. `clear` returns an empty list and the screen should be cleared by the caller. */
     fun exec(line: String): List<String> {
@@ -98,6 +106,38 @@ class TerminalSession(
                 }
             }
             hits.ifEmpty { listOf("(nothing found)") } + if (hits.size >= MAX_FIND) listOf("… stopped at $MAX_FIND results") else emptyList()
+        }
+        "grep" -> {
+            val text = a.firstOrNull() ?: return err("usage: grep <text> [folder]")
+            val root = resolve(a.getOrNull(1) ?: cwd)
+            if (!root.exists()) return err("not found: ${root.path}")
+            val hits = ArrayList<String>()
+            val files = if (root.isFile) sequenceOf(root) else root.walkTopDown().onEnter { !java.nio.file.Files.isSymbolicLink(it.toPath()) }.filter { it.isFile }
+            for (f in files) {
+                if (hits.size >= MAX_GREP) break
+                if (f.length() > MAX_TEXT_BYTES || f.length() == 0L || looksBinary(f)) continue
+                var n = 0
+                try {
+                    f.bufferedReader().useLines { lines -> for (l in lines) { n++; if (l.contains(text, ignoreCase = true)) { hits.add("${f.path}:$n: ${l.trim().take(160)}"); if (hits.size >= MAX_GREP) break } } }
+                } catch (e: Exception) { /* unreadable file: skip */ }
+            }
+            hits.ifEmpty { listOf("(nothing found)") } + if (hits.size >= MAX_GREP) listOf("… stopped at $MAX_GREP results") else emptyList()
+        }
+        "du" -> {
+            val t = resolve(a.firstOrNull() ?: cwd)
+            if (!t.isDirectory) return err("not a folder: ${t.path}")
+            val rows = (t.listFiles() ?: return err("cannot read ${t.path}")).map { c ->
+                val bytes = if (c.isDirectory && !java.nio.file.Files.isSymbolicLink(c.toPath())) c.walkTopDown().onEnter { !java.nio.file.Files.isSymbolicLink(it.toPath()) }.filter { it.isFile }.sumOf { it.length() } else c.length()
+                c to bytes
+            }.sortedByDescending { it.second }.take(15)
+            rows.map { (c, b) -> "%10s  %s".format(formatBytes(b), c.name + if (c.isDirectory) "/" else "") }.ifEmpty { listOf("(empty)") }
+        }
+        "cat" -> {
+            val f = resolve(a.firstOrNull() ?: return err("usage: cat <file>"))
+            if (!f.isFile) return err("not a file: ${f.path}")
+            if (f.length() > MAX_TEXT_BYTES || looksBinary(f)) return err("not a text file")
+            val lines = f.bufferedReader().useLines { it.take(MAX_CAT + 1).toList() }
+            lines.take(MAX_CAT) + if (lines.size > MAX_CAT) listOf("… only the first $MAX_CAT lines are shown") else emptyList()
         }
         "mkdir" -> {
             val t = resolve(a.firstOrNull() ?: return err("usage: mkdir <name>"))
