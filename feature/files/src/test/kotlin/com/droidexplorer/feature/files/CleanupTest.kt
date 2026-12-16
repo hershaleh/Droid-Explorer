@@ -74,4 +74,23 @@ class CleanupTest {
         rule.waitUntil(8000) { !File(dir, "gone").exists() && !File(dir, "x.tmp").exists() }
         assertTrue(File(dir, "keep.txt").exists())
     }
+
+    @Test fun ignoreHidesItemsAndClearingTheListBringsThemBack() {
+        File(dir, "keepme").mkdirs(); File(dir, "other").mkdirs()
+        val ignoredNow = mutableListOf<String>(); var cleared = false
+        rule.setContent {
+            DroidExplorerTheme {
+                CleanupDialog(
+                    root = dir.path, toBin = true, onDelete = { null }, onClose = {},
+                    ignored = setOf(File(dir, "keepme").path), onIgnore = { ignoredNow += it }, onClearIgnored = { cleared = true },
+                )
+            }
+        }
+        rule.waitUntil(8000) { rule.onAllNodesWithTag("cl-summary").fetchSemanticsNodes().isNotEmpty() }
+        assertEquals(1, rule.onAllNodesWithTag("cl-item").fetchSemanticsNodes().size)
+        rule.onNodeWithText("Clear ignore list", substring = true).performClick()
+        assertTrue(cleared)
+        rule.waitUntil(8000) { rule.onAllNodesWithTag("cl-item").fetchSemanticsNodes().size == 2 }
+        assertTrue(rule.onAllNodesWithTag("cl-clear-ignored").fetchSemanticsNodes().isEmpty())
+    }
 }
