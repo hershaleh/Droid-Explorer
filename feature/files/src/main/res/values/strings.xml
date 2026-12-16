@@ -974,4 +974,5 @@
     <string name="ip_device_tags">פרטי מצלמה ותאריכים: %1$d</string>
     <string name="ip_note">נשמר עותק חדש. המקור לא משתנה.</string>
     <string name="ip_failed">השמירה נכשלה.</string>
+    <string name="dup_keep_in">השאר רק את אלה שב-%1$s</string>
 </resources>
