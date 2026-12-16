@@ -158,6 +158,7 @@ fun LiveExplorerScreen(
 ) {
     val appContext = androidx.compose.ui.platform.LocalContext.current
     val settings = remember { PrefsSettings(appContext) }
+    val SPLIT_TEMP = "split-join"
     remember { PdfText.init(appContext); true }
     remember { AppLog.file = File(appContext.filesDir, "logs/errors.log"); AppLog.installCrashHandler(); true }
     remember { com.droidexplorer.storage.network.SftpKnownHosts.file = File(appContext.filesDir, "sftp_known_hosts"); true }
@@ -418,7 +419,9 @@ fun LiveExplorerScreen(
     }
 
     fun runExtract(zip: File, destination: File, showFiles: Boolean, password: String?) {
+        val temp = zip.parentFile?.name == SPLIT_TEMP
         startOp(OpKind.Extract, false, zip.name, destination.name, { l -> runCatching { Archives.extract(zip, destination, l, password = password) } }) { result ->
+            if (temp) zip.delete()
             if (result != null && !result.cancelled && showFiles) controller.navigate(destination.path)
             else controller.clearSelection()
         }
@@ -427,6 +430,13 @@ fun LiveExplorerScreen(
     /** Extracts [zip]; a password-protected one first asks for the password (asking again when it was wrong). */
     fun startExtract(zip: File, destination: File, showFiles: Boolean, password: String? = null) {
         if (transferUi != null) return
+        if (FileSplit.isSplitArchive(zip)) {
+            scope.launch {
+                val joined = withContext(Dispatchers.IO) { FileSplit.assemble(zip, File(appContext.cacheDir, SPLIT_TEMP)) }
+                if (joined == null) dialog = Dialog.Error(archUnreadable) else startExtract(joined, destination, showFiles, password)
+            }
+            return
+        }
         scope.launch {
             val needs = withContext(Dispatchers.IO) { Archives.isEncrypted(zip) }
             if (needs) {
@@ -747,7 +757,7 @@ fun LiveExplorerScreen(
         readOnly = controller.readOnlyHere,
         onCompress = { startCompress() },
         onCompressOptions = { controller.selection.firstOrNull()?.let { f -> File(f).let { dialog = Dialog.CompressOptions(if (it.isDirectory) it.name else it.nameWithoutExtension.ifEmpty { it.name }) } } },
-        canExtract = controller.selection.singleOrNull()?.let { Archives.isArchive(it) && File(it).isFile } == true,
+        canExtract = controller.selection.singleOrNull()?.let { (Archives.isArchive(it) || FileSplit.isSplitArchive(File(it))) && File(it).isFile } == true,
         onExtract = { controller.selection.singleOrNull()?.let { dialog = Dialog.Extract(it) } },
         onTestArchive = { controller.selection.singleOrNull()?.let { dialog = Dialog.ArchiveTest(it) } },
         onImagePrivacy = controller.selection.singleOrNull()?.takeIf { com.droidexplorer.feature.files.ImagePrivacy.isJpeg(it) && File(it).isFile }?.let { p -> { dialog = Dialog.ImagePrivacy(p) } },
@@ -930,7 +940,7 @@ fun LiveExplorerScreen(
         )
         is Dialog.Extract -> ExtractDialog(
             zipName = File(d.zipPath).name,
-            defaultDestination = File(File(d.zipPath).parentFile, Archives.baseName(File(d.zipPath).name)).path,
+            defaultDestination = File(File(d.zipPath).parentFile, Archives.baseName(FileSplit.baseOf(File(d.zipPath)) ?: File(d.zipPath).name)).path,
             onExtract = { dest, show ->
                 dialog = null
                 val destination = File(dest.trim())

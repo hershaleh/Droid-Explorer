@@ -44,4 +44,10 @@ class ViewerSupportTest {
         assertEquals("1/1000 s", ImageInfo.exposureText("0.001")); assertEquals("2 s", ImageInfo.exposureText("2")); assertNull(ImageInfo.exposureText("abc"))
         assertEquals(0.5, ImageInfo.fraction("1/2")!!, 0.0001); assertNull(ImageInfo.fraction("1/0")); assertTrue(ImageInfo.fraction("4.2")!! > 4)
     }
+
+    @Test fun slideshowSpeedCyclesThroughTheListAndWraps() {
+        assertEquals(5, SlideshowSpeeds.next(3)); assertEquals(10, SlideshowSpeeds.next(5))
+        assertEquals(2, SlideshowSpeeds.next(10)); assertEquals(3, SlideshowSpeeds.next(2))
+        assertEquals(5, SlideshowSpeeds.next(99))   // unknown value starts from the default
+    }
 }

@@ -62,4 +62,23 @@ class FileSplitTest {
         assertEquals("CANCELLED", FileSplit.split(f, 1000) { false }.error)
         assertTrue(dir.listFiles()!!.map { it.name } == listOf("c.bin"))
     }
+
+    @Test fun aSplitArchiveIsRecognisedAssembledAndExtracted() {
+        val src = File(dir, "docs").apply { mkdirs(); File(this, "a.txt").writeText("alpha ".repeat(2000)) }
+        val whole = File(dir, "pack.7z")
+        com.droidexplorer.storage.archive.ArchiveWriter.create(listOf(src), whole, com.droidexplorer.storage.archive.ArchiveFormat.SEVEN_Z, 0)
+        val size = whole.length()
+        FileSplit.split(whole, size / 3 + 1)
+        whole.delete()
+        val part2 = File(dir, "pack.7z.002")
+        assertTrue(FileSplit.isSplitArchive(part2))
+        assertFalse(FileSplit.isSplitArchive(File(dir, "plain.bin.001")))
+        val joined = FileSplit.assemble(part2, File(dir, "tmp"))!!
+        assertEquals("pack.7z", joined.name)
+        val out = File(dir, "out")
+        com.droidexplorer.storage.archive.Archives.extract(joined, out)
+        assertEquals("alpha ".repeat(2000), File(out, "docs/a.txt").readText())
+        File(dir, "pack.7z.003").delete()
+        assertEquals(2, FileSplit.partsOf(part2).size)
+    }
 }

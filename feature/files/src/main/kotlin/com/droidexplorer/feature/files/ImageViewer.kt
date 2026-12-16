@@ -106,11 +106,12 @@ fun ImageViewer(
     val scope = androidx.compose.runtime.rememberCoroutineScope()
     var bars by remember { mutableStateOf(true) }
     var slideshow by remember { mutableStateOf(false) }
+    var slideSeconds by remember { mutableIntStateOf(SlideshowSpeeds.DEFAULT) }
     var infoOpen by remember { mutableStateOf(false) }
     val rtl = androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl
 
     fun go(delta: Int) { if (list.size > 1) index = (index + delta + list.size) % list.size }
-    LaunchedEffect(slideshow, index) { if (slideshow && list.size > 1) { kotlinx.coroutines.delay(3000); go(1) } }
+    LaunchedEffect(slideshow, index, slideSeconds) { if (slideshow && list.size > 1) { kotlinx.coroutines.delay(slideSeconds * 1000L); go(1) } }
     val focus = remember { FocusRequester() }
     LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
 
@@ -227,6 +228,7 @@ fun ImageViewer(
                     })
                 }
                 if (list.size > 1) ViewerButton(if (slideshow) FluentIcons.Pause else FluentIcons.Play, stringResource(R.string.vi_slideshow), { slideshow = !slideshow })
+                if (list.size > 1 && slideshow) androidx.compose.foundation.layout.Box(Modifier.size(44.dp).clickable { slideSeconds = SlideshowSpeeds.next(slideSeconds) }.testTag("viewer-slide-speed"), contentAlignment = Alignment.Center) { Text("${slideSeconds}s", color = Color.White) }
                 androidx.compose.foundation.layout.Box(Modifier.size(44.dp).clickable { infoOpen = !infoOpen }.testTag("viewer-info-button"), contentAlignment = Alignment.Center) { Text("ⓘ", color = if (infoOpen) Color(0xFF60CDFF) else Color.White) }
                 ViewerButton(FluentIcons.View, stringResource(if (scale > 1f) R.string.viewer_fit else R.string.viewer_zoom), {
                     if (scale > 1f) { scale = 1f; offset = Offset.Zero } else scale = 2.5f

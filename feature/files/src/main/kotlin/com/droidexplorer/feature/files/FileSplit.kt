@@ -98,4 +98,34 @@ object FileSplit {
             tmp.delete()
         }
     }
+
+    /** True for any part ("a.7z.001", "a.zip.002") of a split archive whose parts are all next to it. */
+    fun isSplitArchive(part: File): Boolean {
+        val base = baseOf(part) ?: return false
+        return com.droidexplorer.storage.archive.Archives.isArchive(base) && partsOf(part).size >= 2
+    }
+
+    /** Joins the parts of a split archive into [intoDir]/"name.ext" (replacing an old copy) so it can be opened; null when it fails or is cancelled. */
+    fun assemble(anyPart: File, intoDir: File, isActive: () -> Boolean = { true }): File? {
+        val parts = partsOf(anyPart)
+        val base = baseOf(anyPart) ?: return null
+        if (parts.size < 2) return null
+        intoDir.mkdirs()
+        val target = File(intoDir, base)
+        target.delete()
+        val tmp = File(intoDir, "$base.part")
+        return try {
+            tmp.outputStream().buffered(65536).use { out ->
+                val buf = ByteArray(65536)
+                for (p in parts) p.inputStream().buffered(65536).use { input ->
+                    while (true) {
+                        if (!isActive()) throw IOException("CANCELLED")
+                        val r = input.read(buf); if (r < 0) break
+                        out.write(buf, 0, r)
+                    }
+                }
+            }
+            if (tmp.length() != parts.sumOf { it.length() } || !tmp.renameTo(target)) { tmp.delete(); null } else target
+        } catch (e: IOException) { tmp.delete(); null }
+    }
 }
