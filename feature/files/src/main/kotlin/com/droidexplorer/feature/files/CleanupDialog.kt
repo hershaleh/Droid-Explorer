@@ -29,14 +29,17 @@ import kotlinx.coroutines.withContext
 
 /** "Clean up": lists empty folders, empty files and leftovers; the person ticks what to remove, then confirms. */
 @Composable
-fun CleanupDialog(root: String, toBin: Boolean, onDelete: (List<String>) -> String?, onClose: () -> Unit, ignored: Set<String> = emptySet(), onIgnore: (List<String>) -> Unit = {}) {
+fun CleanupDialog(root: String, toBin: Boolean, onDelete: (List<String>) -> String?, onClose: () -> Unit, ignored: Set<String> = emptySet(), onIgnore: (List<String>) -> Unit = {}, onClearIgnored: () -> Unit = {}) {
     var scan by remember(root) { mutableStateOf<CleanScan?>(null) }
     var picked by remember(root) { mutableStateOf<Set<String>>(emptySet()) }
     var confirming by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
+    var ignoredCount by remember { mutableStateOf(ignored.size) }
+    var rescan by remember { mutableStateOf(0) }
+    val activeIgnored = if (ignoredCount == 0) emptySet() else ignored
     val c = FluentTheme.colors
-    LaunchedEffect(root) {
-        val s = withContext(Dispatchers.IO) { Cleanup.scan(File(root), ignored) { isActive } }
+    LaunchedEffect(root, rescan) {
+        val s = withContext(Dispatchers.IO) { Cleanup.scan(File(root), activeIgnored) { isActive } }
         scan = s ?: CleanScan(emptyList(), 0)
         // Empty folders and leftovers start ticked; empty files may be placeholders, so they start unticked.
         picked = s?.items?.filter { it.kind != CleanKind.EMPTY_FILE }?.map { it.path }?.toSet().orEmpty()
@@ -52,10 +55,13 @@ fun CleanupDialog(root: String, toBin: Boolean, onDelete: (List<String>) -> Stri
             Box(Modifier.testTag("cl-ignore")) {
                 ExplorerDialogButton(stringResource(R.string.cl_ignore), {
                     val chosen = pickedItems.map { it.path }
-                    onIgnore(chosen)
+                    onIgnore(chosen); ignoredCount += chosen.size
                     scan = scan?.let { CleanScan(it.items.filter { i -> i.path !in chosen }, it.unreadable) }
                     picked = emptySet()
                 }, enabled = pickedItems.isNotEmpty())
+            }
+            if (ignoredCount > 0) Box(Modifier.testTag("cl-clear-ignored")) {
+                ExplorerDialogButton(stringResource(R.string.cl_clear_ignored, ignoredCount), { onClearIgnored(); ignoredCount = 0; scan = null; rescan++ })
             }
             ExplorerDialogButton(stringResource(R.string.viewer_close), onClose)
         },

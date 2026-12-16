@@ -1002,6 +1002,7 @@ fun LiveExplorerScreen(
             onClose = { dialog = null },
             ignored = settings.list("cleanupIgnore").toSet(),
             onIgnore = { paths -> settings.putList("cleanupIgnore", (settings.list("cleanupIgnore") + paths).distinct()) },
+            onClearIgnored = { settings.putList("cleanupIgnore", emptyList()) },
         )
         is Dialog.Split -> SplitDialog(d.path, onDone = { controller.refresh() }, onClose = { dialog = null })
         is Dialog.Join -> JoinDialog(d.path, onDone = { controller.refresh() }, onClose = { dialog = null })

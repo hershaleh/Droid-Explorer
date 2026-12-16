@@ -960,4 +960,5 @@
     <string name="player_repeat_one">Repeat one</string>
     <string name="cl_ignore">Don\'t suggest again</string>
     <string name="home_fav_missing">Not found, tap to remove</string>
+    <string name="cl_clear_ignored">Clear ignore list (%1$d)</string>
 </resources>
