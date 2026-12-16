@@ -48,6 +48,12 @@ class UsageHistory(private val settings: ExplorerSettings) {
         const val KEEP = 12
         const val MAX_LINES = 120
 
+        /** True when a folder grew a lot since the earlier scan: by 1 GB or more, or by 100 MB and a quarter of its old size. */
+        fun grewFast(oldTotal: Long, newTotal: Long): Boolean {
+            val d = newTotal - oldTotal
+            return d >= 1_073_741_824L || (d >= 104_857_600L && d * 4 >= oldTotal)
+        }
+
         /** What grew, shrank, appeared or vanished between [old] and [new]; changes are biggest first, tiny ones (under 1 MB) left out. */
         fun compare(old: UsageSnapshot, new: UsageSnapshot, minBytes: Long = 1_048_576): UsageChange {
             val names = old.children.keys + new.children.keys

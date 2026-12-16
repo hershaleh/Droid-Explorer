@@ -77,6 +77,7 @@ none of it has yet been verified on a physical device.
 - Home: favorites whose folder no longer exists are marked "not found" and a tap removes them.
 - Archives: 7z with a password can be created (AES-256), tested, browsed and extracted; a wrong password is caught before anything is written.
 - Cleanup: "Clear ignore list" button brings ignored items back into the scan.
+- Storage analysis: a red warning when a folder grew fast since the last scan (1 GB, or 100 MB and a quarter), with the biggest grower named.
 - Sleep timer in the media player (off / 15 / 30 / 60 minutes); playback pauses when it ends.
 - Item check boxes in every view; Choose details (columns); per-folder view and sort.
 - Network locations (FTP, FTPS, SMB): add/edit/remove from This device, passwords encrypted with the Android Keystore, open/copy/move/rename/delete on the server, text files edited on a server are uploaded back.

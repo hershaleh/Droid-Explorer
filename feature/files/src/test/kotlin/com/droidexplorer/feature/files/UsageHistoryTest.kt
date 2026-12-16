@@ -1,5 +1,6 @@
 package com.droidexplorer.feature.files
 
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -33,5 +34,14 @@ class UsageHistoryTest {
         assertEquals(30 * mb, c.totalDelta)
         assertEquals(listOf("Photos" to 30 * mb, "Fresh" to 20 * mb, "Movies" to -10 * mb, "Old" to -5 * mb), c.changes)
         assertEquals(listOf("Fresh"), c.added); assertEquals(listOf("Old"), c.removed)
+    }
+
+    @Test fun fastGrowthNeedsABigAbsoluteOrRelativeJump() {
+        val mb = 1_048_576L
+        assertTrue(UsageHistory.grewFast(10_000 * mb, 11_100 * mb))   // +1.1 GB
+        assertTrue(UsageHistory.grewFast(200 * mb, 320 * mb))         // +120 MB, 60%
+        assertFalse(UsageHistory.grewFast(10_000 * mb, 10_200 * mb))  // +200 MB of 10 GB
+        assertFalse(UsageHistory.grewFast(500 * mb, 450 * mb))        // shrank
+        assertFalse(UsageHistory.grewFast(0, 50 * mb))                // small
     }
 }
