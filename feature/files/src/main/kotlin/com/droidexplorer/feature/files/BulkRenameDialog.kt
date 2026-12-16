@@ -44,6 +44,7 @@ fun BulkRenameDialog(
     var find by remember { mutableStateOf("") }
     var replace by remember { mutableStateOf("") }
     var matchCase by remember { mutableStateOf(false) }
+    var regex by remember { mutableStateOf(false) }
     var removeFirst by remember { mutableStateOf("") }
     var removeLast by remember { mutableStateOf("") }
     var letters by remember { mutableStateOf(LetterCase.KEEP) }
@@ -58,7 +59,7 @@ fun BulkRenameDialog(
     val c = FluentTheme.colors
 
     val rules = BulkRenameRules(
-        find = find, replace = replace, matchCase = matchCase,
+        find = find, replace = replace, matchCase = matchCase, regex = regex,
         removeFirst = removeFirst.toIntOrNull() ?: 0, removeLast = removeLast.toIntOrNull() ?: 0,
         letterCase = letters, prefix = prefix, suffix = suffix,
         number = if (!numbering) Spot.OFF else if (numberAtEnd) Spot.END else Spot.START,
@@ -85,6 +86,7 @@ fun BulkRenameDialog(
                 FluentTextBox(replace, { replace = it }, Modifier.weight(1f).testTag("bulk-replace"), placeholder = stringResource(R.string.bulk_replace))
             }
             FluentCheckBox(matchCase, { matchCase = it }, label = stringResource(R.string.bulk_match_case), modifier = Modifier.testTag("bulk-match-case"))
+            FluentCheckBox(regex, { regex = it }, label = stringResource(R.string.bulk_regex), modifier = Modifier.testTag("bulk-regex"))
             Row(Modifier.fillMaxWidth()) {
                 FluentTextBox(removeFirst, { removeFirst = it.filter(Char::isDigit).take(3) }, Modifier.weight(1f).testTag("bulk-remove-first"),
                     placeholder = stringResource(R.string.bulk_remove_first), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number))

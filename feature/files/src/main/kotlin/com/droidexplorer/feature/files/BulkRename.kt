@@ -16,6 +16,8 @@ data class BulkRenameRules(
     val find: String = "",
     val replace: String = "",
     val matchCase: Boolean = false,
+    /** [find] is a regular expression and [replace] may use $1, $2 for its groups; one that is not valid leaves names as they are. */
+    val regex: Boolean = false,
     val removeFirst: Int = 0,
     val removeLast: Int = 0,
     val letterCase: LetterCase = LetterCase.KEEP,
@@ -68,7 +70,9 @@ object BulkRename {
         var base = base0
         if (r.removeFirst > 0) base = base.drop(r.removeFirst)
         if (r.removeLast > 0) base = base.dropLast(r.removeLast)
-        if (r.find.isNotEmpty()) base = base.replace(r.find, r.replace, ignoreCase = !r.matchCase)
+        if (r.find.isNotEmpty()) base = if (r.regex) {
+            runCatching { Regex(r.find, if (r.matchCase) emptySet() else setOf(RegexOption.IGNORE_CASE)).replace(base, r.replace) }.getOrDefault(base)
+        } else base.replace(r.find, r.replace, ignoreCase = !r.matchCase)
         base = when (r.letterCase) {
             LetterCase.KEEP -> base
             LetterCase.LOWER -> base.lowercase(Locale.ROOT)

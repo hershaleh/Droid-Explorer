@@ -23,6 +23,15 @@ class SearchMatchingTest {
         assertEquals(listOf("IMG_0002.png"), names("*.jpg -IMG_0001 OR *.png", a, b, c, d).filter { it == "IMG_0002.png" })
     }
 
+    @Test fun regexFilterMatchesPartOfTheNameIgnoringCase() {
+        val a = file("IMG_0001.jpg"); val b = file("img_12.jpg"); val c = file("holiday.png")
+        assertEquals(listOf("IMG_0001.jpg"), names("re:^IMG_\\d{4}", a, b, c))
+        assertEquals(listOf("IMG_0001.jpg", "img_12.jpg"), names("regex:^img_\\d+ ext:jpg", a, b, c))
+        assertEquals(listOf("holiday.png"), names("ביטוי:day\\.(png|gif)", a, b, c))
+        assertEquals(emptyList<String>(), names("re:([", a, b, c))            // not a valid pattern: matches nothing
+        assertFalse(SearchQuery.parse("re:x", now, zone).isEmpty)
+    }
+
     @Test fun specialCharactersInAWildcardAreLiteral() {
         assertEquals(listOf("a(1).txt"), names("a(1).*", file("a(1).txt"), file("a1.txt")))
         assertEquals(listOf("a+b.txt"), names("a+b*", file("a+b.txt"), file("aab.txt")))
