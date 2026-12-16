@@ -103,6 +103,10 @@ fun AnalysisDialog(
                 val ch = UsageHistory.compare(old, UsageSnapshot(root, 0, a.totalBytes, a.children.associate { it.name to it.bytes }))
                 val date = java.text.DateFormat.getDateTimeInstance(java.text.DateFormat.SHORT, java.text.DateFormat.SHORT).format(java.util.Date(old.millis))
                 Text(stringResource(R.string.an_since, date, (if (ch.totalDelta >= 0) "+" else "-") + formatBytes(Math.abs(ch.totalDelta))), style = FluentTheme.typography.bodyStrong, color = c.textPrimary, modifier = Modifier.padding(top = 6.dp).testTag("an-since"))
+                if (UsageHistory.grewFast(old.totalBytes, a.totalBytes)) {
+                    val top = ch.changes.firstOrNull { it.second > 0 }?.first
+                    Text(stringResource(R.string.an_growth, formatBytes(ch.totalDelta)) + (top?.let { " · " + stringResource(R.string.an_growth_top, it) } ?: ""), style = FluentTheme.typography.bodyStrong, color = c.critical, modifier = Modifier.testTag("an-growth"))
+                }
                 ch.changes.take(6).forEach { (n, d) ->
                     Text((if (d >= 0) "▲ " else "▼ ") + n + "  " + (if (d >= 0) "+" else "-") + formatBytes(Math.abs(d)) + (if (n in ch.added) "  " + stringResource(R.string.an_new) else "") , color = c.textSecondary, style = FluentTheme.typography.caption, modifier = Modifier.testTag("an-change"))
                 }
