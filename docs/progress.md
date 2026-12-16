@@ -82,6 +82,7 @@ none of it has yet been verified on a physical device.
 - Command line: new commands grep (text inside files), du (biggest items) and cat (first lines of a text file).
 - Duplicates: with several folders, "Keep only those in <first folder>" picks the copies elsewhere and always leaves one copy.
 - Home: a ✕ next to each recent file removes just that one from the list.
+- Archives: split archives (name.7z.001, name.zip.001 …) can be extracted directly; the parts are joined in a temporary file that is removed afterwards.
 - Sleep timer in the media player (off / 15 / 30 / 60 minutes); playback pauses when it ends.
 - Item check boxes in every view; Choose details (columns); per-folder view and sort.
 - Network locations (FTP, FTPS, SMB): add/edit/remove from This device, passwords encrypted with the Android Keystore, open/copy/move/rename/delete on the server, text files edited on a server are uploaded back.
