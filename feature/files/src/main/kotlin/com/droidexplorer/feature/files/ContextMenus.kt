@@ -157,6 +157,7 @@ fun ExplorerContextMenu(kind: ContextKind, expanded: Boolean, onDismiss: () -> U
                     FluentMenuItem(stringResource(R.string.select_all), run(actions.onSelectAll), icon = FluentIcons.Check)
                     FluentMenuItem(stringResource(R.string.select_none), run(actions.onSelectNone))
                     FluentMenuItem(stringResource(R.string.select_invert), run(actions.onInvertSelection))
+                    actions.onSelectPattern?.let { FluentMenuItem(stringResource(R.string.sp_menu), run(it)) }
                     FluentMenuDivider()
                     FluentMenuItem(stringResource(R.string.menu_tools), { page = Page.Tools }, chevron = true)
                     FluentMenuItem(stringResource(R.string.ctx_properties), run(actions.onProperties))

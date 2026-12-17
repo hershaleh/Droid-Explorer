@@ -79,6 +79,7 @@ private sealed interface Dialog {
     data class ArchivePassword(val zip: String, val dest: String, val show: Boolean, val wrong: Boolean) : Dialog
     data class ArchiveTest(val path: String) : Dialog
     data class ImagePrivacy(val path: String) : Dialog
+    data object SelectPattern : Dialog
     data class Terminal(val start: String) : Dialog
     data class Tags(val targets: List<String>) : Dialog
     data class Font(val path: String?) : Dialog
@@ -849,6 +850,7 @@ fun LiveExplorerScreen(
         onSelectAll = controller::selectAll,
         onSelectNone = controller::clearSelection,
         onInvertSelection = controller::invertSelection,
+        onSelectPattern = { dialog = Dialog.SelectPattern },
         query = controller.query,
         onQuery = controller::updateQuery,
         searchHint = searchHint,
@@ -1042,6 +1044,7 @@ fun LiveExplorerScreen(
             onRan = { title, ok, detail -> activity.note("automation", if (ok) ActivityStatus.DONE else ActivityStatus.PARTIAL, title, detail); controller.refresh() },
             onClose = { dialog = null },
         )
+        is Dialog.SelectPattern -> SelectPatternDialog(count = { controller.matching(it).size }, onSelect = { f, add -> controller.selectMatching(f, add) }, onClose = { dialog = null })
         is Dialog.ImagePrivacy -> ImagePrivacyDialog(d.path, onDone = { controller.refresh() }, onClose = { dialog = null })
         is Dialog.ArchiveTest -> ArchiveTestDialog(d.path, ::archiveText, { dialog = null })
         is Dialog.Accent -> AccentDialog(accent, onPick = { onAccent?.invoke(it) }, onClose = { dialog = null })

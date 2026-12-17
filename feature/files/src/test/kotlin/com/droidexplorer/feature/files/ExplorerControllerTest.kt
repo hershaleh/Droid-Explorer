@@ -144,6 +144,23 @@ class ExplorerControllerTest {
         assertEquals("New (2).txt", c.uniqueFileName("New", "txt"))
     }
 
+    @Test fun selectByPatternUsesSearchSyntaxAndCanAddToTheSelection() {
+        val c = controller()
+        c.navigate(File(root, "a").path)
+        File(root, "a/p1.jpg").writeText("x"); File(root, "a/p2.JPG").writeText("x"); File(root, "a/n.txt").writeText("x")
+        c.load()
+        assertEquals(2, c.matching("*.jpg").size)
+        assertEquals(0, c.matching("   ").size)
+        assertEquals(2, c.selectMatching("*.jpg", add = false))
+        assertEquals(2, c.selection.size)
+        c.toggleSelect(File(root, "a/n.txt").path)
+        assertEquals(3, c.selection.size)
+        c.selectMatching("n.txt", add = false)
+        assertEquals(setOf(File(root, "a/n.txt").path), c.selection)
+        c.selectMatching("*.jpg", add = true)
+        assertEquals(3, c.selection.size)
+    }
+
     @Test fun undoRenameRestoresOldName() {
         val c = controller()
         val old = File(root, "a/f.txt").path
