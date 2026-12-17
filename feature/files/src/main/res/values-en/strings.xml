@@ -979,4 +979,6 @@
     <string name="new_md_item">Markdown document</string>
     <string name="new_json_item">JSON file</string>
     <string name="new_file_name">New document</string>
+    <string name="home_recent_folders">Recent folders</string>
+    <string name="home_no_recent_folders">No folders opened yet.</string>
 </resources>

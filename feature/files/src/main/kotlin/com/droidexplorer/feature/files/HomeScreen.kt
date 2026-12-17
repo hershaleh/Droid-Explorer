@@ -26,9 +26,10 @@ import java.io.File
 object HomeSections {
     const val FAVORITES = "favorites"
     const val RECENT = "recent"
+    const val FOLDERS = "recentFolders"
     const val STORAGE = "storage"
     const val TOOLS = "tools"
-    val all = listOf(FAVORITES, RECENT, STORAGE, TOOLS)
+    val all = listOf(FAVORITES, RECENT, FOLDERS, STORAGE, TOOLS)
 
     /** The saved order with unknown names dropped and any missing section added at the end. */
     fun normalize(saved: List<String>): List<String> = saved.filter { it in all }.distinct().let { s -> s + all.filter { it !in s } }
@@ -62,6 +63,8 @@ data class HomeModel(
     val order: List<String> = HomeSections.all,
     val onMove: (String, Int) -> Unit = { _, _ -> },
     val onRemoveFavorite: (String) -> Unit = {},
+    /** Folders opened lately, newest first. */
+    val recentFolders: List<String> = emptyList(),
     val onRemoveRecent: (String) -> Unit = {},
     /** Decides whether a favorite still exists; replaced in tests. */
     val exists: (String) -> Boolean = { java.io.File(it).exists() },
@@ -115,6 +118,11 @@ fun HomeScreen(model: HomeModel, modifier: Modifier = Modifier) {
                     Text("✕", color = c.textSecondary, modifier = Modifier.clickable { model.onRemoveRecent(p) }.padding(horizontal = 12.dp, vertical = 8.dp).testTag("home-recent-remove-$p"))
                 }
             }
+        }
+        HomeSections.FOLDERS -> section(HomeSections.FOLDERS, stringResource(R.string.home_recent_folders)) {
+            val shown = androidx.compose.runtime.remember(model.recentFolders) { model.recentFolders.filter { model.exists(it) }.take(8) }
+            if (shown.isEmpty()) Text(stringResource(R.string.home_no_recent_folders), color = c.textSecondary, modifier = Modifier.testTag("home-no-recent-folders"))
+            shown.forEach { p -> line(p.substringAfterLast('/'), p.substringBeforeLast('/'), "home-folder-$p") { model.onOpenFolder(p) } }
         }
         HomeSections.STORAGE -> section(HomeSections.STORAGE, stringResource(R.string.home_storage)) {
             model.volumes.forEach { v -> line(v.label.ifEmpty { internal }, v.path, "home-vol-${v.path}") { model.onOpenFolder(v.path) } }

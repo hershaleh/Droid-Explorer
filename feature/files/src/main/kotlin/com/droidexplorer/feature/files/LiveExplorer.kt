@@ -700,6 +700,7 @@ fun LiveExplorerScreen(
             onSetHidden = controller::setHomeHidden,
             onClearRecents = controller::clearRecents,
             onRemoveRecent = controller::removeRecent,
+            recentFolders = controller.recentFolders,
         ),
         onSync = run {
             val picked = controller.items.filter { it.path in controller.selection }
@@ -1155,6 +1156,7 @@ fun LiveExplorerScreen(
             canDelete = controller.canBin(d.images.take(1)),
             onDelete = { p -> scope.launch { withContext(Dispatchers.IO) { controller.deletePaths(listOf(p)) }; controller.refresh() } },
             onClose = { dialog = null },
+            onShare = { p -> onShare(listOf(p)) },
         )
         is Dialog.Player -> MediaPlayerDialog(d.items, d.start, settings) { dialog = null }
         is Dialog.Pdf -> PdfViewer(d.path) { dialog = null }

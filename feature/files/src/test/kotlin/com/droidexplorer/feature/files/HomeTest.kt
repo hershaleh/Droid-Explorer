@@ -80,20 +80,20 @@ class HomeTest {
     }
 
     @Test fun sectionsCanBeMovedAndTheOrderIsRemembered() {
-        assertEquals(listOf("storage", "tools", "favorites", "recent"), HomeSections.normalize(listOf("storage", "bogus", "tools", "storage")))
+        assertEquals(listOf("storage", "tools", "favorites", "recent", "recentFolders"), HomeSections.normalize(listOf("storage", "bogus", "tools", "storage")))
         assertEquals(HomeSections.all, HomeSections.normalize(emptyList()))
-        assertEquals(listOf("recent", "favorites", "storage", "tools"), HomeSections.moved(HomeSections.all, "recent", -1))
+        assertEquals(listOf("recent", "favorites", "recentFolders", "storage", "tools"), HomeSections.moved(HomeSections.all, "recent", -1))
         assertEquals(HomeSections.all, HomeSections.moved(HomeSections.all, "favorites", -1))
         val root = Files.createTempDirectory("de-home2").toFile()
         try {
             val settings = InMemorySettings()
             val c = ExplorerController(LocalStorageProvider(), root.path, settings = settings)
             c.moveHomeSection("tools", -1)
-            assertEquals(listOf("favorites", "recent", "tools", "storage"), c.homeOrder)
+            assertEquals(listOf("favorites", "recent", "recentFolders", "tools", "storage"), c.homeOrder)
             c.setHomeHidden("tools", true)
             c.moveHomeSection("storage", -1) // moves past the hidden section, so what the person sees changes
-            assertEquals(listOf("favorites", "storage", "recent", "tools"), c.homeOrder)
-            assertEquals(listOf("favorites", "storage", "recent", "tools"), ExplorerController(LocalStorageProvider(), root.path, settings = settings).homeOrder)
+            assertEquals(listOf("favorites", "recent", "storage", "recentFolders", "tools"), c.homeOrder)
+            assertEquals(listOf("favorites", "recent", "storage", "recentFolders", "tools"), ExplorerController(LocalStorageProvider(), root.path, settings = settings).homeOrder)
         } finally { root.deleteRecursively() }
     }
 
@@ -153,5 +153,29 @@ class HomeTest {
             }
         }
         rule.onNodeWithTag("home-recent-remove-/s/x.txt").performClick(); assertEquals("/s/x.txt", removed)
+    }
+
+    @Test fun openedFoldersAreRememberedNewestFirstAndShownOnHome() {
+        val root = Files.createTempDirectory("de-rf").toFile()
+        try {
+            File(root, "a").mkdirs(); File(root, "b").mkdirs(); File(root, "f.txt").writeText("x")
+            val c = ExplorerController(LocalStorageProvider(), root.path, settings = InMemorySettings())
+            c.navigate(File(root, "a").path); c.navigate(File(root, "b").path); c.navigate(File(root, "a").path)
+            c.noteFolder(File(root, "f.txt").path)   // a file is not a folder
+            c.noteFolder("/")
+            assertEquals(listOf(File(root, "a").path, File(root, "b").path), c.recentFolders)
+        } finally { root.deleteRecursively() }
+        var opened = ""
+        rule.setContent {
+            DroidExplorerTheme {
+                HomeScreen(HomeModel(
+                    favorites = emptyList(), recents = emptyList(), volumes = emptyList(), tools = emptyList(), hidden = emptySet(),
+                    onOpenFolder = { opened = it }, onOpenFile = {}, onSetHidden = { _, _ -> }, onClearRecents = {},
+                    recentFolders = listOf("/s/Here", "/s/Gone"), exists = { it == "/s/Here" },
+                ))
+            }
+        }
+        rule.onNodeWithTag("home-folder-/s/Here").performClick(); assertEquals("/s/Here", opened)
+        assertEquals(0, rule.onAllNodesWithTag("home-folder-/s/Gone").fetchSemanticsNodes().size)
     }
 }

@@ -87,6 +87,8 @@ none of it has yet been verified on a physical device.
 - Search: `regex:` (or `re:`, `ביטוי:`) filters names by a regular expression.
 - Bulk rename: "Regular expression" option for find and replace, with $1 and $2 for groups; an invalid pattern changes nothing.
 - New menu: Folder, Text document, Markdown document and JSON file (empty, named in place like a new folder).
+- Picture viewer: a Share button sends the picture on screen to another app.
+- Home: a "Recent folders" section (the last folders opened, only those that still exist).
 - Sleep timer in the media player (off / 15 / 30 / 60 minutes); playback pauses when it ends.
 - Item check boxes in every view; Choose details (columns); per-folder view and sort.
 - Network locations (FTP, FTPS, SMB): add/edit/remove from This device, passwords encrypted with the Android Keystore, open/copy/move/rename/delete on the server, text files edited on a server are uploaded back.

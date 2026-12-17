@@ -34,6 +34,7 @@ class ImageViewerTest {
     @get:Rule val rule = createComposeRule()
     private lateinit var root: File
     private var opened: String? = null
+    private val shared = mutableListOf<List<String>>()
 
     private fun png(f: File, w: Int, h: Int) {
         val b = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888).apply { eraseColor(Color.RED) }
@@ -57,6 +58,7 @@ class ImageViewerTest {
                 rootPath = root.path,
                 volumes = listOf(VolumeInfo("Internal", root.path)),
                 onOpenFile = { opened = it },
+                onShare = { shared += it },
                 bin = if (withBin) LocalRecycleBin(listOf(root.path)) else null,
             )
         }
@@ -100,6 +102,15 @@ class ImageViewerTest {
         rule.onNodeWithText("a.png").performClick()
         rule.waitUntil(5000) { count("1 / 3") > 0 }
         assertEquals(inToolbar, deletes())
+    }
+
+    @Test fun shareInViewerSendsTheCurrentPicture() {
+        content(withBin = false)
+        rule.waitUntil(5000) { count("a.png") > 0 }
+        rule.onNodeWithText("a.png").performClick()
+        rule.waitUntil(5000) { count("1 / 3") > 0 }
+        rule.onAllNodes(androidx.compose.ui.test.hasContentDescription("Share")).onLast().performClick()
+        assertEquals(listOf(listOf(File(root, "a.png").path)), shared)
     }
 
     @Test fun deleteInViewerGoesToTheBin() {
