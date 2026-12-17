@@ -19,6 +19,8 @@ data class ExplorerActions(
     val sortKey: com.droidexplorer.storage.api.SortKey = com.droidexplorer.storage.api.SortKey.NAME,
     val sortAscending: Boolean = true,
     val onNewFolder: () -> Unit = {},
+    /** Creates an empty file of the given kind ("txt", "md" or "json") here; null where files cannot be created (network, archives, bin). */
+    val onNewFile: ((String) -> Unit)? = null,
     val onCut: () -> Unit = {},
     val onCopy: () -> Unit = {},
     val onPaste: () -> Unit = {},
