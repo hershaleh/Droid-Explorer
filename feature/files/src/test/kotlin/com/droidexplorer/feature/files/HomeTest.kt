@@ -80,7 +80,7 @@ class HomeTest {
     }
 
     @Test fun sectionsCanBeMovedAndTheOrderIsRemembered() {
-        assertEquals(listOf("storage", "tools", "favorites", "recent"), HomeSections.normalize(listOf("storage", "bogus", "tools", "storage")))
+        assertEquals(listOf("storage", "tools", "favorites", "recent", "recentFolders"), HomeSections.normalize(listOf("storage", "bogus", "tools", "storage")))
         assertEquals(HomeSections.all, HomeSections.normalize(emptyList()))
         assertEquals(listOf("recent", "favorites", "recentFolders", "storage", "tools"), HomeSections.moved(HomeSections.all, "recent", -1))
         assertEquals(HomeSections.all, HomeSections.moved(HomeSections.all, "favorites", -1))
