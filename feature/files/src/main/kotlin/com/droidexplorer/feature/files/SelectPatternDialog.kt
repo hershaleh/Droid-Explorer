@@ -22,16 +22,16 @@ fun SelectPatternDialog(count: (String) -> Int, onSelect: (String, Boolean) -> U
     var text by remember { mutableStateOf("") }
     val n = if (text.isBlank()) 0 else count(text)
     ExplorerDialog(
-        title = stringResource(R.string.sp_title),
+        title = stringResource(R.string.selpat_title),
         onDismissRequest = onClose,
         buttons = {
-            Box(Modifier.testTag("sp-select")) { ExplorerDialogButton(stringResource(R.string.sp_select), { onSelect(text, false); onClose() }, isDefault = true, enabled = n > 0) }
-            Box(Modifier.testTag("sp-add")) { ExplorerDialogButton(stringResource(R.string.sp_add), { onSelect(text, true); onClose() }, enabled = n > 0) }
+            Box(Modifier.testTag("sp-select")) { ExplorerDialogButton(stringResource(R.string.selpat_select), { onSelect(text, false); onClose() }, isDefault = true, enabled = n > 0) }
+            Box(Modifier.testTag("sp-add")) { ExplorerDialogButton(stringResource(R.string.selpat_add), { onSelect(text, true); onClose() }, enabled = n > 0) }
             ExplorerDialogButton(stringResource(R.string.dlg_cancel), onClose)
         },
     ) {
-        Text(stringResource(R.string.sp_hint), color = c.textSecondary)
+        Text(stringResource(R.string.selpat_hint), color = c.textSecondary)
         FluentTextBox(text, { text = it }, Modifier.testTag("sp-input"), placeholder = "*.jpg   kind:image   size:>10mb")
-        Text(stringResource(R.string.sp_count, n), color = c.textPrimary, modifier = Modifier.testTag("sp-count"))
+        Text(stringResource(R.string.selpat_count, n), color = c.textPrimary, modifier = Modifier.testTag("sp-count"))
     }
 }

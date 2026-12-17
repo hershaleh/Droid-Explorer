@@ -981,12 +981,12 @@
     <string name="new_file_name">New document</string>
     <string name="home_recent_folders">Recent folders</string>
     <string name="home_no_recent_folders">No folders opened yet.</string>
-    <string name="sp_menu">Select by pattern…</string>
-    <string name="sp_title">Select by pattern</string>
-    <string name="sp_hint">Write it like a search: *.jpg, kind:image, size:>10mb</string>
-    <string name="sp_select">Select</string>
-    <string name="sp_add">Add to selection</string>
-    <string name="sp_count">%1$d items in this folder match</string>
+    <string name="selpat_menu">Select by pattern…</string>
+    <string name="selpat_title">Select by pattern</string>
+    <string name="selpat_hint">Write it like a search: *.jpg, kind:image, size:>10mb</string>
+    <string name="selpat_select">Select</string>
+    <string name="selpat_add">Add to selection</string>
+    <string name="selpat_count">%1$d items in this folder match</string>
     <string name="xq_here">Extract here</string>
     <string name="xq_folder">Extract to new folder</string>
 </resources>

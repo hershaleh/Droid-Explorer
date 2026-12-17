@@ -981,12 +981,12 @@
     <string name="new_file_name">מסמך חדש</string>
     <string name="home_recent_folders">תיקיות אחרונות</string>
     <string name="home_no_recent_folders">עדיין לא נפתחו תיקיות.</string>
-    <string name="sp_menu">בחירה לפי תבנית…</string>
-    <string name="sp_title">בחירה לפי תבנית</string>
-    <string name="sp_hint">כתוב כמו בחיפוש: *.jpg, kind:image, size:>10mb</string>
-    <string name="sp_select">בחר</string>
-    <string name="sp_add">הוסף לבחירה</string>
-    <string name="sp_count">%1$d פריטים בתיקייה מתאימים</string>
+    <string name="selpat_menu">בחירה לפי תבנית…</string>
+    <string name="selpat_title">בחירה לפי תבנית</string>
+    <string name="selpat_hint">כתוב כמו בחיפוש: *.jpg, kind:image, size:>10mb</string>
+    <string name="selpat_select">בחר</string>
+    <string name="selpat_add">הוסף לבחירה</string>
+    <string name="selpat_count">%1$d פריטים בתיקייה מתאימים</string>
     <string name="xq_here">חלץ לכאן</string>
     <string name="xq_folder">חלץ לתיקייה חדשה</string>
 </resources>
