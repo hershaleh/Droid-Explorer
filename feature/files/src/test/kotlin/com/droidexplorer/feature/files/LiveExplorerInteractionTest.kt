@@ -186,7 +186,7 @@ class LiveExplorerInteractionTest {
 
     @Test fun quickExtractGoesToANewFolderOrStraightHere() {
         val src = File(root, "srcdir").apply { mkdirs(); File(this, "x.txt").writeText("hello") }
-        com.droidexplorer.storage.archive.ArchiveWriter.create(listOf(src), File(root, "pk.zip"), com.droidexplorer.storage.archive.ArchiveFormat.ZIP, 5)
+        com.droidexplorer.storage.archive.ZipArchive.create(listOf(src), File(root, "pk.zip"))
         src.deleteRecursively()
         rule.onNodeWithContentDescription("Refresh").performClick()
         rule.waitUntil(5000) { rule.onAllNodesWithTextCount("pk.zip") > 0 }
