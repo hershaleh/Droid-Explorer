@@ -68,6 +68,8 @@ fun ImageViewer(
     canDelete: Boolean,
     onDelete: (String) -> Unit,
     onClose: () -> Unit,
+    /** When set, a Share button sends the picture on screen to another app. */
+    onShare: ((String) -> Unit)? = null,
 ) {
     val list = remember(images) { mutableStateListOf<String>().also { it.addAll(images) } }
     var index by remember { mutableIntStateOf(startIndex.coerceIn(0, (images.size - 1).coerceAtLeast(0))) }
@@ -233,6 +235,7 @@ fun ImageViewer(
                 ViewerButton(FluentIcons.View, stringResource(if (scale > 1f) R.string.viewer_fit else R.string.viewer_zoom), {
                     if (scale > 1f) { scale = 1f; offset = Offset.Zero } else scale = 2.5f
                 })
+                onShare?.let { share -> ViewerButton(FluentIcons.Share, stringResource(R.string.cmd_share), { share(path) }) }
                 if (canDelete) {
                     ViewerButton(FluentIcons.Delete, stringResource(R.string.cmd_delete), {
                         val gone = path

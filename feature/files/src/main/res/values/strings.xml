@@ -979,4 +979,6 @@
     <string name="new_md_item">מסמך Markdown</string>
     <string name="new_json_item">קובץ JSON</string>
     <string name="new_file_name">מסמך חדש</string>
+    <string name="home_recent_folders">תיקיות אחרונות</string>
+    <string name="home_no_recent_folders">עדיין לא נפתחו תיקיות.</string>
 </resources>

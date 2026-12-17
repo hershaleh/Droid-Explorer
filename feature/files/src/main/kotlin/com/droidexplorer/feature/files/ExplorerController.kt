@@ -186,6 +186,7 @@ class ExplorerController(
     fun navigate(path: String) {
         query = ""
         if (path == currentPath) return
+        noteFolder(path)
         back.addLast(currentPath)
         forward.clear()
         go(path)
@@ -509,6 +510,13 @@ class ExplorerController(
     fun noteOpened(path: String) {
         recents = (listOf(path) + recents.filter { it != path }).take(30)
         settings.putList("recents", recents)
+    }
+    var recentFolders by mutableStateOf(settings.list("recentFolders")); private set
+    /** Remembers a folder that was opened, newest first, at most 20; only real folders on the device count. */
+    fun noteFolder(path: String) {
+        if (!path.startsWith("/") || path == "/" || !java.io.File(path).isDirectory) return
+        recentFolders = (listOf(path) + recentFolders.filter { it != path }).take(20)
+        settings.putList("recentFolders", recentFolders)
     }
     fun removeRecent(path: String) { recents = recents.filter { it != path }; settings.putList("recents", recents) }
     fun clearRecents() { recents = emptyList(); settings.putList("recents", recents) }
