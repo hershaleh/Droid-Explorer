@@ -89,11 +89,11 @@ class HomeTest {
             val settings = InMemorySettings()
             val c = ExplorerController(LocalStorageProvider(), root.path, settings = settings)
             c.moveHomeSection("tools", -1)
-            assertEquals(listOf("favorites", "recent", "tools", "storage"), c.homeOrder)
+            assertEquals(listOf("favorites", "recent", "recentFolders", "tools", "storage"), c.homeOrder)
             c.setHomeHidden("tools", true)
             c.moveHomeSection("storage", -1) // moves past the hidden section, so what the person sees changes
-            assertEquals(listOf("favorites", "storage", "recent", "tools"), c.homeOrder)
-            assertEquals(listOf("favorites", "storage", "recent", "tools"), ExplorerController(LocalStorageProvider(), root.path, settings = settings).homeOrder)
+            assertEquals(listOf("favorites", "recent", "storage", "recentFolders", "tools"), c.homeOrder)
+            assertEquals(listOf("favorites", "recent", "storage", "recentFolders", "tools"), ExplorerController(LocalStorageProvider(), root.path, settings = settings).homeOrder)
         } finally { root.deleteRecursively() }
     }
 
