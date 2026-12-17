@@ -184,6 +184,24 @@ class LiveExplorerInteractionTest {
         rule.waitUntil(5000) { File(root, "Docs").isDirectory && !File(root, "New folder").exists() }
     }
 
+    @Test fun quickExtractGoesToANewFolderOrStraightHere() {
+        val src = File(root, "srcdir").apply { mkdirs(); File(this, "x.txt").writeText("hello") }
+        com.droidexplorer.storage.archive.ArchiveWriter.create(listOf(src), File(root, "pk.zip"), com.droidexplorer.storage.archive.ArchiveFormat.ZIP, 5)
+        src.deleteRecursively()
+        rule.onNodeWithContentDescription("Refresh").performClick()
+        rule.waitUntil(5000) { rule.onAllNodesWithTextCount("pk.zip") > 0 }
+        rule.onNodeWithText("pk.zip").performTouchInput { longClick() }
+        rule.waitUntil(5000) { rule.onAllNodesWithTextCount("Extract to new folder") > 0 }
+        rule.onNodeWithText("Extract to new folder").performClick()
+        rule.waitUntil(8000) { File(root, "pk/srcdir/x.txt").isFile }
+        assertEquals("hello", File(root, "pk/srcdir/x.txt").readText())
+        rule.waitUntil(8000) { rule.onAllNodesWithTextCount("pk.zip") > 0 }
+        rule.onNodeWithText("pk.zip").performTouchInput { longClick() }
+        rule.waitUntil(5000) { rule.onAllNodesWithTextCount("Extract here") > 0 }
+        rule.onNodeWithText("Extract here").performClick()
+        rule.waitUntil(8000) { File(root, "srcdir/x.txt").isFile }
+    }
+
     @Test fun newTextDocumentIsCreatedEmptyAndNamedInPlace() {
         rule.waitUntil(5000) { rule.onAllNodesWithTextCount("Sub") > 0 }
         rule.onNodeWithText("New").performClick()

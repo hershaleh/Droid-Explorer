@@ -987,4 +987,6 @@
     <string name="sp_select">Select</string>
     <string name="sp_add">Add to selection</string>
     <string name="sp_count">%1$d items in this folder match</string>
+    <string name="xq_here">Extract here</string>
+    <string name="xq_folder">Extract to new folder</string>
 </resources>

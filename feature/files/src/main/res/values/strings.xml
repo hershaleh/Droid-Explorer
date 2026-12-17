@@ -987,4 +987,6 @@
     <string name="sp_select">בחר</string>
     <string name="sp_add">הוסף לבחירה</string>
     <string name="sp_count">%1$d פריטים בתיקייה מתאימים</string>
+    <string name="xq_here">חלץ לכאן</string>
+    <string name="xq_folder">חלץ לתיקייה חדשה</string>
 </resources>

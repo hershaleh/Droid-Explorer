@@ -774,6 +774,13 @@ fun LiveExplorerScreen(
         onCompressOptions = { controller.selection.firstOrNull()?.let { f -> File(f).let { dialog = Dialog.CompressOptions(if (it.isDirectory) it.name else it.nameWithoutExtension.ifEmpty { it.name }) } } },
         canExtract = controller.selection.singleOrNull()?.let { (Archives.isArchive(it) || FileSplit.isSplitArchive(File(it))) && File(it).isFile } == true,
         onExtract = { controller.selection.singleOrNull()?.let { dialog = Dialog.Extract(it) } },
+        onExtractQuick = { here ->
+            controller.selection.singleOrNull()?.let { path ->
+                val zip = File(path)
+                val parent = zip.parentFile
+                if (parent != null) startExtract(zip, if (here) parent else File(parent, Archives.baseName(FileSplit.baseOf(zip) ?: zip.name)), false)
+            }
+        },
         onTestArchive = { controller.selection.singleOrNull()?.let { dialog = Dialog.ArchiveTest(it) } },
         onImagePrivacy = controller.selection.singleOrNull()?.takeIf { com.droidexplorer.feature.files.ImagePrivacy.isJpeg(it) && File(it).isFile }?.let { p -> { dialog = Dialog.ImagePrivacy(p) } },
         onAbout = updater?.let { { dialog = Dialog.Update(null) } },
