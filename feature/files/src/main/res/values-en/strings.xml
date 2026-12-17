@@ -976,4 +976,7 @@
     <string name="ip_failed">Saving failed.</string>
     <string name="dup_keep_in">Keep only those in %1$s</string>
     <string name="bulk_regex">Regular expression ($1 works in the replacement)</string>
+    <string name="new_md_item">Markdown document</string>
+    <string name="new_json_item">JSON file</string>
+    <string name="new_file_name">New document</string>
 </resources>

@@ -96,6 +96,7 @@ fun ExplorerContextMenu(kind: ContextKind, expanded: Boolean, onDismiss: () -> U
                     actions.onOpenTerminal?.let { FluentMenuItem(stringResource(R.string.ctx_terminal), run(it)) }
                     FluentMenuDivider()
                     FluentMenuItem(stringResource(R.string.dlg_new_folder), run(actions.onNewFolder), enabled = !actions.readOnly, icon = FluentIcons.Add)
+                    actions.onNewFile?.let { nf -> FluentMenuItem(stringResource(R.string.new_text_item), run { nf("txt") }, enabled = !actions.readOnly); FluentMenuItem(stringResource(R.string.new_md_item), run { nf("md") }, enabled = !actions.readOnly); FluentMenuItem(stringResource(R.string.new_json_item), run { nf("json") }, enabled = !actions.readOnly) }
                     actions.onAddNetwork?.let { FluentMenuItem(stringResource(R.string.net_add), run(it), icon = FluentIcons.Add) }
                     actions.onAddRoot?.let { FluentMenuItem(stringResource(R.string.root_add), run(it), icon = FluentIcons.Add) }
                     FluentMenuDivider()
@@ -148,6 +149,7 @@ fun ExplorerContextMenu(kind: ContextKind, expanded: Boolean, onDismiss: () -> U
                         FluentMenuItem(stringResource(R.string.refresh), run(actions.onRefresh))
                         actions.onOpenTerminal?.let { FluentMenuItem(stringResource(R.string.ctx_terminal), run(it)) }
                         FluentMenuItem(stringResource(R.string.dlg_new_folder), run(actions.onNewFolder), enabled = !actions.readOnly, icon = FluentIcons.Add)
+                        actions.onNewFile?.let { nf -> FluentMenuItem(stringResource(R.string.new_text_item), run { nf("txt") }, enabled = !actions.readOnly); FluentMenuItem(stringResource(R.string.new_md_item), run { nf("md") }, enabled = !actions.readOnly); FluentMenuItem(stringResource(R.string.new_json_item), run { nf("json") }, enabled = !actions.readOnly) }
                         actions.onAddNetwork?.let { FluentMenuItem(stringResource(R.string.net_add), run(it), icon = FluentIcons.Add) }
                         actions.onAddRoot?.let { FluentMenuItem(stringResource(R.string.root_add), run(it), icon = FluentIcons.Add) }
                         FluentMenuDivider()

@@ -176,11 +176,24 @@ class LiveExplorerInteractionTest {
     @Test fun newFolderIsCreatedAtOnceAndNamedInPlace() {
         rule.waitUntil(5000) { rule.onAllNodesWithTextCount("Sub") > 0 }
         rule.onNodeWithText("New").performClick()
+        rule.onNodeWithText("Folder").performClick()
         rule.waitUntil(5000) { File(root, "New folder").isDirectory }
         rule.waitUntil(5000) { rule.onAllNodesWithTag("rename-input").fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithTag("rename-input").performTextReplacement("Docs")
         rule.onNodeWithTag("rename-input").performImeAction()
         rule.waitUntil(5000) { File(root, "Docs").isDirectory && !File(root, "New folder").exists() }
+    }
+
+    @Test fun newTextDocumentIsCreatedEmptyAndNamedInPlace() {
+        rule.waitUntil(5000) { rule.onAllNodesWithTextCount("Sub") > 0 }
+        rule.onNodeWithText("New").performClick()
+        rule.onNodeWithText("Text document").performClick()
+        rule.waitUntil(5000) { File(root, "New document.txt").isFile }
+        assertEquals(0L, File(root, "New document.txt").length())
+        rule.waitUntil(5000) { rule.onAllNodesWithTag("rename-input").fetchSemanticsNodes().isNotEmpty() }
+        rule.onNodeWithTag("rename-input").performTextReplacement("notes.txt")
+        rule.onNodeWithTag("rename-input").performImeAction()
+        rule.waitUntil(5000) { File(root, "notes.txt").isFile && !File(root, "New document.txt").exists() }
     }
 
     @Test fun keepingBothThenPastingAgainAsksAgain() {
@@ -258,6 +271,7 @@ class LiveExplorerInteractionTest {
     @Test fun newFolderKeepsItsDefaultNameWhenTappingElsewhere() {
         rule.waitUntil(5000) { rule.onAllNodesWithTextCount("Sub") > 0 }
         rule.onNodeWithText("New").performClick()
+        rule.onNodeWithText("Folder").performClick()
         rule.waitUntil(5000) { rule.onAllNodesWithTag("rename-input").fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithTag("tab-0").performClick()
         rule.waitUntil(5000) { rule.onAllNodesWithTag("rename-input").fetchSemanticsNodes().isEmpty() }

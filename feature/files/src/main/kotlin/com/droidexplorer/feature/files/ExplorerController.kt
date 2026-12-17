@@ -321,6 +321,14 @@ class ExplorerController(
         return "$base ($n)"
     }
 
+    /** "base.ext", then "base (2).ext" and so on, until the name is free in this folder. */
+    fun uniqueFileName(base: String, ext: String): String {
+        val taken = items.map { it.name }.toSet()
+        var name = "$base.$ext"; var n = 2
+        while (name in taken) { name = "$base ($n).$ext"; n++ }
+        return name
+    }
+
     private fun attempt(block: () -> Unit): String? = try {
         block()
         null

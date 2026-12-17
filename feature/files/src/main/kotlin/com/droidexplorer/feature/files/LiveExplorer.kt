@@ -276,6 +276,7 @@ fun LiveExplorerScreen(
     ).map { it.copy(path = rootPath.trimEnd('/') + "/" + it.path) } +
         (if (bin != null) listOf(QuickEntry(binLabel, FluentIcons.Delete, RECYCLE_BIN)) else emptyList())
     val newFolderName = stringResource(R.string.new_folder_name)
+    val newFileBase = stringResource(R.string.new_file_name)
     val readOnlyFailed = stringResource(R.string.props_readonly_failed)
     val undoRename = stringResource(R.string.undo_rename)
     val undoNewFolder = stringResource(R.string.undo_new_folder)
@@ -583,6 +584,18 @@ fun LiveExplorerScreen(
                     controller.startRename(it.path)
                 }
                 created.exceptionOrNull()?.let { e -> dialog = Dialog.Error(archiveText(e)) }
+            }
+        },
+        onNewFile = if (controller.readOnlyHere || controller.inBin || controller.currentPath == THIS_DEVICE || NetPath.isNet(controller.currentPath) || Archives.isInside(controller.currentPath)) null else { kind ->
+            scope.launch {
+                val name = controller.uniqueFileName(newFileBase, kind)
+                val made = withContext(Dispatchers.IO) { runCatching { File(controller.currentPath, name).also { check(it.createNewFile()) } } }
+                made.onSuccess {
+                    controller.refresh()
+                    controller.selectAndReveal(listOf(it.path))
+                    controller.startRename(it.path)
+                }
+                made.exceptionOrNull()?.let { e -> dialog = Dialog.Error(archiveText(e)) }
             }
         },
         // Leaving selection mode after Cut/Copy lets a tap open folders again, so the person can go and paste.

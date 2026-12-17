@@ -135,6 +135,15 @@ class ExplorerControllerTest {
         assertEquals("new", c.uniqueName("new"))
     }
 
+    @Test fun uniqueFileNameKeepsTheExtensionAtTheEnd() {
+        val c = controller()
+        c.navigate(File(root, "a").path); c.load()
+        assertEquals("New.txt", c.uniqueFileName("New", "txt"))
+        File(root, "a/New.txt").writeText("")
+        c.load()
+        assertEquals("New (2).txt", c.uniqueFileName("New", "txt"))
+    }
+
     @Test fun undoRenameRestoresOldName() {
         val c = controller()
         val old = File(root, "a/f.txt").path

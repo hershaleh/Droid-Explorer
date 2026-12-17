@@ -282,6 +282,22 @@ private fun CommandLabeled(
 }
 
 @Composable
+private fun NewMenu(actions: ExplorerActions, enabled: Boolean) {
+    var open by remember { mutableStateOf(false) }
+    val onFile = actions.onNewFile
+    Box {
+        CommandLabeled(FluentIcons.Add, stringResource(R.string.cmd_new), showLabel = true, chevron = onFile != null, enabled = enabled, onClick = { if (onFile == null) actions.onNewFolder() else open = true })
+        if (onFile != null) FluentDropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            FluentMenuItem(stringResource(R.string.new_folder_item), { open = false; actions.onNewFolder() }, icon = FluentIcons.Add)
+            FluentMenuDivider()
+            FluentMenuItem(stringResource(R.string.new_text_item), { open = false; onFile("txt") })
+            FluentMenuItem(stringResource(R.string.new_md_item), { open = false; onFile("md") })
+            FluentMenuItem(stringResource(R.string.new_json_item), { open = false; onFile("json") })
+        }
+    }
+}
+
+@Composable
 private fun SortMenu(actions: ExplorerActions, showLabel: Boolean) {
     var open by remember { mutableStateOf(false) }
     Box {
@@ -399,7 +415,7 @@ fun ExplorerCommandBar(
             ViewMenu(actions, showLabel = !compact)
             return@Row
         }
-        CommandLabeled(FluentIcons.Add, stringResource(R.string.cmd_new), showLabel = true, chevron = false, enabled = interactive && !actions.readOnly, onClick = actions.onNewFolder)
+        NewMenu(actions, enabled = interactive && !actions.readOnly)
         CommandDivider()
         CommandIcon(FluentIcons.Cut, hasSelection && !actions.readOnly, stringResource(R.string.cmd_cut), actions.onCut)
         CommandIcon(FluentIcons.Copy, hasSelection, stringResource(R.string.cmd_copy), actions.onCopy)
