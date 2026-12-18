@@ -990,4 +990,12 @@
     <string name="xq_here">Extract here</string>
     <string name="xq_folder">Extract to new folder</string>
     <string name="cl_copies">Identical copies, like "photo (1).jpg" (%1$d)</string>
+    <string name="size_g_folders">Folders</string>
+    <string name="size_g_empty">Empty</string>
+    <string name="size_g_tiny">Tiny (up to 10 KB)</string>
+    <string name="size_g_small">Small (up to 100 KB)</string>
+    <string name="size_g_medium">Medium (up to 1 MB)</string>
+    <string name="size_g_large">Large (up to 16 MB)</string>
+    <string name="size_g_huge">Huge (up to 128 MB)</string>
+    <string name="size_g_gigantic">Gigantic (over 128 MB)</string>
 </resources>

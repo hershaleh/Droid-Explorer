@@ -92,6 +92,8 @@ none of it has yet been verified on a physical device.
 - Selection: "Select by pattern" picks items in the folder with the search syntax (*.jpg, kind:image, size:>10mb), replacing or adding to the selection.
 - Archives: "Extract here" and "Extract to new folder" in the menu extract at once, without the dialog.
 - Cleanup: finds identical numbered copies ("photo (1).jpg" next to the same "photo.jpg") as a new group.
+- Group by size: Windows-style buckets (folders, empty, tiny … gigantic) in the group menu.
+- Terminal: head, tail and wc commands.
 - Sleep timer in the media player (off / 15 / 30 / 60 minutes); playback pauses when it ends.
 - Item check boxes in every view; Choose details (columns); per-folder view and sort.
 - Network locations (FTP, FTPS, SMB): add/edit/remove from This device, passwords encrypted with the Android Keystore, open/copy/move/rename/delete on the server, text files edited on a server are uploaded back.

@@ -52,6 +52,7 @@ fun ExplorerContextMenu(kind: ContextKind, expanded: Boolean, onDismiss: () -> U
                 FluentMenuItem(stringResource(R.string.group_none), run { actions.onGroupBy(GroupBy.None) }, checked = actions.groupBy == GroupBy.None)
                 FluentMenuItem(stringResource(R.string.col_modified), run { actions.onGroupBy(GroupBy.Date) }, checked = actions.groupBy == GroupBy.Date)
                 FluentMenuItem(stringResource(R.string.col_type), run { actions.onGroupBy(GroupBy.Type) }, checked = actions.groupBy == GroupBy.Type)
+                FluentMenuItem(stringResource(R.string.col_size), run { actions.onGroupBy(GroupBy.Size) }, checked = actions.groupBy == GroupBy.Size)
             }
             Page.Tools -> {
                 SubHeader(R.string.menu_tools) { page = Page.Main }

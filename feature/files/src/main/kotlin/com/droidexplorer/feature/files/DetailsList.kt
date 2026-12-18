@@ -110,7 +110,11 @@ private fun ColumnHeader(layout: ExplorerLayout, actions: ExplorerActions) {
 
 @Composable
 internal fun GroupHeader(sample: ExplorerItem, groupBy: GroupBy, count: Int) {
-    val title = if (groupBy == GroupBy.Type) sample.kind.typeLabel() else sample.group.label()
+    val title = when (groupBy) {
+        GroupBy.Type -> sample.kind.typeLabel()
+        GroupBy.Size -> sizeBucketOf(sample.sizeKb).label()
+        else -> sample.group.label()
+    }
     val c = FluentTheme.colors
     Row(
         Modifier.fillMaxWidth().padding(start = 12.dp, end = 12.dp, top = 14.dp, bottom = 4.dp),
@@ -269,3 +273,17 @@ fun ExplorerDetailsList(
         }
     }
 }
+
+@Composable
+internal fun SizeBucket.label(): String = stringResource(
+    when (this) {
+        SizeBucket.Folders -> R.string.size_g_folders
+        SizeBucket.Empty -> R.string.size_g_empty
+        SizeBucket.Tiny -> R.string.size_g_tiny
+        SizeBucket.Small -> R.string.size_g_small
+        SizeBucket.Medium -> R.string.size_g_medium
+        SizeBucket.Large -> R.string.size_g_large
+        SizeBucket.Huge -> R.string.size_g_huge
+        SizeBucket.Gigantic -> R.string.size_g_gigantic
+    },
+)

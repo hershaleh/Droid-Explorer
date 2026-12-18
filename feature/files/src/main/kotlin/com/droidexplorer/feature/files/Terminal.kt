@@ -16,7 +16,7 @@ class TerminalSession(
     val history = ArrayList<String>()
 
     companion object {
-        val COMMANDS = listOf("cat", "cd", "clear", "cp", "du", "echo", "find", "grep", "hash", "help", "history", "ls", "mkdir", "mv", "pwd", "rule", "size", "tag", "tags", "untag")
+        val COMMANDS = listOf("cat", "cd", "clear", "cp", "du", "echo", "find", "grep", "hash", "head", "help", "history", "ls", "mkdir", "mv", "pwd", "rule", "size", "tag", "tags", "tail", "untag", "wc")
         const val MAX_FIND = 200
         const val MAX_GREP = 100
         const val MAX_CAT = 200
@@ -31,6 +31,9 @@ class TerminalSession(
             "grep" to "grep <text> [folder]  –  lines containing the text in text files, in the folder and below (at most $MAX_GREP)",
             "du" to "du [folder]  –  the biggest items directly inside a folder",
             "cat" to "cat <file>  –  the first $MAX_CAT lines of a text file",
+            "head" to "head [-n N] <file>  –  the first N lines of a text file (10 by default)",
+            "tail" to "tail [-n N] <file>  –  the last N lines of a text file (10 by default)",
+            "wc" to "wc <file>  –  lines, words and bytes of a text file",
             "mkdir" to "mkdir <name>  –  new folder",
             "hash" to "hash [md5|sha1|sha256] <file>  –  checksum (sha256 by default)",
             "size" to "size <path>  –  total size of a file or folder",
@@ -138,6 +141,21 @@ class TerminalSession(
             if (f.length() > MAX_TEXT_BYTES || looksBinary(f)) return err("not a text file")
             val lines = f.bufferedReader().useLines { it.take(MAX_CAT + 1).toList() }
             lines.take(MAX_CAT) + if (lines.size > MAX_CAT) listOf("… only the first $MAX_CAT lines are shown") else emptyList()
+        }
+        "head", "tail" -> {
+            var n = 10; var rest = a
+            if (rest.size >= 2 && rest[0] == "-n") { n = rest[1].toIntOrNull()?.takeIf { it in 1..MAX_CAT } ?: return err("-n needs a number from 1 to $MAX_CAT"); rest = rest.drop(2) }
+            val f = resolve(rest.firstOrNull() ?: return err("usage: $cmd [-n N] <file>"))
+            if (!f.isFile) return err("not a file: ${f.path}")
+            if (f.length() > MAX_TEXT_BYTES || looksBinary(f)) return err("not a text file")
+            if (cmd == "head") f.bufferedReader().useLines { it.take(n).toList() } else f.readLines().takeLast(n)
+        }
+        "wc" -> {
+            val f = resolve(a.firstOrNull() ?: return err("usage: wc <file>"))
+            if (!f.isFile) return err("not a file: ${f.path}")
+            if (f.length() > MAX_TEXT_BYTES || looksBinary(f)) return err("not a text file")
+            val text = f.readText()
+            listOf("${text.count { it == '\n' }} lines  ${text.split(Regex("\\s+")).count { it.isNotEmpty() }} words  ${f.length()} bytes")
         }
         "mkdir" -> {
             val t = resolve(a.firstOrNull() ?: return err("usage: mkdir <name>"))
