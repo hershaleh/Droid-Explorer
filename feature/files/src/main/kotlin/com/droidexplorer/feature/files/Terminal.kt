@@ -16,7 +16,7 @@ class TerminalSession(
     val history = ArrayList<String>()
 
     companion object {
-        val COMMANDS = listOf("cat", "cd", "clear", "cp", "du", "echo", "find", "grep", "hash", "head", "help", "history", "ls", "mkdir", "mv", "pwd", "rule", "size", "tag", "tags", "tail", "touch", "untag", "wc")
+        val COMMANDS = listOf("cat", "cd", "clear", "cp", "du", "echo", "find", "grep", "hash", "head", "help", "history", "ls", "mkdir", "mv", "pwd", "rule", "size", "tag", "tags", "tail", "touch", "tree", "untag", "wc")
         const val MAX_FIND = 200
         const val MAX_GREP = 100
         const val MAX_CAT = 200
@@ -34,6 +34,7 @@ class TerminalSession(
             "head" to "head [-n N] <file>  –  the first N lines of a text file (10 by default)",
             "tail" to "tail [-n N] <file>  –  the last N lines of a text file (10 by default)",
             "wc" to "wc <file>  –  lines, words and bytes of a text file",
+            "tree" to "tree [folder]  –  folders and files below a folder, two levels deep (at most $MAX_FIND lines)",
             "touch" to "touch <name>  –  new empty file; never overwrites",
             "mkdir" to "mkdir <name>  –  new folder",
             "hash" to "hash [md5|sha1|sha256] <file>  –  checksum (sha256 by default)",
@@ -157,6 +158,21 @@ class TerminalSession(
             if (f.length() > MAX_TEXT_BYTES || looksBinary(f)) return err("not a text file")
             val text = f.readText()
             listOf("${text.count { it == '\n' }} lines  ${text.split(Regex("\\s+")).count { it.isNotEmpty() }} words  ${f.length()} bytes")
+        }
+        "tree" -> {
+            val t = resolve(a.firstOrNull() ?: cwd)
+            if (!t.isDirectory) return err("not a folder: ${t.path}")
+            val out = ArrayList<String>()
+            fun walk(d: File, depth: Int) {
+                val kids = (d.listFiles() ?: return).sortedWith(compareBy({ !it.isDirectory }, { it.name.lowercase() }))
+                for (k in kids) {
+                    if (out.size > MAX_FIND) return
+                    out.add("  ".repeat(depth) + k.name + if (k.isDirectory) "/" else "")
+                    if (k.isDirectory && depth < 1 && !java.nio.file.Files.isSymbolicLink(k.toPath())) walk(k, depth + 1)
+                }
+            }
+            walk(t, 0)
+            out.take(MAX_FIND) + if (out.size > MAX_FIND) listOf("… only the first $MAX_FIND lines are shown") else emptyList()
         }
         "touch" -> {
             val t = resolve(a.firstOrNull() ?: return err("usage: touch <name>"))
