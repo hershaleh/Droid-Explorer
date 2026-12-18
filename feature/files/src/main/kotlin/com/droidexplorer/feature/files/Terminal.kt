@@ -16,7 +16,7 @@ class TerminalSession(
     val history = ArrayList<String>()
 
     companion object {
-        val COMMANDS = listOf("cat", "cd", "clear", "cp", "du", "echo", "find", "grep", "hash", "head", "help", "history", "ls", "mkdir", "mv", "pwd", "rule", "size", "tag", "tags", "tail", "untag", "wc")
+        val COMMANDS = listOf("cat", "cd", "clear", "cp", "du", "echo", "find", "grep", "hash", "head", "help", "history", "ls", "mkdir", "mv", "pwd", "rule", "size", "tag", "tags", "tail", "touch", "untag", "wc")
         const val MAX_FIND = 200
         const val MAX_GREP = 100
         const val MAX_CAT = 200
@@ -34,6 +34,7 @@ class TerminalSession(
             "head" to "head [-n N] <file>  –  the first N lines of a text file (10 by default)",
             "tail" to "tail [-n N] <file>  –  the last N lines of a text file (10 by default)",
             "wc" to "wc <file>  –  lines, words and bytes of a text file",
+            "touch" to "touch <name>  –  new empty file; never overwrites",
             "mkdir" to "mkdir <name>  –  new folder",
             "hash" to "hash [md5|sha1|sha256] <file>  –  checksum (sha256 by default)",
             "size" to "size <path>  –  total size of a file or folder",
@@ -156,6 +157,16 @@ class TerminalSession(
             if (f.length() > MAX_TEXT_BYTES || looksBinary(f)) return err("not a text file")
             val text = f.readText()
             listOf("${text.count { it == '\n' }} lines  ${text.split(Regex("\\s+")).count { it.isNotEmpty() }} words  ${f.length()} bytes")
+        }
+        "touch" -> {
+            val t = resolve(a.firstOrNull() ?: return err("usage: touch <name>"))
+            when {
+                protectedPath(t) -> err("protected folder")
+                t.exists() -> err("already exists")
+                t.parentFile?.isDirectory != true -> err("no such folder: ${t.parent}")
+                t.createNewFile() -> listOf("created ${t.path}")
+                else -> err("could not create it")
+            }
         }
         "mkdir" -> {
             val t = resolve(a.firstOrNull() ?: return err("usage: mkdir <name>"))
