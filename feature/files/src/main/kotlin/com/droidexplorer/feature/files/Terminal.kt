@@ -16,7 +16,7 @@ class TerminalSession(
     val history = ArrayList<String>()
 
     companion object {
-        val COMMANDS = listOf("cat", "cd", "clear", "cp", "du", "echo", "find", "grep", "hash", "head", "help", "history", "ls", "mkdir", "mv", "pwd", "rule", "size", "tag", "tags", "tail", "touch", "tree", "untag", "wc")
+        val COMMANDS = listOf("cat", "cd", "clear", "cp", "du", "echo", "find", "grep", "hash", "head", "help", "history", "ls", "mkdir", "mv", "pwd", "rule", "size", "tag", "stat", "tags", "tail", "touch", "tree", "untag", "wc")
         const val MAX_FIND = 200
         const val MAX_GREP = 100
         const val MAX_CAT = 200
@@ -34,6 +34,7 @@ class TerminalSession(
             "head" to "head [-n N] <file>  –  the first N lines of a text file (10 by default)",
             "tail" to "tail [-n N] <file>  –  the last N lines of a text file (10 by default)",
             "wc" to "wc <file>  –  lines, words and bytes of a text file",
+            "stat" to "stat <path>  –  type, size, modified date and rights of one item",
             "tree" to "tree [folder]  –  folders and files below a folder, two levels deep (at most $MAX_FIND lines)",
             "touch" to "touch <name>  –  new empty file; never overwrites",
             "mkdir" to "mkdir <name>  –  new folder",
@@ -158,6 +159,18 @@ class TerminalSession(
             if (f.length() > MAX_TEXT_BYTES || looksBinary(f)) return err("not a text file")
             val text = f.readText()
             listOf("${text.count { it == '\n' }} lines  ${text.split(Regex("\\s+")).count { it.isNotEmpty() }} words  ${f.length()} bytes")
+        }
+        "stat" -> {
+            val t = resolve(a.firstOrNull() ?: return err("usage: stat <path>"))
+            if (!t.exists()) return err("not found: ${t.path}")
+            val link = java.nio.file.Files.isSymbolicLink(t.toPath())
+            listOf(
+                "path:     ${t.path}",
+                "type:     " + if (link) "link" else if (t.isDirectory) "folder" else "file",
+                "size:     " + if (t.isFile) "${formatBytes(t.length())} (${t.length()} bytes)" else "-",
+                "modified: " + java.text.SimpleDateFormat("yyyy-MM-dd HH:mm:ss", java.util.Locale.US).format(java.util.Date(t.lastModified())),
+                "rights:   " + (if (t.canRead()) "r" else "-") + (if (t.canWrite()) "w" else "-") + (if (t.canExecute()) "x" else "-"),
+            )
         }
         "tree" -> {
             val t = resolve(a.firstOrNull() ?: cwd)
