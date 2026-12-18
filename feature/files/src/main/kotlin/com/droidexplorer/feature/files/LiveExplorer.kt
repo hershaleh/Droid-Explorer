@@ -79,6 +79,7 @@ private sealed interface Dialog {
     data class ArchivePassword(val zip: String, val dest: String, val show: Boolean, val wrong: Boolean) : Dialog
     data class ArchiveTest(val path: String) : Dialog
     data class ImagePrivacy(val path: String) : Dialog
+    data object SelectPattern : Dialog
     data class Terminal(val start: String) : Dialog
     data class Tags(val targets: List<String>) : Dialog
     data class Font(val path: String?) : Dialog
@@ -773,6 +774,13 @@ fun LiveExplorerScreen(
         onCompressOptions = { controller.selection.firstOrNull()?.let { f -> File(f).let { dialog = Dialog.CompressOptions(if (it.isDirectory) it.name else it.nameWithoutExtension.ifEmpty { it.name }) } } },
         canExtract = controller.selection.singleOrNull()?.let { (Archives.isArchive(it) || FileSplit.isSplitArchive(File(it))) && File(it).isFile } == true,
         onExtract = { controller.selection.singleOrNull()?.let { dialog = Dialog.Extract(it) } },
+        onExtractQuick = { here ->
+            controller.selection.singleOrNull()?.let { path ->
+                val zip = File(path)
+                val parent = zip.parentFile
+                if (parent != null) startExtract(zip, if (here) parent else File(parent, Archives.baseName(FileSplit.baseOf(zip) ?: zip.name)), false)
+            }
+        },
         onTestArchive = { controller.selection.singleOrNull()?.let { dialog = Dialog.ArchiveTest(it) } },
         onImagePrivacy = controller.selection.singleOrNull()?.takeIf { com.droidexplorer.feature.files.ImagePrivacy.isJpeg(it) && File(it).isFile }?.let { p -> { dialog = Dialog.ImagePrivacy(p) } },
         onAbout = updater?.let { { dialog = Dialog.Update(null) } },
@@ -849,6 +857,7 @@ fun LiveExplorerScreen(
         onSelectAll = controller::selectAll,
         onSelectNone = controller::clearSelection,
         onInvertSelection = controller::invertSelection,
+        onSelectPattern = { dialog = Dialog.SelectPattern },
         query = controller.query,
         onQuery = controller::updateQuery,
         searchHint = searchHint,
@@ -1042,6 +1051,7 @@ fun LiveExplorerScreen(
             onRan = { title, ok, detail -> activity.note("automation", if (ok) ActivityStatus.DONE else ActivityStatus.PARTIAL, title, detail); controller.refresh() },
             onClose = { dialog = null },
         )
+        is Dialog.SelectPattern -> SelectPatternDialog(count = { controller.matching(it).size }, onSelect = { f, add -> controller.selectMatching(f, add) }, onClose = { dialog = null })
         is Dialog.ImagePrivacy -> ImagePrivacyDialog(d.path, onDone = { controller.refresh() }, onClose = { dialog = null })
         is Dialog.ArchiveTest -> ArchiveTestDialog(d.path, ::archiveText, { dialog = null })
         is Dialog.Accent -> AccentDialog(accent, onPick = { onAccent?.invoke(it) }, onClose = { dialog = null })

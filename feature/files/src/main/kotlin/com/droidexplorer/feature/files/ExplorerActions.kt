@@ -113,6 +113,8 @@ data class ExplorerActions(
     /** True when the single selected file is a .zip, which can be extracted. */
     val canExtract: Boolean = false,
     val onExtract: () -> Unit = {},
+    /** Extracts the selected archive at once, without the dialog: into a folder named after it, or (true) straight into this folder. */
+    val onExtractQuick: ((here: Boolean) -> Unit)? = null,
     val onTestArchive: (() -> Unit)? = null,
     /** Set when the one selected file is a JPEG: opens "remove private info". */
     val onImagePrivacy: (() -> Unit)? = null,
@@ -142,6 +144,7 @@ data class ExplorerActions(
     val onSelectAll: () -> Unit = {},
     val onSelectNone: () -> Unit = {},
     val onInvertSelection: () -> Unit = {},
+    val onSelectPattern: (() -> Unit)? = null,
     val query: String = "",
     val onQuery: (String) -> Unit = {},
     val searchHint: String? = null,

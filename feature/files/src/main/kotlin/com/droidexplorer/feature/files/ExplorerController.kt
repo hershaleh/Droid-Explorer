@@ -340,6 +340,18 @@ class ExplorerController(
     fun clearSelection() { selection = emptySet() }
 
     fun selectAll() { selection = items.map { it.path }.toSet() }
+    /** Paths in this folder that match [filter], written like a search (`*.jpg`, `kind:image`, `size:>10mb`). */
+    fun matching(filter: String): List<String> {
+        if (filter.isBlank()) return emptyList()
+        val q = SearchQuery.parse(filter)
+        return items.filter { q.matches(it) }.map { it.path }
+    }
+    /** Selects what matches [filter]: replaces the selection, or adds to it. Returns how many matched. */
+    fun selectMatching(filter: String, add: Boolean): Int {
+        val hits = matching(filter)
+        selection = if (add) selection + hits else hits.toSet()
+        return hits.size
+    }
     fun invertSelection() { selection = items.map { it.path }.toSet() - selection }
     fun chooseViewMode(mode: ViewMode) { viewMode = mode; folderViews.put(currentPath, FolderView(mode, sort)) }
     fun chooseGroupBy(mode: GroupBy) { groupBy = mode; settings.putText("groupBy", mode.name) }
