@@ -989,4 +989,5 @@
     <string name="selpat_count">%1$d פריטים בתיקייה מתאימים</string>
     <string name="xq_here">חלץ לכאן</string>
     <string name="xq_folder">חלץ לתיקייה חדשה</string>
+    <string name="cl_copies">עותקים זהים, כמו "תמונה (1).jpg" (%1$d)</string>
 </resources>

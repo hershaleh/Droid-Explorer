@@ -989,4 +989,5 @@
     <string name="selpat_count">%1$d items in this folder match</string>
     <string name="xq_here">Extract here</string>
     <string name="xq_folder">Extract to new folder</string>
+    <string name="cl_copies">Identical copies, like "photo (1).jpg" (%1$d)</string>
 </resources>

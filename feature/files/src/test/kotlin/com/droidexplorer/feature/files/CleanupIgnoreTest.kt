@@ -28,4 +28,19 @@ class CleanupIgnoreTest {
             assertEquals(listOf(File(root, "empty2").path), some)
         } finally { root.deleteRecursively() }
     }
+
+    @Test fun identicalNumberedCopiesAreFoundButChangedOnesAreNot() {
+        val root = Files.createTempDirectory("clean-copy").toFile()
+        try {
+            File(root, "photo.jpg").writeText("same pixels")
+            File(root, "photo (1).jpg").writeText("same pixels")      // identical copy
+            File(root, "photo (2).jpg").writeText("other pixels")     // same length? no: edited copy
+            File(root, "doc (1).txt").writeText("alone")              // no original next to it
+            File(root, "notes").writeText("abc"); File(root, "notes (3)").writeText("abc")   // no extension
+            val copies = Cleanup.scan(root)!!.items.filter { it.kind == CleanKind.COPY }.map { File(it.path).name }.sorted()
+            assertEquals(listOf("notes (3)", "photo (1).jpg"), copies)
+            assertEquals("photo.jpg", Cleanup.originalOf(File(root, "photo (1).jpg"))!!.name)
+            assertEquals(null, Cleanup.originalOf(File(root, "doc (1).txt")))
+        } finally { root.deleteRecursively() }
+    }
 }
