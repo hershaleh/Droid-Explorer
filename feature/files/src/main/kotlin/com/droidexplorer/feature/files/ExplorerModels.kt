@@ -89,13 +89,28 @@ fun formatBytes(bytes: Long): String {
 
 enum class ViewMode { Details, List, Tiles, Icons }
 
-enum class GroupBy { None, Date, Type }
+enum class GroupBy { None, Date, Type, Size }
+
+/** Windows-style size groups; folders have no size and come first. */
+enum class SizeBucket { Folders, Empty, Tiny, Small, Medium, Large, Huge, Gigantic }
+
+fun sizeBucketOf(sizeKb: Long?): SizeBucket = when {
+    sizeKb == null -> SizeBucket.Folders
+    sizeKb <= 0L -> SizeBucket.Empty
+    sizeKb <= 10L -> SizeBucket.Tiny
+    sizeKb <= 100L -> SizeBucket.Small
+    sizeKb <= 1024L -> SizeBucket.Medium
+    sizeKb <= 16L * 1024L -> SizeBucket.Large
+    sizeKb <= 128L * 1024L -> SizeBucket.Huge
+    else -> SizeBucket.Gigantic
+}
 
 /** Rows split into groups; the first item of a group stands for its header. None means one headerless group. */
 internal fun groupItems(items: List<ExplorerItem>, groupBy: GroupBy): List<Pair<ExplorerItem?, List<ExplorerItem>>> = when (groupBy) {
     GroupBy.None -> if (items.isEmpty()) emptyList() else listOf<Pair<ExplorerItem?, List<ExplorerItem>>>(null to items)
     GroupBy.Date -> items.groupBy { it.group }.toSortedMap().values.map { it.first() to it }
     GroupBy.Type -> items.groupBy { it.kind }.toSortedMap().values.map { it.first() to it }
+    GroupBy.Size -> items.groupBy { sizeBucketOf(it.sizeKb) }.toSortedMap().values.map { it.first() to it }
 }
 
 /** Index of [path] in a flat list that has one header row per group, or -1. */

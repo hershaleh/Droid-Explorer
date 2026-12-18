@@ -990,4 +990,12 @@
     <string name="xq_here">חלץ לכאן</string>
     <string name="xq_folder">חלץ לתיקייה חדשה</string>
     <string name="cl_copies">עותקים זהים, כמו "תמונה (1).jpg" (%1$d)</string>
+    <string name="size_g_folders">תיקיות</string>
+    <string name="size_g_empty">ריק</string>
+    <string name="size_g_tiny">זעיר (עד 10 KB)</string>
+    <string name="size_g_small">קטן (עד 100 KB)</string>
+    <string name="size_g_medium">בינוני (עד 1 MB)</string>
+    <string name="size_g_large">גדול (עד 16 MB)</string>
+    <string name="size_g_huge">עצום (עד 128 MB)</string>
+    <string name="size_g_gigantic">ענק (מעל 128 MB)</string>
 </resources>
