@@ -191,12 +191,14 @@ class LiveExplorerInteractionTest {
         rule.onNodeWithContentDescription("Refresh").performClick()
         rule.waitUntil(5000) { rule.onAllNodesWithTextCount("pk.zip") > 0 }
         rule.onNodeWithText("pk.zip").performTouchInput { longClick() }
+        rule.onNodeWithContentDescription("See more").performClick()
         rule.waitUntil(5000) { rule.onAllNodesWithTextCount("Extract to new folder") > 0 }
         rule.onNodeWithText("Extract to new folder").performClick()
         rule.waitUntil(8000) { File(root, "pk/srcdir/x.txt").isFile }
         assertEquals("hello", File(root, "pk/srcdir/x.txt").readText())
         rule.waitUntil(8000) { rule.onAllNodesWithTextCount("pk.zip") > 0 }
         rule.onNodeWithText("pk.zip").performTouchInput { longClick() }
+        rule.onNodeWithContentDescription("See more").performClick()
         rule.waitUntil(5000) { rule.onAllNodesWithTextCount("Extract here") > 0 }
         rule.onNodeWithText("Extract here").performClick()
         rule.waitUntil(8000) { File(root, "srcdir/x.txt").isFile }
