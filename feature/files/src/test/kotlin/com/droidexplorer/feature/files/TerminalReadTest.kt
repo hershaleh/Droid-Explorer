@@ -74,4 +74,14 @@ class TerminalReadTest {
         assertTrue(out.none { it.trim() == "deeper/" })
         assertTrue(out.contains("small.txt"))
     }
+
+    @Test fun statShowsTypeSizeAndRights() {
+        val out = t().exec("stat small.txt")
+        assertEquals(5, out.size)
+        assertTrue(out[1].endsWith("file"))
+        assertTrue(out[2].contains("(1 bytes)"))
+        assertTrue(out[4].contains("r"))
+        assertTrue(t().exec("stat notes")[1].endsWith("folder"))
+        assertTrue(t().exec("stat nothing")[0].startsWith("error"))
+    }
 }
