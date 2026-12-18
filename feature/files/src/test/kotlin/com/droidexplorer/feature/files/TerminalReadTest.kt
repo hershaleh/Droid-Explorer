@@ -63,4 +63,15 @@ class TerminalReadTest {
         assertEquals("x", File(root, "small.txt").readText())
         assertTrue(term.exec("touch nodir/a.txt")[0].startsWith("error"))
     }
+
+    @Test fun treeListsFoldersFirstTwoLevelsDeep() {
+        File(root, "notes/deep/deeper").mkdirs()
+        File(root, "notes/deep/deeper/x.txt").writeText("x")
+        val out = t().exec("tree")
+        assertEquals("notes/", out[0])
+        assertTrue(out.contains("  a.txt"))
+        assertTrue(out.contains("  deep/"))
+        assertTrue(out.none { it.trim() == "deeper/" })
+        assertTrue(out.contains("small.txt"))
+    }
 }
