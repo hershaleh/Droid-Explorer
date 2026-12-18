@@ -34,7 +34,7 @@ object Cleanup {
                 if (n < 0) break
                 var got = 0
                 while (got < n) { val r = y.read(by, got, n - got); if (r < 0) { same = false; break }; got += r }
-                if (same && !java.util.Arrays.equals(bx, 0, n, by, 0, n)) same = false
+                if (same && (0 until n).any { bx[it] != by[it] }) same = false
             }
             same
         } }
