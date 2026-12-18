@@ -54,4 +54,13 @@ class TerminalReadTest {
         assertEquals(listOf("30 lines  30 words  " + File(root, "n.txt").length() + " bytes"), t().exec("wc n.txt"))
         assertTrue(t().exec("head big.bin")[0].startsWith("error"))
     }
+
+    @Test fun touchCreatesAnEmptyFileButNeverOverwrites() {
+        val term = t()
+        assertTrue(term.exec("touch fresh.txt")[0].startsWith("created"))
+        assertEquals(0L, File(root, "fresh.txt").length())
+        assertEquals(listOf("error: already exists"), term.exec("touch small.txt"))
+        assertEquals("x", File(root, "small.txt").readText())
+        assertTrue(term.exec("touch nodir/a.txt")[0].startsWith("error"))
+    }
 }
