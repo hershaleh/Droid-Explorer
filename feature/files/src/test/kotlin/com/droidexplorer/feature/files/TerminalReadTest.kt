@@ -45,4 +45,13 @@ class TerminalReadTest {
         assertTrue(t().exec("cat missing").single().startsWith("error: not a file"))
         assertTrue("grep" in TerminalSession.COMMANDS && "du" in TerminalSession.COMMANDS && "cat" in TerminalSession.COMMANDS)
     }
+
+    @Test fun headTailAndWcReadTextFiles() {
+        File(root, "n.txt").writeText((1..30).joinToString("\n") { "line$it" } + "\n")
+        assertEquals((1..10).map { "line$it" }, t().exec("head n.txt"))
+        assertEquals(listOf("line1", "line2"), t().exec("head -n 2 n.txt"))
+        assertEquals(listOf("line29", "line30"), t().exec("tail -n 2 n.txt"))
+        assertEquals(listOf("30 lines  30 words  " + File(root, "n.txt").length() + " bytes"), t().exec("wc n.txt"))
+        assertTrue(t().exec("head big.bin")[0].startsWith("error"))
+    }
 }
