@@ -79,7 +79,7 @@ fun CleanupDialog(root: String, toBin: Boolean, onDelete: (List<String>) -> Stri
                         val group = s.items.filter { it.kind == k }
                         if (group.isEmpty()) return@forEach
                         Text(
-                            stringResource(when (k) { CleanKind.EMPTY_FOLDER -> R.string.cl_empty_folders; CleanKind.EMPTY_FILE -> R.string.cl_empty_files; CleanKind.TEMP -> R.string.cl_temp }, group.size),
+                            stringResource(when (k) { CleanKind.EMPTY_FOLDER -> R.string.cl_empty_folders; CleanKind.EMPTY_FILE -> R.string.cl_empty_files; CleanKind.TEMP -> R.string.cl_temp; CleanKind.COPY -> R.string.cl_copies }, group.size),
                             style = FluentTheme.typography.bodyStrong, color = c.textPrimary, modifier = Modifier.padding(top = 8.dp),
                         )
                         group.forEach { i ->
