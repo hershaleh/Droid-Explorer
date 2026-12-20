@@ -1051,4 +1051,6 @@
     <string name="sc_menu">הוסף קיצור דרך למסך הבית</string>
     <string name="sc_asked">Android יבקש לאשר את קיצור הדרך</string>
     <string name="sc_failed">הלאנצ\'ר לא מאפשר להוסיף קיצור דרך</string>
+    <string name="view_content">תוכן</string>
+    <string name="view_gallery">גלריה</string>
 </resources>

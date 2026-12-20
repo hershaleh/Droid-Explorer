@@ -57,6 +57,7 @@ private fun GridCell(item: ExplorerItem, mode: ViewMode, actions: ExplorerAction
     val height = when (mode) {
         ViewMode.List -> 32.dp
         ViewMode.Tiles -> 60.dp
+        ViewMode.Content -> 76.dp
         else -> 112.dp
     }
     val name: @Composable (Modifier, Int, TextAlign) -> Unit = { mod, lines, align ->
@@ -111,7 +112,7 @@ private fun GridCell(item: ExplorerItem, mode: ViewMode, actions: ExplorerAction
                     FluentCheckBox(item.selected, { actions.onToggleSelect(item) }, Modifier.testTag("row-check"))
                     Spacer(Modifier.width(8.dp))
                 }
-                Box(Modifier.alpha(if (item.hidden) 0.5f else 1f)) { FileGlyph(item.kind, glyphSize = 36.dp) }
+                Box(Modifier.alpha(if (item.hidden) 0.5f else 1f)) { Thumb(item, 36.dp) { FileGlyph(item.kind, glyphSize = 36.dp) } }
                 Spacer(Modifier.width(10.dp))
                 Column {
                     name(Modifier, 1, TextAlign.Start)
@@ -119,16 +120,32 @@ private fun GridCell(item: ExplorerItem, mode: ViewMode, actions: ExplorerAction
                     item.sizeKb?.let { Text(formatSizeKb(it), style = FluentTheme.typography.caption, color = c.textSecondary, maxLines = 1) }
                 }
             }
+            ViewMode.Content -> Row(Modifier.align(Alignment.CenterStart).padding(horizontal = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                if (actions.showCheckboxes) {
+                    FluentCheckBox(item.selected, { actions.onToggleSelect(item) }, Modifier.testTag("row-check"))
+                    Spacer(Modifier.width(8.dp))
+                }
+                Box(Modifier.alpha(if (item.hidden) 0.5f else 1f)) { Thumb(item, 52.dp) { FileGlyph(item.kind, glyphSize = 44.dp) } }
+                Spacer(Modifier.width(12.dp))
+                Column {
+                    name(Modifier, 1, TextAlign.Start)
+                    Text(
+                        listOfNotNull(item.kind.typeLabel(), item.sizeKb?.let { formatSizeKb(it) }).joinToString(" · "),
+                        style = FluentTheme.typography.caption, color = c.textSecondary, maxLines = 1,
+                    )
+                    if (item.modified.isNotBlank()) Text(item.modified, style = FluentTheme.typography.caption, color = c.textSecondary, maxLines = 1)
+                }
+            }
             else -> Column(
                 Modifier.align(Alignment.Center).padding(horizontal = 6.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(6.dp),
             ) {
-                Box(Modifier.alpha(if (item.hidden) 0.5f else 1f)) { FileGlyph(item.kind, glyphSize = 56.dp) }
+                Box(Modifier.alpha(if (item.hidden) 0.5f else 1f)) { Thumb(item, 56.dp) { FileGlyph(item.kind, glyphSize = 56.dp) } }
                 name(Modifier, 2, TextAlign.Center)
             }
         }
-        if (actions.showCheckboxes && mode != ViewMode.List && mode != ViewMode.Tiles) {
+        if (actions.showCheckboxes && mode != ViewMode.List && mode != ViewMode.Tiles && mode != ViewMode.Content) {
             FluentCheckBox(item.selected, { actions.onToggleSelect(item) }, Modifier.align(Alignment.TopStart).padding(4.dp).testTag("row-check"))
         }
     }
@@ -145,6 +162,7 @@ fun ExplorerGridList(
     revealPath: String? = null,
     onRevealed: () -> Unit = {},
 ) {
+    if (mode == ViewMode.Gallery) { GalleryView(items, actions, modifier, emptyText); return }
     val state = rememberLazyGridState()
     val groupBy = actions.groupBy
     val groups = remember(items, groupBy) { groupItems(items, groupBy) }
@@ -159,6 +177,7 @@ fun ExplorerGridList(
     val min = when (mode) {
         ViewMode.List -> 220.dp
         ViewMode.Tiles -> 260.dp
+        ViewMode.Content -> 360.dp
         else -> 104.dp
     }
     LazyVerticalGrid(

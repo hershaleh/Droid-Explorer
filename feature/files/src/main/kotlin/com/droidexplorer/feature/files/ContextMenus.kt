@@ -35,6 +35,7 @@ fun ExplorerContextMenu(kind: ContextKind, expanded: Boolean, onDismiss: () -> U
                 listOf(
                     ViewMode.Icons to R.string.view_icons, ViewMode.List to R.string.view_list,
                     ViewMode.Details to R.string.view_details, ViewMode.Tiles to R.string.view_tiles,
+                    ViewMode.Content to R.string.view_content, ViewMode.Gallery to R.string.view_gallery,
                 ).forEach { (m, label) ->
                     FluentMenuItem(stringResource(label), run { actions.onViewMode(m) }, checked = actions.viewMode == m)
                 }
