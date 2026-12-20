@@ -1051,4 +1051,6 @@
     <string name="sc_menu">Add shortcut to the home screen</string>
     <string name="sc_asked">Android will ask you to confirm the shortcut</string>
     <string name="sc_failed">The launcher cannot add a shortcut</string>
+    <string name="view_content">Content</string>
+    <string name="view_gallery">Gallery</string>
 </resources>

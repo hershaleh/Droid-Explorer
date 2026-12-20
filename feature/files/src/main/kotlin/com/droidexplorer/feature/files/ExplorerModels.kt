@@ -87,7 +87,7 @@ fun formatBytes(bytes: Long): String {
     return String.format(java.util.Locale.US, "%.1f %s", v, units[i])
 }
 
-enum class ViewMode { Details, List, Tiles, Icons }
+enum class ViewMode { Details, List, Tiles, Icons, Content, Gallery }
 
 enum class GroupBy { None, Date, Type, Size, Name }
 

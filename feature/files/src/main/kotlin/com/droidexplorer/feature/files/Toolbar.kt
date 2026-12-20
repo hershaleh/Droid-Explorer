@@ -342,6 +342,8 @@ private fun ViewMenu(actions: ExplorerActions, showLabel: Boolean) {
                 ViewMode.List to R.string.view_list,
                 ViewMode.Details to R.string.view_details,
                 ViewMode.Tiles to R.string.view_tiles,
+                ViewMode.Content to R.string.view_content,
+                ViewMode.Gallery to R.string.view_gallery,
             ).forEach { (mode, label) ->
                 FluentMenuItem(stringResource(label), { open = false; actions.onViewMode(mode) }, checked = actions.viewMode == mode)
             }
