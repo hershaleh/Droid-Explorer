@@ -51,6 +51,8 @@ import com.droidexplorer.ui.design.controls.FluentTextBox
 import com.droidexplorer.ui.design.icons.FluentIcon
 import com.droidexplorer.ui.design.icons.FluentIcons
 import java.io.File
+import kotlinx.coroutines.launch
+import androidx.compose.runtime.rememberCoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -68,7 +70,7 @@ private class PdfDoc(val renderer: PdfRenderer, val fd: ParcelFileDescriptor) {
  * zoom in/out, page position. Password-protected or damaged files show a message instead.
  */
 @Composable
-fun PdfViewer(path: String, onClose: () -> Unit) {
+fun PdfViewer(path: String, settings: ExplorerSettings? = null, onClose: () -> Unit) {
     var doc by remember(path) { mutableStateOf<PdfDoc?>(null) }
     var failed by remember(path) { mutableStateOf(false) }
     var zoom by remember(path) { mutableFloatStateOf(1f) }
@@ -85,6 +87,9 @@ fun PdfViewer(path: String, onClose: () -> Unit) {
 
     // Search inside the PDF: the words of every page are read once, when the search box is first opened.
     val context = androidx.compose.ui.platform.LocalContext.current
+    val bookmarks = remember(path, settings) { PdfBookmarks(settings) }
+    var marks by remember(path, settings) { mutableStateOf(bookmarks.pages(path)) }
+    var rotation by remember(path) { mutableIntStateOf(0) }
     var searching by remember(path) { mutableStateOf(false) }
     var query by remember(path) { mutableStateOf("") }
     var pageTexts by remember(path) { mutableStateOf<List<String>?>(null) }
@@ -110,6 +115,10 @@ fun PdfViewer(path: String, onClose: () -> Unit) {
                 PdfButton(FluentIcons.Close, stringResource(R.string.viewer_close), onClose)
                 Text(File(path).name, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
                 doc?.let { Text("${it.sizes.size}", color = Color(0xFFCCCCCC)) }
+                val here = listState.firstVisibleItemIndex + 1
+                PdfTextButton(if (here in marks) "★" else "☆", stringResource(R.string.pdf_bookmark), { marks = bookmarks.toggle(path, here) })
+                PdfTextButton("⟳", stringResource(R.string.pdf_rotate), { rotation = (rotation + 1) % 4 })
+                PdfTextButton("⎙", stringResource(R.string.pdf_print), { PdfPrint.print(context, File(path)) })
                 PdfButton(FluentIcons.Search, stringResource(R.string.pdf_search), { searching = !searching })
                 PdfButton(FluentIcons.Remove, stringResource(R.string.pdf_zoom_out), { zoom = (zoom / 1.25f).coerceAtLeast(0.5f) })
                 PdfButton(FluentIcons.Add, stringResource(R.string.pdf_zoom_in), { zoom = (zoom * 1.25f).coerceAtMost(4f) })
@@ -130,6 +139,14 @@ fun PdfViewer(path: String, onClose: () -> Unit) {
                 PdfButton(FluentIcons.Up, stringResource(R.string.pdf_find_previous), { if (matches.isNotEmpty()) matchIndex = (matchIndex + matches.size - 1) % matches.size })
                 PdfButton(FluentIcons.ChevronDown, stringResource(R.string.pdf_find_next), { if (matches.isNotEmpty()) matchIndex = (matchIndex + 1) % matches.size })
             }
+            if (marks.isNotEmpty()) Row(
+                Modifier.fillMaxWidth().background(Color(0xCC202020)).padding(horizontal = 8.dp, vertical = 4.dp).testTag("pdf-marks"),
+                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                Text(stringResource(R.string.pdf_bookmarks), color = Color(0xFFCCCCCC))
+                val jump = rememberCoroutineScope()
+                marks.forEach { m -> Text("$m", color = Color.White, modifier = Modifier.clickable { jump.launch { runCatching { listState.scrollToItem(m - 1) } } }.padding(6.dp).testTag("pdf-mark-$m")) }
+            }
             val d = doc
             when {
                 failed -> Text(stringResource(R.string.pdf_cannot_open), color = Color.White, modifier = Modifier.padding(24.dp))
@@ -141,16 +158,21 @@ fun PdfViewer(path: String, onClose: () -> Unit) {
                     val pixelWidth = with(density) { pageWidth.toPx() }.toInt().coerceIn(200, 2400)
                     Box(Modifier.fillMaxSize().horizontalScroll(rememberScrollState())) {
                         LazyColumn(Modifier.width(pageWidth).padding(vertical = 8.dp), state = listState, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            itemsIndexed(d.sizes) { i, (w, h) ->
-                                var bmp by remember(d, i, pixelWidth) { mutableStateOf<Bitmap?>(null) }
-                                LaunchedEffect(d, i, pixelWidth) {
+                            itemsIndexed(d.sizes) { i, (w0, h0) ->
+                                val turned = rotation % 2 == 1
+                                val w = if (turned) h0 else w0
+                                val h = if (turned) w0 else h0
+                                var bmp by remember(d, i, pixelWidth, rotation) { mutableStateOf<Bitmap?>(null) }
+                                LaunchedEffect(d, i, pixelWidth, rotation) {
                                     bmp = withContext(Dispatchers.IO) {
                                         d.lock.withLock {
                                             runCatching {
-                                                val ph = (pixelWidth.toLong() * h / w).toInt().coerceAtLeast(1)
-                                                val b = Bitmap.createBitmap(pixelWidth, ph, Bitmap.Config.ARGB_8888).apply { eraseColor(AndroidColor.WHITE) }
+                                                // Draw the page upright at the right size, then turn the picture.
+                                                val uw = if (turned) pixelWidth * h0 / w0 else pixelWidth
+                                                val uh = (uw.toLong() * h0 / w0).toInt().coerceAtLeast(1)
+                                                val b = Bitmap.createBitmap(uw.coerceAtLeast(1), uh, Bitmap.Config.ARGB_8888).apply { eraseColor(AndroidColor.WHITE) }
                                                 d.renderer.openPage(i).use { it.render(b, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY) }
-                                                b
+                                                if (rotation == 0) b else Bitmap.createBitmap(b, 0, 0, b.width, b.height, android.graphics.Matrix().apply { postRotate(rotation * 90f) }, true)
                                             }.getOrNull()
                                         }
                                     }
@@ -173,4 +195,12 @@ private fun PdfButton(icon: FluentIcons, label: String, onClick: () -> Unit) {
         Modifier.size(40.dp).clickable(onClick = onClick).semantics { contentDescription = label }.testTag("pdf-" + label),
         contentAlignment = Alignment.Center,
     ) { FluentIcon(icon, size = 20.dp, tint = Color.White) }
+}
+
+@Composable
+private fun PdfTextButton(glyph: String, label: String, onClick: () -> Unit) {
+    Box(
+        Modifier.size(40.dp).clickable(onClick = onClick).semantics { contentDescription = label }.testTag("pdf-" + label),
+        contentAlignment = Alignment.Center,
+    ) { Text(glyph, color = Color.White) }
 }

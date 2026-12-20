@@ -1069,4 +1069,8 @@
     <string name="dl_list_saved">הרשימה נשמרה: %1$s</string>
     <string name="dl_list_none">אין מה לשמור או לטעון.</string>
     <string name="dl_list_imported">נוספו %1$d הורדות.</string>
+    <string name="pdf_bookmark">סימנייה לעמוד</string>
+    <string name="pdf_bookmarks">סימניות:</string>
+    <string name="pdf_rotate">סובב</string>
+    <string name="pdf_print">הדפס</string>
 </resources>
