@@ -998,4 +998,5 @@
     <string name="size_g_large">Large (up to 16 MB)</string>
     <string name="size_g_huge">Huge (up to 128 MB)</string>
     <string name="size_g_gigantic">Gigantic (over 128 MB)</string>
+    <string name="ctx_copy_name">Copy name</string>
 </resources>

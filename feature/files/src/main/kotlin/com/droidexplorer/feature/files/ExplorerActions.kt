@@ -162,6 +162,7 @@ data class ExplorerActions(
     val singleIsFolder: Boolean = false,
     val onOpenWith: () -> Unit = {},
     val onCopyPath: () -> Unit = {},
+    val onCopyName: () -> Unit = {},
     val onProperties: () -> Unit = {},
     val onOpenSelected: () -> Unit = {},
     /** Null when no terminal app (Termux) is installed. */
