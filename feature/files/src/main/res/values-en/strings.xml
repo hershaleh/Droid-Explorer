@@ -1058,4 +1058,10 @@
     <string name="editor_goto_go">Go</string>
     <string name="editor_autosave_on">Auto-save: on</string>
     <string name="editor_autosave_off">Auto-save: off</string>
+    <string name="apps_uninstall_selected">Uninstall selected (%1$d)</string>
+    <string name="apps_leftovers">Find leftovers</string>
+    <string name="apps_leftovers_none">No leftovers from uninstalled apps were found.</string>
+    <string name="apps_leftovers_found">Found %1$d leftover folders, %2$s</string>
+    <string name="apps_leftover_delete">Delete</string>
+    <string name="apps_pick">Select</string>
 </resources>

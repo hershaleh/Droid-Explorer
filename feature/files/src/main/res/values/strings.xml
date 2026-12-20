@@ -1058,4 +1058,10 @@
     <string name="editor_goto_go">עבור</string>
     <string name="editor_autosave_on">שמירה אוטומטית: פועלת</string>
     <string name="editor_autosave_off">שמירה אוטומטית: כבויה</string>
+    <string name="apps_uninstall_selected">הסר נבחרות (%1$d)</string>
+    <string name="apps_leftovers">חפש שאריות</string>
+    <string name="apps_leftovers_none">לא נמצאו שאריות של אפליקציות שהוסרו.</string>
+    <string name="apps_leftovers_found">נמצאו %1$d תיקיות שאריות, %2$s</string>
+    <string name="apps_leftover_delete">מחק</string>
+    <string name="apps_pick">בחר</string>
 </resources>
