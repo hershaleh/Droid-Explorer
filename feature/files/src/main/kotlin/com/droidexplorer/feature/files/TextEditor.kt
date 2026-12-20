@@ -93,9 +93,6 @@ fun TextEditor(path: String, onClose: () -> Unit) {
     val saveFailed = stringResource(R.string.editor_save_failed)
     val colors = if (c.windowBackground.luminance() < 0.5f) SyntaxColors.Dark else SyntaxColors.Light
     val highlighter = remember(lang, colors) { VisualTransformation { t -> TransformedText(ConfigTools.highlight(t.text, lang, colors), OffsetMapping.Identity) } }
-    LaunchedEffect(value.text, autoSave) {
-        if (autoSave && dirty && doc != null) { delay(2000); save() }
-    }
     LaunchedEffect(value.text, lang) {
         delay(300)
         problem = withContext(Dispatchers.Default) { ConfigTools.validate(value.text, lang) }
@@ -115,6 +112,9 @@ fun TextEditor(path: String, onClose: () -> Unit) {
             if (config && backedUp == null) backedUp = ConfigTools.backupFile(file)?.name ?: ""
             TextFile.write(file, value.text, TextDoc(d.text, charset, d.bom && charset == "UTF-8", d.crlf)); saved = value.text; error = null
         } catch (_: Exception) { error = saveFailed }
+    }
+    LaunchedEffect(value.text, autoSave) {
+        if (autoSave && dirty && doc != null) { delay(2000); save() }
     }
     fun goToLine() {
         val n = gotoLine.trim().toIntOrNull() ?: return
