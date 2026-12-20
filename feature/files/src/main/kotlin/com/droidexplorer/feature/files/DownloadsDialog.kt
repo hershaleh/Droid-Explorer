@@ -1,5 +1,6 @@
 package com.droidexplorer.feature.files
 
+import java.io.File
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -47,6 +48,31 @@ fun DownloadsDialog(queue: DownloadQueue, saveInto: String?, settings: ExplorerS
                 if (saveInto != null && queue.importUrls(url, saveInto) > 0) url = ""
             }, enabled = saveInto != null && url.isNotBlank())
         }
+        var listMsg by remember { mutableStateOf<String?>(null) }
+        val savedMsg = stringResource(R.string.dl_list_saved)
+        val noneMsg = stringResource(R.string.dl_list_none)
+        val importedMsg = stringResource(R.string.dl_list_imported)
+        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            Box(Modifier.testTag("dl-export")) {
+                ExplorerDialogButton(stringResource(R.string.dl_list_export), {
+                    val text = queue.exportUrls()
+                    if (saveInto == null || text.isEmpty()) listMsg = noneMsg
+                    else {
+                        var f = File(saveInto, "downloads.txt"); var n = 2
+                        while (f.exists()) { f = File(saveInto, "downloads ($n).txt"); n++ }
+                        listMsg = if (runCatching { f.writeText(text + "\n") }.isSuccess) savedMsg.format(f.name) else noneMsg
+                    }
+                })
+            }
+            Box(Modifier.testTag("dl-import")) {
+                ExplorerDialogButton(stringResource(R.string.dl_list_import), {
+                    val f = if (saveInto == null) null else File(saveInto, "downloads.txt")
+                    val n = if (f != null && f.isFile) queue.importUrls(runCatching { f.readText() }.getOrDefault(""), saveInto!!) else 0
+                    listMsg = if (n > 0) importedMsg.format(n) else noneMsg
+                }, enabled = saveInto != null)
+            }
+        }
+        listMsg?.let { Text(it, color = c.textSecondary, modifier = Modifier.testTag("dl-list-msg")) }
         var limitText by remember { mutableStateOf(if (queue.limitBytesPerSec > 0) (queue.limitBytesPerSec / 1024).toString() else "") }
         var parallelText by remember { mutableStateOf(queue.maxParallel.toString()) }
         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
