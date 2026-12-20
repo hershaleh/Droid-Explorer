@@ -12,6 +12,8 @@ class PdfExtrasTest {
         assertEquals(emptyList<Int>(), b.pages("/b.pdf"))
     }
     @Test fun withoutSettingsNothingIsKept() {
-        assertEquals(emptyList<Int>(), PdfBookmarks(null).toggle("/a.pdf", 2))
+        val b = PdfBookmarks(null)
+        assertEquals(listOf(2), b.toggle("/a.pdf", 2))
+        assertEquals(emptyList<Int>(), b.pages("/a.pdf"))
     }
 }
