@@ -1208,7 +1208,7 @@ fun LiveExplorerScreen(
             onShare = { p -> onShare(listOf(p)) },
         )
         is Dialog.Player -> MediaPlayerDialog(d.items, d.start, settings) { dialog = null }
-        is Dialog.Pdf -> PdfViewer(d.path) { dialog = null }
+        is Dialog.Pdf -> PdfViewer(d.path, settings) { dialog = null }
         is Dialog.Editor -> TextEditor(d.path) { dialog = null; uploadBack(d.path); controller.refresh() }
         is Dialog.Error -> {
             androidx.compose.runtime.LaunchedEffect(d) { AppLog.error("ui", d.message) }
