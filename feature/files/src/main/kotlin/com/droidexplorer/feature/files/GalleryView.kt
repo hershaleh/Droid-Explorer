@@ -68,7 +68,7 @@ private fun GalleryPreview(item: ExplorerItem) {
     val c = FluentTheme.colors
     val isPicture = item.kind != ItemKind.Folder && ImageLoading.isViewable(item.name)
     val big by produceState<android.graphics.Bitmap?>(null, item.path) {
-        value = withContext(Dispatchers.IO) { if (isPicture) Thumbnails.load(item.path, 1024) else null }
+        if (isPicture) value = withContext(Dispatchers.IO) { Thumbnails.load(item.path, 1024) }
     }
     Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
         val b = big
