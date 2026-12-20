@@ -129,3 +129,6 @@ fun displayName(item: ExplorerItem, hideExtensions: Boolean): String {
     val dot = item.name.lastIndexOf('.')
     return if (dot > 0) item.name.substring(0, dot) else item.name
 }
+
+/** The names (last path part) of [paths], one per line, for "Copy name". */
+fun copyNamesText(paths: Collection<String>): String = paths.joinToString("\n") { it.trimEnd('/').substringAfterLast('/') }
