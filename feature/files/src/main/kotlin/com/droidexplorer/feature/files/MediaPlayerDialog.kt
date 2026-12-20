@@ -88,6 +88,11 @@ fun MediaPlayerDialog(items: List<String>, startIndex: Int, settings: ExplorerSe
     var sleepMinutes by remember { mutableIntStateOf(0) }
     var nowMs by remember { mutableLongStateOf(System.currentTimeMillis()) }
 
+    val playlists = remember(settings) { settings?.let { Playlists(it) } }
+    var plOpen by remember { mutableStateOf(false) }
+    var plMsg by remember(path) { mutableStateOf<String?>(null) }
+    val addedMsg = stringResource(R.string.player_added_to)
+    val alreadyMsg = stringResource(R.string.player_already_in)
     var shuffle by remember { mutableStateOf(false) }
     var repeat by remember { mutableStateOf(RepeatMode.OFF) }
     fun go(d: Int) { index = PlayOrder.manual(index, items.size, d, shuffle) { n -> kotlin.random.Random.nextInt(n) } }
@@ -164,6 +169,12 @@ fun MediaPlayerDialog(items: List<String>, startIndex: Int, settings: ExplorerSe
                 Text(line, color = Color.White, modifier = Modifier.fillMaxWidth().background(Color(0x99000000)).padding(8.dp).testTag("player-subtitle"), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
             }
             if (eqOpen) EqualizerPanel(eq, settings)
+            if (plOpen && playlists != null) Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp).testTag("player-playlists"), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                val names = playlists.names()
+                if (names.isEmpty()) Text(stringResource(R.string.player_no_playlists), color = Color(0xFFCCCCCC))
+                names.forEach { n -> Box(Modifier.clickable { val k = playlists.add(n, listOf(path)); plMsg = if (k > 0) addedMsg.format(n) else alreadyMsg.format(n) }.padding(8.dp).testTag("player-playlist-$n")) { Text(n, color = Color.White) } }
+                plMsg?.let { Text(it, color = Color(0xFF60CDFF), modifier = Modifier.testTag("player-playlist-msg")) }
+            }
             Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp)) {
                 Slider(
                     value = position.coerceIn(0f, duration.coerceAtLeast(1).toFloat()),
@@ -193,6 +204,7 @@ fun MediaPlayerDialog(items: List<String>, startIndex: Int, settings: ExplorerSe
                     Box(Modifier.clickable { sleepMinutes = SleepTimer.next(sleepMinutes); sleepEnds = if (sleepMinutes == 0) 0 else System.currentTimeMillis() + sleepMinutes * 60_000L; nowMs = System.currentTimeMillis() }.padding(8.dp).testTag("player-sleep")) {
                         Text(if (sleepEnds > 0) stringResource(R.string.player_sleep_on, SleepTimer.label(SleepTimer.remaining(sleepEnds, nowMs))) else stringResource(R.string.player_sleep), color = if (sleepEnds > 0) Color(0xFF60CDFF) else Color.White)
                     }
+                    if (playlists != null) Box(Modifier.clickable { plOpen = !plOpen; plMsg = null }.padding(8.dp).testTag("player-addlist")) { Text(stringResource(R.string.player_add_to_playlist), color = if (plOpen) Color(0xFF60CDFF) else Color.White) }
                     Box(Modifier.clickable { eqOpen = !eqOpen }.padding(8.dp).testTag("player-eq")) { Text(stringResource(R.string.eq_button), color = if (eqOpen) Color(0xFF60CDFF) else Color.White) }
                 }
             }

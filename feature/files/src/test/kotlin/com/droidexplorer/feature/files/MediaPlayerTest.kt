@@ -37,4 +37,16 @@ class MediaPlayerTest {
         rule.waitUntil(5000) { closed }
         assertFalse(!closed)
     }
+
+    @Test fun currentFileCanBeAddedToAPlaylistFromThePlayer() {
+        val st = InMemorySettings()
+        Playlists(st).create("Road")
+        rule.setContent { DroidExplorerTheme { MediaPlayerDialog(listOf("/nonexistent/a.mp4"), 0, st) { } } }
+        rule.waitUntil(5000) { rule.onAllNodes(hasTestTag("player-addlist")).fetchSemanticsNodes().isNotEmpty() }
+        rule.onNodeWithTag("player-addlist").performClick()
+        rule.onNodeWithTag("player-playlist-Road").performClick()
+        assertEquals(listOf("/nonexistent/a.mp4"), Playlists(st).tracks("Road"))
+        rule.onNodeWithTag("player-playlist-Road").performClick()
+        assertEquals(1, Playlists(st).tracks("Road").size)
+    }
 }
