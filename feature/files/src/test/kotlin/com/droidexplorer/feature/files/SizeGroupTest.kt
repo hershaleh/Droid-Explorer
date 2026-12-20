@@ -25,4 +25,15 @@ class SizeGroupTest {
         assertEquals(listOf("dir", "tiny", "big"), groups.map { it.first!!.name })
         assertEquals(2, groups[1].second.size)
     }
+
+    @Test
+    fun groupingByNameUsesTheFirstLetter() {
+        assertEquals("A", nameGroupOf("apple.txt"))
+        assertEquals("#", nameGroupOf("2024.pdf"))
+        assertEquals("B", nameGroupOf(".bashrc"))
+        assertEquals("#", nameGroupOf("..."))
+        val groups = groupItems(listOf(item("beta", 1), item("Alpha", 1), item("avocado", 1), item("9lives", 1)), GroupBy.Name)
+        assertEquals(listOf("9lives", "Alpha", "beta"), groups.map { it.first!!.name })
+        assertEquals(2, groups[1].second.size)
+    }
 }

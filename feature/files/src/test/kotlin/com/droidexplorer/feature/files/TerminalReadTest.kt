@@ -84,4 +84,14 @@ class TerminalReadTest {
         assertTrue(t().exec("stat notes")[1].endsWith("folder"))
         assertTrue(t().exec("stat nothing")[0].startsWith("error"))
     }
+
+    @Test fun diffShowsChangedLinesAndDfShowsSpace() {
+        File(root, "d1.txt").writeText("a\nb\nc\n"); File(root, "d2.txt").writeText("a\nB\nc\nd\n")
+        assertEquals(listOf("2< b", "2> B", "4> d"), t().exec("diff d1.txt d2.txt"))
+        assertEquals(listOf("(the files are the same)"), t().exec("diff d1.txt d1.txt"))
+        assertTrue(t().exec("diff d1.txt big.bin")[0].startsWith("error"))
+        val df = t().exec("df")
+        assertEquals(3, df.size)
+        assertTrue(df[0].startsWith("total:"))
+    }
 }

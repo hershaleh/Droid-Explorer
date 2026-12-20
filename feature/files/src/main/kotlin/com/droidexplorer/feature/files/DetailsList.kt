@@ -113,6 +113,7 @@ internal fun GroupHeader(sample: ExplorerItem, groupBy: GroupBy, count: Int) {
     val title = when (groupBy) {
         GroupBy.Type -> sample.kind.typeLabel()
         GroupBy.Size -> sizeBucketOf(sample.sizeKb).label()
+        GroupBy.Name -> nameGroupOf(sample.name)
         else -> sample.group.label()
     }
     val c = FluentTheme.colors

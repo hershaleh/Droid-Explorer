@@ -89,7 +89,10 @@ fun formatBytes(bytes: Long): String {
 
 enum class ViewMode { Details, List, Tiles, Icons }
 
-enum class GroupBy { None, Date, Type, Size }
+enum class GroupBy { None, Date, Type, Size, Name }
+
+/** The first letter of a name in capitals, or "#" for digits and symbols. */
+fun nameGroupOf(name: String): String { val c = name.firstOrNull { it != '.' } ?: return "#"; return if (c.isLetter()) c.uppercaseChar().toString() else "#" }
 
 /** Windows-style size groups; folders have no size and come first. */
 enum class SizeBucket { Folders, Empty, Tiny, Small, Medium, Large, Huge, Gigantic }
@@ -110,6 +113,7 @@ internal fun groupItems(items: List<ExplorerItem>, groupBy: GroupBy): List<Pair<
     GroupBy.None -> if (items.isEmpty()) emptyList() else listOf<Pair<ExplorerItem?, List<ExplorerItem>>>(null to items)
     GroupBy.Date -> items.groupBy { it.group }.toSortedMap().values.map { it.first() to it }
     GroupBy.Type -> items.groupBy { it.kind }.toSortedMap().values.map { it.first() to it }
+    GroupBy.Name -> items.groupBy { nameGroupOf(it.name) }.toSortedMap().values.map { it.first() to it }
     GroupBy.Size -> items.groupBy { sizeBucketOf(it.sizeKb) }.toSortedMap().values.map { it.first() to it }
 }
 
