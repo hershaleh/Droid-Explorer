@@ -102,4 +102,12 @@ class ConfigToolsTest {
         rule.onNodeWithTag("editor-Save").let { } // the save button has no tag; saving is covered by TextEditorTest
         f.writeText(f.readText()) // keep the file untouched on disk
     }
+
+    @Test fun codeFilesGetCodeHighlightingAndLineHelpersWork() {
+        assertEquals(Lang.CLIKE, ConfigTools.langOf("Main.kt")); assertEquals(Lang.PYTHON, ConfigTools.langOf("x.py"))
+        val a = ConfigTools.highlight("val x = 1 // note", Lang.CLIKE, SyntaxColors.Light)
+        assertTrue(a.spanStyles.size >= 3)
+        assertEquals(0, TextFile.lineStart("a\nb\nc", 1)); assertEquals(2, TextFile.lineStart("a\nb\nc", 2)); assertEquals(4, TextFile.lineStart("a\nb\nc", 99))
+        assertEquals(2 to 1, TextFile.lineColumn("a\nb", 2)); assertEquals(1 to 2, TextFile.lineColumn("ab", 1))
+    }
 }

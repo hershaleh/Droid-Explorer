@@ -1053,4 +1053,9 @@
     <string name="sc_failed">הלאנצ\'ר לא מאפשר להוסיף קיצור דרך</string>
     <string name="view_content">תוכן</string>
     <string name="view_gallery">גלריה</string>
+    <string name="editor_goto">עבור לשורה</string>
+    <string name="editor_goto_hint">מספר שורה</string>
+    <string name="editor_goto_go">עבור</string>
+    <string name="editor_autosave_on">שמירה אוטומטית: פועלת</string>
+    <string name="editor_autosave_off">שמירה אוטומטית: כבויה</string>
 </resources>

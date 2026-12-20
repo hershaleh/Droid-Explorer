@@ -1053,4 +1053,9 @@
     <string name="sc_failed">The launcher cannot add a shortcut</string>
     <string name="view_content">Content</string>
     <string name="view_gallery">Gallery</string>
+    <string name="editor_goto">Go to line</string>
+    <string name="editor_goto_hint">Line number</string>
+    <string name="editor_goto_go">Go</string>
+    <string name="editor_autosave_on">Auto-save: on</string>
+    <string name="editor_autosave_off">Auto-save: off</string>
 </resources>
