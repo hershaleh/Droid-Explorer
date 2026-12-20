@@ -365,4 +365,13 @@ class ExplorerControllerTest {
         val c2 = ExplorerController(LocalStorageProvider(), root.path, settings = settings)
         assertEquals(setOf("type"), c2.hiddenColumns)
     }
+
+    @Test fun showInFolderOpensTheParentAndSelectsTheItem() {
+        val c = controller()
+        val target = File(root, "a/f.txt").path
+        assertTrue(c.showInFolder(target))
+        assertEquals(File(root, "a").path, c.currentPath)
+        assertEquals(setOf(target), c.selection)
+        assertEquals("", c.query)
+    }
 }

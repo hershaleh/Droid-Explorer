@@ -625,6 +625,7 @@ fun LiveExplorerScreen(
             val text = controller.selection.ifEmpty { setOf(controller.currentPath) }.joinToString("\n") { "\"" + it + "\"" }
             cm.setPrimaryClip(android.content.ClipData.newPlainText("path", text))
         },
+        onShowInFolder = if (searching && controller.selection.size == 1) ({ controller.selection.singleOrNull()?.let { controller.showInFolder(it) }; Unit }) else null,
         onCopyName = {
             val cm = context.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
             cm.setPrimaryClip(android.content.ClipData.newPlainText("name", copyNamesText(controller.selection.ifEmpty { setOf(controller.currentPath) })))

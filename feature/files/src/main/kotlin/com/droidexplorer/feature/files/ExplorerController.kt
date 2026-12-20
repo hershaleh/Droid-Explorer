@@ -192,6 +192,14 @@ class ExplorerController(
         go(path)
     }
 
+    /** Opens the folder that holds [path] (ending a search) and selects the item there. */
+    fun showInFolder(path: String): Boolean {
+        val parent = parentOf(path) ?: return false
+        navigate(parent)
+        selectAndReveal(listOf(path))
+        return true
+    }
+
     fun goBack() { back.removeLastOrNull()?.let { forward.addLast(currentPath); go(it) } }
     fun goForward() { forward.removeLastOrNull()?.let { back.addLast(currentPath); go(it) } }
     fun goUp() {
