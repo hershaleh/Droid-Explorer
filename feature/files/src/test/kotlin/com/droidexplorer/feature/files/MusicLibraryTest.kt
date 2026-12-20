@@ -34,7 +34,8 @@ class MusicLibraryTest {
 
     @Test fun groupsAreSortedIgnoringCaseAndUnknownComesLast() {
         val artists = MusicLibrary.groups(songs, MusicLibrary.By.ARTIST)
-        assertEquals(listOf("Abe", "abe", "Zed", ""), artists.map { it.first })
+        assertEquals(listOf("Abe", "Zed", ""), artists.map { it.first })
+        assertEquals(listOf("alpha", "Gamma"), artists[0].second.map { it.title })
         val albums = MusicLibrary.groups(songs, MusicLibrary.By.ALBUM)
         assertEquals(listOf("First", "Second", ""), albums.map { it.first })
         assertEquals(listOf("alpha", "Gamma"), albums[0].second.map { it.title })

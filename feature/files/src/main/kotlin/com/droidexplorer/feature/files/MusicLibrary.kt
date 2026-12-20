@@ -30,8 +30,9 @@ object MusicLibrary {
     /** Groups sorted by name ignoring case; tracks without that tag are collected under the empty name, last. */
     fun groups(tracks: List<Track>, by: By): List<Pair<String, List<Track>>> {
         val key: (Track) -> String = { if (by == By.ARTIST) it.artist else it.album }
-        val map = tracks.groupBy { key(it).trim() }
-        val named = map.filterKeys { it.isNotEmpty() }.toSortedMap(String.CASE_INSENSITIVE_ORDER).map { it.key to it.value.sortedBy { t -> t.title.lowercase() } }
+        val map = tracks.groupBy { key(it).trim().lowercase() }
+        fun name(list: List<Track>) = key(list.first()).trim()
+        val named = map.filterKeys { it.isNotEmpty() }.values.sortedBy { it.let(::name).lowercase() }.map { name(it) to it.sortedBy { t -> t.title.lowercase() } }
         return named + listOfNotNull(map[""]?.let { "" to it.sortedBy { t -> t.title.lowercase() } })
     }
 
