@@ -326,6 +326,7 @@ private fun SortMenu(actions: ExplorerActions, showLabel: Boolean) {
             FluentMenuItem(stringResource(R.string.col_modified), { open = false; actions.onGroupBy(GroupBy.Date) }, checked = actions.groupBy == GroupBy.Date)
             FluentMenuItem(stringResource(R.string.col_type), { open = false; actions.onGroupBy(GroupBy.Type) }, checked = actions.groupBy == GroupBy.Type)
             FluentMenuItem(stringResource(R.string.col_size), { open = false; actions.onGroupBy(GroupBy.Size) }, checked = actions.groupBy == GroupBy.Size)
+            FluentMenuItem(stringResource(R.string.col_name), { open = false; actions.onGroupBy(GroupBy.Name) }, checked = actions.groupBy == GroupBy.Name)
         }
     }
 }

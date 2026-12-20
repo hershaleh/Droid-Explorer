@@ -16,7 +16,7 @@ class TerminalSession(
     val history = ArrayList<String>()
 
     companion object {
-        val COMMANDS = listOf("cat", "cd", "clear", "cp", "du", "echo", "find", "grep", "hash", "head", "help", "history", "ls", "mkdir", "mv", "pwd", "rule", "size", "tag", "stat", "tags", "tail", "touch", "tree", "untag", "wc")
+        val COMMANDS = listOf("cat", "cd", "clear", "cp", "df", "diff", "du", "echo", "find", "grep", "hash", "head", "help", "history", "ls", "mkdir", "mv", "pwd", "rule", "size", "tag", "stat", "tags", "tail", "touch", "tree", "untag", "wc")
         const val MAX_FIND = 200
         const val MAX_GREP = 100
         const val MAX_CAT = 200
@@ -35,6 +35,8 @@ class TerminalSession(
             "tail" to "tail [-n N] <file>  –  the last N lines of a text file (10 by default)",
             "wc" to "wc <file>  –  lines, words and bytes of a text file",
             "stat" to "stat <path>  –  type, size, modified date and rights of one item",
+            "df" to "df  –  total, used and free space of the storage that holds the current folder",
+            "diff" to "diff <file1> <file2>  –  lines that differ between two text files (at most $MAX_CAT)",
             "tree" to "tree [folder]  –  folders and files below a folder, two levels deep (at most $MAX_FIND lines)",
             "touch" to "touch <name>  –  new empty file; never overwrites",
             "mkdir" to "mkdir <name>  –  new folder",
@@ -159,6 +161,27 @@ class TerminalSession(
             if (f.length() > MAX_TEXT_BYTES || looksBinary(f)) return err("not a text file")
             val text = f.readText()
             listOf("${text.count { it == '\n' }} lines  ${text.split(Regex("\\s+")).count { it.isNotEmpty() }} words  ${f.length()} bytes")
+        }
+        "df" -> {
+            val f = resolve(cwd)
+            val total = f.totalSpace; val free = f.usableSpace
+            listOf("total: ${formatBytes(total)}", "used:  ${formatBytes(total - free)}", "free:  ${formatBytes(free)}")
+        }
+        "diff" -> {
+            if (a.size != 2) return err("usage: diff <file1> <file2>")
+            val (x, y) = a.map { resolve(it) }
+            for (f in listOf(x, y)) {
+                if (!f.isFile) return err("not a file: ${f.path}")
+                if (f.length() > MAX_TEXT_BYTES || looksBinary(f)) return err("not a text file: ${f.name}")
+            }
+            val lx = x.readLines(); val ly = y.readLines()
+            val out = ArrayList<String>()
+            for (i in 0 until maxOf(lx.size, ly.size)) {
+                val p = lx.getOrNull(i); val q = ly.getOrNull(i)
+                if (p != q) { p?.let { out.add("${i + 1}< $it") }; q?.let { out.add("${i + 1}> $it") } }
+            }
+            if (out.isEmpty()) listOf("(the files are the same)")
+            else out.take(MAX_CAT) + if (out.size > MAX_CAT) listOf("… only the first $MAX_CAT lines are shown") else emptyList()
         }
         "stat" -> {
             val t = resolve(a.firstOrNull() ?: return err("usage: stat <path>"))
