@@ -1048,4 +1048,7 @@
     <string name="mus_empty_playlist">The playlist is empty. Add songs from the \"Songs\" tab or from an artist or album.</string>
     <string name="mus_save_m3u">Save as .m3u in the current folder</string>
     <string name="mus_save_failed">Could not save (the file may already exist)</string>
+    <string name="sc_menu">Add shortcut to the home screen</string>
+    <string name="sc_asked">Android will ask you to confirm the shortcut</string>
+    <string name="sc_failed">The launcher cannot add a shortcut</string>
 </resources>
