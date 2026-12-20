@@ -163,6 +163,8 @@ data class ExplorerActions(
     val onOpenWith: () -> Unit = {},
     val onCopyPath: () -> Unit = {},
     val onCopyName: () -> Unit = {},
+    /** Set while searching with one item selected: opens the folder that holds it. */
+    val onShowInFolder: (() -> Unit)? = null,
     val onProperties: () -> Unit = {},
     val onOpenSelected: () -> Unit = {},
     /** Null when no terminal app (Termux) is installed. */

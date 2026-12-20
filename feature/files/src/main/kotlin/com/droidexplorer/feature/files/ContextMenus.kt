@@ -113,6 +113,7 @@ fun ExplorerContextMenu(kind: ContextKind, expanded: Boolean, onDismiss: () -> U
                     if (single && !actions.singleIsFolder) FluentMenuItem(stringResource(R.string.ctx_open_with), run(actions.onOpenWith))
                     FluentMenuItem(stringResource(R.string.ctx_copy_path), run(actions.onCopyPath))
                     FluentMenuItem(stringResource(R.string.ctx_copy_name), run(actions.onCopyName))
+                    actions.onShowInFolder?.let { FluentMenuItem(stringResource(R.string.ctx_show_in_folder), run(it)) }
                     actions.selectedIsFavorite?.let {
                         FluentMenuItem(stringResource(if (it) R.string.fav_remove else R.string.fav_add), run(actions.onToggleFavorite))
                     }
@@ -149,6 +150,7 @@ fun ExplorerContextMenu(kind: ContextKind, expanded: Boolean, onDismiss: () -> U
                         if (actions.canExtract) actions.onExtractQuick?.let { q -> FluentMenuItem(stringResource(R.string.xq_here), run { q(true) }, enabled = !actions.readOnly); FluentMenuItem(stringResource(R.string.xq_folder), run { q(false) }, enabled = !actions.readOnly) }
                         FluentMenuItem(stringResource(R.string.ctx_copy_path), run(actions.onCopyPath))
                         FluentMenuItem(stringResource(R.string.ctx_copy_name), run(actions.onCopyName))
+                        actions.onShowInFolder?.let { FluentMenuItem(stringResource(R.string.ctx_show_in_folder), run(it)) }
                         FluentMenuDivider()
                     } else {
                         FluentMenuItem(stringResource(R.string.refresh), run(actions.onRefresh))

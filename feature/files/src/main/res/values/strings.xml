@@ -999,4 +999,5 @@
     <string name="size_g_huge">עצום (עד 128 MB)</string>
     <string name="size_g_gigantic">ענק (מעל 128 MB)</string>
     <string name="ctx_copy_name">העתק שם</string>
+    <string name="ctx_show_in_folder">הצג בתיקייה</string>
 </resources>
