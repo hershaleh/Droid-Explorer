@@ -1073,4 +1073,8 @@
     <string name="pdf_bookmarks">Bookmarks:</string>
     <string name="pdf_rotate">Rotate</string>
     <string name="pdf_print">Print</string>
+    <string name="player_add_to_playlist">+ Playlist</string>
+    <string name="player_no_playlists">No playlists yet. Create one in the music library.</string>
+    <string name="player_added_to">Added to %1$s</string>
+    <string name="player_already_in">Already in %1$s</string>
 </resources>

@@ -1073,4 +1073,8 @@
     <string name="pdf_bookmarks">סימניות:</string>
     <string name="pdf_rotate">סובב</string>
     <string name="pdf_print">הדפס</string>
+    <string name="player_add_to_playlist">+ רשימה</string>
+    <string name="player_no_playlists">אין רשימות השמעה. אפשר ליצור ברשימת המוזיקה.</string>
+    <string name="player_added_to">נוסף ל-%1$s</string>
+    <string name="player_already_in">כבר ב-%1$s</string>
 </resources>
