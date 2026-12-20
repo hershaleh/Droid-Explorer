@@ -1030,4 +1030,22 @@
     <string name="adj_undo">Undo</string>
     <string name="adj_redo">Redo</string>
     <string name="adj_reset">Reset</string>
+    <string name="mus_menu">Music…</string>
+    <string name="mus_title">Music</string>
+    <string name="mus_artists">Artists</string>
+    <string name="mus_albums">Albums</string>
+    <string name="mus_songs">Songs</string>
+    <string name="mus_playlists">Playlists</string>
+    <string name="mus_unknown">Unknown</string>
+    <string name="mus_loading">Loading songs…</string>
+    <string name="mus_none">No songs found. Android adds new songs to its index by itself, sometimes after a short while.</string>
+    <string name="mus_search">Search song, artist or album</string>
+    <string name="mus_add_to">Add to playlist</string>
+    <string name="mus_pick_playlist">Add to which playlist?</string>
+    <string name="mus_no_playlists">No playlists yet. Create one in the \"Playlists\" tab.</string>
+    <string name="mus_new_name">Name of a new playlist</string>
+    <string name="mus_create">Create</string>
+    <string name="mus_empty_playlist">The playlist is empty. Add songs from the \"Songs\" tab or from an artist or album.</string>
+    <string name="mus_save_m3u">Save as .m3u in the current folder</string>
+    <string name="mus_save_failed">Could not save (the file may already exist)</string>
 </resources>

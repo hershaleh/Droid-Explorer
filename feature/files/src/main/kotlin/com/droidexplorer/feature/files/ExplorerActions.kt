@@ -53,6 +53,7 @@ data class ExplorerActions(
     val onUndoHistory: (() -> Unit)? = null,
     val onAccent: (() -> Unit)? = null,
     val onTerminal: (() -> Unit)? = null,
+    val onMusic: (() -> Unit)? = null,
     val onFonts: (() -> Unit)? = null,
     val onScheduled: (() -> Unit)? = null,
     val onActivity: (() -> Unit)? = null,

@@ -61,6 +61,7 @@ private sealed interface Dialog {
     data class Viewer(val images: List<String>, val start: Int) : Dialog
     data class Editor(val path: String) : Dialog
     data class Player(val items: List<String>, val start: Int) : Dialog
+    data object Music : Dialog
     data class Pdf(val path: String) : Dialog
     data object Properties : Dialog
     data object Options : Dialog
@@ -507,6 +508,11 @@ fun LiveExplorerScreen(
                 val pics = controller.items.filter { !it.isDirectory && ImageLoading.isViewable(it.name) }.map { it.path }
                 if (path in pics) dialog = Dialog.Viewer(pics, pics.indexOf(path)) else dialog = Dialog.Viewer(listOf(path), 0)
             }
+            M3u.isPlaylist(path) && File(path).isFile -> {
+                val f = File(path)
+                val list = M3u.parse(runCatching { f.readText() }.getOrDefault(""), f.parentFile ?: f).filter { MediaKinds.isPlayable(it) && File(it).isFile }
+                if (list.isEmpty()) onOpenFile(path) else dialog = Dialog.Player(list, 0)
+            }
             FontInfo.isFont(path) && File(path).isFile -> dialog = Dialog.Font(path)
             TextFile.canEdit(File(path)) -> dialog = Dialog.Editor(path)
             path.endsWith(".pdf", ignoreCase = true) && File(path).isFile -> dialog = Dialog.Pdf(path)
@@ -686,6 +692,7 @@ fun LiveExplorerScreen(
         onBackup = { dialog = Dialog.Backup },
         onUndoHistory = { dialog = Dialog.UndoHistory },
         onAccent = onAccent?.let { { dialog = Dialog.Accent } },
+        onMusic = { dialog = Dialog.Music },
         onTerminal = { dialog = Dialog.Terminal(controller.currentPath.takeIf { p -> File(p).isDirectory } ?: rootPath) },
         onTags = { dialog = Dialog.Tags(controller.selection.toList()) },
         onFonts = { dialog = Dialog.Font(null) },
@@ -1060,6 +1067,14 @@ fun LiveExplorerScreen(
         is Dialog.Split -> SplitDialog(d.path, onDone = { controller.refresh() }, onClose = { dialog = null })
         is Dialog.Join -> JoinDialog(d.path, onDone = { controller.refresh() }, onClose = { dialog = null })
         is Dialog.Tasks -> TasksDialog(onClose = { dialog = null })
+        Dialog.Music -> MusicLibraryDialog(
+            settings = settings,
+            loader = { MusicLibrary.load(appContext.contentResolver) },
+            saveInto = controller.currentPath.takeIf { p -> !controller.inBin && p != THIS_DEVICE && p != HOME && !NetPath.isNet(p) && !Archives.isInside(p) && !controller.readOnlyHere && File(p).isDirectory },
+            onPlay = { items, start -> dialog = Dialog.Player(items, start) },
+            onSaved = { controller.refresh() },
+            onClose = { dialog = null },
+        )
         is Dialog.Terminal -> TerminalDialog(remember(d.start) { TerminalSession(d.start, tagStore, AutomationStore(settings)) }) { dialog = null }
         is Dialog.Automations -> AutomationsDialog(
             store = remember(settings) { AutomationStore(settings) }, tags = tagStore, currentFolder = controller.currentPath,
