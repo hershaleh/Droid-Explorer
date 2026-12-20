@@ -5,6 +5,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import kotlinx.coroutines.launch
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -69,6 +70,12 @@ fun TextEditor(path: String, onClose: () -> Unit) {
     var find by remember { mutableStateOf("") }
     var replace by remember { mutableStateOf("") }
     var askClose by remember { mutableStateOf(false) }
+    var gotoOpen by remember { mutableStateOf(false) }
+    var gotoLine by remember { mutableStateOf("") }
+    var autoSave by remember { mutableStateOf(false) }
+    var layout by remember { mutableStateOf<androidx.compose.ui.text.TextLayoutResult?>(null) }
+    val vScroll = rememberScrollState()
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
     val lang = remember(path) { ConfigTools.langOf(file.name) }
     val config = remember(path) { ConfigTools.isConfig(file.name) }
     var problem by remember(path) { mutableStateOf<String?>(null) }
@@ -106,6 +113,15 @@ fun TextEditor(path: String, onClose: () -> Unit) {
             TextFile.write(file, value.text, TextDoc(d.text, charset, d.bom && charset == "UTF-8", d.crlf)); saved = value.text; error = null
         } catch (_: Exception) { error = saveFailed }
     }
+    LaunchedEffect(value.text, autoSave) {
+        if (autoSave && dirty && doc != null) { delay(2000); save() }
+    }
+    fun goToLine() {
+        val n = gotoLine.trim().toIntOrNull() ?: return
+        val off = TextFile.lineStart(value.text, n)
+        value = value.copy(selection = TextRange(off))
+        layout?.let { l -> val ln = TextFile.lineColumn(value.text, off).first - 1; scope.launch { vScroll.animateScrollTo(l.getLineTop(ln.coerceIn(0, l.lineCount - 1)).toInt()) } }
+    }
     fun close() { if (dirty) askClose = true else onClose() }
     fun selectMatch() {
         val i = TextFile.findNext(value.text, find, value.selection.max)
@@ -133,6 +149,7 @@ fun TextEditor(path: String, onClose: () -> Unit) {
                 if (isMarkdown) EditorButton(FluentIcons.View, stringResource(R.string.editor_preview), { preview = !preview; if (preview) showDiff = false })
                 EditorButton(FluentIcons.Compare, stringResource(R.string.editor_changes), { showDiff = !showDiff; if (showDiff) preview = false })
                 EditorButton(FluentIcons.Search, stringResource(R.string.editor_find), { findOpen = !findOpen })
+                EditorButton(FluentIcons.Forward, stringResource(R.string.editor_goto), { gotoOpen = !gotoOpen })
                 EditorButton(FluentIcons.List, stringResource(R.string.editor_wrap), { wrap = !wrap })
                 ExplorerDialogButton(stringResource(R.string.editor_save), ::save, enabled = dirty && doc != null)
             }
@@ -145,6 +162,12 @@ fun TextEditor(path: String, onClose: () -> Unit) {
                         val (text, _) = TextFile.replaceAll(value.text, find, replace)
                         edit(TextFieldValue(text, TextRange(0)))
                     }, enabled = find.isNotEmpty())
+                }
+            }
+            if (gotoOpen) {
+                Row(Modifier.fillMaxWidth().padding(8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    FluentTextBox(gotoLine, { gotoLine = it.filter(Char::isDigit).take(7) }, placeholder = stringResource(R.string.editor_goto_hint), modifier = Modifier.weight(1f).testTag("editor-goto-input"))
+                    Box(Modifier.testTag("editor-goto-go")) { ExplorerDialogButton(stringResource(R.string.editor_goto_go), { goToLine() }, enabled = gotoLine.isNotEmpty(), isDefault = true) }
                 }
             }
             if (config) Text(stringResource(R.string.editor_config_warning), color = c.textSecondary, style = FluentTheme.typography.caption, modifier = Modifier.padding(horizontal = 12.dp, vertical = 2.dp).testTag("editor-config-warning"))
@@ -170,7 +193,7 @@ fun TextEditor(path: String, onClose: () -> Unit) {
             } else {
                 val style = TextStyle(color = c.textPrimary, fontFamily = FontFamily.Monospace, fontSize = 14.sp, textDirection = TextDirection.Content)
                 val lines = value.text.count { it == '\n' } + 1
-                Row(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState())) {
+                Row(Modifier.weight(1f).fillMaxWidth().verticalScroll(vScroll)) {
                     if (!wrap) {
                         Text(
                             (1..lines).joinToString("\n"),
@@ -181,6 +204,7 @@ fun TextEditor(path: String, onClose: () -> Unit) {
                     BasicTextField(
                         value = value,
                         onValueChange = ::edit,
+                        onTextLayout = { layout = it },
                         textStyle = style,
                         visualTransformation = highlighter,
                         cursorBrush = SolidColor(c.textPrimary),
@@ -198,7 +222,13 @@ fun TextEditor(path: String, onClose: () -> Unit) {
                             if (!dirty) runCatching { TextFile.readAs(file, next) }.getOrNull()?.let { value = TextFieldValue(it.text); saved = it.text; undo.clear(); redo.clear() }
                         }.testTag("editor-encoding"),
                     )
-                    Text("${if (doc.crlf) "CRLF" else "LF"}  ·  $lines", color = c.textSecondary, style = FluentTheme.typography.caption)
+                    val (ln, col) = TextFile.lineColumn(value.text, value.selection.start)
+                    Text("${if (doc.crlf) "CRLF" else "LF"}  ·  $lines  ·  Ln $ln, Col $col", color = c.textSecondary, style = FluentTheme.typography.caption, modifier = Modifier.testTag("editor-position"))
+                    Text(
+                        stringResource(if (autoSave) R.string.editor_autosave_on else R.string.editor_autosave_off),
+                        color = if (autoSave) c.accent else c.textSecondary, style = FluentTheme.typography.caption,
+                        modifier = Modifier.clickable { autoSave = !autoSave }.testTag("editor-autosave"),
+                    )
                     if (lang == Lang.JSON || lang == Lang.XML || lang == Lang.YAML) Text(
                         problem?.let { "✗ $it" } ?: ("✓ " + stringResource(R.string.editor_valid)),
                         color = if (problem == null) c.textSecondary else androidx.compose.ui.graphics.Color(0xFFD1242F),

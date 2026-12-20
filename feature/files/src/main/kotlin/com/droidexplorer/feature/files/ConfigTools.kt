@@ -10,7 +10,7 @@ import javax.xml.parsers.SAXParserFactory
 import org.xml.sax.InputSource
 import org.xml.sax.helpers.DefaultHandler
 
-enum class Lang { PLAIN, JSON, XML, YAML, INI, SHELL }
+enum class Lang { PLAIN, JSON, XML, YAML, INI, SHELL, CLIKE, PYTHON }
 
 /** Colors for the parts of a configuration file. */
 data class SyntaxColors(val key: Color, val string: Color, val number: Color, val keyword: Color, val comment: Color) {
@@ -36,6 +36,8 @@ object ConfigTools {
         "yml", "yaml" -> Lang.YAML
         "ini", "conf", "cfg", "properties", "toml", "prop", "env", "rc", "service", "list" -> Lang.INI
         "sh", "bat", "cmd" -> Lang.SHELL
+        "js", "mjs", "ts", "java", "kt", "kts", "c", "h", "cpp", "hpp", "cc", "cs", "go", "rs", "swift", "php", "dart", "scala", "gradle", "css" -> Lang.CLIKE
+        "py" -> Lang.PYTHON
         else -> Lang.PLAIN
     }
 
@@ -162,10 +164,18 @@ object ConfigTools {
     )
 
     /** [text] with colors for [lang]; the same length as the text, so the cursor is unaffected. Skipped for very large files. */
+    private val NUM_RX = Regex("\\b\\d+(?:\\.\\d+)?\\b")
+    private val STR_RX = Regex("\"(?:[^\"\\\\\\n]|\\\\.)*\"|'(?:[^'\\\\\\n]|\\\\.)*'")
+    private val SLASH_COMMENT = Regex("//[^\\n]*|/\\*[\\s\\S]*?\\*/")
+    private val HASH_COMMENT = Regex("#[^\\n]*")
+    private val CLIKE_KW = Regex("\\b(abstract|as|async|await|break|case|catch|class|const|continue|data|default|do|else|enum|export|extends|false|final|finally|for|fun|function|if|implements|import|in|interface|is|let|new|null|object|override|package|private|protected|public|return|static|struct|super|switch|this|throw|true|try|val|var|void|when|while|yield|fn|impl|mut|pub|use|mod|func|defer|type|int|long|float|double|boolean|string|char|byte)\\b")
+    private val PY_KW = Regex("\\b(and|as|assert|async|await|break|class|continue|def|del|elif|else|except|False|finally|for|from|global|if|import|in|is|lambda|None|nonlocal|not|or|pass|raise|return|True|try|while|with|yield)\\b")
+
     fun highlight(text: String, lang: Lang, colors: SyntaxColors): AnnotatedString {
         if (lang == Lang.PLAIN || text.length > 200_000) return AnnotatedString(text)
         return buildAnnotatedString {
             append(text)
+            fun paint(rx: Regex, color: Color) { rx.findAll(text).forEach { addStyle(SpanStyle(color = color), it.range.first, it.range.last + 1) } }
             fun paint(name: String, color: Color) { RX.getValue(name).findAll(text).forEach { addStyle(SpanStyle(color = color), it.range.first, it.range.last + 1) } }
             when (lang) {
                 Lang.JSON -> { paint("num", colors.number); paint("kw", colors.keyword); paint("str", colors.string); paint("jsonKey", colors.key) }
@@ -173,6 +183,8 @@ object ConfigTools {
                 Lang.YAML -> { paint("num", colors.number); paint("kw", colors.keyword); paint("str", colors.string); paint("yamlKey", colors.key); paint("hash", colors.comment) }
                 Lang.INI -> { paint("num", colors.number); paint("kw", colors.keyword); paint("iniKey", colors.key); paint("section", colors.keyword); paint("semi", colors.comment) }
                 Lang.SHELL -> { paint("num", colors.number); paint("str", colors.string); paint("shKw", colors.keyword); paint("hash", colors.comment) }
+                Lang.CLIKE -> { paint(NUM_RX, colors.number); paint(CLIKE_KW, colors.keyword); paint(STR_RX, colors.string); paint(SLASH_COMMENT, colors.comment) }
+                Lang.PYTHON -> { paint(NUM_RX, colors.number); paint(PY_KW, colors.keyword); paint(STR_RX, colors.string); paint(HASH_COMMENT, colors.comment) }
                 Lang.PLAIN -> {}
             }
         }

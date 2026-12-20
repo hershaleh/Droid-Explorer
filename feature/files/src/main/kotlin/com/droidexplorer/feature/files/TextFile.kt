@@ -15,6 +15,25 @@ class TextDoc(val text: String, val charsetName: String, val bom: Boolean, val c
 object TextFile {
     const val MAX_BYTES = 1024L * 1024
 
+    /** The offset where line [line] (counted from 1) starts; before the first line gives 0, after the last gives the start of the last. */
+    fun lineStart(text: String, line: Int): Int {
+        var offset = 0
+        var n = 1
+        while (n < line) {
+            val i = text.indexOf('\n', offset)
+            if (i < 0) return offset
+            offset = i + 1; n++
+        }
+        return offset
+    }
+
+    /** 1-based line and column of [offset]. */
+    fun lineColumn(text: String, offset: Int): Pair<Int, Int> {
+        val o = offset.coerceIn(0, text.length)
+        val before = text.substring(0, o)
+        return (before.count { it == '\n' } + 1) to (o - (before.lastIndexOf('\n') + 1) + 1)
+    }
+
     fun canEdit(file: File) = file.isFile && file.length() <= MAX_BYTES &&
         file.name.substringAfterLast('.', "").lowercase().let { it in SearchQuery.textExtensions || it in ConfigTools.editableExtras }
 

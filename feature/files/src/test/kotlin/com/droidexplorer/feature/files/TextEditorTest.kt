@@ -1,6 +1,7 @@
 package com.droidexplorer.feature.files
 
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -51,5 +52,15 @@ class TextEditorTest {
         rule.waitUntil(5000) { rule.onAllNodes(androidx.compose.ui.test.hasText("Do you want to save", substring = true)).fetchSemanticsNodes().isNotEmpty() }
         assertFalse(closed)
         assertEquals("hello", file.readText())
+    }
+
+    @Test fun goToLineMovesTheCaretAndAutoSaveWritesAfterAPause() {
+        rule.onNodeWithTag("editor-text").performTextInput("\nline2\nline3")
+        rule.onNodeWithTag("editor-Go to line").performClick()
+        rule.onNodeWithTag("editor-goto-input").performTextInput("2")
+        rule.onNodeWithTag("editor-goto-go").performClick()
+        rule.onNodeWithTag("editor-position").assertTextContains("Ln 2, Col 1", substring = true)
+        rule.onNodeWithTag("editor-autosave").performClick()
+        rule.waitUntil(8000) { file.readText().contains("line3") }
     }
 }
