@@ -18,7 +18,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.produceState
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -67,9 +69,8 @@ fun GalleryView(items: List<ExplorerItem>, actions: ExplorerActions, modifier: M
 private fun GalleryPreview(item: ExplorerItem) {
     val c = FluentTheme.colors
     val isPicture = item.kind != ItemKind.Folder && ImageLoading.isViewable(item.name)
-    val big by produceState<android.graphics.Bitmap?>(null, item.path) {
-        if (isPicture) value = withContext(Dispatchers.IO) { Thumbnails.load(item.path, 1024) }
-    }
+    var big by remember(item.path) { mutableStateOf<android.graphics.Bitmap?>(null) }
+    LaunchedEffect(item.path) { if (isPicture) big = withContext(Dispatchers.IO) { Thumbnails.load(item.path, 1024) } }
     Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
         val b = big
         if (b != null) {
