@@ -429,6 +429,8 @@ fun LiveExplorerScreen(
         }
     }
 
+    val sessionPasswords = remember { SessionPasswords() }
+
     /** Extracts [zip]; a password-protected one first asks for the password (asking again when it was wrong). */
     fun startExtract(zip: File, destination: File, showFiles: Boolean, password: String? = null) {
         if (transferUi != null) return
@@ -441,11 +443,17 @@ fun LiveExplorerScreen(
         }
         scope.launch {
             val needs = withContext(Dispatchers.IO) { Archives.isEncrypted(zip) }
+            var pw = password
             if (needs) {
-                val fits = password != null && withContext(Dispatchers.IO) { Archives.passwordFits(zip, password) }
-                if (!fits) { dialog = Dialog.ArchivePassword(zip.path, destination.path, showFiles, wrong = password != null); return@launch }
+                if (pw == null) pw = sessionPasswords.get(zip.path)
+                val fits = pw != null && withContext(Dispatchers.IO) { Archives.passwordFits(zip, pw) }
+                if (!fits) {
+                    sessionPasswords.forget(zip.path)
+                    dialog = Dialog.ArchivePassword(zip.path, destination.path, showFiles, wrong = password != null); return@launch
+                }
+                sessionPasswords.put(zip.path, pw!!)
             }
-            runExtract(zip, destination, showFiles, password)
+            runExtract(zip, destination, showFiles, pw)
         }
     }
 

@@ -97,6 +97,7 @@ none of it has yet been verified on a physical device.
 - Terminal: touch command (new empty file, never overwrites).
 - Terminal: tree command (two levels, folders first).
 - Terminal: stat command.
+- Archive passwords are remembered in memory for the session, so the same archive is not asked twice.
 - Sleep timer in the media player (off / 15 / 30 / 60 minutes); playback pauses when it ends.
 - Item check boxes in every view; Choose details (columns); per-folder view and sort.
 - Network locations (FTP, FTPS, SMB): add/edit/remove from This device, passwords encrypted with the Android Keystore, open/copy/move/rename/delete on the server, text files edited on a server are uploaded back.
