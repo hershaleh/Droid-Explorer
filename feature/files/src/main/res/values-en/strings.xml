@@ -1064,4 +1064,9 @@
     <string name="apps_leftovers_found">Found %1$d leftover folders, %2$s</string>
     <string name="apps_leftover_delete">Delete</string>
     <string name="apps_pick">Select</string>
+    <string name="dl_list_export">Save list to file</string>
+    <string name="dl_list_import">Load list from downloads.txt</string>
+    <string name="dl_list_saved">List saved: %1$s</string>
+    <string name="dl_list_none">Nothing to save or load.</string>
+    <string name="dl_list_imported">%1$d downloads added.</string>
 </resources>

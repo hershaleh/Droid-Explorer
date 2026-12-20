@@ -1064,4 +1064,9 @@
     <string name="apps_leftovers_found">נמצאו %1$d תיקיות שאריות, %2$s</string>
     <string name="apps_leftover_delete">מחק</string>
     <string name="apps_pick">בחר</string>
+    <string name="dl_list_export">שמור רשימה לקובץ</string>
+    <string name="dl_list_import">טען רשימה מ-downloads.txt</string>
+    <string name="dl_list_saved">הרשימה נשמרה: %1$s</string>
+    <string name="dl_list_none">אין מה לשמור או לטעון.</string>
+    <string name="dl_list_imported">נוספו %1$d הורדות.</string>
 </resources>
