@@ -38,6 +38,9 @@ import androidx.compose.ui.window.DialogProperties
 import com.droidexplorer.ui.design.icons.FluentIcon
 import com.droidexplorer.ui.design.icons.FluentIcons
 import java.io.File
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.Dispatchers
+import androidx.compose.ui.graphics.asImageBitmap
 import kotlinx.coroutines.delay
 
 /** Which files the built-in player takes: what Android's own player can decode (no extra libraries). */
@@ -76,6 +79,9 @@ fun MediaPlayerDialog(items: List<String>, startIndex: Int, settings: ExplorerSe
     var mp by remember { mutableStateOf<android.media.MediaPlayer?>(null) }
     var audioTracks by remember(path) { mutableStateOf<List<Int>>(emptyList()) }
     var audioIndex by remember(path) { mutableIntStateOf(0) }
+    val lyrics = remember(path) { if (MediaKinds.isAudio(path)) Lyrics.load(File(path)) else emptyList() }
+    var cover by remember(path) { mutableStateOf<android.graphics.Bitmap?>(null) }
+    LaunchedEffect(path) { cover = if (MediaKinds.isAudio(path)) withContext(Dispatchers.IO) { Cover.load(File(path)) } else null }
     val cues = remember(path) { Subtitles.findFor(File(path))?.let { Subtitles.load(it) }.orEmpty() }
     var subsOn by remember { mutableStateOf(true) }
     var sleepEnds by remember { mutableLongStateOf(0L) }
@@ -142,10 +148,16 @@ fun MediaPlayerDialog(items: List<String>, startIndex: Int, settings: ExplorerSe
                     modifier = Modifier.fillMaxSize(),
                 )
                 if (MediaKinds.isAudio(path) || failed) {
-                    Text(
-                        if (failed) stringResource(R.string.player_cannot_play) else "♪  " + File(path).nameWithoutExtension,
-                        color = Color.White, modifier = Modifier.padding(24.dp),
-                    )
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        cover?.let { b -> if (!failed) androidx.compose.foundation.Image(b.asImageBitmap(), null, Modifier.size(220.dp).testTag("player-cover")) }
+                        Text(
+                            if (failed) stringResource(R.string.player_cannot_play) else "♪  " + File(path).nameWithoutExtension,
+                            color = Color.White, modifier = Modifier.padding(24.dp),
+                        )
+                        if (!failed) Subtitles.at(lyrics, position.toLong())?.let { l ->
+                            Text(l, color = Color(0xFF60CDFF), style = androidx.compose.material3.MaterialTheme.typography.titleMedium, textAlign = androidx.compose.ui.text.style.TextAlign.Center, modifier = Modifier.padding(horizontal = 24.dp).testTag("player-lyrics"))
+                        }
+                    }
                 }
             }
             if (subsOn) Subtitles.at(cues, position.toLong())?.let { line ->
