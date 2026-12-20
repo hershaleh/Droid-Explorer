@@ -1030,4 +1030,22 @@
     <string name="adj_undo">בטל</string>
     <string name="adj_redo">בצע שוב</string>
     <string name="adj_reset">אפס</string>
+    <string name="mus_menu">מוזיקה…</string>
+    <string name="mus_title">מוזיקה</string>
+    <string name="mus_artists">אמנים</string>
+    <string name="mus_albums">אלבומים</string>
+    <string name="mus_songs">שירים</string>
+    <string name="mus_playlists">רשימות ניגון</string>
+    <string name="mus_unknown">לא ידוע</string>
+    <string name="mus_loading">טוען שירים…</string>
+    <string name="mus_none">לא נמצאו שירים. אנדרואיד מוסיף שירים חדשים לאינדקס בעצמו, לפעמים אחרי זמן קצר.</string>
+    <string name="mus_search">חיפוש שיר, אמן או אלבום</string>
+    <string name="mus_add_to">הוסף לרשימת ניגון</string>
+    <string name="mus_pick_playlist">לאיזו רשימה להוסיף?</string>
+    <string name="mus_no_playlists">אין עדיין רשימות ניגון. אפשר ליצור בלשונית \"רשימות ניגון\".</string>
+    <string name="mus_new_name">שם לרשימה חדשה</string>
+    <string name="mus_create">צור</string>
+    <string name="mus_empty_playlist">הרשימה ריקה. הוסף שירים מלשונית \"שירים\" או מתוך אמן או אלבום.</string>
+    <string name="mus_save_m3u">שמור כקובץ m3u בתיקייה הנוכחית</string>
+    <string name="mus_save_failed">לא ניתן לשמור (אולי הקובץ כבר קיים)</string>
 </resources>
