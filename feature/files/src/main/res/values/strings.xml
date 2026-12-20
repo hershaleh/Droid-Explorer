@@ -1048,4 +1048,7 @@
     <string name="mus_empty_playlist">הרשימה ריקה. הוסף שירים מלשונית \"שירים\" או מתוך אמן או אלבום.</string>
     <string name="mus_save_m3u">שמור כקובץ m3u בתיקייה הנוכחית</string>
     <string name="mus_save_failed">לא ניתן לשמור (אולי הקובץ כבר קיים)</string>
+    <string name="sc_menu">הוסף קיצור דרך למסך הבית</string>
+    <string name="sc_asked">Android יבקש לאשר את קיצור הדרך</string>
+    <string name="sc_failed">הלאנצ\'ר לא מאפשר להוסיף קיצור דרך</string>
 </resources>

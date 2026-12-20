@@ -803,6 +803,12 @@ fun LiveExplorerScreen(
             }
         },
         onTestArchive = { controller.selection.singleOrNull()?.let { dialog = Dialog.ArchiveTest(it) } },
+        onPinShortcut = controller.selection.singleOrNull()?.takeIf { p -> !NetPath.isNet(p) && !Archives.isInside(p) && File(p).exists() && Shortcuts.supported(appContext) }?.let { p ->
+            {
+                val ok = Shortcuts.pin(appContext, p)
+                android.widget.Toast.makeText(appContext, appContext.getString(if (ok) R.string.sc_asked else R.string.sc_failed), android.widget.Toast.LENGTH_SHORT).show()
+            }
+        },
         onCheckFile = controller.selection.singleOrNull()?.takeIf { File(it).isFile }?.let { p -> { dialog = Dialog.CheckFile(p) } },
         onImagePrivacy = controller.selection.singleOrNull()?.takeIf { com.droidexplorer.feature.files.ImagePrivacy.isJpeg(it) && File(it).isFile }?.let { p -> { dialog = Dialog.ImagePrivacy(p) } },
         onAbout = updater?.let { { dialog = Dialog.Update(null) } },

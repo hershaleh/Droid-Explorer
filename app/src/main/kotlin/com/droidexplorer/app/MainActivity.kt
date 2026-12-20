@@ -59,8 +59,27 @@ class MainActivity : ComponentActivity() {
     /** The language chosen in the first-run guide (or in the phone's settings when "follow the phone"). */
     override fun attachBaseContext(newBase: android.content.Context) { super.attachBaseContext(AppPrefs.wrap(newBase)) }
 
+    /** The folder a home-screen shortcut asked for, if it still exists. */
+    private var shortcutStart: String? = null
+
+    /** Reads the shortcut's folder once, so turning the phone or changing the theme does not jump back to it. */
+    private fun takeShortcutFolder(): String? {
+        val key = com.droidexplorer.feature.files.Shortcuts.EXTRA_PATH
+        val path = intent?.getStringExtra(key)
+        intent?.removeExtra(key)
+        return path?.takeIf { File(it).isDirectory }
+    }
+
+    /** The app is already open (singleTask): start over so the shortcut's folder is shown. */
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        if (intent.hasExtra(com.droidexplorer.feature.files.Shortcuts.EXTRA_PATH)) recreate()
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        shortcutStart = takeShortcutFolder()
         setContent {
             val appPrefs = remember { AppPrefs(this) }
             var themeChoice by remember { mutableStateOf(appPrefs.theme) }
@@ -83,7 +102,7 @@ class MainActivity : ComponentActivity() {
                     val volumes = remember { context.storageVolumes() }
                     SplitExplorerScreen(
                         provider = provider,
-                        rootPath = appPrefs.startPath(volumes.first().path),
+                        rootPath = shortcutStart ?: appPrefs.startPath(volumes.first().path),
                         volumes = volumes,
                         onOpenFile = { context.openFile(it) },
                         onShare = { context.shareFiles(it) },

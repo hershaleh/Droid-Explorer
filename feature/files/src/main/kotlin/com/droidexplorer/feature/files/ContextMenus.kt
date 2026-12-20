@@ -126,6 +126,7 @@ fun ExplorerContextMenu(kind: ContextKind, expanded: Boolean, onDismiss: () -> U
                     if (actions.canExtract) actions.onTestArchive?.let { FluentMenuItem(stringResource(R.string.ach_menu), run(it)) }
                     actions.onImagePrivacy?.let { FluentMenuItem(stringResource(R.string.ip_menu), run(it)) }
                     actions.onCheckFile?.let { FluentMenuItem(stringResource(R.string.fsec_menu), run(it)) }
+                    actions.onPinShortcut?.let { FluentMenuItem(stringResource(R.string.sc_menu), run(it)) }
                     FluentMenuItem(stringResource(R.string.cmd_share), run(actions.onShare), icon = FluentIcons.Share, enabled = !actions.singleIsFolder || !single)
                     FluentMenuDivider()
                     FluentMenuItem(stringResource(R.string.cmd_cut), run(actions.onCut), enabled = !actions.readOnly, icon = FluentIcons.Cut)

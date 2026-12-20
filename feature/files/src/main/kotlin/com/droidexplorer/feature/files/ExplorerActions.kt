@@ -120,6 +120,7 @@ data class ExplorerActions(
     /** Set when the one selected file is a JPEG: opens "remove private info". */
     val onImagePrivacy: (() -> Unit)? = null,
     val onCheckFile: (() -> Unit)? = null,
+    val onPinShortcut: (() -> Unit)? = null,
     val showStatusBar: Boolean = true,
     /** The shown list is a search that hit its 2000-result limit. */
     val searchLimited: Boolean = false,

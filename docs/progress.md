@@ -112,6 +112,7 @@ none of it has yet been verified on a physical device.
 - Copy journal: a copy or move cut short by the app stopping is offered again on the next start.
 - Picture editing in the viewer: crop to a shape and save a copy. ZIP files can be changed from the inside: paste or move files in, new folder, delete, rename.
 - Music (Tools menu): the phone's songs by artist, album or all songs with search; playlists (create, add, remove, delete, save as .m3u in the current folder); opening an .m3u/.m3u8 file plays it.
+- Home-screen shortcut: item menu 'Add shortcut to the home screen' pins a shortcut that opens the app on that folder (a file's folder); MainActivity is singleTask and restarts on the shortcut's folder.
 - Search inside PDF text: a find box in the PDF viewer (jumps between pages that contain the words) and PDF files in the content search. Scanned PDFs have no text layer, so nothing is found in them.
 - RAR 2-4 files open and extract like 7z (read-only).
 - Rename multiple items (item menu and See more, two or more selected): find and replace, remove characters, letter case, prefix and suffix, numbering, modified date; a preview of every new name, clashes block the button, one Undo reverses the whole batch.
