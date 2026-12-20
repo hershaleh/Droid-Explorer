@@ -59,6 +59,7 @@ fun MusicLibraryDialog(
     var query by remember { mutableStateOf("") }
     var note by remember { mutableStateOf<String?>(null) }
     val unknown = stringResource(R.string.mus_unknown)
+    val saveFailed = stringResource(R.string.mus_save_failed)
     val labels = listOf(R.string.mus_artists, R.string.mus_albums, R.string.mus_songs, R.string.mus_playlists).map { stringResource(it) }
 
     fun reset() { open = null; openPlaylist = null; adding = null; note = null }
@@ -128,7 +129,7 @@ fun MusicLibraryDialog(
                             if (saveInto != null && items.isNotEmpty()) Box(Modifier.testTag("mus-save-m3u")) {
                                 ExplorerDialogButton(stringResource(R.string.mus_save_m3u), {
                                     val ok = runCatching { File(saveInto, "$pl.m3u").also { f -> if (!f.exists()) f.writeText(M3u.write(items.map { it.path })) else error("exists") } }.isSuccess
-                                    note = if (ok) "$pl.m3u" else stringResource(R.string.mus_save_failed); if (ok) onSaved()
+                                    note = if (ok) "$pl.m3u" else saveFailed; if (ok) onSaved()
                                 })
                             }
                             Box(Modifier.testTag("mus-delete-playlist")) { ExplorerDialogButton(stringResource(R.string.cmd_delete), { playlists.delete(pl); names = playlists.names(); openPlaylist = null }) }
