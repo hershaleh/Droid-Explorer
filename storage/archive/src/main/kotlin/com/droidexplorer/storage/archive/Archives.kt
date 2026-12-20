@@ -2,9 +2,9 @@ package com.droidexplorer.storage.archive
 
 import java.io.File
 
-/** Which files are archives that can be browsed and extracted. Only ZIP can also be created (and changed from the inside); RAR is read-only because its format may not be written. */
+/** Which files are archives that can be browsed and extracted. Only ZIP can also be created (and changed from the inside); RAR and ISO are read-only because its format may not be written. */
 object Archives {
-    private val STREAM = listOf(".tar.gz", ".tgz", ".tar.bz2", ".tbz2", ".tar.xz", ".txz", ".tar", ".7z", ".rar")
+    private val STREAM = listOf(".tar.gz", ".tgz", ".tar.bz2", ".tbz2", ".tar.xz", ".txz", ".tar", ".7z", ".rar", ".iso")
 
     fun isZip(name: String) = name.endsWith(".zip", ignoreCase = true)
     fun isStream(name: String) = STREAM.any { name.endsWith(it, ignoreCase = true) }

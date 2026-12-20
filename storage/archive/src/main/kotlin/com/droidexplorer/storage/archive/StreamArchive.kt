@@ -103,8 +103,23 @@ object StreamArchive {
         override fun close() = rar.close()
     }
 
+    /** ISO 9660 disc images (read-only). */
+    private class IsoSource(file: File) : Source() {
+        private val iso = IsoImage(file)
+        private var i = 0
+        private var current: IsoImage.Item? = null
+        override fun next(): Entry? {
+            val it = iso.items.getOrNull(i++) ?: return null
+            current = it
+            return Entry(it.path, it.isDirectory, it.size, it.time)
+        }
+        override fun input(): InputStream = iso.open(current ?: throw IOException("no entry"))
+        override fun close() = iso.close()
+    }
+
     private fun open(file: File, password: String? = null): Source = try {
         when {
+            file.name.endsWith(".iso", ignoreCase = true) -> IsoSource(file)
             file.name.endsWith(".7z", ignoreCase = true) -> SevenSource(file, password)
             file.name.endsWith(".rar", ignoreCase = true) -> RarSource(file)
             else -> TarSource(file)
