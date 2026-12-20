@@ -1000,4 +1000,25 @@
     <string name="size_g_gigantic">Gigantic (over 128 MB)</string>
     <string name="ctx_copy_name">Copy name</string>
     <string name="ctx_show_in_folder">Show in folder</string>
+    <string name="fsec_menu">Check file</string>
+    <string name="fsec_title">Check file</string>
+    <string name="fsec_real_type">Real type from the content: %1$s · size: %2$s</string>
+    <string name="fsec_type_unknown">not recognised</string>
+    <string name="fsec_nothing">These checks found no problem.</string>
+    <string name="fsec_note">This is a simple local check. It is not an antivirus, and \"nothing found\" does not prove a file is safe.</string>
+    <string name="fsec_double_ext">Misleading double extension (%1$s): it looks like a document but it is a program.</string>
+    <string name="fsec_rlo">The file name contains a character that reverses the writing direction and hides the real extension.</string>
+    <string name="fsec_mismatch">The extension says one type, but the content is another (%1$s).</string>
+    <string name="fsec_installer">An installer: it runs with your approval. Install only from a source you trust.</string>
+    <string name="fsec_script">A script: it can run commands. Do not run it if you do not know it.</string>
+    <string name="fsec_traversal">The archive has a suspicious path that leaves its folder (%1$s).</string>
+    <string name="fsec_arch_exe">The archive contains a program file (%1$s).</string>
+    <string name="fsec_bomb">The archive is very small but expands to a huge size. Do not extract it.</string>
+    <string name="fsec_arch_unreadable">The archive could not be read for checking.</string>
+    <string name="fsec_vt">Check on VirusTotal</string>
+    <string name="fsec_vt_ask">Only the file\'s identifier (SHA-256), not the file itself, is sent to the VirusTotal site in your browser. Continue?</string>
+    <string name="fsec_vt_open">Yes, open</string>
+    <string name="fsec_vt_cancel">No</string>
+    <string name="fsec_busy">Calculating identifier…</string>
+    <string name="fsec_failed">Could not open the check.</string>
 </resources>

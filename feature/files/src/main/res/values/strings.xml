@@ -1000,4 +1000,25 @@
     <string name="size_g_gigantic">ענק (מעל 128 MB)</string>
     <string name="ctx_copy_name">העתק שם</string>
     <string name="ctx_show_in_folder">הצג בתיקייה</string>
+    <string name="fsec_menu">בדוק קובץ</string>
+    <string name="fsec_title">בדיקת קובץ</string>
+    <string name="fsec_real_type">סוג אמיתי לפי התוכן: %1$s · גודל: %2$s</string>
+    <string name="fsec_type_unknown">לא זוהה</string>
+    <string name="fsec_nothing">הבדיקות לא מצאו בעיה.</string>
+    <string name="fsec_note">זו בדיקה מקומית פשוטה. היא אינה אנטי-וירוס, ו\"לא נמצא\" אינו הוכחה שהקובץ בטוח.</string>
+    <string name="fsec_double_ext">סיומת כפולה מטעה (%1$s): נראה כמו מסמך אבל זה קובץ שמריצים.</string>
+    <string name="fsec_rlo">בשם הקובץ יש תו שהופך את כיוון הכתיבה ומסתיר את הסיומת האמיתית.</string>
+    <string name="fsec_mismatch">הסיומת אומרת סוג אחד, אבל התוכן הוא מסוג אחר (%1$s).</string>
+    <string name="fsec_installer">קובץ התקנה: מריצים אותו על דעתך. התקן רק ממקור שאתה סומך עליו.</string>
+    <string name="fsec_script">סקריפט: הוא יכול להריץ פקודות. אל תריץ אותו אם אינך מכיר אותו.</string>
+    <string name="fsec_traversal">בארכיון יש נתיב חשוד שיוצא מהתיקייה (%1$s).</string>
+    <string name="fsec_arch_exe">בתוך הארכיון יש קובץ הרצה (%1$s).</string>
+    <string name="fsec_bomb">הארכיון קטן מאוד אבל יתפרס לנפח עצום. אל תחלץ אותו.</string>
+    <string name="fsec_arch_unreadable">לא ניתן לקרוא את הארכיון לבדיקה.</string>
+    <string name="fsec_vt">בדוק ב-VirusTotal</string>
+    <string name="fsec_vt_ask">יישלח רק קוד הזיהוי (SHA-256) של הקובץ, לא הקובץ עצמו, אל אתר VirusTotal בדפדפן. להמשיך?</string>
+    <string name="fsec_vt_open">כן, פתח</string>
+    <string name="fsec_vt_cancel">לא</string>
+    <string name="fsec_busy">מחשב קוד זיהוי…</string>
+    <string name="fsec_failed">לא הצלחתי לפתוח את הבדיקה.</string>
 </resources>
