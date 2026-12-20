@@ -131,6 +131,7 @@ none of it has yet been verified on a physical device.
 - Apps manager: select several apps to uninstall together, and scan Android/data and Android/obb for leftover folders of removed apps (with delete).
 - Downloads: save the waiting list to downloads.txt and load it back.
 - PDF viewer: rotate pages, page bookmarks (remembered per file) and print.
+- Music player: album cover from the tags, and synced lyrics from a .lrc file next to the song.
 - Testing on a real device: everything so far ran in simulated tests only. SMB and FTP were never run against a real server (FTP only against a fake one). The document provider was never used by another app.
 - Measurements on weak devices (2GB RAM).
 - Not built yet: cloud services (Google Drive, OneDrive, Dropbox; need provider credentials and a decision), device-to-device transfer, USB and Android Share options, device backup, Shizuku, OCR, internal terminal and automations, minimising progress windows.
