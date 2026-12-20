@@ -40,6 +40,24 @@ object AppInventory {
         return out.sortedBy { it.label.lowercase() }
     }
 
+    /** A folder left behind by an app that is no longer installed. */
+    data class Leftover(val dir: File, val packageName: String, val bytes: Long)
+
+    private val packageShape = Regex("^[A-Za-z][A-Za-z0-9_]*(\\.[A-Za-z0-9_]+)+$")
+
+    /** Folders in Android/data and Android/obb under [storageRoot] named like a package that is not in [installed]. */
+    fun leftovers(storageRoot: File, installed: Set<String>): List<Leftover> {
+        val out = ArrayList<Leftover>()
+        for (sub in listOf("data", "obb")) {
+            val kids = File(storageRoot, "Android/$sub").listFiles() ?: continue
+            for (d in kids) {
+                if (!d.isDirectory || !packageShape.matches(d.name) || d.name in installed) continue
+                out += Leftover(d, d.name, d.walkTopDown().filter { it.isFile }.sumOf { it.length() })
+            }
+        }
+        return out.sortedByDescending { it.bytes }
+    }
+
     fun matches(app: AppEntry, query: String): Boolean =
         query.isBlank() || app.label.contains(query.trim(), ignoreCase = true) || app.packageName.contains(query.trim(), ignoreCase = true)
 

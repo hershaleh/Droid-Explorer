@@ -5,6 +5,7 @@ import android.content.Intent
 import android.net.Uri
 import android.provider.Settings
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -46,6 +47,8 @@ fun AppsDialog(saveInto: String?, onExtracted: () -> Unit, onClose: () -> Unit) 
     var message by remember { mutableStateOf<String?>(null) }
     val scope = rememberCoroutineScope()
     val c = FluentTheme.colors
+    var picked by remember { mutableStateOf(setOf<String>()) }
+    var left by remember { mutableStateOf<List<AppInventory.Leftover>?>(null) }
     LaunchedEffect(system) { apps = null; apps = withContext(Dispatchers.IO) { AppInventory.list(context.packageManager, system) } }
     val saved = stringResource(R.string.apps_saved)
     val failed = stringResource(R.string.apps_failed)
@@ -56,6 +59,40 @@ fun AppsDialog(saveInto: String?, onExtracted: () -> Unit, onClose: () -> Unit) 
     ) {
         FluentTextBox(query, { query = it }, Modifier.fillMaxWidth().testTag("apps-search"), placeholder = stringResource(R.string.apps_search))
         FluentCheckBox(system, { system = it }, label = stringResource(R.string.apps_system), modifier = Modifier.testTag("apps-system"))
+        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            Box(Modifier.testTag("apps-uninstall-selected")) {
+                ExplorerDialogButton(stringResource(R.string.apps_uninstall_selected, picked.size), {
+                    picked.forEach { startSafely(context, Intent(Intent.ACTION_DELETE, Uri.parse("package:$it"))) }
+                    picked = emptySet()
+                }, enabled = picked.isNotEmpty())
+            }
+            Box(Modifier.testTag("apps-leftovers")) {
+                ExplorerDialogButton(stringResource(R.string.apps_leftovers), {
+                    scope.launch {
+                        val installed = apps.orEmpty().map { it.packageName }.toSet() +
+                            withContext(Dispatchers.IO) { AppInventory.list(context.packageManager, true).map { it.packageName } }
+                        left = withContext(Dispatchers.IO) { AppInventory.leftovers(android.os.Environment.getExternalStorageDirectory(), installed) }
+                    }
+                })
+            }
+        }
+        left?.let { l ->
+            if (l.isEmpty()) Text(stringResource(R.string.apps_leftovers_none), color = c.textSecondary, modifier = Modifier.testTag("apps-leftovers-none"))
+            else Column(Modifier.testTag("apps-leftovers-list")) {
+                Text(stringResource(R.string.apps_leftovers_found, l.size, formatBytes(l.sumOf { it.bytes })), style = FluentTheme.typography.bodyStrong, color = c.textPrimary)
+                l.forEach { o ->
+                    Row(Modifier.fillMaxWidth().padding(vertical = 2.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Text("${o.dir.parentFile?.name}/${o.packageName} · ${formatBytes(o.bytes)}", color = c.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                        ExplorerDialogButton(stringResource(R.string.apps_leftover_delete), {
+                            scope.launch {
+                                withContext(Dispatchers.IO) { o.dir.deleteRecursively() }
+                                left = left?.filter { it != o }
+                            }
+                        })
+                    }
+                }
+            }
+        }
         message?.let { Text(it, color = c.textPrimary, modifier = Modifier.testTag("apps-message")) }
         val shown = apps?.filter { AppInventory.matches(it, query) }
         if (shown == null) Text(stringResource(R.string.cmp_working), color = c.textSecondary)
@@ -64,6 +101,7 @@ fun AppsDialog(saveInto: String?, onExtracted: () -> Unit, onClose: () -> Unit) 
             Column(Modifier.heightIn(max = 380.dp).verticalScroll(rememberScrollState())) {
                 shown.forEach { a ->
                     Column(Modifier.fillMaxWidth().padding(vertical = 4.dp).testTag("apps-row")) {
+                        if (!a.isSystem) FluentCheckBox(a.packageName in picked, { on -> picked = if (on) picked + a.packageName else picked - a.packageName }, label = stringResource(R.string.apps_pick), modifier = Modifier.testTag("apps-pick"))
                         Text(a.label + if (a.version.isNotEmpty()) "  ${a.version}" else "", style = FluentTheme.typography.bodyStrong, color = c.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         Text("${a.packageName}  ·  ${formatBytes(a.bytes)}", style = FluentTheme.typography.caption, color = c.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
