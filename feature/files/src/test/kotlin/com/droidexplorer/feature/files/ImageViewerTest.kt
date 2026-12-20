@@ -5,6 +5,7 @@ import android.graphics.Color
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -111,6 +112,22 @@ class ImageViewerTest {
         rule.waitUntil(5000) { count("1 / 3") > 0 }
         rule.onAllNodes(androidx.compose.ui.test.hasContentDescription("Share")).onLast().performClick()
         assertEquals(listOf(listOf(File(root, "a.png").path)), shared)
+    }
+
+    @Test fun adjustPanelFlipsAndSavesAnEditedCopyThenUndoClearsIt() {
+        content(withBin = false)
+        rule.waitUntil(5000) { count("a.png") > 0 }
+        rule.onNodeWithText("a.png").performClick()
+        rule.waitUntil(5000) { count("1 / 3") > 0 }
+        rule.onNodeWithTag("viewer-adjust").performClick()
+        rule.onNodeWithTag("adj-flip-h").performClick()
+        rule.onNodeWithContentDescription("Save a copy").assertExists()
+        rule.onNodeWithTag("adj-undo").performClick()
+        rule.onNodeWithTag("adj-redo").performClick()
+        rule.onNodeWithTag("adj-reset").performClick()
+        rule.onNodeWithTag("adj-undo").performClick()
+        rule.onNodeWithContentDescription("Save a copy").performClick()
+        rule.waitUntil(5000) { File(root, "a - Edited.png").exists() }
     }
 
     @Test fun deleteInViewerGoesToTheBin() {

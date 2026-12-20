@@ -101,6 +101,8 @@ none of it has yet been verified on a physical device.
 - Copy name: copies just the file names (one per line), next to Copy as path.
 - Show in folder: from search results, opens the item's folder and selects it.
 - Group by name: groups by first letter (# for digits and symbols).
+- Check file (item menu): double extensions, hidden direction characters, real type from the content, installers and scripts, and ZIP archives with suspicious paths, programs inside or bomb-like sizes. Local only; optional VirusTotal look-up of the SHA-256 after a clear question. It never calls a file safe.
+- Picture editing: an Adjust panel in the viewer (brightness, contrast, saturation, flip horizontally or vertically, size 100/75/50/25 %), with Undo, Redo and Reset; Save a copy keeps the original.
 - Terminal: df and diff commands.
 - Sleep timer in the media player (off / 15 / 30 / 60 minutes); playback pauses when it ends.
 - Item check boxes in every view; Choose details (columns); per-folder view and sort.

@@ -8,6 +8,41 @@ object ImageEditing {
     /** A crop shape as width:height. [FREE] means no crop. */
     enum class Shape(val w: Int, val h: Int) { FREE(0, 0), SQUARE(1, 1), FOUR_THREE(4, 3), SIXTEEN_NINE(16, 9), THREE_FOUR(3, 4), NINE_SIXTEEN(9, 16) }
 
+    /** Colour, flip and size changes; every value at its default means "unchanged". Brightness, contrast and saturation run from -100 to 100. */
+    data class Adjust(
+        val brightness: Int = 0, val contrast: Int = 0, val saturation: Int = 0,
+        val flipH: Boolean = false, val flipV: Boolean = false, val sizePercent: Int = 100,
+    ) {
+        val isDefault: Boolean get() = this == Adjust()
+    }
+
+    val SIZES = listOf(100, 75, 50, 25)
+    fun nextSize(p: Int): Int = SIZES[(SIZES.indexOf(p).let { if (it < 0) 0 else it } + 1) % SIZES.size]
+
+    /** A new bitmap with [a] applied; [src] itself when nothing changes. */
+    fun adjust(src: Bitmap, a: Adjust): Bitmap {
+        if (a.isDefault) return src
+        val w = src.width; val h = src.height
+        val out = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+        val canvas = android.graphics.Canvas(out)
+        val sat = android.graphics.ColorMatrix().apply { setSaturation((1f + a.saturation / 100f).coerceAtLeast(0f)) }
+        val scale = (1f + a.contrast / 100f).coerceAtLeast(0f)
+        val shift = 128f * (1f - scale) + a.brightness * 2.55f
+        val cb = android.graphics.ColorMatrix(floatArrayOf(
+            scale, 0f, 0f, 0f, shift,
+            0f, scale, 0f, 0f, shift,
+            0f, 0f, scale, 0f, shift,
+            0f, 0f, 0f, 1f, 0f,
+        ))
+        sat.postConcat(cb)
+        val paint = android.graphics.Paint(android.graphics.Paint.FILTER_BITMAP_FLAG).apply { colorFilter = android.graphics.ColorMatrixColorFilter(sat) }
+        val m = android.graphics.Matrix().apply { postScale(if (a.flipH) -1f else 1f, if (a.flipV) -1f else 1f, w / 2f, h / 2f) }
+        canvas.drawBitmap(src, m, paint)
+        if (a.sizePercent >= 100) return out
+        val nw = (w * a.sizePercent / 100).coerceAtLeast(1); val nh = (h * a.sizePercent / 100).coerceAtLeast(1)
+        return Bitmap.createScaledBitmap(out, nw, nh, true)
+    }
+
     fun nextShape(s: Shape): Shape = Shape.values()[(s.ordinal + 1) % Shape.values().size]
 
     /** The biggest centered part of [src] with the shape's proportions; the same bitmap for [Shape.FREE]. */

@@ -62,4 +62,21 @@ class ImageEditingTest {
         val original = File(dir, "p.JPG").apply { writeText("x") }
         assertEquals("p - Edited.jpg", ImageEditing.saveCopy(original.path, bmp(4, 4))?.name)
     }
+
+    @Test fun adjustChangesBrightnessSaturationFlipAndSize() {
+        val src = bmp(8, 4).apply { eraseColor(android.graphics.Color.rgb(100, 100, 100)) }
+        assertTrue(ImageEditing.adjust(src, ImageEditing.Adjust()) === src)
+        val brighter = ImageEditing.adjust(src, ImageEditing.Adjust(brightness = 50))
+        assertTrue(android.graphics.Color.red(brighter.getPixel(1, 1)) > 100)
+        val darker = ImageEditing.adjust(src, ImageEditing.Adjust(brightness = -50))
+        assertTrue(android.graphics.Color.red(darker.getPixel(1, 1)) < 100)
+        val grey = ImageEditing.adjust(bmp(2, 2).apply { eraseColor(android.graphics.Color.rgb(200, 50, 50)) }, ImageEditing.Adjust(saturation = -100)).getPixel(0, 0)
+        assertEquals(android.graphics.Color.red(grey), android.graphics.Color.green(grey))
+        val two = bmp(2, 1).apply { setPixel(0, 0, android.graphics.Color.RED); setPixel(1, 0, android.graphics.Color.BLUE) }
+        val flipped = ImageEditing.adjust(two, ImageEditing.Adjust(flipH = true))
+        assertEquals(android.graphics.Color.BLUE, flipped.getPixel(0, 0))
+        val half = ImageEditing.adjust(bmp(40, 20), ImageEditing.Adjust(sizePercent = 50))
+        assertEquals(20, half.width); assertEquals(10, half.height)
+        assertEquals(75, ImageEditing.nextSize(100)); assertEquals(100, ImageEditing.nextSize(25))
+    }
 }

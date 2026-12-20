@@ -79,6 +79,7 @@ private sealed interface Dialog {
     data class ArchivePassword(val zip: String, val dest: String, val show: Boolean, val wrong: Boolean) : Dialog
     data class ArchiveTest(val path: String) : Dialog
     data class ImagePrivacy(val path: String) : Dialog
+    data class CheckFile(val path: String) : Dialog
     data object SelectPattern : Dialog
     data class Terminal(val start: String) : Dialog
     data class Tags(val targets: List<String>) : Dialog
@@ -795,6 +796,7 @@ fun LiveExplorerScreen(
             }
         },
         onTestArchive = { controller.selection.singleOrNull()?.let { dialog = Dialog.ArchiveTest(it) } },
+        onCheckFile = controller.selection.singleOrNull()?.takeIf { File(it).isFile }?.let { p -> { dialog = Dialog.CheckFile(p) } },
         onImagePrivacy = controller.selection.singleOrNull()?.takeIf { com.droidexplorer.feature.files.ImagePrivacy.isJpeg(it) && File(it).isFile }?.let { p -> { dialog = Dialog.ImagePrivacy(p) } },
         onAbout = updater?.let { { dialog = Dialog.Update(null) } },
         tabTitles = tabs.map { t ->
@@ -932,6 +934,8 @@ fun LiveExplorerScreen(
         }
     }
 
+    // A local composable of its own: one function holding every dialog would exceed the JVM's 64 KB method limit.
+    @Composable fun DialogHost() {
     when (val d = dialog) {
         Dialog.Properties -> PropertiesDialog(
             provider, controller.selection.toList(), controller.currentPath,
@@ -1065,6 +1069,7 @@ fun LiveExplorerScreen(
             onClose = { dialog = null },
         )
         is Dialog.SelectPattern -> SelectPatternDialog(count = { controller.matching(it).size }, onSelect = { f, add -> controller.selectMatching(f, add) }, onClose = { dialog = null })
+        is Dialog.CheckFile -> FileSecurityDialog(d.path, onClose = { dialog = null })
         is Dialog.ImagePrivacy -> ImagePrivacyDialog(d.path, onDone = { controller.refresh() }, onClose = { dialog = null })
         is Dialog.ArchiveTest -> ArchiveTestDialog(d.path, ::archiveText, { dialog = null })
         is Dialog.Accent -> AccentDialog(accent, onPick = { onAccent?.invoke(it) }, onClose = { dialog = null })
@@ -1210,4 +1215,6 @@ fun LiveExplorerScreen(
         )
         null -> Unit
     }
+    }
+    DialogHost()
 }
