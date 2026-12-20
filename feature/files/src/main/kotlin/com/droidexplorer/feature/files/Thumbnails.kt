@@ -7,7 +7,10 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.produceState
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.asImageBitmap
@@ -56,9 +59,8 @@ object Thumbnails {
 fun Thumb(item: ExplorerItem, size: Dp, modifier: Modifier = Modifier, fallback: @Composable () -> Unit) {
     val px = with(LocalDensity.current) { size.roundToPx() }.coerceAtLeast(32)
     if (item.kind == ItemKind.Folder || !Thumbnails.canThumb(item.name)) { fallback(); return }
-    val bmp by produceState<Bitmap?>(Thumbnails.cached(item.path, px), item.path, px) {
-        if (value == null) value = withContext(Dispatchers.IO) { Thumbnails.load(item.path, px) }
-    }
+    var bmp by remember(item.path, px) { mutableStateOf(Thumbnails.cached(item.path, px)) }
+    LaunchedEffect(item.path, px) { if (bmp == null) bmp = withContext(Dispatchers.IO) { Thumbnails.load(item.path, px) } }
     val b = bmp
     if (b == null) fallback()
     else Image(b.asImageBitmap(), null, modifier.size(size).clip(RoundedCornerShape(4.dp)), contentScale = ContentScale.Crop)
