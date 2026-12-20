@@ -98,13 +98,24 @@ fun ImageViewer(
     var shape by remember(path) { mutableStateOf(ImageEditing.Shape.FREE) }
     var savedAs by remember(path) { mutableStateOf<String?>(null) }
     var saveFailed by remember(path) { mutableStateOf(false) }
-    val shown = remember(loaded, turns, shape) {
-        loaded?.let { l ->
-            val turned = if (turns % 4 == 0) l.bitmap else ImageLoading.rotate(l.bitmap, 90 * (turns % 4))
-            ImageEditing.crop(turned, shape)
+    var adj by remember(path) { mutableStateOf(ImageEditing.Adjust()) }
+    val adjHistory = remember(path) { mutableStateListOf(ImageEditing.Adjust()) }
+    var adjPos by remember(path) { mutableIntStateOf(0) }
+    var adjustOpen by remember { mutableStateOf(false) }
+    fun commitAdjust(v: ImageEditing.Adjust) {
+        adj = v
+        if (v != adjHistory[adjPos]) {
+            while (adjHistory.size > adjPos + 1) adjHistory.removeAt(adjHistory.lastIndex)
+            adjHistory.add(v); adjPos = adjHistory.lastIndex
         }
     }
-    val edited = turns % 4 != 0 || shape != ImageEditing.Shape.FREE
+    val shown = remember(loaded, turns, shape, adj) {
+        loaded?.let { l ->
+            val turned = if (turns % 4 == 0) l.bitmap else ImageLoading.rotate(l.bitmap, 90 * (turns % 4))
+            ImageEditing.adjust(ImageEditing.crop(turned, shape), adj)
+        }
+    }
+    val edited = turns % 4 != 0 || shape != ImageEditing.Shape.FREE || !adj.isDefault
     val scope = androidx.compose.runtime.rememberCoroutineScope()
     var bars by remember { mutableStateOf(true) }
     var slideshow by remember { mutableStateOf(false) }
@@ -209,6 +220,13 @@ fun ImageViewer(
                 if (note != null) Text(note, color = Color(0xFF9FE0A0), maxLines = 1, modifier = Modifier.testTag("viewer-note"))
                 Text("${index + 1} / ${list.size}  ·  $info", color = Color(0xFFCCCCCC), maxLines = 1)
             }
+            if (bars && adjustOpen) ImageAdjustPanel(
+                value = adj, onLive = { adj = it }, onCommit = { commitAdjust(it) },
+                canUndo = adjPos > 0, canRedo = adjPos < adjHistory.lastIndex,
+                onUndo = { if (adjPos > 0) { adjPos--; adj = adjHistory[adjPos] } },
+                onRedo = { if (adjPos < adjHistory.lastIndex) { adjPos++; adj = adjHistory[adjPos] } },
+                modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 60.dp),
+            )
             if (bars) Row(
                 Modifier.align(Alignment.BottomCenter).fillMaxWidth().background(Color(0x99000000)).padding(8.dp),
                 verticalAlignment = Alignment.CenterVertically,
@@ -219,6 +237,7 @@ fun ImageViewer(
                 ViewerButton(FluentIcons.Undo, stringResource(R.string.viewer_rotate_left), { turns = (turns + 3) % 4 })
                 ViewerButton(FluentIcons.Refresh, stringResource(R.string.viewer_rotate_right), { turns = (turns + 1) % 4 })
                 ViewerButton(FluentIcons.Picture, stringResource(R.string.viewer_crop), { shape = ImageEditing.nextShape(shape) })
+                androidx.compose.foundation.layout.Box(Modifier.size(44.dp).clickable { adjustOpen = !adjustOpen }.testTag("viewer-adjust"), contentAlignment = Alignment.Center) { Text("◐", color = if (adjustOpen) Color(0xFF60CDFF) else Color.White) }
                 if (edited) {
                     ViewerButton(FluentIcons.Download, stringResource(R.string.viewer_save_copy), {
                         val bmp = shown

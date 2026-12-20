@@ -1021,4 +1021,13 @@
     <string name="fsec_vt_cancel">No</string>
     <string name="fsec_busy">Calculating identifier…</string>
     <string name="fsec_failed">Could not open the check.</string>
+    <string name="adj_brightness">Brightness</string>
+    <string name="adj_contrast">Contrast</string>
+    <string name="adj_saturation">Saturation</string>
+    <string name="adj_flip_h">Flip horizontally</string>
+    <string name="adj_flip_v">Flip vertically</string>
+    <string name="adj_size">Size %1$d%%</string>
+    <string name="adj_undo">Undo</string>
+    <string name="adj_redo">Redo</string>
+    <string name="adj_reset">Reset</string>
 </resources>

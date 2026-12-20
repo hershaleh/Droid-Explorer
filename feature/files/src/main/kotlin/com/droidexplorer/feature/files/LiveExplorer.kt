@@ -934,6 +934,8 @@ fun LiveExplorerScreen(
         }
     }
 
+    // A local composable of its own: one function holding every dialog would exceed the JVM's 64 KB method limit.
+    @Composable fun DialogHost() {
     when (val d = dialog) {
         Dialog.Properties -> PropertiesDialog(
             provider, controller.selection.toList(), controller.currentPath,
@@ -1213,4 +1215,6 @@ fun LiveExplorerScreen(
         )
         null -> Unit
     }
+    }
+    DialogHost()
 }

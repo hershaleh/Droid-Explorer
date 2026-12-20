@@ -1021,4 +1021,13 @@
     <string name="fsec_vt_cancel">לא</string>
     <string name="fsec_busy">מחשב קוד זיהוי…</string>
     <string name="fsec_failed">לא הצלחתי לפתוח את הבדיקה.</string>
+    <string name="adj_brightness">בהירות</string>
+    <string name="adj_contrast">ניגודיות</string>
+    <string name="adj_saturation">רוויה</string>
+    <string name="adj_flip_h">היפוך אופקי</string>
+    <string name="adj_flip_v">היפוך אנכי</string>
+    <string name="adj_size">גודל %1$d%%</string>
+    <string name="adj_undo">בטל</string>
+    <string name="adj_redo">בצע שוב</string>
+    <string name="adj_reset">אפס</string>
 </resources>
