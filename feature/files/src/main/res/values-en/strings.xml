@@ -1099,4 +1099,7 @@
     <string name="ac_f_problems">Problems</string>
     <string name="ac_f_unread">Unread</string>
     <string name="ac_notify">Notify me when background work finishes</string>
+    <string name="update_wrong_app">The downloaded file is not Droid Explorer, so it was not installed.</string>
+    <string name="update_wrong_signer">The downloaded file is signed with a different key than the installed app, so it was not installed. This could be a fake.</string>
+    <string name="update_not_newer">The downloaded file is not a newer version, so it was not installed.</string>
 </resources>

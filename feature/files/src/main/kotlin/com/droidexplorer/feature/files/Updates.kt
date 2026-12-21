@@ -15,7 +15,19 @@ sealed interface UpdateCheck {
     data object Failed : UpdateCheck
 }
 
-enum class InstallResult { Started, NeedsPermission, DownloadFailed, Corrupt }
+enum class InstallResult { Started, NeedsPermission, DownloadFailed, Corrupt, WrongApp, WrongSigner, NotNewer }
+
+/** Checks a downloaded update before it is handed to Android: it must be this very app, newer, and signed by the same key. */
+object UpdateGuard {
+    /** null means the file may be installed. */
+    fun check(file: ApkDetails?, ownPackage: String, installedCode: Long): InstallResult? = when {
+        file == null -> InstallResult.Corrupt
+        file.packageName != ownPackage -> InstallResult.WrongApp
+        file.sameSigner == false -> InstallResult.WrongSigner
+        file.versionCode <= installedCode -> InstallResult.NotNewer
+        else -> null
+    }
+}
 
 /** Implemented by the app: knows where updates live and how to install them (needs Android and the network). */
 interface AppUpdater {

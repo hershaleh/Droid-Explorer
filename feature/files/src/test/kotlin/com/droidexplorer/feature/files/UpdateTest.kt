@@ -75,3 +75,17 @@ class UpdateTest {
     private fun androidx.compose.ui.test.junit4.ComposeContentTestRule.onAllNodesWithTextSafe(t: String) =
         onAllNodes(androidx.compose.ui.test.hasText(t)).fetchSemanticsNodes().isNotEmpty()
 }
+
+class UpdateGuardTest {
+    private fun apk(pkg: String = "com.droidexplorer", code: Long = 5, same: Boolean? = true) = ApkDetails(
+        "x", pkg, "1", code, 26, 35, emptyList(), null, emptyList(), InstallState.UPDATE, "1", same,
+    )
+    @org.junit.Test fun goodUpdatePasses() = org.junit.Assert.assertNull(UpdateGuard.check(apk(), "com.droidexplorer", 4))
+    @org.junit.Test fun unreadableFileIsCorrupt() = org.junit.Assert.assertEquals(InstallResult.Corrupt, UpdateGuard.check(null, "com.droidexplorer", 4))
+    @org.junit.Test fun anotherAppIsRefused() = org.junit.Assert.assertEquals(InstallResult.WrongApp, UpdateGuard.check(apk(pkg = "evil.app"), "com.droidexplorer", 4))
+    @org.junit.Test fun differentSignerIsRefused() = org.junit.Assert.assertEquals(InstallResult.WrongSigner, UpdateGuard.check(apk(same = false), "com.droidexplorer", 4))
+    @org.junit.Test fun olderOrSameVersionIsRefused() {
+        org.junit.Assert.assertEquals(InstallResult.NotNewer, UpdateGuard.check(apk(code = 4), "com.droidexplorer", 4))
+        org.junit.Assert.assertEquals(InstallResult.NotNewer, UpdateGuard.check(apk(code = 3), "com.droidexplorer", 4))
+    }
+}
