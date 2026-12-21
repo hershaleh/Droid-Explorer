@@ -15,6 +15,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.droidexplorer.ui.design.controls.ExplorerDialog
+import com.droidexplorer.ui.design.controls.ExplorerDialogButton
 import com.droidexplorer.ui.design.controls.FluentCheckBox
 import com.droidexplorer.ui.design.FluentTheme
 import java.io.File
