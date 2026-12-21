@@ -11,6 +11,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
@@ -46,6 +48,40 @@ object MountInfo {
     }
 }
 
+/** A mounted partition, read from the mount table (information only: nothing here changes a partition). */
+data class MountEntry(val device: String, val point: String, val fs: String, val readOnly: Boolean, val kind: Kind) {
+    enum class Kind { SYSTEM, DATA, USER_STORAGE, OTHER }
+}
+
+object Partitions {
+    private val virtualFs = setOf(
+        "proc", "sysfs", "tmpfs", "devpts", "cgroup", "cgroup2", "debugfs", "tracefs", "configfs", "selinuxfs", "pstore", "bpf",
+        "binfmt_misc", "fusectl", "overlay", "devtmpfs", "mqueue", "securityfs", "functionfs", "rootfs",
+    )
+    private val systemPoints = listOf("/", "/system", "/system_ext", "/vendor", "/product", "/odm", "/apex", "/metadata", "/vendor_dlkm", "/system_dlkm", "/odm_dlkm")
+
+    fun kindOf(point: String): MountEntry.Kind = when {
+        systemPoints.any { point == it || (it != "/" && point.startsWith("$it/")) } -> MountEntry.Kind.SYSTEM
+        point == "/data" || point.startsWith("/data/") || point == "/cache" -> MountEntry.Kind.DATA
+        point.startsWith("/storage/") || point.startsWith("/mnt/media_rw") || point.startsWith("/mnt/user") || point == "/sdcard" -> MountEntry.Kind.USER_STORAGE
+        else -> MountEntry.Kind.OTHER
+    }
+
+    /** The real (file-system backed) mounts, sorted system, data, user storage, other; duplicates of one mount point are shown once. */
+    fun parse(mounts: String): List<MountEntry> {
+        val seen = HashSet<String>()
+        return mounts.lines().mapNotNull { line ->
+            val p = line.trim().split(Regex("\\s+"))
+            if (p.size < 4 || p[2].lowercase() in virtualFs) return@mapNotNull null
+            val point = p[1].replace("\\040", " ")
+            if (!seen.add(point)) return@mapNotNull null
+            MountEntry(p[0], point, p[2], "ro" in p[3].split(','), kindOf(point))
+        }.sortedWith(compareBy({ it.kind.ordinal }, { it.point }))
+    }
+
+    fun read(): List<MountEntry> = runCatching { parse(File("/proc/mounts").readText()) }.getOrDefault(emptyList())
+}
+
 /** "Storage devices": internal storage, SD cards and USB drives with space and file system; opening them, and the Android screens for ejecting and formatting. */
 @Composable
 fun StorageDevicesDialog(volumes: List<VolumeInfo>, onOpen: (String) -> Unit, onClose: () -> Unit) {
@@ -70,6 +106,20 @@ fun StorageDevicesDialog(volumes: List<VolumeInfo>, onOpen: (String) -> Unit, on
                     Box(Modifier.testTag("sd-open")) { ExplorerDialogButton(stringResource(R.string.sd_open), { onOpen(v.path); onClose() }) }
                     if (v.removable) ExplorerDialogButton(stringResource(R.string.sd_eject), { startSafely(context, Intent(Settings.ACTION_INTERNAL_STORAGE_SETTINGS)) })
                     if (v.removable) ExplorerDialogButton(stringResource(R.string.sd_format), { startSafely(context, Intent(Settings.ACTION_INTERNAL_STORAGE_SETTINGS)) })
+                }
+            }
+        }
+        var advanced by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
+        Box(Modifier.testTag("sd-advanced")) { ExplorerDialogButton(stringResource(if (advanced) R.string.sd_hide_parts else R.string.sd_show_parts), { advanced = !advanced }) }
+        if (advanced) {
+            val parts = androidx.compose.runtime.remember { Partitions.read() }
+            Text(stringResource(R.string.sd_parts_note), color = c.textSecondary, style = FluentTheme.typography.caption)
+            parts.forEach { m ->
+                val kind = stringResource(when (m.kind) { MountEntry.Kind.SYSTEM -> R.string.sd_k_system; MountEntry.Kind.DATA -> R.string.sd_k_data; MountEntry.Kind.USER_STORAGE -> R.string.sd_k_user; MountEntry.Kind.OTHER -> R.string.sd_k_other })
+                val total = runCatching { File(m.point).totalSpace }.getOrDefault(0L)
+                Column(Modifier.fillMaxWidth().padding(vertical = 3.dp).testTag("sd-part")) {
+                    Text("${m.point}  ·  $kind", color = c.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(m.device + "  ·  " + (MountInfo.friendly(m.fs) ?: m.fs) + (if (m.readOnly) "  ·  " + stringResource(R.string.sd_readonly) else "") + (if (total > 0) "  ·  " + formatBytes(total) else ""), color = c.textSecondary, style = FluentTheme.typography.caption, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
             }
         }
