@@ -97,6 +97,23 @@ fun MediaPlayerDialog(items: List<String>, startIndex: Int, settings: ExplorerSe
     var repeat by remember { mutableStateOf(RepeatMode.OFF) }
     fun go(d: Int) { index = PlayOrder.manual(index, items.size, d, shuffle) { n -> kotlin.random.Random.nextInt(n) } }
 
+    // Headset / Bluetooth buttons.
+    val appContext = androidx.compose.ui.platform.LocalContext.current.applicationContext
+    val remoteHolder = remember { arrayOfNulls<MediaRemote>(1) }
+    val latestGo = androidx.compose.runtime.rememberUpdatedState<(Int) -> Unit>({ d -> go(d) })
+    DisposableEffect(Unit) {
+        val r = MediaRemote(appContext, RemoteActions(
+            play = { view?.start(); playing = true },
+            pause = { view?.pause(); playing = false },
+            next = { latestGo.value(1) },
+            previous = { latestGo.value(-1) },
+            seekTo = { ms -> view?.seekTo(ms.toInt()) },
+        ))
+        remoteHolder[0] = r
+        onDispose { r.release(); remoteHolder[0] = null }
+    }
+    LaunchedEffect(playing, path, duration) { remoteHolder[0]?.update(playing, position.toLong(), File(path).nameWithoutExtension, duration.toLong()) }
+
     LaunchedEffect(view, path) {
         while (true) {
             val v = view
