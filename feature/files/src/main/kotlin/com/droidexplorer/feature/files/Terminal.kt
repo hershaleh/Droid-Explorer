@@ -16,7 +16,7 @@ class TerminalSession(
     val history = ArrayList<String>()
 
     companion object {
-        val COMMANDS = listOf("cat", "cd", "clear", "cp", "df", "diff", "du", "echo", "find", "grep", "hash", "head", "help", "history", "ls", "mkdir", "mv", "pwd", "rule", "size", "tag", "stat", "tags", "tail", "touch", "tree", "untag", "wc")
+        val COMMANDS = listOf("cat", "cd", "clear", "cp", "df", "diff", "du", "echo", "file", "find", "grep", "hash", "head", "help", "history", "ls", "mkdir", "mv", "pwd", "rule", "size", "sort", "tag", "stat", "tags", "tail", "touch", "tree", "uniq", "unzip", "untag", "wc", "zip")
         const val MAX_FIND = 200
         const val MAX_GREP = 100
         const val MAX_CAT = 200
@@ -46,6 +46,12 @@ class TerminalSession(
             "untag" to "untag <path> <label>  –  take a label off",
             "tags" to "tags [label]  –  all labels, or the items with a label",
             "rule" to "rule list | rule run <name>  –  automation rules",
+            "sort" to "sort [-r] [-n] <file>  –  the lines of a text file in order; -r reverses, -n sorts by number",
+            "uniq" to "uniq [-c] <file>  –  removes repeated lines that follow each other; -c counts them",
+            "zip" to "zip <archive.zip> <item>...  –  put files and folders into a new ZIP; never overwrites",
+            "unzip" to "unzip <archive> [folder]  –  extract an archive (zip, 7z, rar, tar, iso) into a folder (a folder named after it by default)",
+            "file" to "file <path>  –  what kind of file it is, judged by its content",
+            "help" to "help [command]  –  list the commands, or explain one",
             "echo" to "echo <text>",
             "history" to "history  –  earlier commands",
             "clear" to "clear  –  clear the screen",
@@ -246,6 +252,59 @@ class TerminalSession(
                     else err("cannot move a folder to another storage; use cp")
                 }
             }
+        }
+        "sort" -> {
+            val rev = a.contains("-r"); val num = a.contains("-n")
+            val f = resolve(a.firstOrNull { !it.startsWith("-") } ?: return err("usage: sort [-r] [-n] <file>"))
+            if (!f.isFile) return err("not a file: ${f.path}")
+            if (f.length() > MAX_TEXT_BYTES || looksBinary(f)) return err("not a text file")
+            val lines = f.readLines()
+            var sorted = if (num) lines.sortedBy { it.trim().takeWhile { c -> c.isDigit() || c == '.' || c == '-' }.toDoubleOrNull() ?: Double.MAX_VALUE } else lines.sortedBy { it.lowercase() }
+            if (rev) sorted = sorted.reversed()
+            sorted.take(MAX_CAT) + if (sorted.size > MAX_CAT) listOf("… only the first $MAX_CAT lines are shown") else emptyList()
+        }
+        "uniq" -> {
+            val count = a.contains("-c")
+            val f = resolve(a.firstOrNull { !it.startsWith("-") } ?: return err("usage: uniq [-c] <file>"))
+            if (!f.isFile) return err("not a file: ${f.path}")
+            if (f.length() > MAX_TEXT_BYTES || looksBinary(f)) return err("not a text file")
+            val out = ArrayList<String>(); var prev: String? = null; var n = 0
+            fun flush() { prev?.let { out += if (count) "%5d %s".format(n, it) else it } }
+            for (l in f.readLines()) { if (l == prev) n++ else { flush(); prev = l; n = 1 } }
+            flush()
+            out.take(MAX_CAT) + if (out.size > MAX_CAT) listOf("… only the first $MAX_CAT lines are shown") else emptyList()
+        }
+        "file" -> {
+            val f = resolve(a.firstOrNull() ?: return err("usage: file <path>"))
+            when {
+                !f.exists() -> err("not found: ${f.path}")
+                f.isDirectory -> listOf("${f.name}: folder")
+                else -> listOf("${f.name}: " + (FileSecurity.sniff(f) ?: if (f.length() == 0L) "empty" else if (looksBinary(f)) "binary data" else "text"))
+            }
+        }
+        "zip" -> {
+            if (a.size < 2) return err("usage: zip <archive.zip> <item>...")
+            val target = resolve(a[0].let { if (it.endsWith(".zip", true)) it else "$it.zip" })
+            val sources = a.drop(1).map { resolve(it) }
+            when {
+                protectedPath(target) -> err("protected folder")
+                target.exists() -> err("already exists: ${target.path} (nothing is overwritten)")
+                sources.any { !it.exists() } -> err("not found: ${sources.first { !it.exists() }.path}")
+                else -> try {
+                    com.droidexplorer.storage.archive.ZipArchive.create(sources, target)
+                    listOf("created ${target.path} (${formatBytes(target.length())})")
+                } catch (e: com.droidexplorer.storage.archive.ArchiveException) { err("${e.error.name.lowercase()}: ${e.detail}") }
+            }
+        }
+        "unzip" -> {
+            val src = resolve(a.firstOrNull() ?: return err("usage: unzip <archive> [folder]"))
+            if (!src.isFile || !com.droidexplorer.storage.archive.Archives.isArchive(src.name)) return err("not an archive: ${src.path}")
+            val dest = if (a.size >= 2) resolve(a[1]) else File(src.parentFile, com.droidexplorer.storage.archive.Archives.baseName(src.name))
+            if (protectedPath(dest)) return err("protected folder")
+            try {
+                val r = com.droidexplorer.storage.archive.Archives.extract(src, dest)
+                listOf("extracted to ${dest.path}" + if (r.skipped > 0) " (${r.skipped} skipped)" else "")
+            } catch (e: com.droidexplorer.storage.archive.ArchiveException) { err("${e.error.name.lowercase()}: ${e.detail}") }
         }
         "hash" -> {
             val algo = when (a.firstOrNull()?.lowercase()) { "md5" -> "MD5"; "sha1" -> "SHA-1"; "sha256" -> "SHA-256"; else -> null }
