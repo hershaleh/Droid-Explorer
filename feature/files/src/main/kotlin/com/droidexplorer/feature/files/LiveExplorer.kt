@@ -694,7 +694,6 @@ fun LiveExplorerScreen(
         onUndoHistory = { dialog = Dialog.UndoHistory },
         onAccent = onAccent?.let { { dialog = Dialog.Accent } },
         onMusic = { dialog = Dialog.Music },
-        onWifiShare = { dialog = Dialog.WifiShare },
         onTerminal = { dialog = Dialog.Terminal(controller.currentPath.takeIf { p -> File(p).isDirectory } ?: rootPath) },
         onTags = { dialog = Dialog.Tags(controller.selection.toList()) },
         onFonts = { dialog = Dialog.Font(null) },
