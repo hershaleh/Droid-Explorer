@@ -59,4 +59,30 @@ class ActivityTest {
         assertEquals(1, log.unread())
         rule.onNodeWithTag("ac-summary").assertExists()
     }
+
+    @Test fun filtersPickProblemsAndUnread() {
+        val s = InMemorySettings(); var t = 1L
+        val log = ActivityLog(s) { t++ }
+        log.finish(log.begin("copy", "ok one"), ActivityStatus.DONE)
+        log.markAllRead()
+        log.finish(log.begin("copy", "bad one"), ActivityStatus.FAILED)
+        log.finish(log.begin("move", "ok two"), ActivityStatus.DONE)
+        val all = log.entries()
+        assertEquals(3, ActivityFilter.ALL.apply(all).size)
+        assertEquals(listOf("bad one"), ActivityFilter.PROBLEMS.apply(all).map { it.title })
+        assertEquals(setOf("bad one", "ok two"), ActivityFilter.UNREAD.apply(all).map { it.title }.toSet())
+    }
+
+    @Test fun theDialogFiltersAndRemembersTheNotificationChoice() {
+        val s = InMemorySettings(); var t = 1L
+        val log = ActivityLog(s) { t++ }
+        log.finish(log.begin("copy", "bad one"), ActivityStatus.FAILED)
+        log.finish(log.begin("move", "ok two"), ActivityStatus.DONE)
+        rule.setContent { DroidExplorerTheme { ActivityDialog(log, s) { } } }
+        assertEquals(2, rule.onAllNodesWithTag("ac-entry").fetchSemanticsNodes().size)
+        rule.onNodeWithTag("ac-filter-problems").performClick()
+        assertEquals(1, rule.onAllNodesWithTag("ac-entry").fetchSemanticsNodes().size)
+        rule.onNodeWithTag("ac-notify").performClick()
+        assertEquals(false, s.bool("notifyDone", true))
+    }
 }

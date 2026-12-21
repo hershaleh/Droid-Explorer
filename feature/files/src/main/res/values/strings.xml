@@ -1095,4 +1095,8 @@
     <string name="sd_eject">הוצא בבטחה</string>
     <string name="sd_format">פרמט</string>
     <string name="sd_note">הוצאה ופרמוט נעשים במסך האחסון של אנדרואיד, כי רק המערכת יכולה לנתק התקן.</string>
+    <string name="ac_f_all">הכול</string>
+    <string name="ac_f_problems">בעיות</string>
+    <string name="ac_f_unread">שלא נקראו</string>
+    <string name="ac_notify">הודע לי כשעבודה ברקע מסתיימת</string>
 </resources>

@@ -1,7 +1,10 @@
 package com.droidexplorer.feature.files
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -21,13 +24,16 @@ import androidx.compose.ui.unit.dp
 import com.droidexplorer.ui.design.FluentTheme
 import com.droidexplorer.ui.design.controls.ExplorerDialog
 import com.droidexplorer.ui.design.controls.ExplorerDialogButton
+import com.droidexplorer.ui.design.controls.FluentCheckBox
 
 /** Activity center: what ran, what is running, how each ended (with details), unread ones marked. */
 @Composable
-fun ActivityDialog(log: ActivityLog, onClose: () -> Unit) {
+fun ActivityDialog(log: ActivityLog, settings: ExplorerSettings? = null, onClose: () -> Unit) {
     val c = FluentTheme.colors
     var open by remember { mutableStateOf<String?>(null) }
-    val entries = log.entries()
+    var filter by remember { mutableStateOf(ActivityFilter.ALL) }
+    var notify by remember { mutableStateOf(settings?.bool("notifyDone", true) ?: true) }
+    val entries = filter.apply(log.entries())
     val close = { log.markAllRead(); onClose() }
     ExplorerDialog(
         title = stringResource(R.string.ac_title),
@@ -38,6 +44,14 @@ fun ActivityDialog(log: ActivityLog, onClose: () -> Unit) {
         },
     ) {
         Text(stringResource(R.string.ac_summary, log.running(), log.unread()), color = c.textSecondary, modifier = Modifier.testTag("ac-summary"))
+        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            ActivityFilter.values().forEach { f ->
+                Box(Modifier.testTag("ac-filter-" + f.name.lowercase())) {
+                    ExplorerDialogButton(stringResource(when (f) { ActivityFilter.ALL -> R.string.ac_f_all; ActivityFilter.PROBLEMS -> R.string.ac_f_problems; ActivityFilter.UNREAD -> R.string.ac_f_unread }), { filter = f }, isDefault = filter == f)
+                }
+            }
+        }
+        if (settings != null) FluentCheckBox(notify, { notify = it; settings.putBool("notifyDone", it) }, label = stringResource(R.string.ac_notify), modifier = Modifier.testTag("ac-notify"))
         if (entries.isEmpty()) Text(stringResource(R.string.ac_empty), color = c.textPrimary, modifier = Modifier.testTag("ac-empty"))
         Column(Modifier.heightIn(max = 380.dp).verticalScroll(rememberScrollState())) {
             entries.forEach { e ->

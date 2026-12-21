@@ -48,7 +48,7 @@ object KeepAlive {
         Build.VERSION.SDK_INT < 33 || ContextCompat.checkSelfPermission(context, "android.permission.POST_NOTIFICATIONS") == PackageManager.PERMISSION_GRANTED
 
     /** Call whenever the amount of work changes: [newText] is [describe]'s result. */
-    fun update(context: Context, newText: String?, inBackground: (Context) -> Boolean = ::inBackground) {
+    fun update(context: Context, newText: String?, notifyOnDone: Boolean = true, inBackground: (Context) -> Boolean = ::inBackground) {
         val app = context.applicationContext
         val before = text
         text = newText
@@ -58,7 +58,7 @@ object KeepAlive {
             } else if (before != newText) KeepAliveService.refresh(app)
         } else if (before != null) {
             app.stopService(Intent(app, KeepAliveService::class.java))
-            if (inBackground(app)) notifyDone(app)
+            if (notifyOnDone && inBackground(app)) notifyDone(app)
         }
     }
 
