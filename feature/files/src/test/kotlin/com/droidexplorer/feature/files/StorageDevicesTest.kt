@@ -45,4 +45,31 @@ class StorageDevicesTest {
         rule.onAllNodesWithTag("sd-open")[1].performClick()
         assertEquals("/tmp/sd", opened)
     }
+
+    @Test fun partitionsAreClassifiedAndVirtualMountsHidden() {
+        val text = """
+            /dev/block/dm-5 / ext4 ro,seclabel 0 0
+            proc /proc proc rw 0 0
+            tmpfs /dev tmpfs rw 0 0
+            /dev/block/dm-6 /vendor ext4 ro 0 0
+            /dev/block/dm-9 /data f2fs rw,lazytime 0 0
+            /dev/block/dm-9 /data/user/0 f2fs rw 0 0
+            /dev/fuse /storage/emulated fuse rw 0 0
+            /dev/block/vold/public:179,1 /storage/1A2B-3C4D exfat rw 0 0
+            /dev/block/x /oem ext4 rw 0 0
+        """.trimIndent()
+        val r = Partitions.parse(text)
+        assertEquals(listOf("/", "/vendor", "/data", "/data/user/0", "/storage/1A2B-3C4D", "/storage/emulated", "/oem"), r.map { it.point })
+        assertEquals(MountEntry.Kind.SYSTEM, r[0].kind); assertTrue(r[0].readOnly)
+        assertEquals(MountEntry.Kind.DATA, r[2].kind); assertTrue(!r[2].readOnly)
+        assertEquals(MountEntry.Kind.USER_STORAGE, r[4].kind)
+        assertEquals(MountEntry.Kind.OTHER, r[6].kind)
+    }
+
+    @Test fun theAdvancedViewIsHiddenUntilAsked() {
+        rule.setContent { DroidExplorerTheme { StorageDevicesDialog(listOf(VolumeInfo("Internal", "/tmp")), {}, {}) } }
+        assertEquals(0, rule.onAllNodesWithTag("sd-part").fetchSemanticsNodes().size)
+        rule.onNodeWithTag("sd-advanced").performClick()
+        rule.onNodeWithText("Information only", substring = true).assertExists()
+    }
 }

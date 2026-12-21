@@ -1102,4 +1102,12 @@
     <string name="update_wrong_app">הקובץ שהורד אינו של Droid Explorer ולכן לא הותקן.</string>
     <string name="update_wrong_signer">הקובץ שהורד חתום במפתח אחר מהאפליקציה המותקנת ולכן לא הותקן. זו יכולה להיות הונאה.</string>
     <string name="update_not_newer">הקובץ שהורד אינו גרסה חדשה יותר ולכן לא הותקן.</string>
+    <string name="sd_show_parts">מתקדם: הצג מחיצות</string>
+    <string name="sd_hide_parts">הסתר מחיצות</string>
+    <string name="sd_parts_note">מידע בלבד. עיצוב ושינוי מחיצות הם פעולות מסוכנות שאינן זמינות באפליקציה.</string>
+    <string name="sd_k_system">מערכת</string>
+    <string name="sd_k_data">נתונים</string>
+    <string name="sd_k_user">אחסון משתמש</string>
+    <string name="sd_k_other">אחר</string>
+    <string name="sd_readonly">לקריאה בלבד</string>
 </resources>
