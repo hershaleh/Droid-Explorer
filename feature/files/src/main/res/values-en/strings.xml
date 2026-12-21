@@ -1095,4 +1095,8 @@
     <string name="sd_eject">Eject safely</string>
     <string name="sd_format">Format</string>
     <string name="sd_note">Ejecting and formatting are done in Android\'s storage screen, because only the system can detach a drive.</string>
+    <string name="ac_f_all">All</string>
+    <string name="ac_f_problems">Problems</string>
+    <string name="ac_f_unread">Unread</string>
+    <string name="ac_notify">Notify me when background work finishes</string>
 </resources>

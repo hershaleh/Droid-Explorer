@@ -203,7 +203,7 @@ fun LiveExplorerScreen(
         downloads.items.count { it.state == DownloadState.RUNNING || it.state == DownloadState.QUEUED },
     )
     LaunchedEffect(busyText) {
-        KeepAlive.update(appContext, busyText)
+        KeepAlive.update(appContext, busyText, notifyOnDone = settings.bool("notifyDone", true))
         if (busyText != null && !KeepAlive.canNotify(appContext) && settings.text("notifAsked") == null) {
             settings.putText("notifAsked", "1")
             runCatching { notifLauncher.launch("android.permission.POST_NOTIFICATIONS") }
@@ -1139,7 +1139,7 @@ fun LiveExplorerScreen(
             onChanged = { list, before -> runCatching { TaskScheduler.sync(appContext, list, before) } },
             onClose = { dialog = null },
         )
-        is Dialog.Activity -> ActivityDialog(activity) { dialog = null }
+        is Dialog.Activity -> ActivityDialog(activity, settings) { dialog = null }
         is Dialog.UpdatesCenter -> UpdatesCenterDialog(
             history = updateHistory, settings = settings, version = updater?.currentVersionName ?: "",
             saveInto = controller.currentPath.takeIf { p -> !controller.inBin && p != THIS_DEVICE && p != HOME && !NetPath.isNet(p) && !Archives.isInside(p) && File(p).isDirectory },

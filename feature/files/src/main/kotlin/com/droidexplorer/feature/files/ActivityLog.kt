@@ -74,3 +74,13 @@ class ActivityLog(private val settings: ExplorerSettings, private val limit: Int
         if (list.any { it.status == ActivityStatus.RUNNING }) save(list.map { if (it.status == ActivityStatus.RUNNING) it.copy(status = ActivityStatus.INTERRUPTED, read = false) else it })
     }
 }
+
+/** Which entries the activity center shows. */
+enum class ActivityFilter {
+    ALL, PROBLEMS, UNREAD;
+    fun apply(list: List<ActivityEntry>): List<ActivityEntry> = when (this) {
+        ALL -> list
+        PROBLEMS -> list.filter { it.status == ActivityStatus.FAILED || it.status == ActivityStatus.PARTIAL || it.status == ActivityStatus.INTERRUPTED }
+        UNREAD -> list.filter { !it.read }
+    }
+}
