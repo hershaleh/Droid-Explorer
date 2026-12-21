@@ -42,7 +42,7 @@ class IsoArchiveTest {
         pvd[0] = 1; "CD001".toByteArray().copyInto(pvd, 1); pvd[6] = 1
         record(byteArrayOf(0), 18, 2048, true).copyInto(pvd, 156)
         out.write(pvd)
-        out.write(ByteArray(2048).also { it[0] = 255; "CD001".toByteArray().copyInto(it, 1) })
+        out.write(ByteArray(2048).also { it[0] = 255.toByte(); "CD001".toByteArray().copyInto(it, 1) })
         val dot = record(byteArrayOf(0), 18, 2048, true); val dotdot = record(byteArrayOf(1), 18, 2048, true)
         out.write(sector(dot, dotdot, record("A.TXT;1".toByteArray(), 20, a.size, false), record("DOCS".toByteArray(), 19, 2048, true)))
         out.write(sector(record(byteArrayOf(0), 19, 2048, true), record(byteArrayOf(1), 18, 2048, true), record("B.TXT;1".toByteArray(), 21, b.size, false)))
