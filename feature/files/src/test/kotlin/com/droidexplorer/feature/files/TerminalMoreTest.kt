@@ -1,0 +1,51 @@
+package com.droidexplorer.feature.files
+
+import java.io.File
+import java.nio.file.Files
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Test
+
+class TerminalMoreTest {
+    private lateinit var root: File
+    @Before fun setUp() {
+        root = Files.createTempDirectory("de-termm").toFile()
+        File(root, "n.txt").writeText("10\n9\nb\na\na\na\n")
+        File(root, "d").mkdirs(); File(root, "d/x.txt").writeText("inside")
+    }
+    @After fun tearDown() { root.deleteRecursively() }
+    private fun t() = TerminalSession(root.path)
+
+    @Test fun sortPlainReverseAndNumeric() {
+        assertEquals(listOf("10", "9", "a", "a", "a", "b"), t().exec("sort n.txt"))
+        assertEquals(listOf("b", "a", "a", "a", "9", "10"), t().exec("sort -r n.txt"))
+        assertEquals(listOf("9", "10"), t().exec("sort -n n.txt").take(2))
+    }
+
+    @Test fun uniqCollapsesNeighboursAndCounts() {
+        assertEquals(listOf("10", "9", "b", "a"), t().exec("uniq n.txt"))
+        assertEquals("    3 a", t().exec("uniq -c n.txt").last())
+    }
+
+    @Test fun fileTellsTheKind() {
+        File(root, "p.png").writeBytes(byteArrayOf(0x89.toByte(), 'P'.code.toByte(), 'N'.code.toByte(), 'G'.code.toByte(), 13, 10, 26, 10, 0, 0, 0, 0))
+        assertTrue(t().exec("file p.png")[0].startsWith("p.png:"))
+        assertEquals(listOf("d: folder"), t().exec("file d"))
+        assertEquals(listOf("n.txt: text"), t().exec("file n.txt"))
+    }
+
+    @Test fun zipThenUnzipRoundTripsAndNeverOverwrites() {
+        assertTrue(t().exec("zip pack d n.txt")[0].startsWith("created"))
+        assertTrue(File(root, "pack.zip").isFile)
+        assertTrue(t().exec("zip pack d")[0].startsWith("error: already exists"))
+        assertEquals(listOf("extracted to ${File(root, "pack").path}"), t().exec("unzip pack.zip"))
+        assertEquals("inside", File(root, "pack/d/x.txt").readText())
+        assertTrue(t().exec("unzip n.txt")[0].startsWith("error: not an archive"))
+    }
+
+    @Test fun everyCommandHasHelp() {
+        for (c in TerminalSession.COMMANDS) assertTrue(c, !t().exec("help $c")[0].startsWith("no such command"))
+    }
+}
