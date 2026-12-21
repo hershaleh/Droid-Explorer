@@ -62,6 +62,7 @@ private sealed interface Dialog {
     data class Editor(val path: String) : Dialog
     data class Player(val items: List<String>, val start: Int) : Dialog
     data object Music : Dialog
+    data object WifiShare : Dialog
     data class Pdf(val path: String) : Dialog
     data object Properties : Dialog
     data object Options : Dialog
@@ -693,6 +694,7 @@ fun LiveExplorerScreen(
         onUndoHistory = { dialog = Dialog.UndoHistory },
         onAccent = onAccent?.let { { dialog = Dialog.Accent } },
         onMusic = { dialog = Dialog.Music },
+        onWifiShare = { dialog = Dialog.WifiShare },
         onTerminal = { dialog = Dialog.Terminal(controller.currentPath.takeIf { p -> File(p).isDirectory } ?: rootPath) },
         onTags = { dialog = Dialog.Tags(controller.selection.toList()) },
         onFonts = { dialog = Dialog.Font(null) },
@@ -708,6 +710,7 @@ fun LiveExplorerScreen(
             tools = listOf(
                 HomeTool(stringResource(R.string.dl_menu)) { dialog = Dialog.Downloads },
                 HomeTool(stringResource(R.string.apps_menu)) { dialog = Dialog.Apps },
+                HomeTool(stringResource(R.string.wifi_menu)) { dialog = Dialog.WifiShare },
                 HomeTool(stringResource(R.string.tm_menu)) { dialog = Dialog.Tasks },
                 HomeTool(stringResource(R.string.sch_menu)) { dialog = Dialog.Scheduled },
                 HomeTool(stringResource(R.string.ac_menu)) { dialog = Dialog.Activity },
@@ -1141,6 +1144,9 @@ fun LiveExplorerScreen(
             saveInto = controller.currentPath.takeIf { p -> !controller.inBin && p != THIS_DEVICE && p != HOME && !NetPath.isNet(p) && !Archives.isInside(p) && File(p).isDirectory },
             onCheck = updater?.let { { dialog = Dialog.Update(null) } }, onSaved = { controller.refresh() }, onClose = { dialog = null },
         )
+        is Dialog.WifiShare -> WifiShareDialog(
+            folder = controller.currentPath.takeIf { p -> !controller.inBin && p != THIS_DEVICE && !NetPath.isNet(p) && !Archives.isInside(p) && File(p).isDirectory },
+        ) { dialog = null }
         is Dialog.Apps -> AppsDialog(
             saveInto = controller.currentPath.takeIf { p -> !controller.inBin && p != THIS_DEVICE && !NetPath.isNet(p) && !Archives.isInside(p) && !controller.readOnlyHere && File(p).isDirectory },
             onExtracted = { controller.refresh() },

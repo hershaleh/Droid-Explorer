@@ -70,6 +70,7 @@ fun ExplorerContextMenu(kind: ContextKind, expanded: Boolean, onDismiss: () -> U
                     actions.onFonts?.let { FluentMenuItem(stringResource(R.string.ft_menu), run(it)) }
                     actions.onTerminal?.let { FluentMenuItem(stringResource(R.string.term_menu), run(it)) }
                     actions.onMusic?.let { FluentMenuItem(stringResource(R.string.mus_menu), run(it)) }
+                    actions.onWifiShare?.let { FluentMenuItem(stringResource(R.string.wifi_menu), run(it)) }
                     actions.onAccent?.let { FluentMenuItem(stringResource(R.string.acc_menu), run(it)) }
                     actions.onUndoHistory?.let { FluentMenuItem(stringResource(R.string.uh_menu), run(it)) }
                     actions.onBackup?.let { FluentMenuItem(stringResource(R.string.bk_menu), run(it)) }

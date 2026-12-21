@@ -54,6 +54,7 @@ data class ExplorerActions(
     val onAccent: (() -> Unit)? = null,
     val onTerminal: (() -> Unit)? = null,
     val onMusic: (() -> Unit)? = null,
+    val onWifiShare: (() -> Unit)? = null,
     val onFonts: (() -> Unit)? = null,
     val onScheduled: (() -> Unit)? = null,
     val onActivity: (() -> Unit)? = null,

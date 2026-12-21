@@ -1077,4 +1077,14 @@
     <string name="player_no_playlists">אין רשימות השמעה. אפשר ליצור ברשימת המוזיקה.</string>
     <string name="player_added_to">נוסף ל-%1$s</string>
     <string name="player_already_in">כבר ב-%1$s</string>
+    <string name="wifi_menu">שיתוף ב-Wi-Fi…</string>
+    <string name="wifi_title">שיתוף תיקייה ב-Wi-Fi</string>
+    <string name="wifi_no_folder">פתחו תיקייה רגילה במכשיר כדי לשתף אותה.</string>
+    <string name="wifi_folder">התיקייה: %1$s</string>
+    <string name="wifi_note">כל מי שמחובר לאותה רשת ויש לו את הכתובת יכול לראות את התיקייה. השיתוף נעצר כשסוגרים את החלון.</string>
+    <string name="wifi_allow_upload">אפשר גם להעלות קבצים לתיקייה</string>
+    <string name="wifi_start">התחל שיתוף</string>
+    <string name="wifi_stop">עצור שיתוף</string>
+    <string name="wifi_no_network">המכשיר לא מחובר לרשת Wi-Fi.</string>
+    <string name="wifi_open_in_browser">פתחו את הכתובת הזו בדפדפן במחשב:</string>
 </resources>
