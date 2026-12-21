@@ -311,13 +311,13 @@ private fun MediaTab(path: String) {
     if (ed != null) {
         Spacer(Modifier.height(8.dp))
         Text(stringResource(R.string.mi_edit_note), style = FluentTheme.typography.body, color = c.textSecondary)
-        listOf(MediaTags.Field.DESCRIPTION to R.string.mi_description, MediaTags.Field.ARTIST to R.string.mi_artist, MediaTags.Field.COPYRIGHT to R.string.mi_copyright).forEach { (f, label) ->
+        listOf(MediaTags.Field.TITLE to R.string.mi_title, MediaTags.Field.DESCRIPTION to R.string.mi_description, MediaTags.Field.ARTIST to R.string.mi_artist, MediaTags.Field.ALBUM to R.string.mi_album, MediaTags.Field.COPYRIGHT to R.string.mi_copyright).filter { it.first in ed.keys }.forEach { (f, label) ->
             Text(stringResource(label), style = FluentTheme.typography.body, color = c.textPrimary)
             FluentTextBox(values[f].orEmpty(), { v -> values = values + (f to v); saved = null }, Modifier.fillMaxWidth().testTag("mi-" + f.name.lowercase()))
         }
         Spacer(Modifier.height(6.dp))
         val scope = androidx.compose.runtime.rememberCoroutineScope()
-        ExplorerDialogButton(stringResource(R.string.mi_save), { scope.launch { saved = withContext(Dispatchers.IO) { MediaTags.writeExif(file, values) } } })
+        ExplorerDialogButton(stringResource(R.string.mi_save), { scope.launch { saved = withContext(Dispatchers.IO) { MediaTags.write(file, values) } } })
         saved?.let { ok -> Text(stringResource(if (ok) R.string.mi_saved else R.string.mi_failed), color = if (ok) c.textPrimary else c.critical, modifier = Modifier.testTag("mi-result")) }
     }
 }

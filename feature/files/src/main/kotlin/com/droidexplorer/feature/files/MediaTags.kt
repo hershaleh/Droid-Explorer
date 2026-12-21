@@ -7,7 +7,7 @@ import java.io.IOException
 
 /** Facts stored inside a picture, song or video, and the few picture fields that can be edited (JPEG). */
 object MediaTags {
-    enum class Field { DESCRIPTION, ARTIST, COPYRIGHT }
+    enum class Field { DESCRIPTION, ARTIST, COPYRIGHT, TITLE, ALBUM }
 
     /** One line to show. [key] is a stable name used for the label string. */
     data class Row(val key: String, val value: String)
@@ -50,6 +50,7 @@ object MediaTags {
                 }
             } catch (_: IOException) { } catch (_: RuntimeException) { }
         } else if (isMedia(file)) {
+            editable = Id3Tags.read(file)
             val r = MediaMetadataRetriever()
             try {
                 r.setDataSource(file.path)
@@ -66,6 +67,9 @@ object MediaTags {
         }
         return Info(rows, editable)
     }
+
+    /** Saves the edited fields: ID3 tags for an MP3, EXIF for a JPEG. */
+    fun write(file: File, values: Map<Field, String>): Boolean = if (Id3Tags.isMp3(file)) Id3Tags.write(file, values) else writeExif(file, values)
 
     fun clock(ms: Long): String {
         val s = ms / 1000
