@@ -134,6 +134,7 @@ none of it has yet been verified on a physical device.
 - Music player: album cover from the tags, and synced lyrics from a .lrc file next to the song.
 - Player: add the playing song or video to a playlist.
 - Archives: .iso disc images can be browsed and extracted (ISO 9660 with Joliet names, read-only).
+- Music tags: edit title, artist and album of an MP3 from Properties (keeps cover and other data; backup copy first).
 - Testing on a real device: everything so far ran in simulated tests only. SMB and FTP were never run against a real server (FTP only against a fake one). The document provider was never used by another app.
 - Measurements on weak devices (2GB RAM).
 - Not built yet: cloud services (Google Drive, OneDrive, Dropbox; need provider credentials and a decision), device-to-device transfer, USB and Android Share options, device backup, Shizuku, OCR, internal terminal and automations, minimising progress windows.
