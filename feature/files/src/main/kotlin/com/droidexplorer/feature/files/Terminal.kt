@@ -51,6 +51,7 @@ class TerminalSession(
             "zip" to "zip <archive.zip> <item>...  –  put files and folders into a new ZIP; never overwrites",
             "unzip" to "unzip <archive> [folder]  –  extract an archive (zip, 7z, rar, tar, iso) into a folder (a folder named after it by default)",
             "file" to "file <path>  –  what kind of file it is, judged by its content",
+            "help" to "help [command]  –  list the commands, or explain one",
             "echo" to "echo <text>",
             "history" to "history  –  earlier commands",
             "clear" to "clear  –  clear the screen",
