@@ -1087,4 +1087,12 @@
     <string name="wifi_stop">עצור שיתוף</string>
     <string name="wifi_no_network">המכשיר לא מחובר לרשת Wi-Fi.</string>
     <string name="wifi_open_in_browser">פתחו את הכתובת הזו בדפדפן במחשב:</string>
+    <string name="sd_title">התקני אחסון</string>
+    <string name="sd_none">לא נמצאו התקני אחסון.</string>
+    <string name="sd_removable">נשלף</string>
+    <string name="sd_space">פנוי %1$s מתוך %2$s</string>
+    <string name="sd_open">פתח</string>
+    <string name="sd_eject">הוצא בבטחה</string>
+    <string name="sd_format">פרמט</string>
+    <string name="sd_note">הוצאה ופרמוט נעשים במסך האחסון של אנדרואיד, כי רק המערכת יכולה לנתק התקן.</string>
 </resources>
