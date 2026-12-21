@@ -71,6 +71,9 @@ fun UpdateDialog(updater: AppUpdater, initial: UpdateCheck?, history: UpdateHist
                 InstallResult.NeedsPermission -> UpdateUi.Message(R.string.update_permission, info)
                 InstallResult.Corrupt -> UpdateUi.Message(R.string.update_corrupt, info)
                 InstallResult.DownloadFailed -> UpdateUi.Message(R.string.update_dl_failed, info)
+                InstallResult.WrongApp -> UpdateUi.Message(R.string.update_wrong_app)
+                InstallResult.WrongSigner -> UpdateUi.Message(R.string.update_wrong_signer)
+                InstallResult.NotNewer -> UpdateUi.Message(R.string.update_not_newer)
             }
         }
     }

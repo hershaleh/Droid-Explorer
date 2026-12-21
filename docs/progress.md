@@ -139,6 +139,7 @@ none of it has yet been verified on a physical device.
 - Storage devices screen: each volume with free/total space and file system, open, and shortcuts to Android's eject/format screen.
 - Terminal: sort, uniq, file, zip and unzip.
 - Activity center: filter (all / problems / unread) and a switch for the "work finished" notification.
+- Updates: before installing, the downloaded file must be this app, signed with the same key and newer (on top of the SHA-256 check).
 - Testing on a real device: everything so far ran in simulated tests only. SMB and FTP were never run against a real server (FTP only against a fake one). The document provider was never used by another app.
 - Measurements on weak devices (2GB RAM).
 - Not built yet: cloud services (Google Drive, OneDrive, Dropbox; need provider credentials and a decision), device-to-device transfer, USB and Android Share options, device backup, Shizuku, OCR, internal terminal and automations, minimising progress windows.

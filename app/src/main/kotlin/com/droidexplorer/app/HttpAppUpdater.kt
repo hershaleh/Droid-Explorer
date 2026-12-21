@@ -8,6 +8,7 @@ import androidx.core.content.FileProvider
 import androidx.core.content.pm.PackageInfoCompat
 import com.droidexplorer.feature.files.AppUpdater
 import com.droidexplorer.feature.files.InstallResult
+import com.droidexplorer.feature.files.UpdateGuard
 import com.droidexplorer.feature.files.UpdateCheck
 import com.droidexplorer.feature.files.UpdateInfo
 import com.droidexplorer.feature.files.UpdateManifest
@@ -71,6 +72,9 @@ class HttpAppUpdater(context: Context, private val manifestUrl: String) : AppUpd
                 return@withContext InstallResult.DownloadFailed
             }
             onProgress(1f)
+            @Suppress("DEPRECATION")
+            val installedCode = app.packageManager.getPackageInfo(app.packageName, 0).let { if (android.os.Build.VERSION.SDK_INT >= 28) it.longVersionCode else it.versionCode.toLong() }
+            UpdateGuard.check(com.droidexplorer.feature.files.ApkInfo.read(app.packageManager, apk), app.packageName, installedCode)?.let { apk.delete(); return@withContext it }
             if (!app.packageManager.canRequestPackageInstalls()) {
                 app.startActivity(
                     Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + app.packageName))
