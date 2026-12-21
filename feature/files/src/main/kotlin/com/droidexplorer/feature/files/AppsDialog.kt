@@ -47,6 +47,7 @@ fun AppsDialog(saveInto: String?, onExtracted: () -> Unit, onClose: () -> Unit) 
     var message by remember { mutableStateOf<String?>(null) }
     val scope = rememberCoroutineScope()
     val c = FluentTheme.colors
+    var sort by remember { mutableStateOf(AppInventory.Sort.NAME) }
     var picked by remember { mutableStateOf(setOf<String>()) }
     var left by remember { mutableStateOf<List<AppInventory.Leftover>?>(null) }
     LaunchedEffect(system) { apps = null; apps = withContext(Dispatchers.IO) { AppInventory.list(context.packageManager, system) } }
@@ -65,6 +66,16 @@ fun AppsDialog(saveInto: String?, onExtracted: () -> Unit, onClose: () -> Unit) 
                     picked.forEach { startSafely(context, Intent(Intent.ACTION_DELETE, Uri.parse("package:$it"))) }
                     picked = emptySet()
                 }, enabled = picked.isNotEmpty())
+            }
+            Box(Modifier.testTag("apps-sort")) {
+                ExplorerDialogButton(stringResource(when (sort) { AppInventory.Sort.NAME -> R.string.apps_sort_name; AppInventory.Sort.SIZE -> R.string.apps_sort_size; AppInventory.Sort.NEWEST -> R.string.apps_sort_newest }), { sort = sort.next() })
+            }
+            if (saveInto != null) Box(Modifier.testTag("apps-export")) {
+                ExplorerDialogButton(stringResource(R.string.apps_export), {
+                    val r = AppInventory.exportTo(AppInventory.sorted(apps.orEmpty().filter { AppInventory.matches(it, query) }, sort), File(saveInto))
+                    message = if (r != null) saved.format(r.name) else failed
+                    if (r != null) onExtracted()
+                }, enabled = apps != null)
             }
             Box(Modifier.testTag("apps-leftovers")) {
                 ExplorerDialogButton(stringResource(R.string.apps_leftovers), {
@@ -94,7 +105,7 @@ fun AppsDialog(saveInto: String?, onExtracted: () -> Unit, onClose: () -> Unit) 
             }
         }
         message?.let { Text(it, color = c.textPrimary, modifier = Modifier.testTag("apps-message")) }
-        val shown = apps?.filter { AppInventory.matches(it, query) }
+        val shown = apps?.filter { AppInventory.matches(it, query) }?.let { AppInventory.sorted(it, sort) }
         if (shown == null) Text(stringResource(R.string.cmp_working), color = c.textSecondary)
         else {
             Text(stringResource(R.string.apps_count, shown.size, formatBytes(shown.sumOf { it.bytes })), style = FluentTheme.typography.bodyStrong, color = c.textPrimary, modifier = Modifier.testTag("apps-count"))

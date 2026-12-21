@@ -1110,4 +1110,8 @@
     <string name="sd_k_user">User storage</string>
     <string name="sd_k_other">Other</string>
     <string name="sd_readonly">read-only</string>
+    <string name="apps_sort_name">Sort: name</string>
+    <string name="apps_sort_size">Sort: size</string>
+    <string name="apps_sort_newest">Sort: newest</string>
+    <string name="apps_export">Save list to file</string>
 </resources>

@@ -58,6 +58,25 @@ object AppInventory {
         return out.sortedByDescending { it.bytes }
     }
 
+    enum class Sort { NAME, SIZE, NEWEST; fun next() = values()[(ordinal + 1) % values().size] }
+
+    fun sorted(apps: List<AppEntry>, by: Sort): List<AppEntry> = when (by) {
+        Sort.NAME -> apps.sortedBy { it.label.lowercase() }
+        Sort.SIZE -> apps.sortedByDescending { it.bytes }
+        Sort.NEWEST -> apps.sortedByDescending { it.installedAt }
+    }
+
+    /** The list as text, one app per line: "Name<TAB>package<TAB>version<TAB>size". */
+    fun exportText(apps: List<AppEntry>): String =
+        apps.joinToString("\n", postfix = "\n") { "${it.label}\t${it.packageName}\t${it.version}\t${it.bytes}" }
+
+    /** Writes the list into [dir] as apps-list.txt (a free name if taken); null if it could not be written. */
+    fun exportTo(apps: List<AppEntry>, dir: File): File? = try {
+        var f = File(dir, "apps-list.txt"); var n = 2
+        while (f.exists()) { f = File(dir, "apps-list ($n).txt"); n++ }
+        f.writeText(exportText(apps)); f
+    } catch (_: IOException) { null }
+
     fun matches(app: AppEntry, query: String): Boolean =
         query.isBlank() || app.label.contains(query.trim(), ignoreCase = true) || app.packageName.contains(query.trim(), ignoreCase = true)
 
