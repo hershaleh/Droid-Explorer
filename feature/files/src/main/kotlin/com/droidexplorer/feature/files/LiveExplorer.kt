@@ -63,6 +63,7 @@ private sealed interface Dialog {
     data class Player(val items: List<String>, val start: Int) : Dialog
     data object Music : Dialog
     data object WifiShare : Dialog
+    data object Volumes : Dialog
     data class Pdf(val path: String) : Dialog
     data object Properties : Dialog
     data object Options : Dialog
@@ -710,6 +711,7 @@ fun LiveExplorerScreen(
                 HomeTool(stringResource(R.string.dl_menu)) { dialog = Dialog.Downloads },
                 HomeTool(stringResource(R.string.apps_menu)) { dialog = Dialog.Apps },
                 HomeTool(stringResource(R.string.wifi_menu)) { dialog = Dialog.WifiShare },
+                HomeTool(stringResource(R.string.sd_title)) { dialog = Dialog.Volumes },
                 HomeTool(stringResource(R.string.tm_menu)) { dialog = Dialog.Tasks },
                 HomeTool(stringResource(R.string.sch_menu)) { dialog = Dialog.Scheduled },
                 HomeTool(stringResource(R.string.ac_menu)) { dialog = Dialog.Activity },
@@ -1143,6 +1145,7 @@ fun LiveExplorerScreen(
             saveInto = controller.currentPath.takeIf { p -> !controller.inBin && p != THIS_DEVICE && p != HOME && !NetPath.isNet(p) && !Archives.isInside(p) && File(p).isDirectory },
             onCheck = updater?.let { { dialog = Dialog.Update(null) } }, onSaved = { controller.refresh() }, onClose = { dialog = null },
         )
+        is Dialog.Volumes -> StorageDevicesDialog(volumes, onOpen = { controller.navigate(it) }) { dialog = null }
         is Dialog.WifiShare -> WifiShareDialog(
             folder = controller.currentPath.takeIf { p -> !controller.inBin && p != THIS_DEVICE && !NetPath.isNet(p) && !Archives.isInside(p) && File(p).isDirectory },
         ) { dialog = null }

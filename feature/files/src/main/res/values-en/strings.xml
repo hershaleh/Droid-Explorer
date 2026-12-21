@@ -1087,4 +1087,12 @@
     <string name="wifi_stop">Stop sharing</string>
     <string name="wifi_no_network">The device is not connected to a Wi-Fi network.</string>
     <string name="wifi_open_in_browser">Open this address in a browser on your computer:</string>
+    <string name="sd_title">Storage devices</string>
+    <string name="sd_none">No storage devices found.</string>
+    <string name="sd_removable">Removable</string>
+    <string name="sd_space">%1$s free of %2$s</string>
+    <string name="sd_open">Open</string>
+    <string name="sd_eject">Eject safely</string>
+    <string name="sd_format">Format</string>
+    <string name="sd_note">Ejecting and formatting are done in Android\'s storage screen, because only the system can detach a drive.</string>
 </resources>
