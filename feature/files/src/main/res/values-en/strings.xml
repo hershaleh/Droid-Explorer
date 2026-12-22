@@ -1118,4 +1118,6 @@
     <string name="wifi_auto_never">No automatic stop</string>
     <string name="wifi_auto_stopped">Sharing stopped automatically.</string>
     <string name="wifi_log">Recent transfers</string>
+    <string name="viewer_wallpaper_done">The picture is now your wallpaper.</string>
+    <string name="viewer_wallpaper_failed">The picture could not be set as wallpaper.</string>
 </resources>

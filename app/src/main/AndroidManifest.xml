@@ -8,6 +8,7 @@
         android:name="android.permission.MANAGE_EXTERNAL_STORAGE"
         tools:ignore="ScopedStorage" />
     <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.SET_WALLPAPER" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <!-- Long copies and downloads continue in the background, with a notification. -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
