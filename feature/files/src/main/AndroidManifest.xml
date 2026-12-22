@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Lets the picture viewer set the picture on screen as the wallpaper. -->
+    <uses-permission android:name="android.permission.SET_WALLPAPER" />
     <application>
         <!-- Keeps long copies, compressions and downloads alive while the app is in the background. -->
         <service
