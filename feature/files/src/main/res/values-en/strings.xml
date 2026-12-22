@@ -1114,4 +1114,8 @@
     <string name="apps_sort_size">Sort: size</string>
     <string name="apps_sort_newest">Sort: newest</string>
     <string name="apps_export">Save list to file</string>
+    <string name="wifi_auto_minutes">Stop automatically after %1$d minutes</string>
+    <string name="wifi_auto_never">No automatic stop</string>
+    <string name="wifi_auto_stopped">Sharing stopped automatically.</string>
+    <string name="wifi_log">Recent transfers</string>
 </resources>
