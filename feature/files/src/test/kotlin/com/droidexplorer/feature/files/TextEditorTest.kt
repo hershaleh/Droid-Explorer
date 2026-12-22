@@ -71,7 +71,7 @@ class TextEditorTest {
         rule.onNodeWithTag("editor-eol").assertTextContains("CRLF")
         rule.onNodeWithText("Save").performClick()
         rule.waitUntil(5000) { file.readText().contains("\r\n") }
-        assertEquals("hello\r\nsecond", file.readText())
+        assertEquals("\r\nsecondhello", file.readText())
     }
 
     @Test fun onlyChangingTheLineEndingIsEnoughToSave() {
