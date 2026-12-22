@@ -121,13 +121,6 @@ none of it has yet been verified on a physical device.
 - Checksums tab in Properties (MD5, SHA-1, SHA-256, CRC-32 for one file, calculated on request, with a compare box).
 - Find duplicate files (See more): same size, then first block, then SHA-256; keep newest or oldest; one copy of every group always stays; removal goes to the Recycle Bin when possible, with a confirmation.
 - Storage analysis: treemap by item, breakdown by type, biggest files, and a notice when some folders could not be read.
-
-## Not done
-- PDF text selection (search is done: find in the viewer and `content:` search).
-- Selawik font (the Windows 11 font; needs the font files added to the project).
-- Changing 7z/tar/RAR from the inside; creating RAR (licence); RAR 5 and password-protected archives.
-- Release signing with a private key; making the repository private (update hosting must move first).
-- Root: built (browse and change through su, permissions editor with undo) but tested only with a normal shell, never with a real su on a rooted phone.
 - Apps manager: select several apps to uninstall together, and scan Android/data and Android/obb for leftover folders of removed apps (with delete).
 - Downloads: save the waiting list to downloads.txt and load it back.
 - PDF viewer: rotate pages, page bookmarks (remembered per file) and print.
@@ -143,7 +136,15 @@ none of it has yet been verified on a physical device.
 - Storage devices: advanced, read-only list of partitions (system / data / user storage / other) with file system and read-only flag; hidden until asked.
 - Player: headset and Bluetooth buttons (play, pause, next, previous, seek) work while the player is open.
 - Apps manager: sort by name, size or install date, and save the app list to a text file.
+- Docs: the "Not done" list and the capability matrix were brought up to date.
+
+## Not done
+- PDF text selection (search is done: find in the viewer and `content:` search).
+- Selawik font (the Windows 11 font; needs the font files added to the project).
+- Changing 7z/tar/RAR from the inside; creating RAR (licence); RAR 5 and password-protected archives.
+- Release signing with a private key; making the repository private (update hosting must move first).
+- Root: built (browse and change through su, permissions editor with undo) but tested only with a normal shell, never with a real su on a rooted phone.
 - Testing on a real device: everything so far ran in simulated tests only. SMB and FTP were never run against a real server (FTP only against a fake one). The document provider was never used by another app.
 - Measurements on weak devices (2GB RAM).
-- Not built yet: cloud services (Google Drive, OneDrive, Dropbox; need provider credentials and a decision), device-to-device transfer, USB and Android Share options, device backup, Shizuku, OCR, internal terminal and automations, minimising progress windows.
+- Not built yet: cloud services (Google Drive, OneDrive, Dropbox; need provider credentials and a decision), QR code for Wi-Fi sharing, playing music in the background with the window closed, "Share via Droid Explorer" as a sender, Shizuku, OCR, minimising progress windows. (Device backup, the internal terminal, automations, Wi-Fi sharing and the storage devices screen exist.)
 - Not possible or not offered: rolling an app update back (Android does not allow it), a Beta update channel (none exists).
