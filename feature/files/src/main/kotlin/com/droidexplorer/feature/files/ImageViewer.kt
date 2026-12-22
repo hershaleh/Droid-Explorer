@@ -77,6 +77,7 @@ fun ImageViewer(
     index = index.coerceIn(0, list.lastIndex)
     val path = list[index]
 
+    var wallpaperMessage by remember(path) { mutableStateOf<String?>(null) }
     var turns by remember(path) { mutableIntStateOf(0) }       // quarter turns clockwise added by the person
     var scale by remember(path) { mutableFloatStateOf(1f) }
     var offset by remember(path) { mutableStateOf(Offset.Zero) }
@@ -88,6 +89,7 @@ fun ImageViewer(
         result = path to image
     }
     val loaded = result?.takeIf { it.first == path }?.second
+    wallpaperMessage?.let { m -> LaunchedEffect(m) { kotlinx.coroutines.delay(2500); wallpaperMessage = null } }
     // GIF and WebP that really move are played; the still bitmap above supplies the size and is the fallback.
     var animation by remember { mutableStateOf<Pair<String, android.graphics.drawable.Drawable?>?>(null) }
     LaunchedEffect(path) {
@@ -192,6 +194,7 @@ fun ImageViewer(
                         .graphicsLayer(scaleX = scale, scaleY = scale, translationX = offset.x, translationY = offset.y),
                 )
             }
+            wallpaperMessage?.let { m -> Text(m, color = Color.White, modifier = Modifier.align(Alignment.BottomCenter).padding(24.dp).background(Color(0xCC202020)).padding(12.dp).testTag("viewer-wallpaper-msg")) }
             if (infoOpen) {
                 val lines = remember(path, loaded) { ImageInfo.lines(File(path), loaded?.width ?: 0, loaded?.height ?: 0, { n -> android.text.format.Formatter.formatFileSize(null, n) }, ImageInfo.exifReader(path)) }
                 val names = mapOf(
@@ -254,6 +257,14 @@ fun ImageViewer(
                 ViewerButton(FluentIcons.View, stringResource(if (scale > 1f) R.string.viewer_fit else R.string.viewer_zoom), {
                     if (scale > 1f) { scale = 1f; offset = Offset.Zero } else scale = 2.5f
                 })
+                run {
+                    val ctx = androidx.compose.ui.platform.LocalContext.current
+                    val okText = stringResource(R.string.viewer_wallpaper_done)
+                    val failText = stringResource(R.string.viewer_wallpaper_failed)
+                    androidx.compose.foundation.layout.Box(Modifier.size(44.dp).clickable(enabled = loaded != null) {
+                        loaded?.let { img -> wallpaperMessage = if (Wallpapers.set(ctx, img.bitmap, turns)) okText else failText }
+                    }.testTag("viewer-wallpaper"), contentAlignment = Alignment.Center) { Text("🖼", color = if (loaded != null) Color.White else Color(0xFF888888)) }
+                }
                 onShare?.let { share -> ViewerButton(FluentIcons.Share, stringResource(R.string.cmd_share), { share(path) }) }
                 if (canDelete) {
                     ViewerButton(FluentIcons.Delete, stringResource(R.string.cmd_delete), {

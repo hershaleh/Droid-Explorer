@@ -1118,4 +1118,6 @@
     <string name="wifi_auto_never">בלי כיבוי אוטומטי</string>
     <string name="wifi_auto_stopped">השיתוף נעצר אוטומטית.</string>
     <string name="wifi_log">העברות אחרונות</string>
+    <string name="viewer_wallpaper_done">התמונה נקבעה כרקע.</string>
+    <string name="viewer_wallpaper_failed">לא ניתן היה לקבוע את התמונה כרקע.</string>
 </resources>
