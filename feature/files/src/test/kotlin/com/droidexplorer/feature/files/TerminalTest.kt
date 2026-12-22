@@ -70,7 +70,7 @@ class TerminalTest {
         val t = session()
         assertEquals("error: protected folder", t.exec("mkdir /system/x").single())
         assertEquals("error: protected folder", t.exec("cp b.log /system/b.log").single())
-        assertTrue(t.exec("rm b.log").single().contains("unknown command")); assertTrue(File(root, "b.log").exists())
+        assertTrue(t.exec("dd if=b.log").single().contains("unknown command")); assertTrue(File(root, "b.log").exists())
         assertTrue(t.exec("sh -c ls").single().contains("unknown command"))
     }
 
