@@ -1110,4 +1110,8 @@
     <string name="sd_k_user">אחסון משתמש</string>
     <string name="sd_k_other">אחר</string>
     <string name="sd_readonly">לקריאה בלבד</string>
+    <string name="apps_sort_name">מיון: שם</string>
+    <string name="apps_sort_size">מיון: גודל</string>
+    <string name="apps_sort_newest">מיון: חדשות</string>
+    <string name="apps_export">שמור רשימה לקובץ</string>
 </resources>
