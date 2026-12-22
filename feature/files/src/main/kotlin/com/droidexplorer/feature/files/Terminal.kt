@@ -11,12 +11,13 @@ class TerminalSession(
     start: String,
     private val tags: TagStore? = null,
     private val rules: AutomationStore? = null,
+    private val bin: com.droidexplorer.storage.api.RecycleBin? = null,
 ) {
     var cwd: String = File(start).path; private set
     val history = ArrayList<String>()
 
     companion object {
-        val COMMANDS = listOf("cat", "cd", "clear", "cp", "df", "diff", "du", "echo", "file", "find", "grep", "hash", "head", "help", "history", "ls", "mkdir", "mv", "pwd", "rule", "size", "sort", "tag", "stat", "tags", "tail", "touch", "tree", "uniq", "unzip", "untag", "wc", "zip")
+        val COMMANDS = listOf("cat", "cd", "clear", "cp", "df", "diff", "du", "echo", "file", "find", "grep", "hash", "head", "help", "history", "ls", "mkdir", "mv", "pwd", "rm", "rule", "size", "sort", "tag", "stat", "tags", "tail", "touch", "tree", "uniq", "unzip", "untag", "wc", "zip")
         const val MAX_FIND = 200
         const val MAX_GREP = 100
         const val MAX_CAT = 200
@@ -38,6 +39,7 @@ class TerminalSession(
             "df" to "df  –  total, used and free space of the storage that holds the current folder",
             "diff" to "diff <file1> <file2>  –  lines that differ between two text files (at most $MAX_CAT)",
             "tree" to "tree [folder]  –  folders and files below a folder, two levels deep (at most $MAX_FIND lines)",
+            "rm" to "rm <item>...  –  moves files or folders to the recycle bin (restorable); the terminal never deletes for good",
             "touch" to "touch <name>  –  new empty file; never overwrites",
             "mkdir" to "mkdir <name>  –  new folder",
             "hash" to "hash [md5|sha1|sha256] <file>  –  checksum (sha256 by default)",
@@ -215,6 +217,23 @@ class TerminalSession(
             }
             walk(t, 0)
             out.take(MAX_FIND) + if (out.size > MAX_FIND) listOf("… only the first $MAX_FIND lines are shown") else emptyList()
+        }
+        "rm" -> {
+            if (a.isEmpty()) return err("usage: rm <item>...")
+            val b = bin ?: return err("no recycle bin here, so nothing was removed")
+            val items = a.filter { !it.startsWith("-") }.map { resolve(it) }
+            when {
+                items.any { !it.exists() } -> err("not found: ${items.first { !it.exists() }.path}")
+                items.any { protectedPath(it) } -> err("protected folder: ${items.first { protectedPath(it) }.path}")
+                items.any { it.path == cwd || File(cwd).path.startsWith(it.path + File.separator) } -> err("that would remove the folder you are in")
+                items.any { !b.supports(it.path) } -> err("cannot move to the recycle bin: ${items.first { !b.supports(it.path) }.path}")
+                else -> {
+                    var moved = 0
+                    val out = ArrayList<String>()
+                    for (f in items) try { b.moveToBin(f.path); moved++ } catch (e: com.droidexplorer.storage.api.StorageException) { out += "failed: ${f.name}" }
+                    listOf("moved $moved item(s) to the recycle bin") + out
+                }
+            }
         }
         "touch" -> {
             val t = resolve(a.firstOrNull() ?: return err("usage: touch <name>"))

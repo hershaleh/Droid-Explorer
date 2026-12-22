@@ -48,4 +48,24 @@ class TerminalMoreTest {
     @Test fun everyCommandHasHelp() {
         for (c in TerminalSession.COMMANDS) assertTrue(c, !t().exec("help $c")[0].startsWith("no such command"))
     }
+
+    @Test fun rmMovesToTheBinAndCanBeRestored() {
+        val bin = com.droidexplorer.storage.local.LocalRecycleBin(listOf(root.path))
+        val t = TerminalSession(root.path, null, null, bin)
+        assertEquals(listOf("moved 2 item(s) to the recycle bin"), t.exec("rm n.txt d"))
+        assertTrue(!File(root, "n.txt").exists() && !File(root, "d").exists())
+        assertEquals(2, bin.list().size)
+        bin.restore(bin.list().first { it.originalPath.endsWith("n.txt") }.id)
+        assertTrue(File(root, "n.txt").exists())
+    }
+
+    @Test fun rmRefusesWithoutABinOrOnMissingOrCurrentFolder() {
+        assertTrue(t().exec("rm n.txt")[0].startsWith("error: no recycle bin"))
+        assertTrue(File(root, "n.txt").exists())
+        val bin = com.droidexplorer.storage.local.LocalRecycleBin(listOf(root.path))
+        val s = TerminalSession(root.path, null, null, bin)
+        assertTrue(s.exec("rm nothing.txt")[0].startsWith("error: not found"))
+        assertTrue(s.exec("rm .")[0].startsWith("error: that would remove"))
+        assertTrue(s.exec("rm")[0].startsWith("error: usage"))
+    }
 }
