@@ -140,6 +140,7 @@ none of it has yet been verified on a physical device.
 - Wi-Fi share: download a folder as a ZIP, automatic stop (10/30/60 minutes or never), and a list of the latest transfers with size and speed.
 - Terminal: rm moves items to the recycle bin (never deletes for good).
 - Picture viewer: set the picture on screen (with its turns) as the wallpaper.
+- Text editor: tap LF/CRLF in the status bar to convert the line endings when saving.
 
 ## Not done
 - PDF text selection (search is done: find in the viewer and `content:` search).

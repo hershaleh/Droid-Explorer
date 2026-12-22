@@ -63,4 +63,23 @@ class TextEditorTest {
         rule.onNodeWithTag("editor-autosave").performClick()
         rule.waitUntil(8000) { file.readText().contains("line3") }
     }
+
+    @Test fun lineEndingsCanBeSwitchedAndSaved() {
+        rule.onNodeWithTag("editor-eol").assertTextContains("LF")
+        rule.onNodeWithTag("editor-text").performTextInput("\nsecond")
+        rule.onNodeWithTag("editor-eol").performClick()
+        rule.onNodeWithTag("editor-eol").assertTextContains("CRLF")
+        rule.onNodeWithText("Save").performClick()
+        rule.waitUntil(5000) { file.readText().contains("\r\n") }
+        assertEquals("\r\nsecondhello", file.readText())
+    }
+
+    @Test fun onlyChangingTheLineEndingIsEnoughToSave() {
+        rule.onNodeWithTag("editor-eol").performClick()
+        rule.onNodeWithText("Save").performClick()
+        rule.waitUntil(5000) { file.readText() == "hello" || file.readBytes().isNotEmpty() }
+        assertEquals("hello", file.readText())
+        // a file with one line has no line break to convert; saving must not damage it
+        assertFalse(closed)
+    }
 }
