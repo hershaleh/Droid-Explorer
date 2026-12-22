@@ -1085,7 +1085,7 @@ fun LiveExplorerScreen(
             onSaved = { controller.refresh() },
             onClose = { dialog = null },
         )
-        is Dialog.Terminal -> TerminalDialog(remember(d.start) { TerminalSession(d.start, tagStore, AutomationStore(settings)) }) { dialog = null }
+        is Dialog.Terminal -> TerminalDialog(remember(d.start) { TerminalSession(d.start, tagStore, AutomationStore(settings), bin) }) { dialog = null }
         is Dialog.Automations -> AutomationsDialog(
             store = remember(settings) { AutomationStore(settings) }, tags = tagStore, currentFolder = controller.currentPath,
             downloads = android.os.Environment.getExternalStoragePublicDirectory(android.os.Environment.DIRECTORY_DOWNLOADS).path,
