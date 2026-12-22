@@ -88,7 +88,9 @@ fun TextEditor(path: String, onClose: () -> Unit) {
     val undo = remember(path) { mutableStateListOf<String>() }
     val redo = remember(path) { mutableStateListOf<String>() }
     var lastPush by remember { mutableStateOf(0L) }
-    val dirty = value.text != saved
+    var crlf by remember(path) { mutableStateOf(doc?.crlf ?: false) }
+    var savedCrlf by remember(path) { mutableStateOf(doc?.crlf ?: false) }
+    val dirty = value.text != saved || crlf != savedCrlf
     val c = FluentTheme.colors
     val saveFailed = stringResource(R.string.editor_save_failed)
     val colors = if (c.windowBackground.luminance() < 0.5f) SyntaxColors.Dark else SyntaxColors.Light
@@ -110,7 +112,7 @@ fun TextEditor(path: String, onClose: () -> Unit) {
         val d = doc ?: return
         try {
             if (config && backedUp == null) backedUp = ConfigTools.backupFile(file)?.name ?: ""
-            TextFile.write(file, value.text, TextDoc(d.text, charset, d.bom && charset == "UTF-8", d.crlf)); saved = value.text; error = null
+            TextFile.write(file, value.text, TextDoc(d.text, charset, d.bom && charset == "UTF-8", crlf)); saved = value.text; savedCrlf = crlf; error = null
         } catch (_: Exception) { error = saveFailed }
     }
     LaunchedEffect(value.text, autoSave) {
@@ -223,7 +225,8 @@ fun TextEditor(path: String, onClose: () -> Unit) {
                         }.testTag("editor-encoding"),
                     )
                     val (ln, col) = TextFile.lineColumn(value.text, value.selection.start)
-                    Text("${if (doc.crlf) "CRLF" else "LF"}  ·  $lines  ·  Ln $ln, Col $col", color = c.textSecondary, style = FluentTheme.typography.caption, modifier = Modifier.testTag("editor-position"))
+                    Text(if (crlf) "CRLF" else "LF", color = c.accent, style = FluentTheme.typography.caption, modifier = Modifier.clickable { crlf = !crlf }.padding(end = 8.dp).testTag("editor-eol"))
+                    Text("$lines  ·  Ln $ln, Col $col", color = c.textSecondary, style = FluentTheme.typography.caption, modifier = Modifier.testTag("editor-position"))
                     Text(
                         stringResource(if (autoSave) R.string.editor_autosave_on else R.string.editor_autosave_off),
                         color = if (autoSave) c.accent else c.textSecondary, style = FluentTheme.typography.caption,
