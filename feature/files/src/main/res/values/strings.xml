@@ -1114,4 +1114,8 @@
     <string name="apps_sort_size">מיון: גודל</string>
     <string name="apps_sort_newest">מיון: חדשות</string>
     <string name="apps_export">שמור רשימה לקובץ</string>
+    <string name="wifi_auto_minutes">כיבוי אוטומטי אחרי %1$d דקות</string>
+    <string name="wifi_auto_never">בלי כיבוי אוטומטי</string>
+    <string name="wifi_auto_stopped">השיתוף נעצר אוטומטית.</string>
+    <string name="wifi_log">העברות אחרונות</string>
 </resources>

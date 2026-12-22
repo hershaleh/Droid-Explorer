@@ -137,6 +137,7 @@ none of it has yet been verified on a physical device.
 - Player: headset and Bluetooth buttons (play, pause, next, previous, seek) work while the player is open.
 - Apps manager: sort by name, size or install date, and save the app list to a text file.
 - Docs: the "Not done" list and the capability matrix were brought up to date.
+- Wi-Fi share: download a folder as a ZIP, automatic stop (10/30/60 minutes or never), and a list of the latest transfers with size and speed.
 
 ## Not done
 - PDF text selection (search is done: find in the viewer and `content:` search).

@@ -81,4 +81,36 @@ class WifiServerTest {
     @Test fun tokensAreRandom() {
         assertTrue(WifiServer.newToken() != WifiServer.newToken())
     }
+
+    @Test fun aFolderComesDownAsAZipWithItsFiles() {
+        val p = start(false)
+        val c = url(p, "/zip/docs").openConnection() as HttpURLConnection
+        assertEquals(200, c.responseCode)
+        assertEquals("application/zip", c.contentType)
+        val names = java.util.zip.ZipInputStream(c.inputStream).use { z -> generateSequence { z.nextEntry }.map { it.name }.toList() }
+        assertEquals(listOf("note.txt"), names)
+        val whole = url(p, "/zip/").openConnection() as HttpURLConnection
+        val all = java.util.zip.ZipInputStream(whole.inputStream).use { z -> generateSequence { z.nextEntry }.map { it.name }.toSet() }
+        assertTrue(all.containsAll(setOf("a b.txt", "docs/", "docs/note.txt")))
+    }
+
+    @Test fun transfersAreLoggedWithSizes() {
+        val p = start(true)
+        get(p, "/get/docs/note.txt")
+        put(p, "/put/up.txt", "12345")
+        val t = server!!.transfers()
+        assertEquals(listOf("note.txt", "up.txt"), t.map { it.name })
+        assertEquals(listOf(false, true), t.map { it.upload })
+        assertEquals(listOf(5L, 5L), t.map { it.bytes })
+    }
+
+    @Test fun theServerStopsItselfAfterTheTimeLimit() {
+        val s = WifiServer(root, false, stopAfterMs = 150).also { server = it }
+        s.start(0)
+        assertTrue(s.running)
+        val end = System.currentTimeMillis() + 3000
+        while (s.running && System.currentTimeMillis() < end) Thread.sleep(20)
+        assertTrue(!s.running)
+        assertTrue(s.stoppedByTimer)
+    }
 }

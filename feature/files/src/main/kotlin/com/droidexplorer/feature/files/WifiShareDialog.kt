@@ -29,6 +29,15 @@ fun WifiShareDialog(folder: String?, onClose: () -> Unit) {
     var server by remember { mutableStateOf<WifiServer?>(null) }
     var url by remember { mutableStateOf<String?>(null) }
     var noNetwork by remember { mutableStateOf(false) }
+    var minutes by remember { mutableStateOf(30) }
+    var tick by remember { mutableStateOf(0) }
+    var stopped by remember { mutableStateOf(false) }
+    androidx.compose.runtime.LaunchedEffect(server) {
+        while (server != null) {
+            kotlinx.coroutines.delay(1000); tick++
+            if (server?.stoppedByTimer == true) { server = null; url = null; stopped = true }
+        }
+    }
     DisposableEffect(Unit) { onDispose { server?.stop() } }
     ExplorerDialog(
         title = stringResource(R.string.wifi_title),
@@ -39,14 +48,17 @@ fun WifiShareDialog(folder: String?, onClose: () -> Unit) {
         Text(stringResource(R.string.wifi_folder, folder), color = c.textSecondary)
         Text(stringResource(R.string.wifi_note), color = c.textSecondary)
         FluentCheckBox(upload, { upload = it }, label = stringResource(R.string.wifi_allow_upload), modifier = Modifier.testTag("wifi-upload"), enabled = server == null)
+        if (server == null) Box(Modifier.testTag("wifi-minutes")) {
+            ExplorerDialogButton(stringResource(if (minutes == 0) R.string.wifi_auto_never else R.string.wifi_auto_minutes, minutes), { minutes = when (minutes) { 30 -> 60; 60 -> 10; 10 -> 0; else -> 30 } })
+        }
         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             if (server == null) Box(Modifier.testTag("wifi-start")) {
                 ExplorerDialogButton(stringResource(R.string.wifi_start), {
                     val ip = WifiServer.localAddress() ?: if (WifiShareDialogHooks.allowLoopback) "127.0.0.1" else null
                     if (ip == null) noNetwork = true
                     else {
-                        noNetwork = false
-                        val s = WifiServer(File(folder), upload)
+                        noNetwork = false; stopped = false
+                        val s = WifiServer(File(folder), upload, stopAfterMs = minutes * 60_000L)
                         val port = s.start()
                         server = s; url = "http://$ip:$port/${s.token}/"
                     }
@@ -56,6 +68,14 @@ fun WifiShareDialog(folder: String?, onClose: () -> Unit) {
             }
         }
         if (noNetwork) Text(stringResource(R.string.wifi_no_network), color = c.critical, modifier = Modifier.testTag("wifi-no-network"))
+        if (stopped) Text(stringResource(R.string.wifi_auto_stopped), color = c.textSecondary, modifier = Modifier.testTag("wifi-auto-stopped"))
+        server?.let { sv ->
+            val items = androidx.compose.runtime.key(tick) { sv.transfers().takeLast(5).reversed() }
+            if (items.isNotEmpty()) Text(stringResource(R.string.wifi_log), style = FluentTheme.typography.bodyStrong, color = c.textPrimary)
+            items.forEach { t ->
+                Text((if (t.upload) "⬆ " else "⬇ ") + t.name + " · " + formatBytes(t.bytes) + " · " + formatBytes(t.bytesPerSecond) + "/s", color = c.textSecondary, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, modifier = Modifier.testTag("wifi-log-row"))
+            }
+        }
         url?.let { u ->
             Text(stringResource(R.string.wifi_open_in_browser), color = c.textPrimary)
             SelectionContainer { Text(u, color = c.accent, modifier = Modifier.testTag("wifi-url")) }
