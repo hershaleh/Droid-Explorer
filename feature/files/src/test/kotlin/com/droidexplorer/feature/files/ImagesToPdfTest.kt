@@ -21,6 +21,7 @@ class ImagesToPdfTest {
         val dir = Files.createTempDirectory("de-topdf").toFile()
         try {
             png(File(dir, "a.png"), 40, 60); png(File(dir, "b.png"), 80, 30)
+            ImagesToPdf.create(listOf(File(dir, "a.png"), File(dir, "b.png")), File(dir, "direct.pdf"))
             val t = TerminalSession(dir.path)
             assertEquals(listOf("2 pages written to o.pdf"), t.exec("topdf o.pdf a.png b.png"))
             val head = File(dir, "o.pdf").readBytes().take(5).map { it.toInt().toChar() }.joinToString("")
