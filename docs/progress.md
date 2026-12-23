@@ -157,6 +157,7 @@ none of it has yet been verified on a physical device.
 - Text editor keys (keyboard): Ctrl+S save, Ctrl+F find, Ctrl+G go to line, Ctrl+D duplicate line, Ctrl+Shift+K delete line — line logic tested; the key presses themselves not yet tried on a real keyboard.
 - Terminal: `free` (memory) and `uptime` — parsing tested; the real /proc values not yet seen on a device.
 - Terminal: `grep -c / -l / -s` (counts, file names only, match case) — simulation-tested only.
+- Terminal: `tree -L depth` and `wc` options with several files — simulation-tested only.
 
 ## Not done
 - PDF text selection (search is done: find in the viewer and `content:` search).

@@ -47,11 +47,11 @@ class TerminalSession(
             "rev" to "rev <file>  –  every line written backwards",
             "free" to "free  –  total, used and available memory of the device",
             "uptime" to "uptime  –  how long the device has been running",
-            "wc" to "wc <file>  –  lines, words and bytes of a text file",
+            "wc" to "wc [-l] [-w] [-c] <file>...  –  lines, words and bytes of text files (just the ones you ask for with the options; a total for several files)",
             "stat" to "stat <path>  –  type, size, modified date and rights of one item",
             "df" to "df  –  total, used and free space of the storage that holds the current folder",
             "diff" to "diff <file1> <file2>  –  lines that differ between two text files (at most $MAX_CAT)",
-            "tree" to "tree [folder]  –  folders and files below a folder, two levels deep (at most $MAX_FIND lines)",
+            "tree" to "tree [-L depth] [folder]  –  folders and files below a folder, two levels deep unless -L says 1 to 6 (at most $MAX_FIND lines)",
             "rm" to "rm <item>...  –  moves files or folders to the recycle bin (restorable); the terminal never deletes for good",
             "touch" to "touch <name>  –  new empty file; never overwrites",
             "mkdir" to "mkdir <name>  –  new folder",
@@ -90,6 +90,9 @@ class TerminalSession(
         return File(f.toPath().normalize().toString())
     }
     private fun protectedPath(f: File) = SystemLocations.isSystemPath(f.path)
+    private fun wcLine(show: Set<Char>, l: Int, w: Int, c: Long) =
+        listOfNotNull(if ('l' in show) "$l lines" else null, if ('w' in show) "$w words" else null, if ('c' in show) "$c bytes" else null).joinToString("  ")
+
     private fun err(t: String) = listOf("error: $t")
     /** A NUL byte in the first 4 KB means binary. */
     private fun looksBinary(f: File): Boolean = try { f.inputStream().use { i -> val b = ByteArray(4096); val n = i.read(b); (0 until maxOf(n, 0)).any { b[it] == 0.toByte() } } } catch (e: Exception) { true }
@@ -270,11 +273,23 @@ class TerminalSession(
         "free" -> SysInfo.readMemory() ?: err("memory information is not available here")
         "uptime" -> listOf(SysInfo.readUptime() ?: return err("uptime is not available here"))
         "wc" -> {
-            val f = resolve(a.firstOrNull() ?: return err("usage: wc <file>"))
-            if (!f.isFile) return err("not a file: ${f.path}")
-            if (f.length() > MAX_TEXT_BYTES || looksBinary(f)) return err("not a text file")
-            val text = f.readText()
-            listOf("${text.count { it == '\n' }} lines  ${text.split(Regex("\\s+")).count { it.isNotEmpty() }} words  ${f.length()} bytes")
+            val flags = a.filter { it.length == 2 && it[0] == '-' }.map { it[1] }.toSet()
+            if (flags.any { it !in "lwc" }) return err("wc options: -l (lines), -w (words), -c (bytes)")
+            val names = a.filter { !(it.length == 2 && it[0] == '-') }
+            if (names.isEmpty()) return err("usage: wc [-l] [-w] [-c] <file>...")
+            val show = if (flags.isEmpty()) setOf('l', 'w', 'c') else flags
+            val rows = ArrayList<String>(); var tl = 0; var tw = 0; var tc = 0L
+            for (n in names) {
+                val f = resolve(n)
+                if (!f.isFile) return err("not a file: ${f.path}")
+                if (f.length() > MAX_TEXT_BYTES || looksBinary(f)) return err("not a text file")
+                val text = f.readText()
+                val l = text.count { it == '\n' }; val w = text.split(Regex("\\s+")).count { it.isNotEmpty() }
+                tl += l; tw += w; tc += f.length()
+                rows.add(wcLine(show, l, w, f.length()) + if (names.size > 1) "  ${f.name}" else "")
+            }
+            if (names.size > 1) rows.add(wcLine(show, tl, tw, tc) + "  total")
+            rows
         }
         "df" -> {
             val f = resolve(cwd)
@@ -310,7 +325,9 @@ class TerminalSession(
             )
         }
         "tree" -> {
-            val t = resolve(a.firstOrNull() ?: cwd)
+            var maxDepth = 2; var rest = a
+            if (rest.size >= 2 && rest[0] == "-L") { maxDepth = rest[1].toIntOrNull()?.takeIf { it in 1..6 } ?: return err("-L needs a depth from 1 to 6"); rest = rest.drop(2) }
+            val t = resolve(rest.firstOrNull() ?: cwd)
             if (!t.isDirectory) return err("not a folder: ${t.path}")
             val out = ArrayList<String>()
             fun walk(d: File, depth: Int) {
@@ -318,7 +335,7 @@ class TerminalSession(
                 for (k in kids) {
                     if (out.size > MAX_FIND) return
                     out.add("  ".repeat(depth) + k.name + if (k.isDirectory) "/" else "")
-                    if (k.isDirectory && depth < 1 && !java.nio.file.Files.isSymbolicLink(k.toPath())) walk(k, depth + 1)
+                    if (k.isDirectory && depth < maxDepth - 1 && !java.nio.file.Files.isSymbolicLink(k.toPath())) walk(k, depth + 1)
                 }
             }
             walk(t, 0)
