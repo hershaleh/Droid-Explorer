@@ -83,7 +83,7 @@ object QrCode {
         var gen = intArrayOf(1)
         for (i in 0 until n) {
             val next = IntArray(gen.size + 1)
-            for (j in gen.indices) { next[j] = next[j] xor gen[j]; next[j + 1] = next[j + 1] xor mul(gen[j], exp[i]) }
+            for (j in gen.indices) { next[j + 1] = next[j + 1] xor gen[j]; next[j] = next[j] xor mul(gen[j], exp[i]) }
             gen = next
         }
         // gen is stored lowest power first; divide data·x^n by it.
