@@ -1120,4 +1120,6 @@
     <string name="wifi_log">Recent transfers</string>
     <string name="viewer_wallpaper_done">The picture is now your wallpaper.</string>
     <string name="viewer_wallpaper_failed">The picture could not be set as wallpaper.</string>
+    <string name="wifi_copy">Copy address</string>
+    <string name="wifi_copied">Address copied</string>
 </resources>

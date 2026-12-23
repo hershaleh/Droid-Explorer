@@ -1120,4 +1120,6 @@
     <string name="wifi_log">העברות אחרונות</string>
     <string name="viewer_wallpaper_done">התמונה נקבעה כרקע.</string>
     <string name="viewer_wallpaper_failed">לא ניתן היה לקבוע את התמונה כרקע.</string>
+    <string name="wifi_copy">העתקת הכתובת</string>
+    <string name="wifi_copied">הכתובת הועתקה</string>
 </resources>
