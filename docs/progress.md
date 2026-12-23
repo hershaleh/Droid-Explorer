@@ -146,6 +146,7 @@ none of it has yet been verified on a physical device.
 - Terminal: `hexdump` shows the first bytes of any file in hex and text — simulation-tested only.
 - Wi-Fi share: a "Copy address" link under the address — simulation-tested only.
 - Text editor: word count in the status bar — simulation-tested only.
+- Terminal: `tac`, `nl`, `basename`, `dirname`, `date` — simulation-tested only.
 
 ## Not done
 - PDF text selection (search is done: find in the viewer and `content:` search).
