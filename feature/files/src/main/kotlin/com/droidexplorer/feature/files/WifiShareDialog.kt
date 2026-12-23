@@ -20,6 +20,9 @@ import com.droidexplorer.ui.design.controls.ExplorerDialogButton
 import com.droidexplorer.ui.design.controls.FluentCheckBox
 import com.droidexplorer.ui.design.FluentTheme
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.padding
 import java.io.File
 
 /** "Share over Wi-Fi": a browser on the same network can list, download and (if allowed) upload files of the current folder. */
@@ -80,6 +83,13 @@ fun WifiShareDialog(folder: String?, onClose: () -> Unit) {
         url?.let { u ->
             Text(stringResource(R.string.wifi_open_in_browser), color = c.textPrimary)
             SelectionContainer { Text(u, color = c.accent, modifier = Modifier.testTag("wifi-url")) }
+            val qr = remember(u) { QrCode.encode(u) }
+            if (qr != null) {
+                androidx.compose.foundation.Canvas(Modifier.size(160.dp).background(androidx.compose.ui.graphics.Color.White).padding(8.dp).testTag("wifi-qr")) {
+                    val cell = size.width / (qr.size)
+                    for (y in qr.indices) for (x in qr.indices) if (qr[y][x]) drawRect(androidx.compose.ui.graphics.Color.Black, androidx.compose.ui.geometry.Offset(x * cell, y * cell), androidx.compose.ui.geometry.Size(cell + 0.5f, cell + 0.5f))
+                }
+            }
             val context = androidx.compose.ui.platform.LocalContext.current
             var copied by remember(u) { mutableStateOf(false) }
             Text(
