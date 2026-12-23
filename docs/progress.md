@@ -141,6 +141,7 @@ none of it has yet been verified on a physical device.
 - Terminal: rm moves items to the recycle bin (never deletes for good).
 - Picture viewer: set the picture on screen (with its turns) as the wallpaper.
 - Text editor: tap LF/CRLF in the status bar to convert the line endings when saving.
+- Type-to-select in file lists: typing letters jumps to the first matching name (resets after 1 s) — simulation-tested only.
 
 ## Not done
 - PDF text selection (search is done: find in the viewer and `content:` search).
