@@ -34,6 +34,7 @@ class WifiShareDialogTest {
             rule.setContent { DroidExplorerTheme { WifiShareDialog(dir.path) {} } }
             rule.onNodeWithTag("wifi-start").performClick()
             rule.onNodeWithTag("wifi-url").assertExists()
+            rule.onNodeWithTag("wifi-qr").assertExists()
             rule.onNodeWithTag("wifi-stop").performClick()
             rule.onNodeWithTag("wifi-start").assertExists()
         } finally { dir.deleteRecursively() }
