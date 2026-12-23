@@ -38,4 +38,18 @@ class WifiShareDialogTest {
             rule.onNodeWithTag("wifi-start").assertExists()
         } finally { dir.deleteRecursively() }
     }
+
+    @Test fun theAddressCanBeCopied() {
+        WifiShareDialogHooks.allowLoopback = true
+        val dir = Files.createTempDirectory("de-wific").toFile()
+        try {
+            rule.setContent { DroidExplorerTheme { WifiShareDialog(dir.path) {} } }
+            rule.onNodeWithTag("wifi-start").performClick()
+            rule.onNodeWithTag("wifi-copy").performClick()
+            val ctx = androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>()
+            val cm = ctx.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
+            org.junit.Assert.assertTrue(cm.primaryClip!!.getItemAt(0).text.toString().startsWith("http://"))
+            rule.onNodeWithTag("wifi-stop").performClick()
+        } finally { dir.deleteRecursively() }
+    }
 }

@@ -19,6 +19,7 @@ import com.droidexplorer.ui.design.controls.ExplorerDialog
 import com.droidexplorer.ui.design.controls.ExplorerDialogButton
 import com.droidexplorer.ui.design.controls.FluentCheckBox
 import com.droidexplorer.ui.design.FluentTheme
+import androidx.compose.foundation.clickable
 import java.io.File
 
 /** "Share over Wi-Fi": a browser on the same network can list, download and (if allowed) upload files of the current folder. */
@@ -79,6 +80,16 @@ fun WifiShareDialog(folder: String?, onClose: () -> Unit) {
         url?.let { u ->
             Text(stringResource(R.string.wifi_open_in_browser), color = c.textPrimary)
             SelectionContainer { Text(u, color = c.accent, modifier = Modifier.testTag("wifi-url")) }
+            val context = androidx.compose.ui.platform.LocalContext.current
+            var copied by remember(u) { mutableStateOf(false) }
+            Text(
+                stringResource(if (copied) R.string.wifi_copied else R.string.wifi_copy),
+                color = c.accent,
+                modifier = Modifier.clickable {
+                    val cm = context.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
+                    cm.setPrimaryClip(android.content.ClipData.newPlainText("url", u)); copied = true
+                }.testTag("wifi-copy"),
+            )
         }
     }
 }
