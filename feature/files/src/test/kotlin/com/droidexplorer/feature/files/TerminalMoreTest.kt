@@ -178,3 +178,22 @@ class TerminalGrepOptionsTest {
         } finally { root.deleteRecursively() }
     }
 }
+
+class TerminalTreeWcTest {
+    @Test fun treeDepthAndWcOptions() {
+        val root = Files.createTempDirectory("de-treewc").toFile()
+        try {
+            File(root, "a/b/c").mkdirs(); File(root, "a/b/c/deep.txt").writeText("x")
+            File(root, "one.txt").writeText("a b\nc\n"); File(root, "two.txt").writeText("d\n")
+            val t = TerminalSession(root.path)
+            assertEquals(listOf("a/", "  b/", "one.txt", "two.txt"), t.exec("tree"))
+            assertEquals(listOf("a/", "one.txt", "two.txt"), t.exec("tree -L 1"))
+            assertTrue(t.exec("tree -L 4").contains("      deep.txt") || t.exec("tree -L 4").any { it.trim() == "deep.txt" })
+            assertTrue(t.exec("tree -L 9").first().startsWith("error"))
+            assertEquals(listOf("2 lines  3 words  8 bytes"), t.exec("wc one.txt"))
+            assertEquals(listOf("2 lines"), t.exec("wc -l one.txt"))
+            assertEquals(listOf("2 lines  one.txt", "1 lines  two.txt", "3 lines  total"), t.exec("wc -l one.txt two.txt"))
+            assertTrue(t.exec("wc -x one.txt").first().startsWith("error"))
+        } finally { root.deleteRecursively() }
+    }
+}
