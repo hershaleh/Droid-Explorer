@@ -17,7 +17,7 @@ class TerminalSession(
     val history = ArrayList<String>()
 
     companion object {
-        val COMMANDS = listOf("cat", "cd", "clear", "cp", "df", "diff", "du", "echo", "file", "find", "grep", "hash", "head", "help", "hexdump", "history", "ls", "mkdir", "mv", "pwd", "rm", "rule", "size", "sort", "tag", "stat", "tags", "tail", "touch", "tree", "uniq", "unzip", "untag", "wc", "zip")
+        val COMMANDS = listOf("basename", "cat", "cd", "clear", "cp", "date", "df", "diff", "dirname", "du", "echo", "file", "find", "grep", "hash", "head", "help", "hexdump", "history", "ls", "mkdir", "mv", "nl", "pwd", "rm", "rule", "size", "sort", "tag", "stat", "tags", "tac", "tail", "touch", "tree", "uniq", "unzip", "untag", "wc", "zip")
         const val MAX_FIND = 200
         const val MAX_GREP = 100
         const val MAX_CAT = 200
@@ -35,6 +35,11 @@ class TerminalSession(
             "head" to "head [-n N] <file>  –  the first N lines of a text file (10 by default)",
             "tail" to "tail [-n N] <file>  –  the last N lines of a text file (10 by default)",
             "hexdump" to "hexdump [-n BYTES] <file>  –  the bytes of any file in hex and text (the first 256 bytes by default, at most 4096)",
+            "basename" to "basename <path>  –  the last part of a path",
+            "dirname" to "dirname <path>  –  a path without its last part",
+            "date" to "date  –  today's date and time",
+            "tac" to "tac <file>  –  the lines of a text file, last first",
+            "nl" to "nl <file>  –  the lines of a text file with numbers",
             "wc" to "wc <file>  –  lines, words and bytes of a text file",
             "stat" to "stat <path>  –  type, size, modified date and rights of one item",
             "df" to "df  –  total, used and free space of the storage that holds the current folder",
@@ -172,6 +177,17 @@ class TerminalSession(
             val buf = ByteArray(n)
             val got = f.inputStream().use { it.read(buf).coerceAtLeast(0) }
             if (got == 0) listOf("(empty)") else HexDump.format(buf.copyOf(got))
+        }
+        "basename" -> listOf(File(a.firstOrNull() ?: return err("usage: basename <path>")).name)
+        "dirname" -> listOf(File(a.firstOrNull() ?: return err("usage: dirname <path>")).parent ?: ".")
+        "date" -> listOf(java.text.SimpleDateFormat("EEE yyyy-MM-dd HH:mm:ss", java.util.Locale.US).format(java.util.Date()))
+        "tac", "nl" -> {
+            val f = resolve(a.firstOrNull() ?: return err("usage: $cmd <file>"))
+            if (!f.isFile) return err("not a file: ${f.path}")
+            if (f.length() > MAX_TEXT_BYTES || looksBinary(f)) return err("not a text file")
+            val lines = f.readLines()
+            val shown = if (cmd == "tac") lines.reversed() else lines.mapIndexed { i, l -> "%6d  %s".format(i + 1, l) }
+            shown.take(MAX_CAT) + if (shown.size > MAX_CAT) listOf("… only the first $MAX_CAT lines are shown") else emptyList()
         }
         "wc" -> {
             val f = resolve(a.firstOrNull() ?: return err("usage: wc <file>"))

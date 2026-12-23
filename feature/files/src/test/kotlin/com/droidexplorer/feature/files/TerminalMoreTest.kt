@@ -90,3 +90,19 @@ class HexDumpTest {
         } finally { root.deleteRecursively() }
     }
 }
+
+class TerminalExtrasTest {
+    @Test fun smallTextCommands() {
+        val root = Files.createTempDirectory("de-termx").toFile()
+        try {
+            File(root, "t.txt").writeText("a\nb\n")
+            val t = TerminalSession(root.path)
+            assertEquals(listOf("b", "a"), t.exec("tac t.txt"))
+            assertEquals(listOf("     1  a", "     2  b"), t.exec("nl t.txt"))
+            assertEquals(listOf("t.txt"), t.exec("basename /x/y/t.txt"))
+            assertEquals(listOf("/x/y"), t.exec("dirname /x/y/t.txt"))
+            assertTrue(t.exec("date").first().matches(Regex("[A-Za-z]{3} \\d{4}-\\d\\d-\\d\\d \\d\\d:\\d\\d:\\d\\d")))
+            TerminalSession.COMMANDS.forEach { c -> assertTrue(c, t.exec("help $c").first().startsWith(c)) }
+        } finally { root.deleteRecursively() }
+    }
+}
