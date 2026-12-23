@@ -151,6 +151,7 @@ none of it has yet been verified on a physical device.
 - Wi-Fi share: a QR code of the address (own small encoder, up to 106 characters) — structure tested, not yet scanned with a real phone.
 - Terminal: `topdf` makes a PDF from pictures, one per page — simulation-tested only.
 - Text editor: a "Tidy" label removes spaces at line ends and extra blank lines at the end — simulation-tested only.
+- Terminal: `ls -t / -S / -r` sorts by time, size or reversed — simulation-tested only.
 
 ## Not done
 - PDF text selection (search is done: find in the viewer and `content:` search).
