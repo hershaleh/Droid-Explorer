@@ -45,3 +45,17 @@ object PdfPrint {
         }, null)
     }
 }
+
+/** Keyboard use of the PDF viewer: which page (0-based) a key goes to, or null when the key is not for the viewer. */
+object PdfKeys {
+    fun target(key: androidx.compose.ui.input.key.Key, ctrl: Boolean, current: Int, count: Int): Int? {
+        if (count <= 0) return null
+        return when {
+            key == androidx.compose.ui.input.key.Key.PageDown -> (current + 1).coerceAtMost(count - 1)
+            key == androidx.compose.ui.input.key.Key.PageUp -> (current - 1).coerceAtLeast(0)
+            ctrl && key == androidx.compose.ui.input.key.Key.MoveHome -> 0
+            ctrl && key == androidx.compose.ui.input.key.Key.MoveEnd -> count - 1
+            else -> null
+        }
+    }
+}
