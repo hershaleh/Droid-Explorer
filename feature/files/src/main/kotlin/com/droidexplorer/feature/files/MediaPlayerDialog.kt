@@ -1,6 +1,12 @@
 package com.droidexplorer.feature.files
 
 import android.widget.VideoView
+import androidx.compose.foundation.focusable
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.input.key.isShiftPressed
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -135,7 +141,24 @@ fun MediaPlayerDialog(items: List<String>, startIndex: Int, settings: ExplorerSe
     DisposableEffect(Unit) { onDispose { view?.stopPlayback(); eq?.release() } }
 
     Dialog(onDismissRequest = onClose, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
-        Column(Modifier.fillMaxSize().background(Color.Black).testTag("media-player")) {
+        val keyFocus = remember { androidx.compose.ui.focus.FocusRequester() }
+        LaunchedEffect(Unit) { runCatching { keyFocus.requestFocus() } }
+        Column(
+            Modifier.fillMaxSize().background(Color.Black)
+                .focusRequester(keyFocus).focusable()
+                .onKeyEvent { ev ->
+                    if (ev.type != androidx.compose.ui.input.key.KeyEventType.KeyDown) return@onKeyEvent false
+                    when (PlayerKeys.action(ev.key, ev.isShiftPressed)) {
+                        PlayerKey.TOGGLE -> { view?.let { v -> if (v.isPlaying) { v.pause(); playing = false } else { v.start(); playing = true } }; true }
+                        PlayerKey.BACK10 -> { view?.let { v -> v.seekTo((v.currentPosition - 10_000).coerceAtLeast(0)) }; true }
+                        PlayerKey.FORWARD10 -> { view?.let { v -> v.seekTo((v.currentPosition + 10_000).coerceAtMost(duration)) }; true }
+                        PlayerKey.NEXT -> { if (items.size > 1) go(1); true }
+                        PlayerKey.PREVIOUS -> { if (items.size > 1) go(-1); true }
+                        null -> false
+                    }
+                }
+                .testTag("media-player"),
+        ) {
             Row(Modifier.fillMaxWidth().padding(8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 PlayerButton(FluentIcons.Close, stringResource(R.string.viewer_close), onClose)
                 Text(File(path).name, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))

@@ -87,3 +87,17 @@ object PlayOrder {
         return if (r >= index) r + 1 else r
     }
 }
+
+/** Keyboard use of the player (tablets, desktops, headsets with keys): what each key does. */
+enum class PlayerKey { TOGGLE, BACK10, FORWARD10, NEXT, PREVIOUS }
+
+object PlayerKeys {
+    fun action(key: androidx.compose.ui.input.key.Key, shift: Boolean): PlayerKey? = when (key) {
+        androidx.compose.ui.input.key.Key.Spacebar, androidx.compose.ui.input.key.Key.K -> PlayerKey.TOGGLE
+        androidx.compose.ui.input.key.Key.DirectionLeft, androidx.compose.ui.input.key.Key.J -> if (shift) PlayerKey.PREVIOUS else PlayerKey.BACK10
+        androidx.compose.ui.input.key.Key.DirectionRight, androidx.compose.ui.input.key.Key.L -> if (shift) PlayerKey.NEXT else PlayerKey.FORWARD10
+        androidx.compose.ui.input.key.Key.N -> PlayerKey.NEXT
+        androidx.compose.ui.input.key.Key.P -> PlayerKey.PREVIOUS
+        else -> null
+    }
+}
