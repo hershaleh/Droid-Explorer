@@ -225,10 +225,11 @@ fun TextEditor(path: String, onClose: () -> Unit) {
                             if (!dirty) runCatching { TextFile.readAs(file, next) }.getOrNull()?.let { value = TextFieldValue(it.text); saved = it.text; undo.clear(); redo.clear() }
                         }.testTag("editor-encoding"),
                     )
+                    val words = remember(value.text) { value.text.split(Regex("\\s+")).count { it.isNotEmpty() } }
                     val (ln, col) = TextFile.lineColumn(value.text, value.selection.start)
                     Text("A $fontSize", color = c.accent, style = FluentTheme.typography.caption, modifier = Modifier.clickable { fontSize = EditorFont.next(fontSize) }.padding(end = 8.dp).testTag("editor-fontsize"))
                     Text(if (crlf) "CRLF" else "LF", color = c.accent, style = FluentTheme.typography.caption, modifier = Modifier.clickable { crlf = !crlf }.padding(end = 8.dp).testTag("editor-eol"))
-                    Text("$lines  ·  Ln $ln, Col $col", color = c.textSecondary, style = FluentTheme.typography.caption, modifier = Modifier.testTag("editor-position"))
+                    Text("$lines  ·  $words words  ·  Ln $ln, Col $col", color = c.textSecondary, style = FluentTheme.typography.caption, modifier = Modifier.testTag("editor-position"))
                     Text(
                         stringResource(if (autoSave) R.string.editor_autosave_on else R.string.editor_autosave_off),
                         color = if (autoSave) c.accent else c.textSecondary, style = FluentTheme.typography.caption,
