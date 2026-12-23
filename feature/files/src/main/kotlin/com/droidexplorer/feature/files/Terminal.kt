@@ -24,7 +24,7 @@ class TerminalSession(
         private const val MAX_TEXT_BYTES = 2L * 1024 * 1024
         private val HELP = mapOf(
             "cd" to "cd <folder>  –  go to a folder (.. goes up)",
-            "ls" to "ls [-l] [folder]  –  list a folder; -l adds size and date",
+            "ls" to "ls [-l] [-t] [-S] [-r] [folder]  –  list a folder; -l adds size and date, -t newest first, -S biggest first, -r reverses",
             "pwd" to "pwd  –  show the current folder",
             "find" to "find <text> [folder]  –  names containing the text, in the folder and below (at most $MAX_FIND)",
             "cp" to "cp <from> <to>  –  copy a file or folder; never overwrites",
@@ -112,7 +112,13 @@ class TerminalSession(
         "ls" -> {
             val long = a.contains("-l"); val target = resolve(a.firstOrNull { !it.startsWith("-") } ?: cwd)
             val list = target.listFiles() ?: return err("cannot read ${target.path}")
-            list.sortedWith(compareBy({ !it.isDirectory }, { it.name.lowercase() })).map { f ->
+            val byName = compareBy<File>({ !it.isDirectory }, { it.name.lowercase() })
+            val order = when {
+                a.contains("-t") -> compareBy<File>({ !it.isDirectory }, { -it.lastModified() }).then(byName)
+                a.contains("-S") -> compareBy<File>({ !it.isDirectory }, { -it.length() }).then(byName)
+                else -> byName
+            }
+            list.sortedWith(if (a.contains("-r")) order.reversed() else order).map { f ->
                 val n = f.name + if (f.isDirectory) "/" else ""
                 if (long) "%10s  %s  %s".format(if (f.isDirectory) "<dir>" else formatBytes(f.length()), java.text.SimpleDateFormat("yyyy-MM-dd HH:mm", java.util.Locale.US).format(java.util.Date(f.lastModified())), n) else n
             }.ifEmpty { listOf("(empty)") }

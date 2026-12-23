@@ -106,3 +106,20 @@ class TerminalExtrasTest {
         } finally { root.deleteRecursively() }
     }
 }
+
+class TerminalLsSortTest {
+    @Test fun lsCanSortByTimeAndSize() {
+        val root = Files.createTempDirectory("de-ls").toFile()
+        try {
+            File(root, "a.txt").apply { writeText("1"); setLastModified(1_000_000_000L) }
+            File(root, "b.txt").apply { writeText("123456"); setLastModified(3_000_000_000L) }
+            File(root, "c.txt").apply { writeText("123"); setLastModified(2_000_000_000L) }
+            File(root, "d").mkdirs()
+            val t = TerminalSession(root.path)
+            assertEquals(listOf("d/", "a.txt", "b.txt", "c.txt"), t.exec("ls"))
+            assertEquals(listOf("d/", "b.txt", "c.txt", "a.txt"), t.exec("ls -t"))
+            assertEquals(listOf("d/", "b.txt", "c.txt", "a.txt"), t.exec("ls -S"))
+            assertEquals(listOf("c.txt", "b.txt", "a.txt", "d/"), t.exec("ls -r"))
+        } finally { root.deleteRecursively() }
+    }
+}
