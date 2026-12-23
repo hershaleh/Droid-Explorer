@@ -98,4 +98,17 @@ class TextEditorTest {
         rule.onNodeWithTag("editor-text").performTextInput("one two ")
         rule.onNodeWithTag("editor-position").assertTextContains("3 words", substring = true)
     }
+
+    @Test fun tidyRemovesTrailingSpacesAndExtraBlankLinesAtTheEnd() {
+        assertEquals("a\nb\n", TextCleanup.tidy("a  \nb\t\n\n\n"))
+        assertEquals("a\r\nb\r\n", TextCleanup.tidy("a \r\nb"))
+        assertEquals("", TextCleanup.tidy("  \n\n").trim())
+        assertEquals("x\n", TextCleanup.tidy("x\n"))
+    }
+
+    @Test fun theTidyLabelCleansTheText() {
+        rule.onNodeWithTag("editor-text").performTextInput("a   \n")
+        rule.onNodeWithTag("editor-trim").performClick()
+        rule.onNodeWithTag("editor-position").assertTextContains("3  ·", substring = true)
+    }
 }
