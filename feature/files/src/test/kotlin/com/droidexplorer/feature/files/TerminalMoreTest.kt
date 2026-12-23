@@ -69,3 +69,24 @@ class TerminalMoreTest {
         assertTrue(s.exec("rm")[0].startsWith("error: usage"))
     }
 }
+
+class HexDumpTest {
+    @Test fun rowsShowOffsetHexAndText() {
+        val rows = HexDump.format("Hello, world!\u0000\u0001\u0002XY".toByteArray(Charsets.ISO_8859_1))
+        assertEquals(2, rows.size)
+        assertEquals("00000000  48 65 6c 6c 6f 2c 20 77 6f 72 6c 64 21 00 01 02  Hello, world!...", rows[0])
+        assertTrue(rows[1].startsWith("00000010  58 59 "))
+        assertTrue(rows[1].endsWith("  XY"))
+    }
+
+    @Test fun theTerminalDumpsTheFirstBytes() {
+        val root = Files.createTempDirectory("de-hex").toFile()
+        try {
+            File(root, "b.bin").writeBytes(ByteArray(40) { it.toByte() })
+            val t = TerminalSession(root.path)
+            assertEquals(3, t.exec("hexdump b.bin").size)
+            assertEquals(1, t.exec("hexdump -n 8 b.bin").size)
+            assertTrue(t.exec("hexdump nope").first().contains("not a file"))
+        } finally { root.deleteRecursively() }
+    }
+}
