@@ -17,7 +17,7 @@ class TerminalSession(
     val history = ArrayList<String>()
 
     companion object {
-        val COMMANDS = listOf("basename", "cat", "cd", "clear", "cp", "cut", "date", "df", "diff", "dirname", "du", "echo", "file", "find", "grep", "hash", "head", "help", "hexdump", "history", "join", "ls", "mkdir", "mv", "nl", "pwd", "rev", "rm", "rule", "size", "sort", "split", "tag", "stat", "tags", "tac", "tail", "topdf", "touch", "tree", "uniq", "unzip", "untag", "wc", "zip")
+        val COMMANDS = listOf("basename", "cat", "cd", "clear", "cp", "cut", "date", "df", "diff", "dirname", "du", "echo", "file", "find", "free", "grep", "hash", "head", "help", "hexdump", "history", "join", "ls", "mkdir", "mv", "nl", "pwd", "rev", "rm", "rule", "size", "sort", "split", "tag", "stat", "tags", "tac", "tail", "topdf", "touch", "tree", "uniq", "unzip", "untag", "uptime", "wc", "zip")
         const val MAX_FIND = 200
         const val MAX_GREP = 100
         const val MAX_CAT = 200
@@ -45,6 +45,8 @@ class TerminalSession(
             "topdf" to "topdf <out.pdf> <picture>...  –  a new PDF with one picture per page; never overwrites",
             "cut" to "cut -d <char> -f <N[,M…]> <file>  –  chosen columns of every line, split at a character (a comma, for example); columns count from 1",
             "rev" to "rev <file>  –  every line written backwards",
+            "free" to "free  –  total, used and available memory of the device",
+            "uptime" to "uptime  –  how long the device has been running",
             "wc" to "wc <file>  –  lines, words and bytes of a text file",
             "stat" to "stat <path>  –  type, size, modified date and rights of one item",
             "df" to "df  –  total, used and free space of the storage that holds the current folder",
@@ -252,6 +254,8 @@ class TerminalSession(
             val rows = f.readLines().map { it.reversed() }
             rows.take(MAX_CAT) + if (rows.size > MAX_CAT) listOf("… only the first $MAX_CAT lines are shown") else emptyList()
         }
+        "free" -> SysInfo.readMemory() ?: err("memory information is not available here")
+        "uptime" -> listOf(SysInfo.readUptime() ?: return err("uptime is not available here"))
         "wc" -> {
             val f = resolve(a.firstOrNull() ?: return err("usage: wc <file>"))
             if (!f.isFile) return err("not a file: ${f.path}")
