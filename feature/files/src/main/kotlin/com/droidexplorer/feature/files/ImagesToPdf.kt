@@ -34,7 +34,7 @@ object ImagesToPdf {
                 } finally { bmp.recycle() }
             }
             out.outputStream().use { doc.writeTo(it) }
-        } finally { doc.close() }
+        } finally { runCatching { doc.close() } }
         return images.size
     }
 }
