@@ -152,6 +152,7 @@ none of it has yet been verified on a physical device.
 - Terminal: `topdf` makes a PDF from pictures, one per page — simulation-tested only.
 - Text editor: a "Tidy" label removes spaces at line ends and extra blank lines at the end — simulation-tested only.
 - Terminal: `ls -t / -S / -r` sorts by time, size or reversed — simulation-tested only.
+- Terminal: `find` can filter by `-size`, `-days` and `-type` — simulation-tested only.
 
 ## Not done
 - PDF text selection (search is done: find in the viewer and `content:` search).

@@ -123,3 +123,24 @@ class TerminalLsSortTest {
         } finally { root.deleteRecursively() }
     }
 }
+
+class TerminalFindFiltersTest {
+    @Test fun findCanFilterBySizeAgeAndType() {
+        val root = Files.createTempDirectory("de-findf").toFile()
+        try {
+            File(root, "big.log").writeBytes(ByteArray(3000))
+            File(root, "small.log").writeBytes(ByteArray(10))
+            File(root, "old.log").apply { writeBytes(ByteArray(10)); setLastModified(System.currentTimeMillis() - 40L * 86_400_000) }
+            File(root, "logs").mkdirs()
+            val t = TerminalSession(root.path)
+            fun names(cmd: String) = t.exec(cmd).map { File(it).name }.sorted()
+            assertEquals(listOf("big.log", "logs", "old.log", "small.log"), names("find log"))
+            assertEquals(listOf("big.log"), names("find log -size +1k"))
+            assertEquals(listOf("old.log", "small.log"), names("find log -size -1k"))
+            assertEquals(listOf("big.log", "logs", "small.log"), names("find log -days 7"))
+            assertEquals(listOf("logs"), names("find * -type d"))
+            assertEquals(listOf("big.log", "old.log", "small.log"), names("find * -type f"))
+            assertTrue(t.exec("find log -size big").first().startsWith("error"))
+        } finally { root.deleteRecursively() }
+    }
+}
