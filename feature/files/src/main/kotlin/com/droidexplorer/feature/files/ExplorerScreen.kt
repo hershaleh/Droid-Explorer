@@ -24,6 +24,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.foundation.focusable
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.utf16CodePoint
 import androidx.compose.ui.input.key.isAltPressed
 import androidx.compose.ui.input.key.isCtrlPressed
 import androidx.compose.ui.input.key.isShiftPressed
@@ -62,6 +63,7 @@ fun ExplorerScreen(
     val rootFocus = remember { androidx.compose.ui.focus.FocusRequester() }
     var keyMenu by remember { mutableStateOf<ContextKind?>(null) }
     androidx.compose.runtime.LaunchedEffect(Unit) { runCatching { rootFocus.requestFocus() } }
+    val typeAhead = remember { TypeAhead() }
     androidx.compose.runtime.CompositionLocalProvider(LocalRenameBounds provides renameBounds) {
     BoxWithConstraints(
         modifier
@@ -83,7 +85,14 @@ fun ExplorerScreen(
             }
             .focusRequester(rootFocus)
             .focusable()
-            .onKeyEvent { ev -> handleExplorerKey(ev, actions.copy(selectedCount = items.count { it.selected })) { keyMenu = it } },
+            .onKeyEvent { ev ->
+                handleExplorerKey(ev, actions.copy(selectedCount = items.count { it.selected })) { keyMenu = it } ||
+                    (ev.type == androidx.compose.ui.input.key.KeyEventType.KeyDown && !ev.isCtrlPressed && !ev.isAltPressed &&
+                        ev.utf16CodePoint.let { it > 32 && Character.isLetterOrDigit(it) } &&
+                        typeAhead.type(ev.utf16CodePoint.toChar(), items)?.let { hit ->
+                            actions.onSelectNone(); actions.onToggleSelect(hit); true
+                        } == true)
+            },
     ) {
         val layout = when {
             maxWidth >= 840.dp -> ExplorerLayout.Wide
