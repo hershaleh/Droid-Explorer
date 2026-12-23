@@ -29,7 +29,7 @@ class TerminalSession(
             "find" to "find <text|*> [folder] [-size +10m|-1k] [-days N] [-type f|d]  –  names containing the text (* = any), in the folder and below, optionally only bigger/smaller, changed in the last N days, files or folders (at most $MAX_FIND)",
             "cp" to "cp <from> <to>  –  copy a file or folder; never overwrites",
             "mv" to "mv <from> <to>  –  move or rename; never overwrites",
-            "grep" to "grep <text> [folder]  –  lines containing the text in text files, in the folder and below (at most $MAX_GREP)",
+            "grep" to "grep [-c] [-l] [-s] <text> [folder]  –  lines containing the text in text files, in the folder and below (at most $MAX_GREP); -c counts per file, -l lists file names only, -s matches letter case",
             "du" to "du [folder]  –  the biggest items directly inside a folder",
             "cat" to "cat <file>  –  the first $MAX_CAT lines of a text file",
             "head" to "head [-n N] <file>  –  the first N lines of a text file (10 by default)",
@@ -164,18 +164,31 @@ class TerminalSession(
             hits.ifEmpty { listOf("(nothing found)") } + if (hits.size >= MAX_FIND) listOf("… stopped at $MAX_FIND results") else emptyList()
         }
         "grep" -> {
-            val text = a.firstOrNull() ?: return err("usage: grep <text> [folder]")
-            val root = resolve(a.getOrNull(1) ?: cwd)
+            val flags = a.takeWhile { it.length == 2 && it[0] == '-' }.map { it[1] }.toSet()
+            if (flags.any { it !in "cls" }) return err("grep options: -c (count per file), -l (file names only), -s (match case)")
+            val rest = a.drop(a.takeWhile { it.length == 2 && it[0] == '-' }.size)
+            val text = rest.firstOrNull() ?: return err("usage: grep [-c] [-l] [-s] <text> [folder]")
+            val root = resolve(rest.getOrNull(1) ?: cwd)
             if (!root.exists()) return err("not found: ${root.path}")
+            val ignore = 's' !in flags
             val hits = ArrayList<String>()
             val files = if (root.isFile) sequenceOf(root) else root.walkTopDown().onEnter { !java.nio.file.Files.isSymbolicLink(it.toPath()) }.filter { it.isFile }
             for (f in files) {
                 if (hits.size >= MAX_GREP) break
                 if (f.length() > MAX_TEXT_BYTES || f.length() == 0L || looksBinary(f)) continue
-                var n = 0
+                var n = 0; var count = 0
                 try {
-                    f.bufferedReader().useLines { lines -> for (l in lines) { n++; if (l.contains(text, ignoreCase = true)) { hits.add("${f.path}:$n: ${l.trim().take(160)}"); if (hits.size >= MAX_GREP) break } } }
+                    f.bufferedReader().useLines { lines ->
+                        for (l in lines) {
+                            n++
+                            if (!l.contains(text, ignoreCase = ignore)) continue
+                            count++
+                            if ('c' in flags || 'l' in flags) { if ('l' in flags) break else continue }
+                            hits.add("${f.path}:$n: ${l.trim().take(160)}"); if (hits.size >= MAX_GREP) break
+                        }
+                    }
                 } catch (e: Exception) { /* unreadable file: skip */ }
+                if (count > 0) { if ('l' in flags) hits.add(f.path) else if ('c' in flags) hits.add("${f.path}: $count") }
             }
             hits.ifEmpty { listOf("(nothing found)") } + if (hits.size >= MAX_GREP) listOf("… stopped at $MAX_GREP results") else emptyList()
         }
