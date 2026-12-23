@@ -144,3 +144,18 @@ class TerminalFindFiltersTest {
         } finally { root.deleteRecursively() }
     }
 }
+
+class TerminalCutRevTest {
+    @Test fun cutAndRev() {
+        val root = Files.createTempDirectory("de-cut").toFile()
+        try {
+            File(root, "d.csv").writeText("a,b,c\n1,2,3\nx,y\n")
+            val t = TerminalSession(root.path)
+            assertEquals(listOf("b", "2", "y"), t.exec("cut -d , -f 2 d.csv"))
+            assertEquals(listOf("a,c", "1,3", "x"), t.exec("cut -f 1,3 -d , d.csv"))
+            assertTrue(t.exec("cut -f 0 -d , d.csv").first().startsWith("error"))
+            assertTrue(t.exec("cut d.csv").first().startsWith("error"))
+            assertEquals(listOf("c,b,a", "3,2,1", "y,x"), t.exec("rev d.csv"))
+        } finally { root.deleteRecursively() }
+    }
+}
