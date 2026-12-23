@@ -159,3 +159,22 @@ class TerminalCutRevTest {
         } finally { root.deleteRecursively() }
     }
 }
+
+class TerminalGrepOptionsTest {
+    @Test fun grepCanCountListAndMatchCase() {
+        val root = Files.createTempDirectory("de-grep").toFile()
+        try {
+            File(root, "a.txt").writeText("Foo\nfoo\nbar\n")
+            File(root, "b.txt").writeText("nothing\nFOO\n")
+            File(root, "c.txt").writeText("zzz\n")
+            val t = TerminalSession(root.path)
+            fun names(l: List<String>) = l.map { it.substringAfterLast('/') }.sorted()
+            assertEquals(listOf("a.txt: 2", "b.txt: 1"), names(t.exec("grep -c foo")))
+            assertEquals(listOf("a.txt", "b.txt"), names(t.exec("grep -l foo")))
+            assertEquals(listOf("a.txt: 1"), names(t.exec("grep -c -s foo")))
+            assertEquals(3, t.exec("grep foo").size)
+            assertTrue(t.exec("grep -x foo").first().startsWith("error"))
+            assertEquals(listOf("(nothing found)"), t.exec("grep -l qqq"))
+        } finally { root.deleteRecursively() }
+    }
+}
