@@ -66,6 +66,7 @@ fun TextEditor(path: String, onClose: () -> Unit) {
     var saved by remember(path) { mutableStateOf(doc?.text ?: "") }
     var error by remember { mutableStateOf<String?>(null) }
     var wrap by remember { mutableStateOf(false) }
+    var fontSize by remember { mutableStateOf(EditorFont.DEFAULT) }
     var findOpen by remember { mutableStateOf(false) }
     var find by remember { mutableStateOf("") }
     var replace by remember { mutableStateOf("") }
@@ -193,7 +194,7 @@ fun TextEditor(path: String, onClose: () -> Unit) {
                     }
                 }
             } else {
-                val style = TextStyle(color = c.textPrimary, fontFamily = FontFamily.Monospace, fontSize = 14.sp, textDirection = TextDirection.Content)
+                val style = TextStyle(color = c.textPrimary, fontFamily = FontFamily.Monospace, fontSize = fontSize.sp, textDirection = TextDirection.Content)
                 val lines = value.text.count { it == '\n' } + 1
                 Row(Modifier.weight(1f).fillMaxWidth().verticalScroll(vScroll)) {
                     if (!wrap) {
@@ -225,6 +226,7 @@ fun TextEditor(path: String, onClose: () -> Unit) {
                         }.testTag("editor-encoding"),
                     )
                     val (ln, col) = TextFile.lineColumn(value.text, value.selection.start)
+                    Text("A $fontSize", color = c.accent, style = FluentTheme.typography.caption, modifier = Modifier.clickable { fontSize = EditorFont.next(fontSize) }.padding(end = 8.dp).testTag("editor-fontsize"))
                     Text(if (crlf) "CRLF" else "LF", color = c.accent, style = FluentTheme.typography.caption, modifier = Modifier.clickable { crlf = !crlf }.padding(end = 8.dp).testTag("editor-eol"))
                     Text("$lines  ·  Ln $ln, Col $col", color = c.textSecondary, style = FluentTheme.typography.caption, modifier = Modifier.testTag("editor-position"))
                     Text(
@@ -259,4 +261,11 @@ private fun EditorButton(icon: FluentIcons, label: String, onClick: () -> Unit, 
             .semantics { contentDescription = label }.testTag("editor-" + label),
         contentAlignment = Alignment.Center,
     ) { FluentIcon(icon, size = 18.dp, tint = if (enabled) c.textPrimary else c.textDisabled) }
+}
+
+/** Text size steps for the editor; one click on the size label moves to the next, wrapping around. */
+object EditorFont {
+    val SIZES = listOf(12, 14, 16, 20, 24)
+    const val DEFAULT = 14
+    fun next(current: Int): Int = SIZES.firstOrNull { it > current } ?: SIZES.first()
 }
