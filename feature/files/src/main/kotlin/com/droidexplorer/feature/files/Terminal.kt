@@ -17,7 +17,7 @@ class TerminalSession(
     val history = ArrayList<String>()
 
     companion object {
-        val COMMANDS = listOf("basename", "cat", "cd", "clear", "cp", "date", "df", "diff", "dirname", "du", "echo", "file", "find", "grep", "hash", "head", "help", "hexdump", "history", "join", "ls", "mkdir", "mv", "nl", "pwd", "rm", "rule", "size", "sort", "split", "tag", "stat", "tags", "tac", "tail", "touch", "tree", "uniq", "unzip", "untag", "wc", "zip")
+        val COMMANDS = listOf("basename", "cat", "cd", "clear", "cp", "date", "df", "diff", "dirname", "du", "echo", "file", "find", "grep", "hash", "head", "help", "hexdump", "history", "join", "ls", "mkdir", "mv", "nl", "pwd", "rm", "rule", "size", "sort", "split", "tag", "stat", "tags", "tac", "tail", "topdf", "touch", "tree", "uniq", "unzip", "untag", "wc", "zip")
         const val MAX_FIND = 200
         const val MAX_GREP = 100
         const val MAX_CAT = 200
@@ -42,6 +42,7 @@ class TerminalSession(
             "nl" to "nl <file>  –  the lines of a text file with numbers",
             "split" to "split <file> <size>  –  cut a file into parts of that size (for example 10m, 500k) named file.001, file.002 …",
             "join" to "join <file.001>  –  put the parts file.001, file.002 … back together into file",
+            "topdf" to "topdf <out.pdf> <picture>...  –  a new PDF with one picture per page; never overwrites",
             "wc" to "wc <file>  –  lines, words and bytes of a text file",
             "stat" to "stat <path>  –  type, size, modified date and rights of one item",
             "df" to "df  –  total, used and free space of the storage that holds the current folder",
@@ -199,6 +200,11 @@ class TerminalSession(
             catch (e: IllegalArgumentException) { err(e.message ?: "cannot split") }
         }
         "join" -> try { listOf("created ${FileSplitter.join(resolve(a.firstOrNull() ?: return err("usage: join <file.001>"))).name}") } catch (e: IllegalArgumentException) { err(e.message ?: "cannot join") }
+        "topdf" -> {
+            if (a.size < 2) return err("usage: topdf <out.pdf> <picture>...")
+            try { ImagesToPdf.create(a.drop(1).map { resolve(it) }, resolve(a[0])).let { listOf("$it pages written to ${a[0]}") } }
+            catch (e: IllegalArgumentException) { err(e.message ?: "cannot create the PDF") }
+        }
         "wc" -> {
             val f = resolve(a.firstOrNull() ?: return err("usage: wc <file>"))
             if (!f.isFile) return err("not a file: ${f.path}")
