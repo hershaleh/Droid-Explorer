@@ -227,6 +227,7 @@ fun TextEditor(path: String, onClose: () -> Unit) {
                     )
                     val words = remember(value.text) { value.text.split(Regex("\\s+")).count { it.isNotEmpty() } }
                     val (ln, col) = TextFile.lineColumn(value.text, value.selection.start)
+                    Text(stringResource(R.string.editor_trim), color = c.accent, style = FluentTheme.typography.caption, modifier = Modifier.clickable { edit(TextFieldValue(TextCleanup.tidy(value.text), TextRange(0))) }.padding(end = 8.dp).testTag("editor-trim"))
                     Text("A $fontSize", color = c.accent, style = FluentTheme.typography.caption, modifier = Modifier.clickable { fontSize = EditorFont.next(fontSize) }.padding(end = 8.dp).testTag("editor-fontsize"))
                     Text(if (crlf) "CRLF" else "LF", color = c.accent, style = FluentTheme.typography.caption, modifier = Modifier.clickable { crlf = !crlf }.padding(end = 8.dp).testTag("editor-eol"))
                     Text("$lines  ·  $words words  ·  Ln $ln, Col $col", color = c.textSecondary, style = FluentTheme.typography.caption, modifier = Modifier.testTag("editor-position"))
@@ -269,4 +270,16 @@ object EditorFont {
     val SIZES = listOf(12, 14, 16, 20, 24)
     const val DEFAULT = 14
     fun next(current: Int): Int = SIZES.firstOrNull { it > current } ?: SIZES.first()
+}
+
+/** One-click tidy-up for text files: no spaces at the end of lines, and a single line break at the end of the file. */
+object TextCleanup {
+    fun tidy(text: String): String {
+        if (text.isEmpty()) return text
+        val crlf = text.contains("\r\n")
+        val lines = text.replace("\r\n", "\n").split("\n").map { it.trimEnd(' ', '\t') }
+        val body = lines.dropLastWhile { it.isEmpty() }.joinToString("\n")
+        val out = if (body.isEmpty()) "" else body + "\n"
+        return if (crlf) out.replace("\n", "\r\n") else out
+    }
 }

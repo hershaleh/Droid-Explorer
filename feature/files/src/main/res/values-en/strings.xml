@@ -1122,4 +1122,5 @@
     <string name="viewer_wallpaper_failed">The picture could not be set as wallpaper.</string>
     <string name="wifi_copy">Copy address</string>
     <string name="wifi_copied">Address copied</string>
+    <string name="editor_trim">Tidy</string>
 </resources>
