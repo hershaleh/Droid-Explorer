@@ -17,7 +17,7 @@ class TerminalSession(
     val history = ArrayList<String>()
 
     companion object {
-        val COMMANDS = listOf("basename", "cat", "cd", "clear", "cp", "date", "df", "diff", "dirname", "du", "echo", "file", "find", "grep", "hash", "head", "help", "hexdump", "history", "ls", "mkdir", "mv", "nl", "pwd", "rm", "rule", "size", "sort", "tag", "stat", "tags", "tac", "tail", "touch", "tree", "uniq", "unzip", "untag", "wc", "zip")
+        val COMMANDS = listOf("basename", "cat", "cd", "clear", "cp", "date", "df", "diff", "dirname", "du", "echo", "file", "find", "grep", "hash", "head", "help", "hexdump", "history", "join", "ls", "mkdir", "mv", "nl", "pwd", "rm", "rule", "size", "sort", "split", "tag", "stat", "tags", "tac", "tail", "touch", "tree", "uniq", "unzip", "untag", "wc", "zip")
         const val MAX_FIND = 200
         const val MAX_GREP = 100
         const val MAX_CAT = 200
@@ -40,6 +40,8 @@ class TerminalSession(
             "date" to "date  –  today's date and time",
             "tac" to "tac <file>  –  the lines of a text file, last first",
             "nl" to "nl <file>  –  the lines of a text file with numbers",
+            "split" to "split <file> <size>  –  cut a file into parts of that size (for example 10m, 500k) named file.001, file.002 …",
+            "join" to "join <file.001>  –  put the parts file.001, file.002 … back together into file",
             "wc" to "wc <file>  –  lines, words and bytes of a text file",
             "stat" to "stat <path>  –  type, size, modified date and rights of one item",
             "df" to "df  –  total, used and free space of the storage that holds the current folder",
@@ -189,6 +191,14 @@ class TerminalSession(
             val shown = if (cmd == "tac") lines.reversed() else lines.mapIndexed { i, l -> "%6d  %s".format(i + 1, l) }
             shown.take(MAX_CAT) + if (shown.size > MAX_CAT) listOf("… only the first $MAX_CAT lines are shown") else emptyList()
         }
+        "split" -> {
+            if (a.size < 2) return err("usage: split <file> <size>")
+            val m = Regex("(\\d+)([kmg]?)", RegexOption.IGNORE_CASE).matchEntire(a[1]) ?: return err("size looks like 500k, 10m or 1g")
+            val unit = when (m.groupValues[2].lowercase()) { "k" -> 1024L; "m" -> 1024L * 1024; "g" -> 1024L * 1024 * 1024; else -> 1L }
+            try { FileSplitter.split(resolve(a[0]), m.groupValues[1].toLong() * unit).let { listOf("${it.size} parts: ${it.first().name} … ${it.last().name}") } }
+            catch (e: IllegalArgumentException) { err(e.message ?: "cannot split") }
+        }
+        "join" -> try { listOf("created ${FileSplitter.join(resolve(a.firstOrNull() ?: return err("usage: join <file.001>"))).name}") } catch (e: IllegalArgumentException) { err(e.message ?: "cannot join") }
         "wc" -> {
             val f = resolve(a.firstOrNull() ?: return err("usage: wc <file>"))
             if (!f.isFile) return err("not a file: ${f.path}")

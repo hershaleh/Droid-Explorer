@@ -147,6 +147,7 @@ none of it has yet been verified on a physical device.
 - Wi-Fi share: a "Copy address" link under the address — simulation-tested only.
 - Text editor: word count in the status bar — simulation-tested only.
 - Terminal: `tac`, `nl`, `basename`, `dirname`, `date` — simulation-tested only.
+- Terminal: `split` / `join` cut a big file into numbered parts and put it back together — simulation-tested only.
 
 ## Not done
 - PDF text selection (search is done: find in the viewer and `content:` search).
