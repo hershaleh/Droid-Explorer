@@ -145,6 +145,7 @@ none of it has yet been verified on a physical device.
 - Text editor: text size (12–24) changes by clicking the size label in the status bar — simulation-tested only.
 - Terminal: `hexdump` shows the first bytes of any file in hex and text — simulation-tested only.
 - Wi-Fi share: a "Copy address" link under the address — simulation-tested only.
+- Text editor: word count in the status bar — simulation-tested only.
 
 ## Not done
 - PDF text selection (search is done: find in the viewer and `content:` search).

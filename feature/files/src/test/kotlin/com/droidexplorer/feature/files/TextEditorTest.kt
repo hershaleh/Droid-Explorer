@@ -92,4 +92,10 @@ class TextEditorTest {
         assertEquals(14, EditorFont.next(12))
         assertEquals(12, EditorFont.next(24))
     }
+
+    @Test fun theStatusBarCountsWords() {
+        rule.onNodeWithTag("editor-position").assertTextContains("1 words", substring = true)
+        rule.onNodeWithTag("editor-text").performTextInput("one two ")
+        rule.onNodeWithTag("editor-position").assertTextContains("3 words", substring = true)
+    }
 }
