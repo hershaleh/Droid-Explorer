@@ -149,6 +149,7 @@ none of it has yet been verified on a physical device.
 - Terminal: `tac`, `nl`, `basename`, `dirname`, `date` — simulation-tested only.
 - Terminal: `split` / `join` cut a big file into numbered parts and put it back together — simulation-tested only.
 - Wi-Fi share: a QR code of the address (own small encoder, up to 106 characters) — structure tested, not yet scanned with a real phone.
+- Terminal: `topdf` makes a PDF from pictures, one per page — simulation-tested only.
 
 ## Not done
 - PDF text selection (search is done: find in the viewer and `content:` search).
