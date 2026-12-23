@@ -82,4 +82,14 @@ class TextEditorTest {
         // a file with one line has no line break to convert; saving must not damage it
         assertFalse(closed)
     }
+
+    @Test fun textSizeCyclesThroughTheSteps() {
+        rule.onNodeWithTag("editor-fontsize").assertTextContains("A 14")
+        rule.onNodeWithTag("editor-fontsize").performClick()
+        rule.onNodeWithTag("editor-fontsize").assertTextContains("A 16")
+        repeat(3) { rule.onNodeWithTag("editor-fontsize").performClick() }
+        rule.onNodeWithTag("editor-fontsize").assertTextContains("A 12")
+        assertEquals(14, EditorFont.next(12))
+        assertEquals(12, EditorFont.next(24))
+    }
 }
