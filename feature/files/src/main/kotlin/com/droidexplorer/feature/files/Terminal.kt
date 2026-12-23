@@ -17,7 +17,7 @@ class TerminalSession(
     val history = ArrayList<String>()
 
     companion object {
-        val COMMANDS = listOf("basename", "cat", "cd", "clear", "cp", "date", "df", "diff", "dirname", "du", "echo", "file", "find", "grep", "hash", "head", "help", "hexdump", "history", "join", "ls", "mkdir", "mv", "nl", "pwd", "rm", "rule", "size", "sort", "split", "tag", "stat", "tags", "tac", "tail", "topdf", "touch", "tree", "uniq", "unzip", "untag", "wc", "zip")
+        val COMMANDS = listOf("basename", "cat", "cd", "clear", "cp", "cut", "date", "df", "diff", "dirname", "du", "echo", "file", "find", "grep", "hash", "head", "help", "hexdump", "history", "join", "ls", "mkdir", "mv", "nl", "pwd", "rev", "rm", "rule", "size", "sort", "split", "tag", "stat", "tags", "tac", "tail", "topdf", "touch", "tree", "uniq", "unzip", "untag", "wc", "zip")
         const val MAX_FIND = 200
         const val MAX_GREP = 100
         const val MAX_CAT = 200
@@ -43,6 +43,8 @@ class TerminalSession(
             "split" to "split <file> <size>  –  cut a file into parts of that size (for example 10m, 500k) named file.001, file.002 …",
             "join" to "join <file.001>  –  put the parts file.001, file.002 … back together into file",
             "topdf" to "topdf <out.pdf> <picture>...  –  a new PDF with one picture per page; never overwrites",
+            "cut" to "cut -d <char> -f <N[,M…]> <file>  –  chosen columns of every line, split at a character (a comma, for example); columns count from 1",
+            "rev" to "rev <file>  –  every line written backwards",
             "wc" to "wc <file>  –  lines, words and bytes of a text file",
             "stat" to "stat <path>  –  type, size, modified date and rights of one item",
             "df" to "df  –  total, used and free space of the storage that holds the current folder",
@@ -231,6 +233,24 @@ class TerminalSession(
             if (a.size < 2) return err("usage: topdf <out.pdf> <picture>...")
             try { ImagesToPdf.create(a.drop(1).map { resolve(it) }, resolve(a[0])).let { listOf("$it pages written to ${a[0]}") } }
             catch (e: IllegalArgumentException) { err(e.message ?: "cannot create the PDF") }
+        }
+        "cut" -> {
+            val di = a.indexOf("-d"); val fi = a.indexOf("-f")
+            val delim = a.getOrNull(di + 1)?.takeIf { di >= 0 && it.length == 1 } ?: return err("usage: cut -d <char> -f <N[,M…]> <file>")
+            val cols = a.getOrNull(fi + 1)?.takeIf { fi >= 0 }?.split(',')?.map { it.toIntOrNull()?.takeIf { n -> n >= 1 } ?: return err("-f needs column numbers from 1, like 1,3") } ?: return err("usage: cut -d <char> -f <N[,M…]> <file>")
+            val name = a.filterIndexed { i, _ -> i != di && i != di + 1 && i != fi && i != fi + 1 }.firstOrNull() ?: return err("usage: cut -d <char> -f <N[,M…]> <file>")
+            val f = resolve(name)
+            if (!f.isFile) return err("not a file: ${f.path}")
+            if (f.length() > MAX_TEXT_BYTES || looksBinary(f)) return err("not a text file")
+            val rows = f.readLines().map { line -> val parts = line.split(delim[0]); cols.mapNotNull { parts.getOrNull(it - 1) }.joinToString(delim.toString()) }
+            rows.take(MAX_CAT) + if (rows.size > MAX_CAT) listOf("… only the first $MAX_CAT lines are shown") else emptyList()
+        }
+        "rev" -> {
+            val f = resolve(a.firstOrNull() ?: return err("usage: rev <file>"))
+            if (!f.isFile) return err("not a file: ${f.path}")
+            if (f.length() > MAX_TEXT_BYTES || looksBinary(f)) return err("not a text file")
+            val rows = f.readLines().map { it.reversed() }
+            rows.take(MAX_CAT) + if (rows.size > MAX_CAT) listOf("… only the first $MAX_CAT lines are shown") else emptyList()
         }
         "wc" -> {
             val f = resolve(a.firstOrNull() ?: return err("usage: wc <file>"))
