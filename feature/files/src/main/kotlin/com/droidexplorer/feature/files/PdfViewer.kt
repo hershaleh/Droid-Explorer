@@ -114,14 +114,15 @@ fun PdfViewer(path: String, settings: ExplorerSettings? = null, onClose: () -> U
 
     Dialog(onDismissRequest = onClose, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
         val keyFocus = remember { androidx.compose.ui.focus.FocusRequester() }
+        val keyScope = rememberCoroutineScope()
         LaunchedEffect(Unit) { runCatching { keyFocus.requestFocus() } }
         Column(
             Modifier.fillMaxSize().background(Color(0xFF3A3A3A))
                 .focusRequester(keyFocus).focusable()
                 .onKeyEvent { ev ->
                     if (ev.type != androidx.compose.ui.input.key.KeyEventType.KeyDown) return@onKeyEvent false
-                    val to = PdfKeys.target(ev.key, ev.isCtrlPressed, listState.firstVisibleItemIndex, sizes.size)
-                    if (to == null) false else { jump.launch { runCatching { listState.scrollToItem(to) } }; true }
+                    val to = PdfKeys.target(ev.key, ev.isCtrlPressed, listState.firstVisibleItemIndex, doc?.sizes?.size ?: 0)
+                    if (to == null) false else { keyScope.launch { runCatching { listState.scrollToItem(to) } }; true }
                 }
                 .testTag("pdf-viewer"),
         ) {
