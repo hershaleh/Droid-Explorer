@@ -30,6 +30,11 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.input.key.isCtrlPressed
+import androidx.compose.ui.input.key.isShiftPressed
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
@@ -212,7 +217,19 @@ fun TextEditor(path: String, onClose: () -> Unit) {
                         visualTransformation = highlighter,
                         cursorBrush = SolidColor(c.textPrimary),
                         modifier = Modifier.weight(1f).then(if (wrap) Modifier else Modifier.horizontalScroll(rememberScrollState()))
-                            .padding(8.dp).testTag("editor-text"),
+                            .padding(8.dp)
+                            .onPreviewKeyEvent { ev ->
+                                if (ev.type != androidx.compose.ui.input.key.KeyEventType.KeyDown || !ev.isCtrlPressed) return@onPreviewKeyEvent false
+                                when {
+                                    ev.key == androidx.compose.ui.input.key.Key.S -> { if (dirty && doc != null) save(); true }
+                                    ev.key == androidx.compose.ui.input.key.Key.F -> { findOpen = !findOpen; true }
+                                    ev.key == androidx.compose.ui.input.key.Key.G -> { gotoOpen = !gotoOpen; true }
+                                    ev.key == androidx.compose.ui.input.key.Key.D && !ev.isShiftPressed -> { edit(LineOps.duplicate(value)); true }
+                                    ev.key == androidx.compose.ui.input.key.Key.K && ev.isShiftPressed -> { edit(LineOps.delete(value)); true }
+                                    else -> false
+                                }
+                            }
+                            .testTag("editor-text"),
                     )
                 }
                 Row(Modifier.fillMaxWidth().background(c.windowBackgroundSecondary).padding(horizontal = 12.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -281,5 +298,32 @@ object TextCleanup {
         val body = lines.dropLastWhile { it.isEmpty() }.joinToString("\n")
         val out = if (body.isEmpty()) "" else body + "\n"
         return if (crlf) out.replace("\n", "\r\n") else out
+    }
+}
+
+/** Line shortcuts for the editor (Ctrl+D duplicates the line, Ctrl+Shift+K deletes it). The caret keeps its column. */
+object LineOps {
+    private fun bounds(text: String, at: Int): Pair<Int, Int> {
+        val pos = at.coerceIn(0, text.length)
+        val start = text.lastIndexOf('\n', pos - 1).let { if (pos == 0) 0 else it + 1 }
+        val end = text.indexOf('\n', pos).let { if (it < 0) text.length else it }
+        return start to end
+    }
+
+    fun duplicate(v: androidx.compose.ui.text.input.TextFieldValue): androidx.compose.ui.text.input.TextFieldValue {
+        val (start, end) = bounds(v.text, v.selection.start)
+        val line = v.text.substring(start, end)
+        val text = v.text.substring(0, end) + "\n" + line + v.text.substring(end)
+        return androidx.compose.ui.text.input.TextFieldValue(text, TextRange(v.selection.start + line.length + 1))
+    }
+
+    fun delete(v: androidx.compose.ui.text.input.TextFieldValue): androidx.compose.ui.text.input.TextFieldValue {
+        val (start, end) = bounds(v.text, v.selection.start)
+        val text = when {
+            end < v.text.length -> v.text.removeRange(start, end + 1)
+            start > 0 -> v.text.removeRange(start - 1, end)
+            else -> ""
+        }
+        return androidx.compose.ui.text.input.TextFieldValue(text, TextRange(start.coerceAtMost(text.length)))
     }
 }

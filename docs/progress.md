@@ -154,6 +154,7 @@ none of it has yet been verified on a physical device.
 - Terminal: `ls -t / -S / -r` sorts by time, size or reversed — simulation-tested only.
 - Terminal: `find` can filter by `-size`, `-days` and `-type` — simulation-tested only.
 - Terminal: `cut` (columns of a CSV-like file) and `rev` — simulation-tested only.
+- Text editor keys (keyboard): Ctrl+S save, Ctrl+F find, Ctrl+G go to line, Ctrl+D duplicate line, Ctrl+Shift+K delete line — line logic tested; the key presses themselves not yet tried on a real keyboard.
 
 ## Not done
 - PDF text selection (search is done: find in the viewer and `content:` search).

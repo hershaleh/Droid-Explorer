@@ -111,4 +111,15 @@ class TextEditorTest {
         rule.onNodeWithTag("editor-trim").performClick()
         rule.onNodeWithTag("editor-position").assertTextContains("3  ·", substring = true)
     }
+
+    @Test fun lineOpsDuplicateAndDelete() {
+        val v = androidx.compose.ui.text.input.TextFieldValue("one\ntwo\nthree", androidx.compose.ui.text.TextRange(5))
+        assertEquals("one\ntwo\ntwo\nthree", LineOps.duplicate(v).text)
+        assertEquals(9, LineOps.duplicate(v).selection.start)
+        assertEquals("one\nthree", LineOps.delete(v).text)
+        val last = androidx.compose.ui.text.input.TextFieldValue("one\ntwo", androidx.compose.ui.text.TextRange(6))
+        assertEquals("one", LineOps.delete(last).text)
+        assertEquals("", LineOps.delete(androidx.compose.ui.text.input.TextFieldValue("solo", androidx.compose.ui.text.TextRange(2))).text)
+        assertEquals("a\na", LineOps.duplicate(androidx.compose.ui.text.input.TextFieldValue("a")).text)
+    }
 }
