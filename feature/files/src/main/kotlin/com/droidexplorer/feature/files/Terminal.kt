@@ -17,7 +17,7 @@ class TerminalSession(
     val history = ArrayList<String>()
 
     companion object {
-        val COMMANDS = listOf("cat", "cd", "clear", "cp", "df", "diff", "du", "echo", "file", "find", "grep", "hash", "head", "help", "history", "ls", "mkdir", "mv", "pwd", "rm", "rule", "size", "sort", "tag", "stat", "tags", "tail", "touch", "tree", "uniq", "unzip", "untag", "wc", "zip")
+        val COMMANDS = listOf("cat", "cd", "clear", "cp", "df", "diff", "du", "echo", "file", "find", "grep", "hash", "head", "help", "hexdump", "history", "ls", "mkdir", "mv", "pwd", "rm", "rule", "size", "sort", "tag", "stat", "tags", "tail", "touch", "tree", "uniq", "unzip", "untag", "wc", "zip")
         const val MAX_FIND = 200
         const val MAX_GREP = 100
         const val MAX_CAT = 200
@@ -34,6 +34,7 @@ class TerminalSession(
             "cat" to "cat <file>  –  the first $MAX_CAT lines of a text file",
             "head" to "head [-n N] <file>  –  the first N lines of a text file (10 by default)",
             "tail" to "tail [-n N] <file>  –  the last N lines of a text file (10 by default)",
+            "hexdump" to "hexdump [-n BYTES] <file>  –  the bytes of any file in hex and text (the first 256 bytes by default, at most 4096)",
             "wc" to "wc <file>  –  lines, words and bytes of a text file",
             "stat" to "stat <path>  –  type, size, modified date and rights of one item",
             "df" to "df  –  total, used and free space of the storage that holds the current folder",
@@ -162,6 +163,15 @@ class TerminalSession(
             if (!f.isFile) return err("not a file: ${f.path}")
             if (f.length() > MAX_TEXT_BYTES || looksBinary(f)) return err("not a text file")
             if (cmd == "head") f.bufferedReader().useLines { it.take(n).toList() } else f.readLines().takeLast(n)
+        }
+        "hexdump" -> {
+            var n = 256; var rest = a
+            if (rest.size >= 2 && rest[0] == "-n") { n = rest[1].toIntOrNull()?.takeIf { it in 1..4096 } ?: return err("-n needs a number from 1 to 4096"); rest = rest.drop(2) }
+            val f = resolve(rest.firstOrNull() ?: return err("usage: hexdump [-n BYTES] <file>"))
+            if (!f.isFile) return err("not a file: ${f.path}")
+            val buf = ByteArray(n)
+            val got = f.inputStream().use { it.read(buf).coerceAtLeast(0) }
+            if (got == 0) listOf("(empty)") else HexDump.format(buf.copyOf(got))
         }
         "wc" -> {
             val f = resolve(a.firstOrNull() ?: return err("usage: wc <file>"))
