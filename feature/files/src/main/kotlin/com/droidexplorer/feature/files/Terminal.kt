@@ -400,7 +400,7 @@ class TerminalSession(
             for (n in names) {
                 val t = resolve(n)
                 when {
-                    protectedPath(t) -> return out + err("protected folder: ${t.path}")
+                    protectedPath(t) -> return out + err("protected folder")
                     t.exists() -> return out + err("already exists: ${t.path}")
                     t.mkdirs() -> out.add("created ${t.path}")
                     else -> return out + err("could not create ${t.path}")
