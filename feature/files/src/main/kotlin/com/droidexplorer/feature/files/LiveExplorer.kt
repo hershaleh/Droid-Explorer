@@ -305,6 +305,7 @@ fun LiveExplorerScreen(
     val cancelFlag = remember { AtomicBoolean(false) }
     val pauseFlag = remember { AtomicBoolean(false) }
     var paused by remember { mutableStateOf(false) }
+    var transferMinimized by remember { mutableStateOf(false) }
 
     val archUnsafe = stringResource(R.string.arch_err_unsafe)
     val archTooMany = stringResource(R.string.arch_err_too_many)
@@ -374,6 +375,7 @@ fun LiveExplorerScreen(
         scope.launch {
             val outcome = withContext(Dispatchers.IO) { work(listener) }
             transferUi = null
+            transferMinimized = false
             pending = null
             pendingError = null
             outcome.getOrNull().let { r ->
@@ -924,10 +926,12 @@ fun LiveExplorerScreen(
     )
 
     transferUi?.let { ui ->
-        TransferProgressDialog(
+        if (transferMinimized && pending == null && pendingError == null) TransferChip(transferPercent(ui.progress), paused) { transferMinimized = false }
+        else TransferProgressDialog(
             ui, paused,
             onTogglePause = { paused = !paused; pauseFlag.set(paused) },
             onCancel = { cancelFlag.set(true); pauseFlag.set(false) },
+            onMinimize = { transferMinimized = true },
         )
     }
     pending?.let { pc ->
