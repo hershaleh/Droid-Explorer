@@ -19,7 +19,13 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.focusable
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.input.key.isCtrlPressed
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
@@ -107,7 +113,19 @@ fun PdfViewer(path: String, settings: ExplorerSettings? = null, onClose: () -> U
     LaunchedEffect(matches, matchIndex) { matches.getOrNull(matchIndex)?.let { runCatching { listState.scrollToItem(it - 1) } } }
 
     Dialog(onDismissRequest = onClose, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
-        Column(Modifier.fillMaxSize().background(Color(0xFF3A3A3A)).testTag("pdf-viewer")) {
+        val keyFocus = remember { androidx.compose.ui.focus.FocusRequester() }
+        val keyScope = rememberCoroutineScope()
+        LaunchedEffect(Unit) { runCatching { keyFocus.requestFocus() } }
+        Column(
+            Modifier.fillMaxSize().background(Color(0xFF3A3A3A))
+                .focusRequester(keyFocus).focusable()
+                .onKeyEvent { ev ->
+                    if (ev.type != androidx.compose.ui.input.key.KeyEventType.KeyDown) return@onKeyEvent false
+                    val to = PdfKeys.target(ev.key, ev.isCtrlPressed, listState.firstVisibleItemIndex, doc?.sizes?.size ?: 0)
+                    if (to == null) false else { keyScope.launch { runCatching { listState.scrollToItem(to) } }; true }
+                }
+                .testTag("pdf-viewer"),
+        ) {
             Row(
                 Modifier.fillMaxWidth().background(Color(0xCC000000)).padding(horizontal = 8.dp, vertical = 6.dp),
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp),
