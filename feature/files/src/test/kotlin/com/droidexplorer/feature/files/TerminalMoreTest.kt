@@ -242,3 +242,17 @@ class TerminalEchoToFileTest {
         } finally { root.deleteRecursively() }
     }
 }
+
+class TerminalMkdirTest {
+    @Test fun mkdirTakesSeveralNamesAndIgnoresDashP() {
+        val root = Files.createTempDirectory("de-mkdir").toFile()
+        try {
+            val t = TerminalSession(root.path)
+            assertEquals(2, t.exec("mkdir -p a/b/c d").size)
+            assertTrue(File(root, "a/b/c").isDirectory && File(root, "d").isDirectory)
+            assertTrue(!File(root, "-p").exists())
+            assertTrue(t.exec("mkdir d").last().startsWith("error"))
+            assertTrue(t.exec("mkdir -p").first().startsWith("error"))
+        } finally { root.deleteRecursively() }
+    }
+}

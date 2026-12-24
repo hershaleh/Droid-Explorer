@@ -54,7 +54,7 @@ class TerminalSession(
             "tree" to "tree [-L depth] [folder]  –  folders and files below a folder, two levels deep unless -L says 1 to 6 (at most $MAX_FIND lines)",
             "rm" to "rm <item>...  –  moves files or folders to the recycle bin (restorable); the terminal never deletes for good",
             "touch" to "touch <name>  –  new empty file; never overwrites",
-            "mkdir" to "mkdir <name>  –  new folder",
+            "mkdir" to "mkdir [-p] <name>...  –  new folders (several at once; missing parent folders are created as well)",
             "hash" to "hash [md5|sha1|sha256] <file>  –  checksum (sha256 by default)",
             "size" to "size <path>  –  total size of a file or folder",
             "tag" to "tag <path> <label>  –  put a label on an item",
@@ -394,13 +394,20 @@ class TerminalSession(
             }
         }
         "mkdir" -> {
-            val t = resolve(a.firstOrNull() ?: return err("usage: mkdir <name>"))
-            when {
-                protectedPath(t) -> err("protected folder")
-                t.exists() -> err("already exists")
-                t.mkdirs() -> listOf("created ${t.path}")
-                else -> err("could not create it")
+            val names = a.filter { it != "-p" }
+            if (names.isEmpty()) return err("usage: mkdir [-p] <name>...")
+            val out = ArrayList<String>()
+            for (n in names) {
+                val t = resolve(n)
+                when {
+                    protectedPath(t) -> return out + err("protected folder: ${t.path}")
+                    t.exists() -> return out + err("already exists: ${t.path}")
+                    t.mkdirs() -> out.add("created ${t.path}")
+                    else -> return out + err("could not create ${t.path}")
+                }
             }
+            out
+        }
         }
         "cp", "mv" -> {
             if (a.size != 2) return err("usage: $cmd <from> <to>")

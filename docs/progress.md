@@ -163,6 +163,7 @@ none of it has yet been verified on a physical device.
 - Terminal: `cat -n` (numbered lines) and `du -s` (one total) — simulation-tested only.
 - Terminal: `!!` and `!N` run an earlier command again — simulation-tested only.
 - Terminal: `echo text > new-file` writes a new text file (never overwrites) — simulation-tested only.
+- Terminal: `mkdir -p` and several names at once (before, `-p` made a folder called "-p") — simulation-tested only.
 
 ## Not done
 - PDF text selection (search is done: find in the viewer and `content:` search).
