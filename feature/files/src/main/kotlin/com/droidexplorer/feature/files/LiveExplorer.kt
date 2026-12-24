@@ -717,7 +717,7 @@ fun LiveExplorerScreen(
                 HomeTool(stringResource(R.string.ac_menu)) { dialog = Dialog.Activity },
                 HomeTool(stringResource(R.string.di_menu)) { dialog = Dialog.DeviceInfo },
                 HomeTool(stringResource(R.string.nav_recycle_bin)) { controller.navigate(RECYCLE_BIN) },
-            ),
+            ) + (if (MusicService.isRunning) listOf(HomeTool(stringResource(R.string.music_stop_tool)) { MusicService.stop(context) }) else emptyList()),
             hidden = controller.homeHidden,
             order = controller.homeOrder,
             onMove = controller::moveHomeSection,
