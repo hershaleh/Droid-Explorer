@@ -1133,4 +1133,9 @@
     <string name="player_background">ניגון ברקע</string>
     <string name="music_stop_tool">עצירת ניגון ברקע</string>
     <string name="transfer_minimize">מזער</string>
+    <string name="share_choice_title">שיתוף</string>
+    <string name="share_choice_text">כיצד לשתף %1$d פריטים?</string>
+    <string name="share_with_android">באמצעות Android</string>
+    <string name="share_with_droid">באמצעות Droid Explorer (Wi-Fi)</string>
+    <string name="wifi_only_selected">רק %1$d הפריטים שבחרת יוצגו. אין העלאה.</string>
 </resources>

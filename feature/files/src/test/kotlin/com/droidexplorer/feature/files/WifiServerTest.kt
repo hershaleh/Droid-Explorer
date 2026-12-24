@@ -114,3 +114,27 @@ class WifiServerTest {
         assertTrue(s.stoppedByTimer)
     }
 }
+
+class WifiServerOnlyTest {
+    private fun get(port: Int, path: String): Pair<Int, String> {
+        val c = java.net.URL("http://127.0.0.1:$port$path").openConnection() as java.net.HttpURLConnection
+        return try { c.responseCode to (c.inputStream.bufferedReader().readText()) } catch (e: java.io.IOException) { c.responseCode to "" } finally { c.disconnect() }
+    }
+
+    @Test fun onlyTheChosenNamesAreOffered() {
+        val dir = java.nio.file.Files.createTempDirectory("de-only").toFile()
+        try {
+            java.io.File(dir, "pick.txt").writeText("yes"); java.io.File(dir, "other.txt").writeText("no")
+            val s = WifiServer(dir, allowUpload = true, only = setOf("pick.txt"))
+            val port = s.start()
+            try {
+                val list = get(port, "/${s.token}/ls/")
+                org.junit.Assert.assertTrue(list.second.contains("pick.txt") && !list.second.contains("other.txt"))
+                org.junit.Assert.assertTrue(!list.second.contains("ZIP") && !list.second.contains("Upload"))
+                org.junit.Assert.assertEquals("yes", get(port, "/${s.token}/get/pick.txt").second)
+                org.junit.Assert.assertEquals(404, get(port, "/${s.token}/get/other.txt").first)
+                org.junit.Assert.assertEquals(404, get(port, "/${s.token}/zip/").first)
+            } finally { s.stop() }
+        } finally { dir.deleteRecursively() }
+    }
+}

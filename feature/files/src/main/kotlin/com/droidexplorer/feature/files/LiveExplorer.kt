@@ -63,6 +63,8 @@ private sealed interface Dialog {
     data class Player(val items: List<String>, val start: Int) : Dialog
     data object Music : Dialog
     data object WifiShare : Dialog
+    data class ShareChoice(val paths: List<String>) : Dialog
+    data class WifiShareFiles(val folder: String, val names: Set<String>) : Dialog
     data object Volumes : Dialog
     data class Pdf(val path: String) : Dialog
     data object Properties : Dialog
@@ -623,7 +625,13 @@ fun LiveExplorerScreen(
         onCopy = { controller.copySelection(); controller.clearSelection() },
         onPaste = ::startPaste,
         onRename = { controller.selection.singleOrNull()?.let(controller::startRename) },
-        onShare = { onShare(controller.selection.toList()) },
+        onShare = {
+            val picked = controller.selection.toList()
+            val here = controller.currentPath
+            val sameRealFolder = picked.isNotEmpty() && !controller.inBin && here != THIS_DEVICE && !NetPath.isNet(here) && !Archives.isInside(here) &&
+                File(here).isDirectory && picked.all { File(it).parent == here }
+            if (sameRealFolder) dialog = Dialog.ShareChoice(picked) else onShare(picked)
+        },
         onOpenSelected = {
             controller.selection.singleOrNull()?.let { p ->
                 val item = controller.items.firstOrNull { it.path == p }
@@ -1150,6 +1158,15 @@ fun LiveExplorerScreen(
             onCheck = updater?.let { { dialog = Dialog.Update(null) } }, onSaved = { controller.refresh() }, onClose = { dialog = null },
         )
         is Dialog.Volumes -> StorageDevicesDialog(volumes, onOpen = { controller.navigate(it) }) { dialog = null }
+        is Dialog.ShareChoice -> ExplorerDialog(
+            title = stringResource(R.string.share_choice_title),
+            onDismissRequest = { dialog = null },
+            buttons = {
+                Box(Modifier.testTag("share-android")) { ExplorerDialogButton(stringResource(R.string.share_with_android), { dialog = null; onShare(d.paths) }, isDefault = true) }
+                Box(Modifier.testTag("share-droid")) { ExplorerDialogButton(stringResource(R.string.share_with_droid), { dialog = Dialog.WifiShareFiles(controller.currentPath, d.paths.map { File(it).name }.toSet()) }) }
+            },
+        ) { Text(stringResource(R.string.share_choice_text, d.paths.size)) }
+        is Dialog.WifiShareFiles -> WifiShareDialog(folder = d.folder, onlyNames = d.names) { dialog = null }
         is Dialog.WifiShare -> WifiShareDialog(
             folder = controller.currentPath.takeIf { p -> !controller.inBin && p != THIS_DEVICE && !NetPath.isNet(p) && !Archives.isInside(p) && File(p).isDirectory },
         ) { dialog = null }
