@@ -164,6 +164,7 @@ none of it has yet been verified on a physical device.
 - Terminal: `!!` and `!N` run an earlier command again — simulation-tested only.
 - Terminal: `echo text > new-file` writes a new text file (never overwrites) — simulation-tested only.
 - Background music, part 1: a music service (notification with previous / pause / next / stop, headset buttons) and the play queue. Queue logic tested; the service itself and the button that starts it come next.
+- Background music, part 2: a "Play in background" button in the player (music only) hands the list and the position to the music service and closes the window. Not heard on a real device yet.
 - Terminal: `mkdir -p` and several names at once (before, `-p` made a folder called "-p") — simulation-tested only.
 
 ## Not done

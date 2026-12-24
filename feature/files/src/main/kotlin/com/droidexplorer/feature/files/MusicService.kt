@@ -22,6 +22,7 @@ class MusicService : Service() {
     private var queue: PlayQueue? = null
     private var remote: MediaRemote? = null
     private var playing = false
+    private var startPosition = 0
 
     override fun onBind(intent: Intent?): IBinder? = null
 
@@ -41,6 +42,7 @@ class MusicService : Service() {
                     next = { queue?.next(); startCurrent() }, previous = { queue?.previous(); startCurrent() },
                     seekTo = { ms -> runCatching { player?.seekTo(ms.toInt()) } },
                 ))
+                startPosition = intent?.getIntExtra(EXTRA_POSITION, 0) ?: 0
                 startCurrent()
             }
         }
@@ -58,6 +60,7 @@ class MusicService : Service() {
             mp.setOnCompletionListener { if (q.ended()) startCurrent() else stopSelf() }
             mp.setOnErrorListener { _, _, _ -> if (q.ended()) startCurrent() else stopSelf(); true }
             mp.prepare()
+            if (startPosition > 0) { runCatching { mp.seekTo(startPosition) }; startPosition = 0 }
             mp.start()
             playing = true
         } catch (_: Exception) {
@@ -99,6 +102,7 @@ class MusicService : Service() {
         const val ACTION_STOP = "com.droidexplorer.music.STOP"
         const val EXTRA_PATHS = "paths"
         const val EXTRA_INDEX = "index"
+        const val EXTRA_POSITION = "position"
         const val CHANNEL = "music"
         const val ID = 4103
 
@@ -106,10 +110,10 @@ class MusicService : Service() {
             private set
 
         /** Starts playing [paths] from [index] in the background. Returns false when Android refused to start the service. */
-        fun start(context: Context, paths: List<String>, index: Int): Boolean = try {
+        fun start(context: Context, paths: List<String>, index: Int, positionMs: Int = 0): Boolean = try {
             ContextCompat.startForegroundService(
                 context.applicationContext,
-                Intent(context.applicationContext, MusicService::class.java).putStringArrayListExtra(EXTRA_PATHS, ArrayList(paths)).putExtra(EXTRA_INDEX, index),
+                Intent(context.applicationContext, MusicService::class.java).putStringArrayListExtra(EXTRA_PATHS, ArrayList(paths)).putExtra(EXTRA_INDEX, index).putExtra(EXTRA_POSITION, positionMs),
             ); true
         } catch (_: Exception) { false }
 

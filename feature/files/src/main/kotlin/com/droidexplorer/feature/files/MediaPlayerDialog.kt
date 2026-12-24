@@ -245,6 +245,14 @@ fun MediaPlayerDialog(items: List<String>, startIndex: Int, settings: ExplorerSe
                         Text(if (sleepEnds > 0) stringResource(R.string.player_sleep_on, SleepTimer.label(SleepTimer.remaining(sleepEnds, nowMs))) else stringResource(R.string.player_sleep), color = if (sleepEnds > 0) Color(0xFF60CDFF) else Color.White)
                     }
                     if (playlists != null) Box(Modifier.clickable { plOpen = !plOpen; plMsg = null }.padding(8.dp).testTag("player-addlist")) { Text(stringResource(R.string.player_add_to_playlist), color = if (plOpen) Color(0xFF60CDFF) else Color.White) }
+                    if (MediaKinds.isAudio(path)) Box(
+                        Modifier.clickable {
+                            val (audio, at) = BackgroundHandoff.queue(items, index)
+                            val pos = view?.currentPosition ?: 0
+                            view?.pause()
+                            if (MusicService.start(appContext, audio, at, pos)) onClose()
+                        }.padding(8.dp).testTag("player-background"),
+                    ) { Text(stringResource(R.string.player_background), color = Color.White) }
                     Box(Modifier.clickable { eqOpen = !eqOpen }.padding(8.dp).testTag("player-eq")) { Text(stringResource(R.string.eq_button), color = if (eqOpen) Color(0xFF60CDFF) else Color.White) }
                 }
             }

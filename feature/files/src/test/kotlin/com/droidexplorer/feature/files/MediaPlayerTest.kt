@@ -1,5 +1,6 @@
 package com.droidexplorer.feature.files
 
+import androidx.compose.ui.test.assertExists
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
@@ -48,5 +49,18 @@ class MediaPlayerTest {
         assertEquals(listOf("/nonexistent/a.mp4"), Playlists(st).tracks("Road"))
         rule.onNodeWithTag("player-playlist-Road").performClick()
         assertEquals(1, Playlists(st).tracks("Road").size)
+    }
+
+    @Test fun backgroundButtonIsOnlyForMusic() {
+        rule.setContent { DroidExplorerTheme { MediaPlayerDialog(listOf("/nonexistent/a.mp3"), 0) { } } }
+        rule.waitUntil(5000) { rule.onAllNodes(hasTestTag("media-player")).fetchSemanticsNodes().isNotEmpty() }
+        rule.onNodeWithTag("player-background").assertExists()
+    }
+
+    @Test fun handoffKeepsOnlyMusicAndTheCurrentSong() {
+        val (list, at) = BackgroundHandoff.queue(listOf("/a.mp3", "/v.mp4", "/b.flac", "/c.mp3"), 2)
+        assertEquals(listOf("/a.mp3", "/b.flac", "/c.mp3"), list)
+        assertEquals(1, at)
+        assertEquals(0, BackgroundHandoff.queue(listOf("/v.mp4", "/a.mp3"), 0).second)
     }
 }

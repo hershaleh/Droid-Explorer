@@ -31,3 +31,12 @@ class PlayQueue(
         return true
     }
 }
+
+/** Hands the player's list over to the background player: only music files, starting at the one now playing. */
+object BackgroundHandoff {
+    fun queue(items: List<String>, current: Int): Pair<List<String>, Int> {
+        val audio = items.filter { MediaKinds.isAudio(it) }
+        val at = audio.indexOf(items.getOrNull(current)).coerceAtLeast(0)
+        return audio to at
+    }
+}
