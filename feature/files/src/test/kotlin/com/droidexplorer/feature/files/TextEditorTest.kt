@@ -5,6 +5,8 @@ import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performKeyInput
+import androidx.compose.ui.test.requestFocus
 import androidx.compose.ui.test.performTextInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.droidexplorer.ui.design.DroidExplorerTheme
@@ -121,5 +123,14 @@ class TextEditorTest {
         assertEquals("one", LineOps.delete(last).text)
         assertEquals("", LineOps.delete(androidx.compose.ui.text.input.TextFieldValue("solo", androidx.compose.ui.text.TextRange(2))).text)
         assertEquals("a\na", LineOps.duplicate(androidx.compose.ui.text.input.TextFieldValue("a")).text)
+    }
+
+    @Test fun ctrlZAndCtrlYUndoAndRedoTyping() {
+        rule.onNodeWithTag("editor-text").requestFocus()
+        rule.onNodeWithTag("editor-text").performTextInput("abc")
+        rule.onNodeWithTag("editor-text").performKeyInput { keyDown(androidx.compose.ui.input.key.Key.CtrlLeft); pressKey(androidx.compose.ui.input.key.Key.Z); keyUp(androidx.compose.ui.input.key.Key.CtrlLeft) }
+        rule.onNodeWithTag("editor-position").assertTextContains("1 words", substring = true)
+        rule.onNodeWithTag("editor-text").performKeyInput { keyDown(androidx.compose.ui.input.key.Key.CtrlLeft); pressKey(androidx.compose.ui.input.key.Key.Y); keyUp(androidx.compose.ui.input.key.Key.CtrlLeft) }
+        rule.onNodeWithTag("editor-text").assertTextContains("abchello", substring = true)
     }
 }

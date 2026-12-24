@@ -114,6 +114,9 @@ fun TextEditor(path: String, onClose: () -> Unit) {
         }
         value = new
     }
+    fun doUndo() { undo.removeLastOrNull()?.let { prev -> redo.add(value.text); value = TextFieldValue(prev, TextRange(prev.length)); lastPush = 0 } }
+    fun doRedo() { redo.removeLastOrNull()?.let { next -> undo.add(value.text); value = TextFieldValue(next, TextRange(next.length)); lastPush = 0 } }
+
     fun save() {
         val d = doc ?: return
         try {
@@ -148,12 +151,8 @@ fun TextEditor(path: String, onClose: () -> Unit) {
                     file.name + if (dirty) " *" else "",
                     color = c.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f),
                 )
-                EditorButton(FluentIcons.Undo, stringResource(R.string.undo), {
-                    undo.removeLastOrNull()?.let { prev -> redo.add(value.text); value = TextFieldValue(prev, TextRange(prev.length)); lastPush = 0 }
-                }, enabled = undo.isNotEmpty())
-                EditorButton(FluentIcons.Refresh, stringResource(R.string.editor_redo), {
-                    redo.removeLastOrNull()?.let { next -> undo.add(value.text); value = TextFieldValue(next, TextRange(next.length)); lastPush = 0 }
-                }, enabled = redo.isNotEmpty())
+                EditorButton(FluentIcons.Undo, stringResource(R.string.undo), ::doUndo, enabled = undo.isNotEmpty())
+                EditorButton(FluentIcons.Refresh, stringResource(R.string.editor_redo), ::doRedo, enabled = redo.isNotEmpty())
                 if (isMarkdown) EditorButton(FluentIcons.View, stringResource(R.string.editor_preview), { preview = !preview; if (preview) showDiff = false })
                 EditorButton(FluentIcons.Compare, stringResource(R.string.editor_changes), { showDiff = !showDiff; if (showDiff) preview = false })
                 EditorButton(FluentIcons.Search, stringResource(R.string.editor_find), { findOpen = !findOpen })
@@ -221,6 +220,8 @@ fun TextEditor(path: String, onClose: () -> Unit) {
                             .onPreviewKeyEvent { ev ->
                                 if (ev.type != androidx.compose.ui.input.key.KeyEventType.KeyDown || !ev.isCtrlPressed) return@onPreviewKeyEvent false
                                 when {
+                                    ev.key == androidx.compose.ui.input.key.Key.Z && !ev.isShiftPressed -> { doUndo(); true }
+                                    ev.key == androidx.compose.ui.input.key.Key.Y || (ev.key == androidx.compose.ui.input.key.Key.Z && ev.isShiftPressed) -> { doRedo(); true }
                                     ev.key == androidx.compose.ui.input.key.Key.S -> { if (dirty && doc != null) save(); true }
                                     ev.key == androidx.compose.ui.input.key.Key.F -> { findOpen = !findOpen; true }
                                     ev.key == androidx.compose.ui.input.key.Key.G -> { gotoOpen = !gotoOpen; true }

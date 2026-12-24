@@ -169,6 +169,7 @@ none of it has yet been verified on a physical device.
 - Copy/move window: a minimise button (and tapping outside now minimises instead of cancelling); a small percent bar stays at the bottom and brings the window back when tapped — simulation-tested only.
 - Share: with files selected in a real folder, "Share" asks "With Android" or "With Droid Explorer (Wi-Fi)"; the second offers only the chosen items over Wi-Fi (no upload, no whole-folder ZIP) — server logic tested; the choice window not tried on a device.
 - Keyboard shortcuts list: F1 (or the home tool "Keyboard shortcuts") shows every key the file list, editor, player and PDF viewer answer to — simulation-tested only.
+- Text editor: Ctrl+Z undo and Ctrl+Y / Ctrl+Shift+Z redo.
 - Terminal: `mkdir -p` and several names at once (before, `-p` made a folder called "-p") — simulation-tested only.
 
 ## Not done

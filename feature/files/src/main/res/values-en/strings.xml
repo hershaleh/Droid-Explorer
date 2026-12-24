@@ -1161,4 +1161,5 @@
     <string name="sc_pdf_pages">PDF: next or previous page</string>
     <string name="sc_pdf_ends">PDF: first or last page</string>
     <string name="kb_menu">Keyboard shortcuts</string>
+    <string name="sc_ed_undo">Editor: undo and redo</string>
 </resources>
