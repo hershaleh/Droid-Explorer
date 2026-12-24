@@ -1138,4 +1138,27 @@
     <string name="share_with_android">באמצעות Android</string>
     <string name="share_with_droid">באמצעות Droid Explorer (Wi-Fi)</string>
     <string name="wifi_only_selected">רק %1$d הפריטים שבחרת יוצגו. אין העלאה.</string>
+    <string name="sc_title">קיצורי מקלדת</string>
+    <string name="sc_help">עזרה: רשימת הקיצורים</string>
+    <string name="sc_rename">שינוי שם</string>
+    <string name="sc_refresh">רענון</string>
+    <string name="sc_delete">מחיקה (עם Shift: לצמיתות)</string>
+    <string name="sc_copy_cut_paste">העתקה, גזירה, הדבקה</string>
+    <string name="sc_undo_redo">ביטול וחזרה</string>
+    <string name="sc_select_all">בחירת הכול</string>
+    <string name="sc_tabs">לשונית חדשה, סגירת לשונית</string>
+    <string name="sc_navigate">אחורה, קדימה, למעלה</string>
+    <string name="sc_type_select">הקלדה קופצת לקובץ ששמו מתחיל בכך</string>
+    <string name="sc_context_menu">תפריט הקשר</string>
+    <string name="sc_ed_save">עורך: שמירה</string>
+    <string name="sc_ed_find">עורך: חיפוש</string>
+    <string name="sc_ed_goto">עורך: מעבר לשורה</string>
+    <string name="sc_ed_dup">עורך: שכפול שורה</string>
+    <string name="sc_ed_del">עורך: מחיקת שורה</string>
+    <string name="sc_pl_toggle">נגן: ניגון והשהיה</string>
+    <string name="sc_pl_seek">נגן: קפיצה 10 שניות</string>
+    <string name="sc_pl_track">נגן: שיר קודם או הבא</string>
+    <string name="sc_pdf_pages">PDF: עמוד הבא או קודם</string>
+    <string name="sc_pdf_ends">PDF: עמוד ראשון או אחרון</string>
+    <string name="sc_menu">קיצורי מקלדת</string>
 </resources>

@@ -190,6 +190,7 @@ private fun handleExplorerKey(
         ev.key == Key.Menu || (ev.isShiftPressed && ev.key == Key.F10) ->
             { openMenu(if (hasSel) ContextKind.Item else ContextKind.EmptyArea); true }
         ev.key == Key.F2 && actions.selectedCount == 1 -> { actions.onRename(); true }
+        ev.key == Key.F1 -> { actions.onShowShortcuts(); true }
         ev.key == Key.F5 -> { actions.onRefresh(); true }
         ev.key == Key.Delete && hasSel -> { if (ev.isShiftPressed) actions.onDeletePermanent() else actions.onDelete(); true }
         ev.isAltPressed && ev.key == Key.DirectionLeft -> { actions.onBack(); true }

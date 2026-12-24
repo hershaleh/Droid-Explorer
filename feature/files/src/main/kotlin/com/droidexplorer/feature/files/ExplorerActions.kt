@@ -172,4 +172,5 @@ data class ExplorerActions(
     val onOpenSelected: () -> Unit = {},
     /** Null when no terminal app (Termux) is installed. */
     val onOpenTerminal: (() -> Unit)? = null,
+    val onShowShortcuts: () -> Unit = {},
 )
