@@ -226,3 +226,19 @@ class TerminalHistoryRunTest {
         } finally { root.deleteRecursively() }
     }
 }
+
+class TerminalEchoToFileTest {
+    @Test fun echoCanCreateANewFileButNeverOverwrites() {
+        val root = Files.createTempDirectory("de-echo").toFile()
+        try {
+            val t = TerminalSession(root.path)
+            assertEquals(listOf("hi there"), t.exec("echo hi there"))
+            assertTrue(t.exec("echo hi there > n.txt").first().startsWith("wrote"))
+            assertEquals("hi there\n", File(root, "n.txt").readText())
+            assertTrue(t.exec("echo again > n.txt").first().contains("already exists"))
+            assertEquals("hi there\n", File(root, "n.txt").readText())
+            assertTrue(t.exec("echo x > nodir/n.txt").first().startsWith("error"))
+            assertTrue(t.exec("echo x >").first().startsWith("error"))
+        } finally { root.deleteRecursively() }
+    }
+}

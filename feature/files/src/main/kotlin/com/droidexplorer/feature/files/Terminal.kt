@@ -67,7 +67,7 @@ class TerminalSession(
             "unzip" to "unzip <archive> [folder]  –  extract an archive (zip, 7z, rar, tar, iso) into a folder (a folder named after it by default)",
             "file" to "file <path>  –  what kind of file it is, judged by its content",
             "help" to "help [command]  –  list the commands, or explain one",
-            "echo" to "echo <text>",
+            "echo" to "echo <text> [> <new file>]  –  print text, or write it into a new file (never overwrites)",
             "history" to "history  –  earlier commands; !! runs the last one again and !N runs number N",
             "clear" to "clear  –  clear the screen",
         )
@@ -114,7 +114,20 @@ class TerminalSession(
       return when (cmd) {
         "help" -> if (a.isEmpty()) listOf("Commands: " + COMMANDS.joinToString(" "), "help <command> explains one. This is not a full shell: it cannot run programs or delete.") else listOf(HELP[a[0].lowercase()] ?: "no such command: ${a[0]}")
         "pwd" -> listOf(cwd)
-        "echo" -> listOf(a.joinToString(" "))
+        "echo" -> {
+            val at = a.indexOf(">")
+            if (at < 0) listOf(a.joinToString(" "))
+            else {
+                val t = resolve(a.getOrNull(at + 1) ?: return err("usage: echo <text> > <new file>"))
+                when {
+                    a.size > at + 2 -> err("only one file name after >")
+                    protectedPath(t) -> err("protected folder")
+                    t.exists() -> err("already exists (the terminal never overwrites)")
+                    t.parentFile?.isDirectory != true -> err("no such folder: ${t.parent}")
+                    else -> { t.writeText(a.take(at).joinToString(" ") + "\n"); listOf("wrote ${t.path}") }
+                }
+            }
+        }
         "history" -> history.mapIndexed { i, h -> "${i + 1}  $h" }
         "clear" -> emptyList()
         "cd" -> {
