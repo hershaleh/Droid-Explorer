@@ -1138,4 +1138,27 @@
     <string name="share_with_android">With Android</string>
     <string name="share_with_droid">With Droid Explorer (Wi-Fi)</string>
     <string name="wifi_only_selected">Only the %1$d items you picked are offered. No uploads.</string>
+    <string name="sc_title">Keyboard shortcuts</string>
+    <string name="sc_help">Help: this list</string>
+    <string name="sc_rename">Rename</string>
+    <string name="sc_refresh">Refresh</string>
+    <string name="sc_delete">Delete (with Shift: permanently)</string>
+    <string name="sc_copy_cut_paste">Copy, cut, paste</string>
+    <string name="sc_undo_redo">Undo and redo</string>
+    <string name="sc_select_all">Select all</string>
+    <string name="sc_tabs">New tab, close tab</string>
+    <string name="sc_navigate">Back, forward, up</string>
+    <string name="sc_type_select">Typing jumps to the file whose name starts with it</string>
+    <string name="sc_context_menu">Context menu</string>
+    <string name="sc_ed_save">Editor: save</string>
+    <string name="sc_ed_find">Editor: find</string>
+    <string name="sc_ed_goto">Editor: go to line</string>
+    <string name="sc_ed_dup">Editor: duplicate line</string>
+    <string name="sc_ed_del">Editor: delete line</string>
+    <string name="sc_pl_toggle">Player: play and pause</string>
+    <string name="sc_pl_seek">Player: jump 10 seconds</string>
+    <string name="sc_pl_track">Player: previous or next song</string>
+    <string name="sc_pdf_pages">PDF: next or previous page</string>
+    <string name="sc_pdf_ends">PDF: first or last page</string>
+    <string name="kb_menu">Keyboard shortcuts</string>
 </resources>
