@@ -1160,5 +1160,5 @@
     <string name="sc_pl_track">נגן: שיר קודם או הבא</string>
     <string name="sc_pdf_pages">PDF: עמוד הבא או קודם</string>
     <string name="sc_pdf_ends">PDF: עמוד ראשון או אחרון</string>
-    <string name="sc_menu">קיצורי מקלדת</string>
+    <string name="kb_menu">קיצורי מקלדת</string>
 </resources>
