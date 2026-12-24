@@ -408,7 +408,6 @@ class TerminalSession(
             }
             out
         }
-        }
         "cp", "mv" -> {
             if (a.size != 2) return err("usage: $cmd <from> <to>")
             val src = resolve(a[0]); var dst = resolve(a[1])
