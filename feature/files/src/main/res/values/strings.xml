@@ -1123,4 +1123,11 @@
     <string name="wifi_copy">העתקת הכתובת</string>
     <string name="wifi_copied">הכתובת הועתקה</string>
     <string name="editor_trim">ניקוי רווחים</string>
+    <string name="music_channel">ניגון מוזיקה</string>
+    <string name="music_playing">מנגן ברקע</string>
+    <string name="music_previous">הקודם</string>
+    <string name="music_pause">השהיה</string>
+    <string name="music_play">ניגון</string>
+    <string name="music_next">הבא</string>
+    <string name="music_stop">עצירה</string>
 </resources>

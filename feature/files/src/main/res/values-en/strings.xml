@@ -1123,4 +1123,11 @@
     <string name="wifi_copy">Copy address</string>
     <string name="wifi_copied">Address copied</string>
     <string name="editor_trim">Tidy</string>
+    <string name="music_channel">Music playback</string>
+    <string name="music_playing">Playing in the background</string>
+    <string name="music_previous">Previous</string>
+    <string name="music_pause">Pause</string>
+    <string name="music_play">Play</string>
+    <string name="music_next">Next</string>
+    <string name="music_stop">Stop</string>
 </resources>

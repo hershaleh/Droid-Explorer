@@ -8,5 +8,10 @@
             android:name="com.droidexplorer.feature.files.KeepAliveService"
             android:exported="false"
             android:foregroundServiceType="dataSync" />
+        <!-- Plays music with the player window closed. -->
+        <service
+            android:name="com.droidexplorer.feature.files.MusicService"
+            android:exported="false"
+            android:foregroundServiceType="mediaPlayback" />
     </application>
 </manifest>
