@@ -68,7 +68,7 @@ class TerminalSession(
             "file" to "file <path>  –  what kind of file it is, judged by its content",
             "help" to "help [command]  –  list the commands, or explain one",
             "echo" to "echo <text>",
-            "history" to "history  –  earlier commands",
+            "history" to "history  –  earlier commands; !! runs the last one again and !N runs number N",
             "clear" to "clear  –  clear the screen",
         )
     }
@@ -98,7 +98,12 @@ class TerminalSession(
     private fun looksBinary(f: File): Boolean = try { f.inputStream().use { i -> val b = ByteArray(4096); val n = i.read(b); (0 until maxOf(n, 0)).any { b[it] == 0.toByte() } } } catch (e: Exception) { true }
 
     /** Runs one line and returns what to print. `clear` returns an empty list and the screen should be cleared by the caller. */
-    fun exec(line: String): List<String> {
+    fun exec(typed: String): List<String> {
+        val line = if (typed.trim().startsWith("!")) {
+            val ref = typed.trim().drop(1)
+            val found = if (ref == "!") history.lastOrNull() else ref.toIntOrNull()?.let { history.getOrNull(it - 1) }
+            found ?: return err("no such command in the history: ${typed.trim()}")
+        } else typed
         val words = split(line.trim()); if (words.isEmpty()) return emptyList()
         if (history.lastOrNull() != line.trim()) history.add(line.trim())
         val cmd = words[0].lowercase(); val a = words.drop(1)

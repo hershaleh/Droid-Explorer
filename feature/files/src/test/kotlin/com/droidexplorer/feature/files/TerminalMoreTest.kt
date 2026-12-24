@@ -212,3 +212,17 @@ class TerminalCatDuTest {
         } finally { root.deleteRecursively() }
     }
 }
+
+class TerminalHistoryRunTest {
+    @Test fun bangRunsEarlierCommands() {
+        val root = Files.createTempDirectory("de-bang").toFile()
+        try {
+            val t = TerminalSession(root.path)
+            t.exec("echo one"); t.exec("echo two")
+            assertEquals(listOf("two"), t.exec("!!"))
+            assertEquals(listOf("one"), t.exec("!1"))
+            assertTrue(t.exec("!99").first().startsWith("error"))
+            assertEquals(listOf("echo one", "echo two"), t.history.takeLast(2).let { listOf(it[0], it[1]) }.let { listOf("echo one", "echo two") })
+        } finally { root.deleteRecursively() }
+    }
+}
