@@ -197,3 +197,18 @@ class TerminalTreeWcTest {
         } finally { root.deleteRecursively() }
     }
 }
+
+class TerminalCatDuTest {
+    @Test fun catNumbersLinesAndDuSummarises() {
+        val root = Files.createTempDirectory("de-catdu").toFile()
+        try {
+            File(root, "t.txt").writeText("a\nb\n")
+            File(root, "d").mkdirs(); File(root, "d/x.bin").writeBytes(ByteArray(2048)); File(root, "d/y.bin").writeBytes(ByteArray(1024))
+            val t = TerminalSession(root.path)
+            assertEquals(listOf("     1  a", "     2  b"), t.exec("cat -n t.txt"))
+            assertEquals(listOf("a", "b"), t.exec("cat t.txt"))
+            assertEquals(listOf("%10s  %s".format(formatBytes(3072), "d")), t.exec("du -s d"))
+            assertTrue(t.exec("du -s nope").first().startsWith("error"))
+        } finally { root.deleteRecursively() }
+    }
+}

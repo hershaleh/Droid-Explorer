@@ -30,8 +30,8 @@ class TerminalSession(
             "cp" to "cp <from> <to>  –  copy a file or folder; never overwrites",
             "mv" to "mv <from> <to>  –  move or rename; never overwrites",
             "grep" to "grep [-c] [-l] [-s] <text> [folder]  –  lines containing the text in text files, in the folder and below (at most $MAX_GREP); -c counts per file, -l lists file names only, -s matches letter case",
-            "du" to "du [folder]  –  the biggest items directly inside a folder",
-            "cat" to "cat <file>  –  the first $MAX_CAT lines of a text file",
+            "du" to "du [-s] [folder]  –  the biggest items directly inside a folder; -s gives one total instead",
+            "cat" to "cat [-n] <file>  –  the first $MAX_CAT lines of a text file; -n numbers them",
             "head" to "head [-n N] <file>  –  the first N lines of a text file (10 by default)",
             "tail" to "tail [-n N] <file>  –  the last N lines of a text file (10 by default)",
             "hexdump" to "hexdump [-n BYTES] <file>  –  the bytes of any file in hex and text (the first 256 bytes by default, at most 4096)",
@@ -196,7 +196,13 @@ class TerminalSession(
             hits.ifEmpty { listOf("(nothing found)") } + if (hits.size >= MAX_GREP) listOf("… stopped at $MAX_GREP results") else emptyList()
         }
         "du" -> {
-            val t = resolve(a.firstOrNull() ?: cwd)
+            val summary = a.contains("-s")
+            val t = resolve(a.firstOrNull { it != "-s" } ?: cwd)
+            if (summary) {
+                if (!t.exists()) return err("not found: ${t.path}")
+                val total = if (t.isDirectory) t.walkTopDown().onEnter { !java.nio.file.Files.isSymbolicLink(it.toPath()) }.filter { it.isFile }.sumOf { it.length() } else t.length()
+                return listOf("%10s  %s".format(formatBytes(total), t.name.ifEmpty { t.path }))
+            }
             if (!t.isDirectory) return err("not a folder: ${t.path}")
             val rows = (t.listFiles() ?: return err("cannot read ${t.path}")).map { c ->
                 val bytes = if (c.isDirectory && !java.nio.file.Files.isSymbolicLink(c.toPath())) c.walkTopDown().onEnter { !java.nio.file.Files.isSymbolicLink(it.toPath()) }.filter { it.isFile }.sumOf { it.length() } else c.length()
@@ -205,11 +211,12 @@ class TerminalSession(
             rows.map { (c, b) -> "%10s  %s".format(formatBytes(b), c.name + if (c.isDirectory) "/" else "") }.ifEmpty { listOf("(empty)") }
         }
         "cat" -> {
-            val f = resolve(a.firstOrNull() ?: return err("usage: cat <file>"))
+            val numbered = a.contains("-n")
+            val f = resolve(a.firstOrNull { it != "-n" } ?: return err("usage: cat [-n] <file>"))
             if (!f.isFile) return err("not a file: ${f.path}")
             if (f.length() > MAX_TEXT_BYTES || looksBinary(f)) return err("not a text file")
             val lines = f.bufferedReader().useLines { it.take(MAX_CAT + 1).toList() }
-            lines.take(MAX_CAT) + if (lines.size > MAX_CAT) listOf("… only the first $MAX_CAT lines are shown") else emptyList()
+            lines.take(MAX_CAT).let { l -> if (numbered) l.mapIndexed { i, x -> "%6d  %s".format(i + 1, x) } else l } + if (lines.size > MAX_CAT) listOf("… only the first $MAX_CAT lines are shown") else emptyList()
         }
         "head", "tail" -> {
             var n = 10; var rest = a
