@@ -160,6 +160,7 @@ none of it has yet been verified on a physical device.
 - Terminal: `tree -L depth` and `wc` options with several files — simulation-tested only.
 - Player keys: Space/K play-pause, ←/→ (or J/L) ±10 s, Shift+←/→ or P/N previous/next — mapping tested; not tried on a real keyboard.
 - PDF keys: Page Up / Page Down between pages, Ctrl+Home / Ctrl+End to the first / last page — mapping tested; not tried on a real keyboard.
+- Terminal: `cat -n` (numbered lines) and `du -s` (one total) — simulation-tested only.
 
 ## Not done
 - PDF text selection (search is done: find in the viewer and `content:` search).
