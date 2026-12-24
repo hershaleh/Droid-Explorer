@@ -49,4 +49,17 @@ class MediaPlayerTest {
         rule.onNodeWithTag("player-playlist-Road").performClick()
         assertEquals(1, Playlists(st).tracks("Road").size)
     }
+
+    @Test fun backgroundButtonIsOnlyForMusic() {
+        rule.setContent { DroidExplorerTheme { MediaPlayerDialog(listOf("/nonexistent/a.mp3"), 0) { } } }
+        rule.waitUntil(5000) { rule.onAllNodes(hasTestTag("media-player")).fetchSemanticsNodes().isNotEmpty() }
+        rule.onNodeWithTag("player-background").assertExists()
+    }
+
+    @Test fun handoffKeepsOnlyMusicAndTheCurrentSong() {
+        val (list, at) = BackgroundHandoff.queue(listOf("/a.mp3", "/v.mp4", "/b.flac", "/c.mp3"), 2)
+        assertEquals(listOf("/a.mp3", "/b.flac", "/c.mp3"), list)
+        assertEquals(1, at)
+        assertEquals(0, BackgroundHandoff.queue(listOf("/v.mp4", "/a.mp3"), 0).second)
+    }
 }

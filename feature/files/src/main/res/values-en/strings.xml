@@ -1130,4 +1130,5 @@
     <string name="music_play">Play</string>
     <string name="music_next">Next</string>
     <string name="music_stop">Stop</string>
+    <string name="player_background">Play in background</string>
 </resources>
