@@ -27,7 +27,7 @@ import java.io.File
 
 /** "Share over Wi-Fi": a browser on the same network can list, download and (if allowed) upload files of the current folder. */
 @Composable
-fun WifiShareDialog(folder: String?, onClose: () -> Unit) {
+fun WifiShareDialog(folder: String?, onlyNames: Set<String>? = null, onClose: () -> Unit) {
     val c = FluentTheme.colors
     var upload by remember { mutableStateOf(false) }
     var server by remember { mutableStateOf<WifiServer?>(null) }
@@ -51,7 +51,8 @@ fun WifiShareDialog(folder: String?, onClose: () -> Unit) {
         if (folder == null) { Text(stringResource(R.string.wifi_no_folder), color = c.critical, modifier = Modifier.testTag("wifi-no-folder")); return@ExplorerDialog }
         Text(stringResource(R.string.wifi_folder, folder), color = c.textSecondary)
         Text(stringResource(R.string.wifi_note), color = c.textSecondary)
-        FluentCheckBox(upload, { upload = it }, label = stringResource(R.string.wifi_allow_upload), modifier = Modifier.testTag("wifi-upload"), enabled = server == null)
+        if (onlyNames == null) FluentCheckBox(upload, { upload = it }, label = stringResource(R.string.wifi_allow_upload), modifier = Modifier.testTag("wifi-upload"), enabled = server == null)
+        else Text(stringResource(R.string.wifi_only_selected, onlyNames.size), color = c.textSecondary, modifier = Modifier.testTag("wifi-only-note"))
         if (server == null) Box(Modifier.testTag("wifi-minutes")) {
             ExplorerDialogButton(stringResource(if (minutes == 0) R.string.wifi_auto_never else R.string.wifi_auto_minutes, minutes), { minutes = when (minutes) { 30 -> 60; 60 -> 10; 10 -> 0; else -> 30 } })
         }
@@ -62,7 +63,7 @@ fun WifiShareDialog(folder: String?, onClose: () -> Unit) {
                     if (ip == null) noNetwork = true
                     else {
                         noNetwork = false; stopped = false
-                        val s = WifiServer(File(folder), upload, stopAfterMs = minutes * 60_000L)
+                        val s = WifiServer(File(folder), upload, stopAfterMs = minutes * 60_000L, only = onlyNames)
                         val port = s.start()
                         server = s; url = "http://$ip:$port/${s.token}/"
                     }

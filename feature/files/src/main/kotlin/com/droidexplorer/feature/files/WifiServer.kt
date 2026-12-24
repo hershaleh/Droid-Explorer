@@ -25,6 +25,8 @@ class WifiServer(
     /** The server stops itself after this long (0 = never). */
     private val stopAfterMs: Long = 0,
     private val clock: () -> Long = System::currentTimeMillis,
+    /** When set, only these names directly inside [root] (and what is inside them) are offered; no upload, no ZIP of the whole folder. */
+    private val only: Set<String>? = null,
 ) {
     /** One finished transfer, newest last. */
     data class Transfer(val upload: Boolean, val name: String, val bytes: Long, val millis: Long, val at: Long) {
@@ -65,6 +67,7 @@ class WifiServer(
 
     private fun resolve(rel: String): File? {
         val f = File(root, rel).canonicalFile
+        if (only != null && f != root && f.relativeTo(root).path.substringBefore(File.separatorChar) !in only) return null
         return if (f == root || f.path.startsWith(root.path + File.separator)) f else null
     }
 
@@ -98,7 +101,7 @@ class WifiServer(
                 record(false, f.name, f.length(), t0)
             }
             method == "GET" && action == "zip" -> {
-                val d = resolve(rel)?.takeIf { it.isDirectory } ?: return respond(out, 404, "Not found")
+                val d = resolve(rel)?.takeIf { it.isDirectory && (only == null || it != root) } ?: return respond(out, 404, "Not found")
                 val name = URLEncoder.encode((if (d == root) "files" else d.name) + ".zip", "UTF-8").replace("+", "%20")
                 out.write(("HTTP/1.1 200 OK\r\nContent-Type: application/zip\r\nContent-Disposition: attachment; filename*=UTF-8''$name\r\nConnection: close\r\n\r\n").toByteArray())
                 val t0 = clock()
@@ -119,7 +122,7 @@ class WifiServer(
                 record(false, "$name".let { java.net.URLDecoder.decode(it, "UTF-8") }, counting.n, t0)
             }
             method == "PUT" && action == "put" -> {
-                if (!allowUpload) return respond(out, 403, "Uploads are off")
+                if (!allowUpload || only != null) return respond(out, 403, "Uploads are off")
                 val len = headers["content-length"]?.toLongOrNull() ?: return respond(out, 411, "Length required")
                 val target = resolve(rel) ?: return respond(out, 400, "Bad path")
                 val dir = target.parentFile
@@ -165,7 +168,7 @@ class WifiServer(
     private fun enc(rel: String) = rel.split('/').joinToString("/") { URLEncoder.encode(it, "UTF-8").replace("+", "%20") }
 
     private fun page(dir: File, rel: String): String {
-        val kids = dir.listFiles()?.filter { !it.name.startsWith(".") }?.sortedWith(compareBy({ !it.isDirectory }, { it.name.lowercase() })).orEmpty()
+        val kids = dir.listFiles()?.filter { !it.name.startsWith(".") && (only == null || dir != root || it.name in only) }?.sortedWith(compareBy({ !it.isDirectory }, { it.name.lowercase() })).orEmpty()
         val sb = StringBuilder("<!doctype html><html dir=\"auto\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width\"><title>${esc(dir.name)}</title></head><body style=\"font-family:sans-serif\">")
         sb.append("<h2>/${esc(rel)}</h2><ul style=\"list-style:none;padding:0\">")
         if (rel.isNotEmpty()) sb.append("<li><a href=\"/$token/ls/${enc(rel.substringBeforeLast('/', ""))}\">⬆ ..</a></li>")
@@ -174,8 +177,9 @@ class WifiServer(
             if (k.isDirectory) sb.append("<li>📁 <a href=\"/$token/ls/${enc(r)}\">${esc(k.name)}</a></li>")
             else sb.append("<li>📄 <a href=\"/$token/get/${enc(r)}\">${esc(k.name)}</a> <small>${formatBytes(k.length())}</small></li>")
         }
-        sb.append("</ul><p><a href=\"/$token/zip/${enc(rel)}\">⬇ ZIP</a></p>")
-        if (allowUpload) sb.append("<hr><input type=\"file\" id=\"f\" multiple><button onclick=\"up()\">Upload</button><div id=\"m\"></div><script>" +
+        sb.append("</ul>")
+        if (only == null || rel.isNotEmpty()) sb.append("<p><a href=\"/$token/zip/${enc(rel)}\">⬇ ZIP</a></p>")
+        if (allowUpload && only == null) sb.append("<hr><input type=\"file\" id=\"f\" multiple><button onclick=\"up()\">Upload</button><div id=\"m\"></div><script>" +
             "async function up(){const fs=document.getElementById('f').files;const m=document.getElementById('m');m.textContent='';" +
             "for(const f of fs){const r=await fetch('/$token/put/${enc(rel)}'+'${if (rel.isEmpty()) "" else "/"}'+encodeURIComponent(f.name),{method:'PUT',body:f});m.textContent+=f.name+': '+(await r.text())+'\\n';}location.reload();}</script>")
         return sb.append("</body></html>").toString()

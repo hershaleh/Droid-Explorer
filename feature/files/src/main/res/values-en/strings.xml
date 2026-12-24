@@ -1133,4 +1133,9 @@
     <string name="player_background">Play in background</string>
     <string name="music_stop_tool">Stop background music</string>
     <string name="transfer_minimize">Minimise</string>
+    <string name="share_choice_title">Share</string>
+    <string name="share_choice_text">How do you want to share %1$d items?</string>
+    <string name="share_with_android">With Android</string>
+    <string name="share_with_droid">With Droid Explorer (Wi-Fi)</string>
+    <string name="wifi_only_selected">Only the %1$d items you picked are offered. No uploads.</string>
 </resources>
