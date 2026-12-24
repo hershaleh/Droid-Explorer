@@ -166,6 +166,7 @@ none of it has yet been verified on a physical device.
 - Background music, part 1: a music service (notification with previous / pause / next / stop, headset buttons) and the play queue. Queue logic tested; the service itself and the button that starts it come next.
 - Background music, part 2: a "Play in background" button in the player (music only) hands the list and the position to the music service and closes the window. Not heard on a real device yet.
 - Background music, part 3: a "Stop background music" tool on the home screen while it plays; service start/stop and notification buttons tested in simulation.
+- Copy/move window: a minimise button (and tapping outside now minimises instead of cancelling); a small percent bar stays at the bottom and brings the window back when tapped — simulation-tested only.
 - Terminal: `mkdir -p` and several names at once (before, `-p` made a folder called "-p") — simulation-tested only.
 
 ## Not done
@@ -176,5 +177,5 @@ none of it has yet been verified on a physical device.
 - Root: built (browse and change through su, permissions editor with undo) but tested only with a normal shell, never with a real su on a rooted phone.
 - Testing on a real device: everything so far ran in simulated tests only. SMB and FTP were never run against a real server (FTP only against a fake one). The document provider was never used by another app.
 - Measurements on weak devices (2GB RAM).
-- Not built yet: cloud services (Google Drive, OneDrive, Dropbox; need provider credentials and a decision), "Share via Droid Explorer" as a sender, Shizuku, OCR, minimising progress windows. (Device backup, the internal terminal, automations, Wi-Fi sharing and the storage devices screen exist.)
+- Not built yet: cloud services (Google Drive, OneDrive, Dropbox; need provider credentials and a decision), "Share via Droid Explorer" as a sender, Shizuku, OCR. (Device backup, the internal terminal, automations, Wi-Fi sharing and the storage devices screen exist.)
 - Not possible or not offered: rolling an app update back (Android does not allow it), a Beta update channel (none exists).

@@ -188,11 +188,10 @@ private fun SpeedGraph(samples: List<Long>, modifier: Modifier = Modifier) {
  * and a "More details" expander with the speed graph, time and items remaining.
  */
 @Composable
-fun TransferProgressDialog(ui: TransferUi, paused: Boolean, onTogglePause: () -> Unit, onCancel: () -> Unit) {
+fun TransferProgressDialog(ui: TransferUi, paused: Boolean, onTogglePause: () -> Unit, onCancel: () -> Unit, onMinimize: (() -> Unit)? = null) {
     val c = FluentTheme.colors
     val p = ui.progress
-    val percent = if (p.totalBytes > 0) ((p.doneBytes * 100) / p.totalBytes).toInt().coerceIn(0, 100)
-    else if (p.totalItems > 0) (p.doneItems * 100 / p.totalItems).coerceIn(0, 100) else 0
+    val percent = transferPercent(p)
     var more by remember { mutableStateOf(false) }
     val text = FluentTheme.typography.body.copy(textDirection = TextDirection.Content)
     val remainingBytes = (p.totalBytes - p.doneBytes).coerceAtLeast(0)
@@ -202,7 +201,7 @@ fun TransferProgressDialog(ui: TransferUi, paused: Boolean, onTogglePause: () ->
         seconds < 60 -> stringResource(R.string.time_seconds, seconds.toInt().coerceAtLeast(1))
         else -> stringResource(R.string.time_minutes, (seconds / 60).toInt())
     }
-    ExplorerDialog(title = stringResource(R.string.transfer_title, percent), onDismissRequest = onCancel) {
+    ExplorerDialog(title = stringResource(R.string.transfer_title, percent), onDismissRequest = onMinimize ?: onCancel) {
         Text(
             transferHeading(ui.moving, p.totalItems, ui.from, ui.to, ui.kind),
             style = FluentTheme.typography.body, color = c.textPrimary,
@@ -213,6 +212,7 @@ fun TransferProgressDialog(ui: TransferUi, paused: Boolean, onTogglePause: () ->
                 style = FluentTheme.typography.bodyLarge.copy(textDirection = TextDirection.Content),
                 color = c.textPrimary, maxLines = 1, modifier = Modifier.weight(1f),
             )
+            if (onMinimize != null) Box(Modifier.testTag("transfer-minimize")) { SmallIconButton(FluentIcons.ChevronDown, stringResource(R.string.transfer_minimize), onMinimize) }
             SmallIconButton(
                 if (paused) FluentIcons.Play else FluentIcons.Pause,
                 stringResource(if (paused) R.string.transfer_resume else R.string.transfer_pause),
@@ -235,6 +235,26 @@ fun TransferProgressDialog(ui: TransferUi, paused: Boolean, onTogglePause: () ->
             )
         }
         Expander(more) { more = !more }
+    }
+}
+
+fun transferPercent(p: TransferProgress): Int =
+    if (p.totalBytes > 0) ((p.doneBytes * 100) / p.totalBytes).toInt().coerceIn(0, 100)
+    else if (p.totalItems > 0) (p.doneItems * 100 / p.totalItems).coerceIn(0, 100) else 0
+
+/** The small bar shown while the copy window is minimised: percent and a bar; tapping it brings the window back. */
+@Composable
+fun TransferChip(percent: Int, paused: Boolean, onRestore: () -> Unit) {
+    val c = FluentTheme.colors
+    androidx.compose.ui.window.Popup(alignment = Alignment.BottomStart) {
+        Column(
+            Modifier.padding(12.dp).width(180.dp).clip(FluentShapes.control).background(c.windowBackgroundSecondary)
+                .clickable(onClick = onRestore).padding(10.dp).testTag("transfer-chip"),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            Text(stringResource(R.string.transfer_title, percent), color = c.textPrimary, style = FluentTheme.typography.body)
+            FluentProgressBar(progress = percent / 100f, color = if (paused) Color(0xFF9D5D00) else Color(0xFF0F7B0F))
+        }
     }
 }
 
