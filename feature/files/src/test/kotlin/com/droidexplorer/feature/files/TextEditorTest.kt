@@ -154,6 +154,6 @@ class TextEditorTest {
         assertEquals("x\n  y", LineOps.outdent(v("x\n      y", 8)).text)
         assertEquals("x", LineOps.outdent(v("\tx", 2)).text)
         assertEquals("x", LineOps.outdent(v("x", 1)).text)
-        assertEquals(2, LineOps.outdent(v("      y", 7)).selection.start)
+        assertEquals(3, LineOps.outdent(v("      y", 7)).selection.start)
     }
 }
