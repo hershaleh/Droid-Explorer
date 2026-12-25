@@ -397,6 +397,7 @@ class LiveExplorerInteractionTest {
     private fun androidx.compose.ui.test.SemanticsNodeInteraction.isDisplayedSafe() =
         try { assertExists(); true } catch (_: AssertionError) { false }
 
+    @OptIn(androidx.compose.ui.test.ExperimentalTestApi::class)
     @Test fun aFolderOpensInANewTabFromItsMenu() {
         openSub()
         rule.onAllNodesWithText("inner").onLast().performTouchInput { longClick() }
