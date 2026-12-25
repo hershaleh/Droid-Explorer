@@ -19,7 +19,7 @@ class TerminalSession(
     val history = ArrayList<String>()
 
     companion object {
-        val COMMANDS = listOf("basename", "cat", "cd", "clear", "cp", "cut", "date", "df", "diff", "dirname", "du", "echo", "file", "find", "fold", "free", "grep", "hash", "head", "help", "hexdump", "history", "join", "ls", "mkdir", "mv", "nl", "open", "pwd", "rev", "rm", "rule", "size", "sort", "split", "tag", "stat", "tags", "tac", "tail", "topdf", "touch", "tree", "uniq", "unzip", "untag", "uptime", "wc", "zip")
+        val COMMANDS = listOf("basename", "cat", "cd", "clear", "cmp", "cp", "cut", "date", "df", "diff", "dirname", "du", "echo", "file", "find", "fold", "free", "grep", "hash", "head", "help", "hexdump", "history", "join", "ls", "mkdir", "mv", "nl", "open", "pwd", "rev", "rm", "rule", "size", "sort", "split", "tag", "stat", "tags", "tac", "tail", "topdf", "touch", "tree", "uniq", "unzip", "untag", "uptime", "wc", "zip")
         const val MAX_FIND = 200
         const val MAX_GREP = 100
         const val MAX_CAT = 200
@@ -41,6 +41,7 @@ class TerminalSession(
             "dirname" to "dirname <path>  –  a path without its last part",
             "date" to "date  –  today's date and time",
             "fold" to "fold [-w N] <file>  –  wrap long lines of a text file at N characters (80 by default)",
+            "cmp" to "cmp <file1> <file2>  –  say whether two files are identical, or where they first differ",
             "tac" to "tac <file>  –  the lines of a text file, last first",
             "nl" to "nl <file>  –  the lines of a text file with numbers",
             "split" to "split <file> <size>  –  cut a file into parts of that size (for example 10m, 500k) named file.001, file.002 …",
@@ -305,6 +306,23 @@ class TerminalSession(
             if (f.length() > MAX_TEXT_BYTES || looksBinary(f)) return err("not a text file")
             val rows = f.readLines().flatMap { l -> if (l.isEmpty()) listOf("") else l.chunked(width) }
             rows.take(MAX_CAT) + if (rows.size > MAX_CAT) listOf("… only the first $MAX_CAT lines are shown") else emptyList()
+        }
+        "cmp" -> {
+            if (a.size != 2) return err("usage: cmp <file1> <file2>")
+            val f1 = resolve(a[0]); val f2 = resolve(a[1])
+            if (!f1.isFile) return err("not a file: ${f1.path}")
+            if (!f2.isFile) return err("not a file: ${f2.path}")
+            var at = -1L
+            f1.inputStream().buffered().use { x -> f2.inputStream().buffered().use { y ->
+                var i = 0L
+                while (true) {
+                    val p = x.read(); val q = y.read()
+                    if (p != q) { at = i; break }
+                    if (p < 0) break
+                    i++
+                }
+            } }
+            listOf(if (at < 0) "identical" else "differ at byte ${at + 1}")
         }
         "rev" -> {
             val f = resolve(a.firstOrNull() ?: return err("usage: rev <file>"))

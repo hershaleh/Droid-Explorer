@@ -179,6 +179,7 @@ none of it has yet been verified on a physical device.
 - Terminal: "fold [-w N] <file>" wraps long lines — simulation-tested only.
 - Long-press a folder → "Open in new tab" — simulation-tested only.
 - Terminal: "fold [-w N] <file>" wraps long lines — simulation-tested only.
+- Terminal: "cmp <a> <b>" tells whether two files are identical — simulation-tested only.
 - Terminal: `mkdir -p` and several names at once (before, `-p` made a folder called "-p") — simulation-tested only.
 
 ## Not done
