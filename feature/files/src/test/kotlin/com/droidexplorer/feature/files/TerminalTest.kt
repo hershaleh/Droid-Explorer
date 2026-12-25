@@ -92,7 +92,7 @@ class TerminalTest {
         val t = session()
         t.exec("pwd"); t.exec("pwd"); t.exec("echo a")
         assertEquals(listOf("pwd", "echo a"), t.history)
-        assertEquals(listOf("cat", "cp", "cd", "clear", "cut").sorted(), t.complete("c").sorted())
+        assertEquals(listOf("cat", "cp", "cd", "clear", "cut", "cmp").sorted(), t.complete("c").sorted())
         assertEquals(listOf("docs/"), t.complete("cd d"))
         assertEquals(listOf("docs/a.txt"), t.complete("cat docs/a"))
         assertEquals(listOf("docs/", "My Files/", "b.log").sortedBy { it.lowercase() }, t.complete("ls ").sortedBy { it.lowercase() })
