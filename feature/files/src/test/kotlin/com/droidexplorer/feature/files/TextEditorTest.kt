@@ -125,12 +125,13 @@ class TextEditorTest {
         assertEquals("a\na", LineOps.duplicate(androidx.compose.ui.text.input.TextFieldValue("a")).text)
     }
 
+    @OptIn(androidx.compose.ui.test.ExperimentalTestApi::class)
     @Test fun ctrlZAndCtrlYUndoAndRedoTyping() {
         rule.onNodeWithTag("editor-text").requestFocus()
         rule.onNodeWithTag("editor-text").performTextInput("abc")
-        rule.onNodeWithTag("editor-text").performKeyInput { keyDown(androidx.compose.ui.input.key.Key.CtrlLeft); pressKey(androidx.compose.ui.input.key.Key.Z); keyUp(androidx.compose.ui.input.key.Key.CtrlLeft) }
+        rule.onNodeWithTag("editor-text").performKeyInput { keyDown(androidx.compose.ui.input.key.Key.CtrlLeft); keyDown(androidx.compose.ui.input.key.Key.Z); keyUp(androidx.compose.ui.input.key.Key.Z); keyUp(androidx.compose.ui.input.key.Key.CtrlLeft) }
         rule.onNodeWithTag("editor-position").assertTextContains("1 words", substring = true)
-        rule.onNodeWithTag("editor-text").performKeyInput { keyDown(androidx.compose.ui.input.key.Key.CtrlLeft); pressKey(androidx.compose.ui.input.key.Key.Y); keyUp(androidx.compose.ui.input.key.Key.CtrlLeft) }
+        rule.onNodeWithTag("editor-text").performKeyInput { keyDown(androidx.compose.ui.input.key.Key.CtrlLeft); keyDown(androidx.compose.ui.input.key.Key.Y); keyUp(androidx.compose.ui.input.key.Key.Y); keyUp(androidx.compose.ui.input.key.Key.CtrlLeft) }
         rule.onNodeWithTag("editor-text").assertTextContains("abchello", substring = true)
     }
 }
