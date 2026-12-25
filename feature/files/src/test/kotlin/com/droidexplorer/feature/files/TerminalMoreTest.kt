@@ -271,3 +271,17 @@ class TerminalOpenTest {
         } finally { root.deleteRecursively() }
     }
 }
+
+class TerminalFoldTest {
+    @Test fun foldWrapsLongLines() {
+        val root = Files.createTempDirectory("de-fold").toFile()
+        try {
+            File(root, "w.txt").writeText("abcdefg\n\nxy\n")
+            val t = TerminalSession(root.path)
+            assertEquals(listOf("abc", "def", "g", "", "xy"), t.exec("fold -w 3 w.txt"))
+            assertEquals(listOf("abcdefg", "", "xy"), t.exec("fold w.txt"))
+            assertTrue(t.exec("fold -w 0 w.txt").first().startsWith("error"))
+            assertTrue(t.exec("fold").first().startsWith("error"))
+        } finally { root.deleteRecursively() }
+    }
+}
