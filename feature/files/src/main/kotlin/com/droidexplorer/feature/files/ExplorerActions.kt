@@ -173,4 +173,6 @@ data class ExplorerActions(
     /** Null when no terminal app (Termux) is installed. */
     val onOpenTerminal: (() -> Unit)? = null,
     val onShowShortcuts: () -> Unit = {},
+    /** "Open in new tab" for a single selected folder; null when tabs are not available. */
+    val onOpenInNewTab: (() -> Unit)? = null,
 )
