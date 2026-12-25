@@ -399,7 +399,7 @@ class LiveExplorerInteractionTest {
 
     @Test fun aFolderOpensInANewTabFromItsMenu() {
         openSub()
-        rule.onNodeWithText("inner").performTouchInput { longClick() }
+        rule.onAllNodesWithText("inner").onLast().performTouchInput { longClick() }
         rule.waitUntil(5000) { rule.onAllNodesWithTextCount("Open in new tab") > 0 }
         rule.onNodeWithText("Open in new tab").performClick()
         rule.waitUntil(5000) { rule.onAllNodes(androidx.compose.ui.test.hasTestTag("tab-1")).fetchSemanticsNodes().isNotEmpty() }
