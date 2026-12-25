@@ -134,4 +134,16 @@ class TextEditorTest {
         rule.onNodeWithTag("editor-text").performKeyInput { keyDown(androidx.compose.ui.input.key.Key.CtrlLeft); keyDown(androidx.compose.ui.input.key.Key.Y); keyUp(androidx.compose.ui.input.key.Key.Y); keyUp(androidx.compose.ui.input.key.Key.CtrlLeft) }
         rule.onNodeWithTag("editor-text").assertTextContains("abchello", substring = true)
     }
+
+    @Test fun enterKeepsTheIndentation() {
+        fun v(t: String, c: Int) = androidx.compose.ui.text.input.TextFieldValue(t, androidx.compose.ui.text.TextRange(c))
+        val r = AutoIndent.apply(v("  foo", 5), v("  foo\n", 6))
+        assertEquals("  foo\n  ", r.text); assertEquals(8, r.selection.start)
+        val tab = AutoIndent.apply(v("\tx", 2), v("\tx\n", 3))
+        assertEquals("\tx\n\t", tab.text)
+        assertEquals("a\n", AutoIndent.apply(v("a", 1), v("a\n", 2)).text)
+        assertEquals("ab", AutoIndent.apply(v("a", 1), v("ab", 2)).text)
+        val mid = AutoIndent.apply(v("  ab", 3), v("  a\nb", 4))
+        assertEquals("  a\n  b", mid.text)
+    }
 }
