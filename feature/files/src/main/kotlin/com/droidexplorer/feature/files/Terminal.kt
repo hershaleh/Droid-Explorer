@@ -19,7 +19,7 @@ class TerminalSession(
     val history = ArrayList<String>()
 
     companion object {
-        val COMMANDS = listOf("basename", "cat", "cd", "clear", "cmp", "cp", "cut", "date", "df", "diff", "dirname", "du", "echo", "file", "find", "fold", "free", "grep", "hash", "head", "help", "hexdump", "history", "join", "ls", "mkdir", "mv", "nl", "open", "pwd", "rev", "rm", "rule", "size", "sort", "split", "tag", "stat", "tags", "tac", "tail", "topdf", "touch", "tree", "uniq", "unzip", "untag", "uptime", "wc", "zip")
+        val COMMANDS = listOf("basename", "cat", "cd", "clear", "cmp", "cp", "cut", "date", "df", "diff", "dirname", "du", "echo", "file", "find", "fold", "free", "grep", "hash", "head", "help", "hexdump", "history", "join", "ls", "mkdir", "mv", "nl", "open", "paste", "pwd", "rev", "rm", "rule", "size", "sort", "split", "tag", "stat", "tags", "tac", "tail", "topdf", "touch", "tree", "uniq", "unzip", "untag", "uptime", "wc", "zip")
         const val MAX_FIND = 200
         const val MAX_GREP = 100
         const val MAX_CAT = 200
@@ -42,6 +42,7 @@ class TerminalSession(
             "date" to "date  –  today's date and time",
             "fold" to "fold [-w N] <file>  –  wrap long lines of a text file at N characters (80 by default)",
             "cmp" to "cmp <file1> <file2>  –  say whether two files are identical, or where they first differ",
+            "paste" to "paste <file1> <file2>  –  join the lines of two text files side by side, separated by a tab",
             "tac" to "tac <file>  –  the lines of a text file, last first",
             "nl" to "nl <file>  –  the lines of a text file with numbers",
             "split" to "split <file> <size>  –  cut a file into parts of that size (for example 10m, 500k) named file.001, file.002 …",
@@ -323,6 +324,15 @@ class TerminalSession(
                 }
             } }
             listOf(if (at < 0) "identical" else "differ at byte ${at + 1}")
+        }
+        "paste" -> {
+            if (a.size != 2) return err("usage: paste <file1> <file2>")
+            val fs = a.map { resolve(it) }
+            fs.forEach { if (!it.isFile) return err("not a file: ${it.path}") }
+            if (fs.any { it.length() > MAX_TEXT_BYTES || looksBinary(it) }) return err("not a text file")
+            val l1 = fs[0].readLines(); val l2 = fs[1].readLines()
+            val rows = (0 until maxOf(l1.size, l2.size)).map { (l1.getOrNull(it) ?: "") + "\t" + (l2.getOrNull(it) ?: "") }
+            rows.take(MAX_CAT) + if (rows.size > MAX_CAT) listOf("… only the first $MAX_CAT lines are shown") else emptyList()
         }
         "rev" -> {
             val f = resolve(a.firstOrNull() ?: return err("usage: rev <file>"))
