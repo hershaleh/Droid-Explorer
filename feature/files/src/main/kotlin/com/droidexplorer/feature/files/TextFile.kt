@@ -85,6 +85,20 @@ object TextFile {
         return if (i >= 0) i else text.indexOf(find, 0, ignoreCase = true)
     }
 
+    /** How many times [find] occurs (ignoring case, not overlapping). */
+    fun count(text: String, find: String): Int {
+        if (find.isEmpty()) return 0
+        var n = 0; var i = 0
+        while (true) { val j = text.indexOf(find, i, ignoreCase = true); if (j < 0) return n; n++; i = j + find.length }
+    }
+
+    /** Replaces the selected range with [with] when it is exactly a match of [find]; returns the new text and caret, or null. */
+    fun replaceSelected(text: String, selStart: Int, selEnd: Int, find: String, with: String): Pair<String, Int>? {
+        if (find.isEmpty() || selStart < 0 || selEnd > text.length || selEnd - selStart != find.length) return null
+        if (!text.regionMatches(selStart, find, 0, find.length, ignoreCase = true)) return null
+        return (text.substring(0, selStart) + with + text.substring(selEnd)) to (selStart + with.length)
+    }
+
     fun replaceAll(text: String, find: String, with: String): Pair<String, Int> {
         if (find.isEmpty()) return text to 0
         var count = 0

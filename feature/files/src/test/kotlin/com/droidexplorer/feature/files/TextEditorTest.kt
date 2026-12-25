@@ -171,4 +171,12 @@ class TextEditorTest {
         rule.onNodeWithTag("transform-UPPER").performClick()
         rule.onNodeWithTag("editor-text").assertTextContains("HELLO", substring = true)
     }
+
+    @Test fun findCountsAndReplacesOneAtATime() {
+        assertEquals(3, TextFile.count("a A a", "a"))
+        assertEquals(0, TextFile.count("abc", ""))
+        assertEquals("xbc" to 1, TextFile.replaceSelected("abc", 0, 1, "A", "x"))
+        assertEquals(null, TextFile.replaceSelected("abc", 0, 2, "A", "x"))
+        assertEquals(null, TextFile.replaceSelected("abc", 1, 2, "a", "x"))
+    }
 }
