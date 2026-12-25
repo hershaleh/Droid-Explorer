@@ -1166,4 +1166,8 @@
     <string name="sc_props">Properties</string>
     <string name="sc_next_tab">Next tab (with Shift: previous)</string>
     <string name="sc_views">View: details, list, tiles, icons, content, gallery</string>
+    <string name="tt_upper">UPPERCASE</string>
+    <string name="tt_lower">lowercase</string>
+    <string name="tt_sort">Sort lines</string>
+    <string name="tt_unique">Remove repeated lines</string>
 </resources>

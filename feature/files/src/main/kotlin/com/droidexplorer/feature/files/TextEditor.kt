@@ -249,6 +249,15 @@ fun TextEditor(path: String, onClose: () -> Unit) {
                     )
                     val words = remember(value.text) { value.text.split(Regex("\\s+")).count { it.isNotEmpty() } }
                     val (ln, col) = TextFile.lineColumn(value.text, value.selection.start)
+                    var transformOpen by remember { mutableStateOf(false) }
+                    Box {
+                        Text("Aa", color = c.accent, style = FluentTheme.typography.caption, modifier = Modifier.clickable { transformOpen = true }.padding(end = 8.dp).testTag("editor-transform"))
+                        com.droidexplorer.ui.design.controls.FluentDropdownMenu(expanded = transformOpen, onDismissRequest = { transformOpen = false }) {
+                            TextTransforms.Kind.values().forEach { k ->
+                                com.droidexplorer.ui.design.controls.FluentMenuItem(stringResource(k.label), { transformOpen = false; edit(TextTransforms.apply(k, value)) }, modifier = Modifier.testTag("transform-" + k.name))
+                            }
+                        }
+                    }
                     Text(stringResource(R.string.editor_trim), color = c.accent, style = FluentTheme.typography.caption, modifier = Modifier.clickable { edit(TextFieldValue(TextCleanup.tidy(value.text), TextRange(0))) }.padding(end = 8.dp).testTag("editor-trim"))
                     Text("A $fontSize", color = c.accent, style = FluentTheme.typography.caption, modifier = Modifier.clickable { fontSize = EditorFont.next(fontSize) }.padding(end = 8.dp).testTag("editor-fontsize"))
                     Text(if (crlf) "CRLF" else "LF", color = c.accent, style = FluentTheme.typography.caption, modifier = Modifier.clickable { crlf = !crlf }.padding(end = 8.dp).testTag("editor-eol"))
@@ -358,5 +367,32 @@ object AutoIndent {
         val indent = new.text.substring(lineStart, caret - 1).takeWhile { it == ' ' || it == '\t' }
         if (indent.isEmpty()) return new
         return TextFieldValue(new.text.substring(0, caret) + indent + new.text.substring(caret), TextRange(caret + indent.length))
+    }
+}
+
+/** Quick rewrites for the editor: upper/lower case, sort lines, remove repeated lines. They work on the selection, or on the whole text when nothing is selected. */
+object TextTransforms {
+    enum class Kind(val label: Int) {
+        UPPER(R.string.tt_upper), LOWER(R.string.tt_lower), SORT(R.string.tt_sort), UNIQUE(R.string.tt_unique)
+    }
+
+    fun apply(kind: Kind, v: TextFieldValue): TextFieldValue {
+        val whole = v.selection.collapsed
+        val a = if (whole) 0 else v.selection.min
+        val b = if (whole) v.text.length else v.selection.max
+        val part = v.text.substring(a, b)
+        val out = when (kind) {
+            Kind.UPPER -> part.uppercase()
+            Kind.LOWER -> part.lowercase()
+            Kind.SORT -> mapLines(part) { it.sortedWith(compareBy(String.CASE_INSENSITIVE_ORDER) { l -> l }) }
+            Kind.UNIQUE -> mapLines(part) { it.distinct() }
+        }
+        return TextFieldValue(v.text.substring(0, a) + out + v.text.substring(b), TextRange(a + out.length))
+    }
+
+    private fun mapLines(text: String, f: (List<String>) -> List<String>): String {
+        val trailing = text.endsWith("\n")
+        val lines = (if (trailing) text.dropLast(1) else text).split("\n")
+        return f(lines).joinToString("\n") + if (trailing) "\n" else ""
     }
 }
