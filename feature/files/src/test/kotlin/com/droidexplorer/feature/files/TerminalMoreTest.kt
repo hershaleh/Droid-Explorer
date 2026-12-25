@@ -285,3 +285,18 @@ class TerminalFoldTest {
         } finally { root.deleteRecursively() }
     }
 }
+
+class TerminalCmpTest {
+    @Test fun cmpComparesBytes() {
+        val root = Files.createTempDirectory("de-cmp").toFile()
+        try {
+            File(root, "a").writeText("hello"); File(root, "b").writeText("hello"); File(root, "c").writeText("help!"); File(root, "d").writeText("hell")
+            val t = TerminalSession(root.path)
+            assertEquals(listOf("identical"), t.exec("cmp a b"))
+            assertEquals(listOf("differ at byte 4"), t.exec("cmp a c"))
+            assertEquals(listOf("differ at byte 5"), t.exec("cmp a d"))
+            assertTrue(t.exec("cmp a").first().startsWith("error"))
+            assertTrue(t.exec("cmp a nope").first().startsWith("error"))
+        } finally { root.deleteRecursively() }
+    }
+}
