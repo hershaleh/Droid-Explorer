@@ -19,7 +19,7 @@ class TerminalSession(
     val history = ArrayList<String>()
 
     companion object {
-        val COMMANDS = listOf("basename", "cat", "cd", "clear", "cp", "cut", "date", "df", "diff", "dirname", "du", "echo", "file", "find", "free", "grep", "hash", "head", "help", "hexdump", "history", "join", "ls", "mkdir", "mv", "nl", "open", "pwd", "rev", "rm", "rule", "size", "sort", "split", "tag", "stat", "tags", "tac", "tail", "topdf", "touch", "tree", "uniq", "unzip", "untag", "uptime", "wc", "zip")
+        val COMMANDS = listOf("basename", "cat", "cd", "clear", "cp", "cut", "date", "df", "diff", "dirname", "du", "echo", "file", "find", "fold", "free", "grep", "hash", "head", "help", "hexdump", "history", "join", "ls", "mkdir", "mv", "nl", "open", "pwd", "rev", "rm", "rule", "size", "sort", "split", "tag", "stat", "tags", "tac", "tail", "topdf", "touch", "tree", "uniq", "unzip", "untag", "uptime", "wc", "zip")
         const val MAX_FIND = 200
         const val MAX_GREP = 100
         const val MAX_CAT = 200
@@ -40,6 +40,7 @@ class TerminalSession(
             "basename" to "basename <path>  –  the last part of a path",
             "dirname" to "dirname <path>  –  a path without its last part",
             "date" to "date  –  today's date and time",
+            "fold" to "fold [-w N] <file>  –  wrap long lines of a text file at N characters (80 by default)",
             "tac" to "tac <file>  –  the lines of a text file, last first",
             "nl" to "nl <file>  –  the lines of a text file with numbers",
             "split" to "split <file> <size>  –  cut a file into parts of that size (for example 10m, 500k) named file.001, file.002 …",
@@ -289,6 +290,20 @@ class TerminalSession(
             if (!f.isFile) return err("not a file: ${f.path}")
             if (f.length() > MAX_TEXT_BYTES || looksBinary(f)) return err("not a text file")
             val rows = f.readLines().map { line -> val parts = line.split(delim[0]); cols.mapNotNull { parts.getOrNull(it - 1) }.joinToString(delim.toString()) }
+            rows.take(MAX_CAT) + if (rows.size > MAX_CAT) listOf("… only the first $MAX_CAT lines are shown") else emptyList()
+        }
+        "fold" -> {
+            var width = 80
+            val rest = a.toMutableList()
+            if (rest.firstOrNull() == "-w") {
+                rest.removeAt(0)
+                width = rest.firstOrNull()?.toIntOrNull()?.takeIf { it > 0 } ?: return err("usage: fold [-w N] <file>")
+                rest.removeAt(0)
+            }
+            val f = resolve(rest.firstOrNull() ?: return err("usage: fold [-w N] <file>"))
+            if (!f.isFile) return err("not a file: ${f.path}")
+            if (f.length() > MAX_TEXT_BYTES || looksBinary(f)) return err("not a text file")
+            val rows = f.readLines().flatMap { l -> if (l.isEmpty()) listOf("") else l.chunked(width) }
             rows.take(MAX_CAT) + if (rows.size > MAX_CAT) listOf("… only the first $MAX_CAT lines are shown") else emptyList()
         }
         "rev" -> {
