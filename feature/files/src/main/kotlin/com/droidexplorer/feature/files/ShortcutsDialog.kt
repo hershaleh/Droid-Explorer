@@ -26,7 +26,7 @@ object ShortcutList {
         Entry("Delete / Shift+Delete", R.string.sc_delete), Entry("Ctrl+C / X / V", R.string.sc_copy_cut_paste),
         Entry("Ctrl+Z / Ctrl+Y", R.string.sc_undo_redo), Entry("Ctrl+A", R.string.sc_select_all),
         Entry("Ctrl+T / Ctrl+W", R.string.sc_tabs), Entry("Alt+← / → / ↑", R.string.sc_navigate),
-        Entry("A–Z, 0–9", R.string.sc_type_select), Entry("Menu / Shift+F10", R.string.sc_context_menu),
+        Entry("A–Z, 0–9", R.string.sc_type_select), Entry("Ctrl+Shift+N", R.string.sc_new_folder), Entry("Alt+Enter", R.string.sc_props), Entry("Ctrl+Tab", R.string.sc_next_tab), Entry("Ctrl+Shift+1…6", R.string.sc_views), Entry("Menu / Shift+F10", R.string.sc_context_menu),
     )
     val editor = listOf(
         Entry("Ctrl+S", R.string.sc_ed_save), Entry("Ctrl+F", R.string.sc_ed_find), Entry("Ctrl+G", R.string.sc_ed_goto),
