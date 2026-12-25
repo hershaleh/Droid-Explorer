@@ -1170,4 +1170,6 @@
     <string name="tt_lower">lowercase</string>
     <string name="tt_sort">Sort lines</string>
     <string name="tt_unique">Remove repeated lines</string>
+    <string name="editor_matches">%1$d matches</string>
+    <string name="editor_replace_one">Replace</string>
 </resources>

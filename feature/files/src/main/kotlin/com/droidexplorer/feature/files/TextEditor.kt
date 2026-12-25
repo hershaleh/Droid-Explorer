@@ -166,6 +166,13 @@ fun TextEditor(path: String, onClose: () -> Unit) {
                     FluentTextBox(find, { find = it }, placeholder = stringResource(R.string.editor_find), modifier = Modifier.weight(1f).testTag("editor-find"))
                     FluentTextBox(replace, { replace = it }, placeholder = stringResource(R.string.editor_replace_with), modifier = Modifier.weight(1f).testTag("editor-replace"))
                     ExplorerDialogButton(stringResource(R.string.editor_next), { selectMatch() }, enabled = find.isNotEmpty())
+                    Text(stringResource(R.string.editor_matches, TextFile.count(value.text, find)), color = c.textSecondary, modifier = Modifier.testTag("editor-find-count"))
+                    Box(Modifier.testTag("editor-replace-one")) {
+                        ExplorerDialogButton(stringResource(R.string.editor_replace_one), {
+                            val r = TextFile.replaceSelected(value.text, value.selection.min, value.selection.max, find, replace)
+                            if (r != null) { edit(TextFieldValue(r.first, TextRange(r.second))); selectMatch() } else selectMatch()
+                        }, enabled = find.isNotEmpty())
+                    }
                     ExplorerDialogButton(stringResource(R.string.editor_replace_all), {
                         val (text, _) = TextFile.replaceAll(value.text, find, replace)
                         edit(TextFieldValue(text, TextRange(0)))
