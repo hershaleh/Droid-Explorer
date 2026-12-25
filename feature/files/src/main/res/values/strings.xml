@@ -1161,4 +1161,5 @@
     <string name="sc_pdf_pages">PDF: עמוד הבא או קודם</string>
     <string name="sc_pdf_ends">PDF: עמוד ראשון או אחרון</string>
     <string name="kb_menu">קיצורי מקלדת</string>
+    <string name="sc_ed_undo">עורך: ביטול וחזרה</string>
 </resources>
