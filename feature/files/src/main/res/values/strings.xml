@@ -1166,4 +1166,8 @@
     <string name="sc_props">מאפיינים</string>
     <string name="sc_next_tab">לשונית הבאה (עם Shift: הקודמת)</string>
     <string name="sc_views">תצוגה: פרטים, רשימה, אריחים, סמלים, תוכן, גלריה</string>
+    <string name="tt_upper">אותיות גדולות</string>
+    <string name="tt_lower">אותיות קטנות</string>
+    <string name="tt_sort">מיון שורות</string>
+    <string name="tt_unique">הסרת שורות כפולות</string>
 </resources>

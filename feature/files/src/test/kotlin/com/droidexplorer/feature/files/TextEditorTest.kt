@@ -156,4 +156,19 @@ class TextEditorTest {
         assertEquals("x", LineOps.outdent(v("x", 1)).text)
         assertEquals(3, LineOps.outdent(v("      y", 7)).selection.start)
     }
+
+    @Test fun transformsWorkOnTheWholeTextOrTheSelection() {
+        fun v(t: String, a: Int = 0, b: Int = a) = androidx.compose.ui.text.input.TextFieldValue(t, androidx.compose.ui.text.TextRange(a, b))
+        assertEquals("ABC\nDEF", TextTransforms.apply(TextTransforms.Kind.UPPER, v("abc\ndef")).text)
+        assertEquals("abc\nDEF", TextTransforms.apply(TextTransforms.Kind.LOWER, v("ABC\nDEF", 0, 3)).text)
+        assertEquals("a\nB\nc\n", TextTransforms.apply(TextTransforms.Kind.SORT, v("c\nB\na\n")).text)
+        assertEquals("x\ny\n", TextTransforms.apply(TextTransforms.Kind.UNIQUE, v("x\ny\nx\n")).text)
+        assertEquals("keep\na\nb", TextTransforms.apply(TextTransforms.Kind.SORT, v("keep\na\nb", 5, 9)).text.let { it })
+    }
+
+    @Test fun theTransformMenuOpensAndWorks() {
+        rule.onNodeWithTag("editor-transform").performClick()
+        rule.onNodeWithTag("transform-UPPER").performClick()
+        rule.onNodeWithTag("editor-text").assertTextContains("HELLO", substring = true)
+    }
 }
