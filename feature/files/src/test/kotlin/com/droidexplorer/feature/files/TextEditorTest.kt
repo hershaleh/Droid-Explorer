@@ -163,7 +163,7 @@ class TextEditorTest {
         assertEquals("abc\nDEF", TextTransforms.apply(TextTransforms.Kind.LOWER, v("ABC\nDEF", 0, 3)).text)
         assertEquals("a\nB\nc\n", TextTransforms.apply(TextTransforms.Kind.SORT, v("c\nB\na\n")).text)
         assertEquals("x\ny\n", TextTransforms.apply(TextTransforms.Kind.UNIQUE, v("x\ny\nx\n")).text)
-        assertEquals("keep\nb\na", TextTransforms.apply(TextTransforms.Kind.SORT, v("keep\na\nb", 5, 9)).text.let { it })
+        assertEquals("keep\na\nb", TextTransforms.apply(TextTransforms.Kind.SORT, v("keep\na\nb", 5, 9)).text.let { it })
     }
 
     @Test fun theTransformMenuOpensAndWorks() {
