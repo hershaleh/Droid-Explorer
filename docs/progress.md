@@ -174,6 +174,7 @@ none of it has yet been verified on a physical device.
 - Text editor: Enter keeps the indentation of the previous line (spaces or tabs) — simulation-tested only.
 - Text editor: Tab inserts four spaces and Shift+Tab takes them off the line — simulation-tested only.
 - Text editor: an "Aa" menu: UPPERCASE, lowercase, sort lines, remove repeated lines (on the selection, or everything) — simulation-tested only.
+- Terminal: `open <file>` opens a file with the app Android chooses — simulation-tested only.
 - Terminal: `mkdir -p` and several names at once (before, `-p` made a folder called "-p") — simulation-tested only.
 
 ## Not done

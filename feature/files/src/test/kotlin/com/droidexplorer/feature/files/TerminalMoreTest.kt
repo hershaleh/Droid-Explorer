@@ -256,3 +256,18 @@ class TerminalMkdirTest {
         } finally { root.deleteRecursively() }
     }
 }
+
+class TerminalOpenTest {
+    @Test fun openHandsTheFileToTheOpener() {
+        val root = Files.createTempDirectory("de-open").toFile()
+        try {
+            File(root, "a.txt").writeText("x")
+            val opened = ArrayList<String>()
+            val t = TerminalSession(root.path, opener = { opened.add(it) })
+            assertEquals(listOf("opening a.txt"), t.exec("open a.txt"))
+            assertEquals(listOf(File(root, "a.txt").path), opened)
+            assertTrue(t.exec("open nope").first().startsWith("error"))
+            assertTrue(TerminalSession(root.path).exec("open a.txt").first().contains("not available"))
+        } finally { root.deleteRecursively() }
+    }
+}
