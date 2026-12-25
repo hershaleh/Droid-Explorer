@@ -219,6 +219,9 @@ fun TextEditor(path: String, onClose: () -> Unit) {
                         modifier = Modifier.weight(1f).then(if (wrap) Modifier else Modifier.horizontalScroll(rememberScrollState()))
                             .padding(8.dp)
                             .onPreviewKeyEvent { ev ->
+                                if (ev.type == androidx.compose.ui.input.key.KeyEventType.KeyDown && ev.key == androidx.compose.ui.input.key.Key.Tab && !ev.isCtrlPressed) {
+                                    edit(if (ev.isShiftPressed) LineOps.outdent(value) else LineOps.indent(value)); return@onPreviewKeyEvent true
+                                }
                                 if (ev.type != androidx.compose.ui.input.key.KeyEventType.KeyDown || !ev.isCtrlPressed) return@onPreviewKeyEvent false
                                 when {
                                     ev.key == androidx.compose.ui.input.key.Key.Z && !ev.isShiftPressed -> { doUndo(); true }
@@ -317,6 +320,21 @@ object LineOps {
         val line = v.text.substring(start, end)
         val text = v.text.substring(0, end) + "\n" + line + v.text.substring(end)
         return androidx.compose.ui.text.input.TextFieldValue(text, TextRange(v.selection.start + line.length + 1))
+    }
+
+    /** Tab: four spaces at the caret (replacing a selection). */
+    fun indent(v: androidx.compose.ui.text.input.TextFieldValue): androidx.compose.ui.text.input.TextFieldValue {
+        val a = v.selection.min; val b = v.selection.max
+        return androidx.compose.ui.text.input.TextFieldValue(v.text.substring(0, a) + "    " + v.text.substring(b), TextRange(a + 4))
+    }
+
+    /** Shift+Tab: takes up to four spaces (or one tab) off the start of the current line. */
+    fun outdent(v: androidx.compose.ui.text.input.TextFieldValue): androidx.compose.ui.text.input.TextFieldValue {
+        val (start, _) = bounds(v.text, v.selection.start)
+        val lead = v.text.substring(start).takeWhile { it == ' ' || it == '\t' }
+        val cut = if (lead.startsWith("\t")) 1 else lead.takeWhile { it == ' ' }.length.coerceAtMost(4)
+        if (cut == 0) return v
+        return androidx.compose.ui.text.input.TextFieldValue(v.text.removeRange(start, start + cut), TextRange((v.selection.start - cut).coerceAtLeast(start)))
     }
 
     fun delete(v: androidx.compose.ui.text.input.TextFieldValue): androidx.compose.ui.text.input.TextFieldValue {
