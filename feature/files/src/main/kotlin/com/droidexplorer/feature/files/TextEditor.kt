@@ -106,7 +106,8 @@ fun TextEditor(path: String, onClose: () -> Unit) {
         problem = withContext(Dispatchers.Default) { ConfigTools.validate(value.text, lang) }
     }
 
-    fun edit(new: TextFieldValue) {
+    fun edit(typed: TextFieldValue) {
+        val new = AutoIndent.apply(value, typed)
         if (new.text != value.text) {
             val now = System.currentTimeMillis()
             if (undo.isEmpty() || now - lastPush > 800) { undo.add(value.text); if (undo.size > 200) undo.removeAt(0); lastPush = now }
@@ -326,5 +327,18 @@ object LineOps {
             else -> ""
         }
         return androidx.compose.ui.text.input.TextFieldValue(text, TextRange(start.coerceAtMost(text.length)))
+    }
+}
+
+/** Pressing Enter keeps the indentation (spaces or tabs) of the line you were on. */
+object AutoIndent {
+    fun apply(old: TextFieldValue, new: TextFieldValue): TextFieldValue {
+        val caret = new.selection.start
+        if (new.text.length != old.text.length + 1 || !new.selection.collapsed || caret < 1 || new.text[caret - 1] != '\n') return new
+        if (new.text.removeRange(caret - 1, caret) != old.text) return new
+        val lineStart = new.text.lastIndexOf('\n', caret - 2) + 1
+        val indent = new.text.substring(lineStart, caret - 1).takeWhile { it == ' ' || it == '\t' }
+        if (indent.isEmpty()) return new
+        return TextFieldValue(new.text.substring(0, caret) + indent + new.text.substring(caret), TextRange(caret + indent.length))
     }
 }
