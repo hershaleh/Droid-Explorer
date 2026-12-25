@@ -1162,4 +1162,8 @@
     <string name="sc_pdf_ends">PDF: עמוד ראשון או אחרון</string>
     <string name="kb_menu">קיצורי מקלדת</string>
     <string name="sc_ed_undo">עורך: ביטול וחזרה</string>
+    <string name="sc_new_folder">תיקייה חדשה</string>
+    <string name="sc_props">מאפיינים</string>
+    <string name="sc_next_tab">לשונית הבאה (עם Shift: הקודמת)</string>
+    <string name="sc_views">תצוגה: פרטים, רשימה, אריחים, סמלים, תוכן, גלריה</string>
 </resources>

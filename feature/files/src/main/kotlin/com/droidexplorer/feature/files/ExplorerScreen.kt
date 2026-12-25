@@ -178,7 +178,7 @@ fun ExplorerScreen(
 }
 
 /** Keyboard use on tablets and desktops, as in Windows: the Menu key or Shift+F10 opens the context menu, plus the usual file keys. */
-private fun handleExplorerKey(
+internal fun handleExplorerKey(
     ev: androidx.compose.ui.input.key.KeyEvent,
     actions: ExplorerActions,
     openMenu: (ContextKind) -> Unit,
@@ -202,8 +202,22 @@ private fun handleExplorerKey(
         ctrl && ev.key == Key.Z && !ev.isShiftPressed && actions.undoLabel != null -> { actions.onUndo(); true }
         ctrl && (ev.key == Key.Y || (ev.key == Key.Z && ev.isShiftPressed)) && actions.redoLabel != null -> { actions.onRedo(); true }
         ctrl && ev.key == Key.A -> { actions.onSelectAll(); true }
+        ctrl && ev.isShiftPressed && ev.key == Key.N -> { actions.onNewFolder(); true }
+        ev.isAltPressed && ev.key == Key.Enter && hasSel -> { actions.onProperties(); true }
+        ctrl && ev.key == Key.Tab && (actions.tabTitles?.size ?: 1) > 1 -> {
+            val n = actions.tabTitles!!.size
+            actions.onSelectTab(if (ev.isShiftPressed) (actions.selectedTab + n - 1) % n else (actions.selectedTab + 1) % n); true
+        }
+        ctrl && ev.isShiftPressed && viewModeForKey(ev.key) != null -> { actions.onViewMode(viewModeForKey(ev.key)!!); true }
         ctrl && ev.key == Key.T -> { actions.onNewTab(); true }
         ctrl && ev.key == Key.W && (actions.tabTitles?.size ?: 1) > 1 -> { actions.onCloseTab(actions.selectedTab); true }
         else -> false
     }
+}
+
+/** Ctrl+Shift+1…6 pick a view, in the order of the View menu. */
+internal fun viewModeForKey(key: Key): ViewMode? = when (key) {
+    Key.One -> ViewMode.Details; Key.Two -> ViewMode.List; Key.Three -> ViewMode.Tiles
+    Key.Four -> ViewMode.Icons; Key.Five -> ViewMode.Content; Key.Six -> ViewMode.Gallery
+    else -> null
 }

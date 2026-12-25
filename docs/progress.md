@@ -170,6 +170,7 @@ none of it has yet been verified on a physical device.
 - Share: with files selected in a real folder, "Share" asks "With Android" or "With Droid Explorer (Wi-Fi)"; the second offers only the chosen items over Wi-Fi (no upload, no whole-folder ZIP) — server logic tested; the choice window not tried on a device.
 - Keyboard shortcuts list: F1 (or the home tool "Keyboard shortcuts") shows every key the file list, editor, player and PDF viewer answer to — simulation-tested only.
 - Text editor: Ctrl+Z undo and Ctrl+Y / Ctrl+Shift+Z redo.
+- File list keys: Ctrl+Shift+N new folder, Alt+Enter properties, Ctrl+Tab / Ctrl+Shift+Tab switch tabs, Ctrl+Shift+1…6 views — key mapping tested, not on a real keyboard.
 - Terminal: `mkdir -p` and several names at once (before, `-p` made a folder called "-p") — simulation-tested only.
 
 ## Not done

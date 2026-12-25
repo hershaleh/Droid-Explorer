@@ -1162,4 +1162,8 @@
     <string name="sc_pdf_ends">PDF: first or last page</string>
     <string name="kb_menu">Keyboard shortcuts</string>
     <string name="sc_ed_undo">Editor: undo and redo</string>
+    <string name="sc_new_folder">New folder</string>
+    <string name="sc_props">Properties</string>
+    <string name="sc_next_tab">Next tab (with Shift: previous)</string>
+    <string name="sc_views">View: details, list, tiles, icons, content, gallery</string>
 </resources>
