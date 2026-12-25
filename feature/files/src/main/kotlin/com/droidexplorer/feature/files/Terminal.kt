@@ -12,12 +12,14 @@ class TerminalSession(
     private val tags: TagStore? = null,
     private val rules: AutomationStore? = null,
     private val bin: com.droidexplorer.storage.api.RecycleBin? = null,
+    /** Opens a file with the app Android picks; null in places that cannot (the `open` command then says so). */
+    private val opener: ((String) -> Unit)? = null,
 ) {
     var cwd: String = File(start).path; private set
     val history = ArrayList<String>()
 
     companion object {
-        val COMMANDS = listOf("basename", "cat", "cd", "clear", "cp", "cut", "date", "df", "diff", "dirname", "du", "echo", "file", "find", "free", "grep", "hash", "head", "help", "hexdump", "history", "join", "ls", "mkdir", "mv", "nl", "pwd", "rev", "rm", "rule", "size", "sort", "split", "tag", "stat", "tags", "tac", "tail", "topdf", "touch", "tree", "uniq", "unzip", "untag", "uptime", "wc", "zip")
+        val COMMANDS = listOf("basename", "cat", "cd", "clear", "cp", "cut", "date", "df", "diff", "dirname", "du", "echo", "file", "find", "free", "grep", "hash", "head", "help", "hexdump", "history", "join", "ls", "mkdir", "mv", "nl", "open", "pwd", "rev", "rm", "rule", "size", "sort", "split", "tag", "stat", "tags", "tac", "tail", "topdf", "touch", "tree", "uniq", "unzip", "untag", "uptime", "wc", "zip")
         const val MAX_FIND = 200
         const val MAX_GREP = 100
         const val MAX_CAT = 200
@@ -47,6 +49,7 @@ class TerminalSession(
             "rev" to "rev <file>  –  every line written backwards",
             "free" to "free  –  total, used and available memory of the device",
             "uptime" to "uptime  –  how long the device has been running",
+            "open" to "open <file>  –  open a file with the app Android chooses for it (the same as tapping it)",
             "wc" to "wc [-l] [-w] [-c] <file>...  –  lines, words and bytes of text files (just the ones you ask for with the options; a total for several files)",
             "stat" to "stat <path>  –  type, size, modified date and rights of one item",
             "df" to "df  –  total, used and free space of the storage that holds the current folder",
@@ -297,6 +300,12 @@ class TerminalSession(
         }
         "free" -> SysInfo.readMemory() ?: err("memory information is not available here")
         "uptime" -> listOf(SysInfo.readUptime() ?: return err("uptime is not available here"))
+        "open" -> {
+            val go = opener ?: return err("open is not available here")
+            val f = resolve(a.firstOrNull() ?: return err("usage: open <file>"))
+            if (!f.isFile) return err("not a file: ${f.path}")
+            go(f.path); listOf("opening ${f.name}")
+        }
         "wc" -> {
             val flags = a.filter { it.length == 2 && it[0] == '-' }.map { it[1] }.toSet()
             if (flags.any { it !in "lwc" }) return err("wc options: -l (lines), -w (words), -c (bytes)")
