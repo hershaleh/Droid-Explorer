@@ -114,6 +114,7 @@ fun ExplorerContextMenu(kind: ContextKind, expanded: Boolean, onDismiss: () -> U
                     }
                     if (single) FluentMenuItem(stringResource(R.string.ctx_open), run(actions.onOpenSelected), bold = true)
                     if (single && !actions.singleIsFolder) FluentMenuItem(stringResource(R.string.ctx_open_with), run(actions.onOpenWith))
+                    if (single && actions.singleIsFolder) actions.onOpenInNewTab?.let { FluentMenuItem(stringResource(R.string.ctx_open_new_tab), run(it)) }
                     FluentMenuItem(stringResource(R.string.ctx_copy_path), run(actions.onCopyPath))
                     FluentMenuItem(stringResource(R.string.ctx_copy_name), run(actions.onCopyName))
                     actions.onShowInFolder?.let { FluentMenuItem(stringResource(R.string.ctx_show_in_folder), run(it)) }

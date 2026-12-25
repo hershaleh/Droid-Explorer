@@ -1172,4 +1172,5 @@
     <string name="tt_unique">הסרת שורות כפולות</string>
     <string name="editor_matches">%1$d תוצאות</string>
     <string name="editor_replace_one">החלף</string>
+    <string name="ctx_open_new_tab">פתיחה בלשונית חדשה</string>
 </resources>

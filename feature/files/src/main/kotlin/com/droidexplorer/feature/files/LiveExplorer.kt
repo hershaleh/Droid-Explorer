@@ -843,6 +843,11 @@ fun LiveExplorerScreen(
         selectedTab = tabs.indexOf(controller),
         onSelectTab = { tabIndex = it },
         onNewTab = { tabs.add(newController()); tabIndex = tabs.lastIndex },
+        onOpenInNewTab = {
+            controller.selection.singleOrNull()?.takeIf { p -> controller.items.firstOrNull { it.path == p }?.isDirectory == true }?.let { p ->
+                val c2 = newController(); tabs.add(c2); tabIndex = tabs.lastIndex; c2.navigate(p)
+            }
+        },
         onDuplicateTab = { i ->
             val copy = newController()
             copy.navigate(tabs[i].currentPath)

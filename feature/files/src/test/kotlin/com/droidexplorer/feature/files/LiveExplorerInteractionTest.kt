@@ -396,4 +396,12 @@ class LiveExplorerInteractionTest {
 
     private fun androidx.compose.ui.test.SemanticsNodeInteraction.isDisplayedSafe() =
         try { assertExists(); true } catch (_: AssertionError) { false }
+
+    @Test fun aFolderOpensInANewTabFromItsMenu() {
+        openSub()
+        rule.onNodeWithText("inner").performTouchInput { longClick() }
+        rule.waitUntil(5000) { rule.onAllNodesWithTextCount("Open in new tab") > 0 }
+        rule.onNodeWithText("Open in new tab").performClick()
+        rule.waitUntil(5000) { rule.onAllNodesWithTextCount("inner") >= 2 }
+    }
 }
