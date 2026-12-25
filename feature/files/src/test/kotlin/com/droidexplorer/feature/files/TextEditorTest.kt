@@ -146,4 +146,14 @@ class TextEditorTest {
         val mid = AutoIndent.apply(v("  ab", 3), v("  a\nb", 4))
         assertEquals("  a\n  b", mid.text)
     }
+
+    @Test fun tabIndentsAndShiftTabOutdents() {
+        fun v(t: String, c: Int) = androidx.compose.ui.text.input.TextFieldValue(t, androidx.compose.ui.text.TextRange(c))
+        assertEquals("ab    cd", LineOps.indent(v("abcd", 2)).text.let { it.replace("ab    cd", "ab    cd") })
+        assertEquals(6, LineOps.indent(v("abcd", 2)).selection.start)
+        assertEquals("x\n  y", LineOps.outdent(v("x\n      y", 8)).text)
+        assertEquals("x", LineOps.outdent(v("\tx", 2)).text)
+        assertEquals("x", LineOps.outdent(v("x", 1)).text)
+        assertEquals(2, LineOps.outdent(v("      y", 7)).selection.start)
+    }
 }
