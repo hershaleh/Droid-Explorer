@@ -380,7 +380,7 @@ object AutoIndent {
 /** Quick rewrites for the editor: upper/lower case, sort lines, remove repeated lines. They work on the selection, or on the whole text when nothing is selected. */
 object TextTransforms {
     enum class Kind(val label: Int) {
-        UPPER(R.string.tt_upper), LOWER(R.string.tt_lower), SORT(R.string.tt_sort), UNIQUE(R.string.tt_unique), TRIM(R.string.tt_trim), REVERSE(R.string.tt_reverse), NOBLANK(R.string.tt_noblank), NUMBER(R.string.tt_number), TABS(R.string.tt_tabs)
+        UPPER(R.string.tt_upper), LOWER(R.string.tt_lower), SORT(R.string.tt_sort), UNIQUE(R.string.tt_unique), TRIM(R.string.tt_trim), REVERSE(R.string.tt_reverse), NOBLANK(R.string.tt_noblank), NUMBER(R.string.tt_number), TABS(R.string.tt_tabs), TRIMLINES(R.string.tt_trimlines)
     }
 
     fun apply(kind: Kind, v: TextFieldValue): TextFieldValue {
@@ -393,6 +393,7 @@ object TextTransforms {
             Kind.LOWER -> part.lowercase()
             Kind.SORT -> mapLines(part) { it.sortedWith(compareBy(String.CASE_INSENSITIVE_ORDER) { l -> l }) }
             Kind.UNIQUE -> mapLines(part) { it.distinct() }
+            Kind.TRIMLINES -> mapLines(part) { it.map { l -> l.trim() } }
             Kind.TABS -> part.replace("\t", "    ")
             Kind.NUMBER -> mapLines(part) { it.mapIndexed { i, l -> "${i + 1}. $l" } }
             Kind.NOBLANK -> mapLines(part) { it.filter { l -> l.isNotBlank() } }

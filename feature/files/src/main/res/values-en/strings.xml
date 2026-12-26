@@ -1178,4 +1178,5 @@
     <string name="tt_noblank">Remove blank lines</string>
     <string name="tt_number">Number the lines</string>
     <string name="tt_tabs">Tabs to spaces</string>
+    <string name="tt_trimlines">Trim spaces at both ends of lines</string>
 </resources>

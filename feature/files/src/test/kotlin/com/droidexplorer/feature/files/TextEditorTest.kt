@@ -204,4 +204,9 @@ class TextEditorTest {
         val v = androidx.compose.ui.text.input.TextFieldValue("a\tb\n\tc")
         assertEquals("a    b\n    c", TextTransforms.apply(TextTransforms.Kind.TABS, v).text)
     }
+
+    @Test fun transformTrimlines() {
+        val v = androidx.compose.ui.text.input.TextFieldValue(" a  \n\tb\t\n")
+        assertEquals("a\nb\n", TextTransforms.apply(TextTransforms.Kind.TRIMLINES, v).text)
+    }
 }
