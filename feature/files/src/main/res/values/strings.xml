@@ -1185,4 +1185,5 @@
     <string name="tt_sortdesc">מיון שורות מ-Z ל-A</string>
     <string name="sc_ed_move">עורך: הזזת שורה למעלה או למטה</string>
     <string name="sc_ed_selline">עורך: בחירת השורה</string>
+    <string name="sc_ed_comment">עורך: הוספה או הסרה של הערה בשורה</string>
 </resources>

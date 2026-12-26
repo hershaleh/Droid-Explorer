@@ -245,4 +245,13 @@ class TextEditorTest {
         val r = LineOps.selectLine(v)
         assertEquals(3, r.selection.min); assertEquals(6, r.selection.max)
     }
+
+    @Test fun toggleCommentAddsAndRemovesTheMarker() {
+        fun v(t: String, at: Int) = androidx.compose.ui.text.input.TextFieldValue(t, androidx.compose.ui.text.TextRange(at))
+        assertEquals("a\n// b\nc", LineOps.toggleComment(v("a\nb\nc", 2), "// ").text)
+        assertEquals("a\nb\nc", LineOps.toggleComment(v("a\n// b\nc", 5), "// ").text)
+        assertEquals("  # x", LineOps.toggleComment(v("  x", 3), "# ").text)
+        assertEquals("# ", LineOps.commentPrefix("run.sh"))
+        assertEquals("// ", LineOps.commentPrefix("Main.kt"))
+    }
 }

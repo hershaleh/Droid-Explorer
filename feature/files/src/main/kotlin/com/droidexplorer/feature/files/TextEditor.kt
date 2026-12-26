@@ -243,6 +243,7 @@ fun TextEditor(path: String, onClose: () -> Unit) {
                                     ev.key == androidx.compose.ui.input.key.Key.D && !ev.isShiftPressed -> { edit(LineOps.duplicate(value)); true }
                                     ev.key == androidx.compose.ui.input.key.Key.K && ev.isShiftPressed -> { edit(LineOps.delete(value)); true }
                                     ev.key == androidx.compose.ui.input.key.Key.L -> { edit(LineOps.selectLine(value)); true }
+                                    ev.key == androidx.compose.ui.input.key.Key.Slash -> { edit(LineOps.toggleComment(value, LineOps.commentPrefix(path))); true }
                                     else -> false
                                 }
                             }
@@ -378,6 +379,24 @@ object LineOps {
     fun selectLine(v: androidx.compose.ui.text.input.TextFieldValue): androidx.compose.ui.text.input.TextFieldValue {
         val (start, end) = bounds(v.text, v.selection.start)
         return androidx.compose.ui.text.input.TextFieldValue(v.text, TextRange(start, end))
+    }
+
+    /** The comment marker for a file name: # for scripts and config files, // for everything else. */
+    fun commentPrefix(name: String): String =
+        if (name.substringAfterLast('.', "").lowercase() in setOf("py", "sh", "yml", "yaml", "conf", "ini", "properties", "toml", "cfg", "env")) "# " else "// "
+
+    /** Ctrl+/: comments the current line, or removes the comment marker when it is already there. */
+    fun toggleComment(v: androidx.compose.ui.text.input.TextFieldValue, prefix: String): androidx.compose.ui.text.input.TextFieldValue {
+        val (start, end) = bounds(v.text, v.selection.start)
+        val line = v.text.substring(start, end)
+        val indent = line.takeWhile { it == ' ' || it == '\t' }
+        val body = line.substring(indent.length)
+        val (newBody, delta) = when {
+            body.startsWith(prefix) -> body.removePrefix(prefix) to -prefix.length
+            body.startsWith(prefix.trimEnd()) -> body.removePrefix(prefix.trimEnd()) to -prefix.trimEnd().length
+            else -> (prefix + body) to prefix.length
+        }
+        return androidx.compose.ui.text.input.TextFieldValue(v.text.substring(0, start) + indent + newBody + v.text.substring(end), TextRange((v.selection.start + delta).coerceAtLeast(start)))
     }
 
     fun delete(v: androidx.compose.ui.text.input.TextFieldValue): androidx.compose.ui.text.input.TextFieldValue {
