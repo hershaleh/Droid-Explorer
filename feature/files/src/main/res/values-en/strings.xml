@@ -1184,4 +1184,5 @@
     <string name="tt_swap">Swap letter case</string>
     <string name="tt_sortdesc">Sort lines Z to A</string>
     <string name="sc_ed_move">Editor: move line up or down</string>
+    <string name="sc_ed_selline">Editor: select the line</string>
 </resources>

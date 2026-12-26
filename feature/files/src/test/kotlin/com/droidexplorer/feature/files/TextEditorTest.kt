@@ -239,4 +239,12 @@ class TextEditorTest {
         assertEquals("a\nb", LineOps.moveLine(v("a\nb", 0), true).text)
         assertEquals("a\nb", LineOps.moveLine(v("a\nb", 2), false).text)
     }
+
+    @Test fun selectLineSelectsTheCurrentLine() {
+        val v = androidx.compose.ui.text.input.TextFieldValue("ab\
+cde\
+f", androidx.compose.ui.text.TextRange(5))
+        val r = LineOps.selectLine(v)
+        assertEquals(3, r.selection.min); assertEquals(6, r.selection.max)
+    }
 }
