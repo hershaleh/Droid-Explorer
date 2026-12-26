@@ -19,7 +19,7 @@ class TerminalSession(
     val history = ArrayList<String>()
 
     companion object {
-        val COMMANDS = listOf("basename", "cat", "calc", "cd", "clear", "cmp", "comm", "cp", "cut", "date", "df", "diff", "dirname", "du", "echo", "expand", "file", "find", "fold", "free", "grep", "hash", "head", "help", "hexdump", "history", "join", "ls", "mkdir", "mv", "nl", "nproc", "open", "paste", "pwd", "realpath", "rev", "rm", "rule", "sed", "seq", "size", "sort", "split", "strings", "tag", "stat", "tags", "tac", "tail", "topdf", "touch", "tr", "tree", "uniq", "unzip", "untag", "uptime", "wc", "which", "zip")
+        val COMMANDS = listOf("basename", "cat", "cal", "calc", "cd", "clear", "cmp", "comm", "cp", "cut", "date", "df", "diff", "dirname", "du", "echo", "expand", "file", "find", "fold", "free", "grep", "hash", "head", "help", "hexdump", "history", "join", "ls", "mkdir", "mv", "nl", "nproc", "open", "paste", "pwd", "realpath", "rev", "rm", "rule", "sed", "seq", "size", "sort", "split", "strings", "tag", "stat", "tags", "tac", "tail", "topdf", "touch", "tr", "tree", "uniq", "unzip", "untag", "uptime", "wc", "which", "zip")
         const val MAX_FIND = 200
         const val MAX_GREP = 100
         const val MAX_CAT = 200
@@ -53,6 +53,7 @@ class TerminalSession(
             "calc" to "calc <sum>  –  a quick calculation, e.g. calc 2+3*4 (numbers, + - * / and brackets)",
             "comm" to "comm <file1> <file2>  –  the lines that appear in both text files",
             "nproc" to "nproc  –  how many processor cores the phone has",
+            "cal" to "cal [month year]  –  a calendar of the month (this month by default)",
             "tac" to "tac <file>  –  the lines of a text file, last first",
             "nl" to "nl <file>  –  the lines of a text file with numbers",
             "split" to "split <file> <size>  –  cut a file into parts of that size (for example 10m, 500k) named file.001, file.002 …",
@@ -442,6 +443,26 @@ class TerminalSession(
             rows.take(MAX_CAT) + if (rows.size > MAX_CAT) listOf("… only the first $MAX_CAT lines are shown") else emptyList()
         }
         "nproc" -> listOf(Runtime.getRuntime().availableProcessors().toString())
+        "cal" -> {
+            val today = java.time.LocalDate.now()
+            val (m, y) = when (a.size) {
+                0 -> today.monthValue to today.year
+                2 -> (a[0].toIntOrNull()?.takeIf { it in 1..12 } ?: return err("usage: cal [month year]")) to (a[1].toIntOrNull()?.takeIf { it in 1..9999 } ?: return err("usage: cal [month year]"))
+                else -> return err("usage: cal [month year]")
+            }
+            val first = java.time.LocalDate.of(y, m, 1)
+            val title = first.month.getDisplayName(java.time.format.TextStyle.FULL, java.util.Locale.ENGLISH) + " " + y
+            val rows = ArrayList<String>()
+            rows.add(title.padStart((20 + title.length) / 2))
+            rows.add("Mo Tu We Th Fr Sa Su")
+            val sb = StringBuilder("   ".repeat(first.dayOfWeek.value - 1))
+            for (d in 1..first.lengthOfMonth()) {
+                sb.append(d.toString().padStart(2))
+                if ((first.dayOfWeek.value - 1 + d) % 7 == 0) { rows.add(sb.toString().trimEnd()); sb.setLength(0) } else sb.append(' ')
+            }
+            if (sb.isNotBlank()) rows.add(sb.toString().trimEnd())
+            rows
+        }
         "rev" -> {
             val f = resolve(a.firstOrNull() ?: return err("usage: rev <file>"))
             if (!f.isFile) return err("not a file: ${f.path}")

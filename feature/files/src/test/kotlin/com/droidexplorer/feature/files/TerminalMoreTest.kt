@@ -466,3 +466,16 @@ class TerminalNprocTest {
         assertTrue(n >= 1)
     }
 }
+
+class TerminalCalTest {
+    @Test fun calShowsAMonth() {
+        val t = TerminalSession(Files.createTempDirectory("de-cal").toFile().path)
+        // February 2026 starts on a Sunday and has 28 days.
+        assertEquals(
+            listOf("   February 2026", "Mo Tu We Th Fr Sa Su", "                   1", " 2  3  4  5  6  7  8", " 9 10 11 12 13 14 15", "16 17 18 19 20 21 22", "23 24 25 26 27 28"),
+            t.exec("cal 2 2026").map { it.trimEnd() },
+        )
+        assertTrue(t.exec("cal 13 2026").first().startsWith("error"))
+        assertTrue(t.exec("cal").size >= 4)
+    }
+}
