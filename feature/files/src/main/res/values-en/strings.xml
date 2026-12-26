@@ -1182,4 +1182,5 @@
     <string name="tt_title">Capitalise Each Word</string>
     <string name="tt_join">Join lines into one</string>
     <string name="tt_swap">Swap letter case</string>
+    <string name="tt_sortdesc">Sort lines Z to A</string>
 </resources>
