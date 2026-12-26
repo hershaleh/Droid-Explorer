@@ -1176,4 +1176,5 @@
     <string name="tt_trim">Trim trailing spaces</string>
     <string name="tt_reverse">Reverse the order of lines</string>
     <string name="tt_noblank">Remove blank lines</string>
+    <string name="tt_number">Number the lines</string>
 </resources>
