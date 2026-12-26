@@ -58,6 +58,9 @@ private fun ExplorerLayout.base(fontScale: Float): Columns = when (this) {
     ExplorerLayout.Narrow -> Columns(modified = 130.dp * fontScale, type = null, size = null)
 }
 
+/** True when rows use the compact spacing (Folder Options > View). */
+val LocalCompactRows = androidx.compose.runtime.compositionLocalOf { false }
+
 @OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
 private fun HeaderCell(
@@ -148,7 +151,7 @@ private fun ItemRow(item: ExplorerItem, layout: ExplorerLayout, actions: Explore
         Modifier
             .fillMaxWidth()
             .padding(horizontal = 8.dp, vertical = 1.dp)
-            .height(32.dp)
+            .height(if (LocalCompactRows.current) 24.dp else 32.dp)
             .clip(FluentShapes.control)
             .background(fill, FluentShapes.control)
             .combinedClickable(

@@ -30,6 +30,7 @@ data class FolderOptions(
     val showStatusBar: Boolean = true,
     val useIndex: Boolean = true,
     val restoreTabs: Boolean = false,
+    val compactRows: Boolean = false,
 )
 
 /**
@@ -106,6 +107,7 @@ fun FolderOptionsDialog(
                     FluentCheckBox(o.hideExtensions, { o = o.copy(hideExtensions = it) }, label = stringResource(R.string.options_hide_ext))
                     Text(stringResource(R.string.options_group_window), style = FluentTheme.typography.bodyStrong, color = c.textPrimary, modifier = Modifier.padding(top = 8.dp))
                     FluentCheckBox(o.showStatusBar, { o = o.copy(showStatusBar = it) }, label = stringResource(R.string.options_status_bar))
+                    FluentCheckBox(o.compactRows, { o = o.copy(compactRows = it) }, label = stringResource(R.string.options_compact), modifier = Modifier.testTag("options-compact"))
                 }
             }
         }
@@ -114,7 +116,7 @@ fun FolderOptionsDialog(
             {
                 o = if (tab == 0) o.copy(startPage = "internal", restoreTabs = false)
                 else if (tab == 2) o.copy(useIndex = true)
-                else o.copy(showHidden = false, hideExtensions = false, showStatusBar = true)
+                else o.copy(showHidden = false, hideExtensions = false, showStatusBar = true, compactRows = false)
             },
         )
     }

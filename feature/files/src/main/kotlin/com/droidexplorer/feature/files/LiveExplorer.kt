@@ -182,6 +182,7 @@ fun LiveExplorerScreen(
     val tabs = remember(provider, rootPath, volumes) { androidx.compose.runtime.mutableStateListOf(newController()) }
     var tabIndex by remember(tabs) { mutableStateOf(0) }
     val controller = tabs[tabIndex.coerceIn(0, tabs.lastIndex)]
+    var compactRows by remember { mutableStateOf(settings.bool("compactRows", false)) }
     var tabsRestored by remember(tabs) { mutableStateOf(false) }
     LaunchedEffect(tabs) {
         if (TabRestore.enabled(settings)) {
@@ -939,6 +940,7 @@ fun LiveExplorerScreen(
         onRenameCommit = ::commitRename,
         onRenameCancel = controller::cancelRename,
     )
+    androidx.compose.runtime.CompositionLocalProvider(LocalCompactRows provides compactRows) {
     ExplorerScreen(
         items = rows,
         actions = actions,
@@ -958,6 +960,7 @@ fun LiveExplorerScreen(
         emptyText = controller.error?.let { stringResource(R.string.folder_error) }
             ?: if (searching) searchEmpty else stringResource(R.string.folder_empty),
     )
+    }
 
     transferUi?.let { ui ->
         if (transferMinimized && pending == null && pendingError == null) TransferChip(transferPercent(ui.progress), paused) { transferMinimized = false }
@@ -1011,7 +1014,7 @@ fun LiveExplorerScreen(
             onClose = { dialog = null },
         )
         Dialog.Options -> FolderOptionsDialog(
-            current = FolderOptions(controller.startPage, controller.showHidden, controller.hideExtensions, controller.showStatusBar, controller.useIndex, TabRestore.enabled(settings)),
+            current = FolderOptions(controller.startPage, controller.showHidden, controller.hideExtensions, controller.showStatusBar, controller.useIndex, TabRestore.enabled(settings), compactRows),
             indexCount = remember { controller.indexSize() },
             indexCoverage = remember { controller.indexCoverage() },
             onClearIndex = controller::clearIndex,
@@ -1021,6 +1024,7 @@ fun LiveExplorerScreen(
                 controller.changeHideExtensions(o.hideExtensions); controller.changeShowStatusBar(o.showStatusBar)
                 controller.changeUseIndex(o.useIndex)
                 settings.putBool(TabRestore.ENABLED, o.restoreTabs)
+                compactRows = o.compactRows; settings.putBool("compactRows", o.compactRows)
                 if (o.restoreTabs) TabRestore.save(settings, tabs.map { it.currentPath }, tabIndex)
             },
             onClose = { dialog = null },
