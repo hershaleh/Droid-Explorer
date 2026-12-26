@@ -19,7 +19,7 @@ class TerminalSession(
     val history = ArrayList<String>()
 
     companion object {
-        val COMMANDS = listOf("basename", "cat", "cd", "clear", "cmp", "cp", "cut", "date", "df", "diff", "dirname", "du", "echo", "expand", "file", "find", "fold", "free", "grep", "hash", "head", "help", "hexdump", "history", "join", "ls", "mkdir", "mv", "nl", "open", "paste", "pwd", "realpath", "rev", "rm", "rule", "sed", "seq", "size", "sort", "split", "tag", "stat", "tags", "tac", "tail", "topdf", "touch", "tr", "tree", "uniq", "unzip", "untag", "uptime", "wc", "which", "zip")
+        val COMMANDS = listOf("basename", "cat", "cd", "clear", "cmp", "cp", "cut", "date", "df", "diff", "dirname", "du", "echo", "expand", "file", "find", "fold", "free", "grep", "hash", "head", "help", "hexdump", "history", "join", "ls", "mkdir", "mv", "nl", "open", "paste", "pwd", "realpath", "rev", "rm", "rule", "sed", "seq", "size", "sort", "split", "strings", "tag", "stat", "tags", "tac", "tail", "topdf", "touch", "tr", "tree", "uniq", "unzip", "untag", "uptime", "wc", "which", "zip")
         const val MAX_FIND = 200
         const val MAX_GREP = 100
         const val MAX_CAT = 200
@@ -49,6 +49,7 @@ class TerminalSession(
             "tr" to "tr <from> <to> <file>  –  show a text file with each character in <from> replaced by the same-place character in <to>",
             "which" to "which <command>  –  tell whether a command exists and what it does",
             "sed" to "sed s/old/new/[g] <file>  –  show a text file with text replaced (the file itself is not changed)",
+            "strings" to "strings [-n N] <file>  –  readable text inside any file, such as a program or a picture (runs of at least N characters, 4 by default)",
             "tac" to "tac <file>  –  the lines of a text file, last first",
             "nl" to "nl <file>  –  the lines of a text file with numbers",
             "split" to "split <file> <size>  –  cut a file into parts of that size (for example 10m, 500k) named file.001, file.002 …",
@@ -397,6 +398,30 @@ class TerminalSession(
             if (f.length() > MAX_TEXT_BYTES || looksBinary(f)) return err("not a text file")
             val rows = f.readLines().map { l -> if (g == "g") l.replace(old, new) else l.replaceFirst(old, new) }
             rows.take(MAX_CAT) + if (rows.size > MAX_CAT) listOf("… only the first $MAX_CAT lines are shown") else emptyList()
+        }
+        "strings" -> {
+            var min = 4
+            val rest = a.toMutableList()
+            if (rest.firstOrNull() == "-n") {
+                rest.removeAt(0)
+                min = rest.firstOrNull()?.toIntOrNull()?.takeIf { it in 1..100 } ?: return err("usage: strings [-n N] <file>")
+                rest.removeAt(0)
+            }
+            val f = resolve(rest.firstOrNull() ?: return err("usage: strings [-n N] <file>"))
+            if (!f.isFile) return err("not a file: ${f.path}")
+            val out = ArrayList<String>()
+            val cur = StringBuilder()
+            fun flush() { if (cur.length >= min) out.add(cur.toString()); cur.setLength(0) }
+            f.inputStream().buffered().use { s ->
+                var n = 0L
+                while (out.size <= MAX_CAT && n < 16L * 1024 * 1024) {
+                    val b = s.read(); if (b < 0) break
+                    n++
+                    if (b in 32..126) cur.append(b.toChar()) else flush()
+                }
+                flush()
+            }
+            out.take(MAX_CAT) + if (out.size > MAX_CAT) listOf("… only the first $MAX_CAT lines are shown") else emptyList()
         }
         "rev" -> {
             val f = resolve(a.firstOrNull() ?: return err("usage: rev <file>"))
