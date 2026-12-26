@@ -1199,6 +1199,6 @@
     <string name="sck_broken">%1$d מתוך %2$d קיצורי דרך מובילים לתיקייה שכבר לא קיימת:</string>
     <string name="sck_disable">כיבוי הקיצורים</string>
     <string name="sck_gone_message">התיקייה הזאת כבר לא קיימת.</string>
-    <string name="mus_genres">ז'אנרים</string>
+    <string name="mus_genres">ז\'אנרים</string>
     <string name="mus_folders">תיקיות</string>
 </resources>
