@@ -369,3 +369,17 @@ class TerminalWhichTest {
         } finally { root.deleteRecursively() }
     }
 }
+
+class TerminalSedTest {
+    @Test fun sedReplacesTextWithoutChangingTheFile() {
+        val root = Files.createTempDirectory("de-sed").toFile()
+        try {
+            File(root, "t.txt").writeText("aa bb\naa\n")
+            val t = TerminalSession(root.path)
+            assertEquals(listOf("xa bb", "xa"), t.exec("sed s/a/x/ t.txt"))
+            assertEquals(listOf("xx bb", "xx"), t.exec("sed s/a/x/g t.txt"))
+            assertEquals("aa bb\naa\n", File(root, "t.txt").readText())
+            assertTrue(t.exec("sed bad t.txt").first().startsWith("error"))
+        } finally { root.deleteRecursively() }
+    }
+}
