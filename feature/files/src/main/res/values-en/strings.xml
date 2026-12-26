@@ -1186,4 +1186,6 @@
     <string name="sc_ed_move">Editor: move line up or down</string>
     <string name="sc_ed_selline">Editor: select the line</string>
     <string name="sc_ed_comment">Editor: comment or uncomment the line</string>
+    <string name="cmp_lines_summary">+%1$d added · −%2$d removed lines</string>
+    <string name="cmp_gap">… %1$d unchanged lines</string>
 </resources>

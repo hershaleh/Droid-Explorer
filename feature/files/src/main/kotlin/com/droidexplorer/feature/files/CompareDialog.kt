@@ -34,7 +34,7 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.withContext
 
 private sealed interface CompareResult {
-    data class OfFiles(val d: FileDiff) : CompareResult
+    data class OfFiles(val d: FileDiff, val text: List<DiffLine>?) : CompareResult
     data class OfFolders(val d: FolderDiff) : CompareResult
 }
 
@@ -48,7 +48,7 @@ fun CompareDialog(left: String, right: String, onReveal: (String) -> Unit, onClo
         result = withContext(Dispatchers.IO) {
             val a = File(left); val b = File(right)
             if (a.isDirectory) Compare.folders(a, b) { isActive }?.let { CompareResult.OfFolders(it) }
-            else CompareResult.OfFiles(Compare.files(a, b))
+            else Compare.files(a, b).let { fd -> CompareResult.OfFiles(fd, if (fd.identical) null else TextDiff.ofFiles(a, b)) }
         }
     }
     ExplorerDialog(
@@ -68,6 +68,25 @@ fun CompareDialog(left: String, right: String, onReveal: (String) -> Unit, onClo
                 )
                 Text(stringResource(R.string.cmp_sizes, formatBytes(d.leftSize), formatBytes(d.rightSize)), color = c.textSecondary)
                 if (!d.identical) Text(stringResource(R.string.cmp_first_diff, d.firstDifference), color = c.textSecondary)
+                r.text?.let { all ->
+                    val shown = TextDiff.hunks(all)
+                    Text(stringResource(R.string.cmp_lines_summary, all.count { it.kind == LineKind.ADDED }, all.count { it.kind == LineKind.REMOVED }), style = FluentTheme.typography.bodyStrong, color = c.textPrimary, modifier = Modifier.testTag("cmp-lines-summary"))
+                    Column(Modifier.heightIn(max = 320.dp).verticalScroll(rememberScrollState())) {
+                        shown.forEach { l ->
+                            val (mark, color) = when (l.kind) {
+                                LineKind.ADDED -> "+" to Color(0xFF107C10)
+                                LineKind.REMOVED -> "−" to Color(0xFFC42B1C)
+                                LineKind.GAP -> "⋯" to c.textSecondary
+                                LineKind.SAME -> " " to c.textSecondary
+                            }
+                            Text(
+                                if (l.kind == LineKind.GAP) stringResource(R.string.cmp_gap, l.text.toInt()) else "$mark ${l.text}",
+                                color = color, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.fillMaxWidth().testTag("cmp-diff-line"),
+                            )
+                        }
+                    }
+                }
             }
             is CompareResult.OfFolders -> {
                 val d = r.d
