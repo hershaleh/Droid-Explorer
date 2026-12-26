@@ -494,3 +494,15 @@ class TerminalBase64Test {
         } finally { root.deleteRecursively() }
     }
 }
+
+class TerminalWcLongestTest {
+    @Test fun wcLShowsTheLongestLine() {
+        val root = Files.createTempDirectory("de-wcl").toFile()
+        try {
+            File(root, "t.txt").writeText("ab\nabcde\nabc\n")
+            val t = TerminalSession(root.path)
+            assertEquals(listOf("5 longest"), t.exec("wc -L t.txt"))
+            assertEquals(listOf("3 lines  5 longest"), t.exec("wc -l -L t.txt"))
+        } finally { root.deleteRecursively() }
+    }
+}
