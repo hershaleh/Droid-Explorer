@@ -195,6 +195,7 @@ none of it has yet been verified on a physical device.
 - Terminal: "cal [month year]" shows a calendar — simulation-tested only.
 - Terminal: "base64 [-d] <file>" — simulation-tested only.
 - Terminal: "wc -L" shows the longest line — simulation-tested only.
+- Terminal: "date +%F %T" custom formats — simulation-tested only.
 - Text editor "Aa" menu: capitalise each word — simulation-tested only.
 - Text editor "Aa" menu: join lines into one — simulation-tested only.
 - Text editor "Aa" menu: swap letter case — simulation-tested only.

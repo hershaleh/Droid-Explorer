@@ -506,3 +506,15 @@ class TerminalWcLongestTest {
         } finally { root.deleteRecursively() }
     }
 }
+
+class TerminalDateFormatTest {
+    @Test fun dateAcceptsAFormat() {
+        val t = TerminalSession(Files.createTempDirectory("de-datef").toFile().path)
+        val y = java.text.SimpleDateFormat("yyyy", java.util.Locale.US).format(java.util.Date())
+        assertEquals(listOf("year_$y"), t.exec("date +year_%Y"))
+        assertTrue(t.exec("date +%F").single().matches(Regex("\\d{4}-\\d{2}-\\d{2}")))
+        assertTrue(t.exec("date +%T").single().matches(Regex("\\d{2}:\\d{2}:\\d{2}")))
+        assertEquals(listOf("100%"), t.exec("date +100%%"))
+        assertTrue(t.exec("date +%Q").first().startsWith("error"))
+    }
+}
