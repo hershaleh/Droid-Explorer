@@ -65,7 +65,7 @@ class TerminalSession(
             "free" to "free  –  total, used and available memory of the device",
             "uptime" to "uptime  –  how long the device has been running",
             "open" to "open <file>  –  open a file with the app Android chooses for it (the same as tapping it)",
-            "wc" to "wc [-l] [-w] [-c] <file>...  –  lines, words and bytes of text files (just the ones you ask for with the options; a total for several files)",
+            "wc" to "wc [-l] [-w] [-c] [-L] <file>...  –  lines, words and bytes (-L: the longest line) of text files (just the ones you ask for with the options; a total for several files)",
             "stat" to "stat <path>  –  type, size, modified date and rights of one item",
             "df" to "df  –  total, used and free space of the storage that holds the current folder",
             "diff" to "diff <file1> <file2>  –  lines that differ between two text files (at most $MAX_CAT)",
@@ -108,8 +108,8 @@ class TerminalSession(
         return File(f.toPath().normalize().toString())
     }
     private fun protectedPath(f: File) = SystemLocations.isSystemPath(f.path)
-    private fun wcLine(show: Set<Char>, l: Int, w: Int, c: Long) =
-        listOfNotNull(if ('l' in show) "$l lines" else null, if ('w' in show) "$w words" else null, if ('c' in show) "$c bytes" else null).joinToString("  ")
+    private fun wcLine(show: Set<Char>, l: Int, w: Int, c: Long, longest: Int = 0) =
+        listOfNotNull(if ('l' in show) "$l lines" else null, if ('w' in show) "$w words" else null, if ('c' in show) "$c bytes" else null, if ('L' in show) "$longest longest" else null).joinToString("  ")
 
     private fun err(t: String) = listOf("error: $t")
     /** A NUL byte in the first 4 KB means binary. */
@@ -494,21 +494,22 @@ class TerminalSession(
         }
         "wc" -> {
             val flags = a.filter { it.length == 2 && it[0] == '-' }.map { it[1] }.toSet()
-            if (flags.any { it !in "lwc" }) return err("wc options: -l (lines), -w (words), -c (bytes)")
+            if (flags.any { it !in "lwcL" }) return err("wc options: -l (lines), -w (words), -c (bytes), -L (longest line)")
             val names = a.filter { !(it.length == 2 && it[0] == '-') }
-            if (names.isEmpty()) return err("usage: wc [-l] [-w] [-c] <file>...")
+            if (names.isEmpty()) return err("usage: wc [-l] [-w] [-c] [-L] <file>...")
             val show = if (flags.isEmpty()) setOf('l', 'w', 'c') else flags
-            val rows = ArrayList<String>(); var tl = 0; var tw = 0; var tc = 0L
+            val rows = ArrayList<String>(); var tl = 0; var tw = 0; var tc = 0L; var tm = 0
             for (n in names) {
                 val f = resolve(n)
                 if (!f.isFile) return err("not a file: ${f.path}")
                 if (f.length() > MAX_TEXT_BYTES || looksBinary(f)) return err("not a text file")
                 val text = f.readText()
                 val l = text.count { it == '\n' }; val w = text.split(Regex("\\s+")).count { it.isNotEmpty() }
-                tl += l; tw += w; tc += f.length()
-                rows.add(wcLine(show, l, w, f.length()) + if (names.size > 1) "  ${f.name}" else "")
+                val m = text.lines().maxOfOrNull { it.length } ?: 0
+                tl += l; tw += w; tc += f.length(); tm = maxOf(tm, m)
+                rows.add(wcLine(show, l, w, f.length(), m) + if (names.size > 1) "  ${f.name}" else "")
             }
-            if (names.size > 1) rows.add(wcLine(show, tl, tw, tc) + "  total")
+            if (names.size > 1) rows.add(wcLine(show, tl, tw, tc, tm) + "  total")
             rows
         }
         "df" -> {
