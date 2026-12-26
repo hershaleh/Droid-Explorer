@@ -470,7 +470,7 @@ class TerminalSession(
             if (!f.isFile) return err("not a file: ${f.path}")
             if (f.length() > 1024 * 1024) return err("the file is too big (1 MB at most)")
             if (dec) {
-                val bytes = try { java.util.Base64.getMimeDecoder().decode(f.readText().trim()) } catch (e: IllegalArgumentException) { return err("not valid base64") }
+                val bytes = try { java.util.Base64.getDecoder().decode(f.readText().filter { !it.isWhitespace() }) } catch (e: IllegalArgumentException) { return err("not valid base64") }
                 if (looksBinaryBytes(bytes)) return err("the decoded data is not text")
                 bytes.toString(Charsets.UTF_8).lines().take(MAX_CAT)
             } else {
