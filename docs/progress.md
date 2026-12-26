@@ -182,6 +182,7 @@ none of it has yet been verified on a physical device.
 - Text editor "Aa" menu: number the lines — simulation-tested only.
 - Text editor "Aa" menu: tabs to spaces — simulation-tested only.
 - Text editor "Aa" menu: trim spaces at both ends of lines — simulation-tested only.
+- Terminal: "tr <from> <to> <file>" replaces characters — simulation-tested only.
 - Text editor "Aa" menu: capitalise each word — simulation-tested only.
 - Terminal: "fold [-w N] <file>" wraps long lines — simulation-tested only.
 - Long-press a folder → "Open in new tab" — simulation-tested only.

@@ -342,3 +342,16 @@ class TerminalExpandTest {
         } finally { root.deleteRecursively() }
     }
 }
+
+class TerminalTrTest {
+    @Test fun trReplacesCharacters() {
+        val root = Files.createTempDirectory("de-tr").toFile()
+        try {
+            File(root, "t.txt").writeText("hello\nworld\n")
+            val t = TerminalSession(root.path)
+            assertEquals(listOf("halla", "warld"), t.exec("tr eo aa t.txt").map { it })
+            assertTrue(t.exec("tr ab c t.txt").first().startsWith("error"))
+            assertTrue(t.exec("tr a b").first().startsWith("error"))
+        } finally { root.deleteRecursively() }
+    }
+}
