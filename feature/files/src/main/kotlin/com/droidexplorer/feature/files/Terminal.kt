@@ -75,7 +75,7 @@ class TerminalSession(
             "untag" to "untag <path> <label>  –  take a label off",
             "tags" to "tags [label]  –  all labels, or the items with a label",
             "rule" to "rule list | rule run <name>  –  automation rules",
-            "sort" to "sort [-r] [-n] <file>  –  the lines of a text file in order; -r reverses, -n sorts by number",
+            "sort" to "sort [-r] [-n] [-u] <file>  –  the lines of a text file in order; -r reverses, -n sorts by number, -u drops repeated lines",
             "uniq" to "uniq [-c] <file>  –  removes repeated lines that follow each other; -c counts them",
             "zip" to "zip <archive.zip> <item>...  –  put files and folders into a new ZIP; never overwrites",
             "unzip" to "unzip <archive> [folder]  –  extract an archive (zip, 7z, rar, tar, iso) into a folder (a folder named after it by default)",
@@ -576,11 +576,12 @@ class TerminalSession(
         }
         "sort" -> {
             val rev = a.contains("-r"); val num = a.contains("-n")
-            val f = resolve(a.firstOrNull { !it.startsWith("-") } ?: return err("usage: sort [-r] [-n] <file>"))
+            val f = resolve(a.firstOrNull { !it.startsWith("-") } ?: return err("usage: sort [-r] [-n] [-u] <file>"))
             if (!f.isFile) return err("not a file: ${f.path}")
             if (f.length() > MAX_TEXT_BYTES || looksBinary(f)) return err("not a text file")
             val lines = f.readLines()
             var sorted = if (num) lines.sortedBy { it.trim().takeWhile { c -> c.isDigit() || c == '.' || c == '-' }.toDoubleOrNull() ?: Double.MAX_VALUE } else lines.sortedBy { it.lowercase() }
+            if (a.contains("-u")) sorted = sorted.distinct()
             if (rev) sorted = sorted.reversed()
             sorted.take(MAX_CAT) + if (sorted.size > MAX_CAT) listOf("… only the first $MAX_CAT lines are shown") else emptyList()
         }
