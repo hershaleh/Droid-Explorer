@@ -300,3 +300,16 @@ class TerminalCmpTest {
         } finally { root.deleteRecursively() }
     }
 }
+
+class TerminalPasteTest {
+    @Test fun pasteJoinsLines() {
+        val root = Files.createTempDirectory("de-paste").toFile()
+        try {
+            File(root, "a").writeText("1\n2\n3\n"); File(root, "b").writeText("x\ny\n")
+            val t = TerminalSession(root.path)
+            assertEquals(listOf("1\tx", "2\ty", "3\t"), t.exec("paste a b"))
+            assertTrue(t.exec("paste a").first().startsWith("error"))
+            assertTrue(t.exec("paste a nope").first().startsWith("error"))
+        } finally { root.deleteRecursively() }
+    }
+}
