@@ -1188,4 +1188,5 @@
     <string name="sc_ed_comment">עורך: הוספה או הסרה של הערה בשורה</string>
     <string name="cmp_lines_summary">נוספו %1$d שורות · הוסרו %2$d שורות</string>
     <string name="cmp_gap">… %1$d שורות ללא שינוי</string>
+    <string name="options_restore_tabs">פתיחה מחדש של הלשוניות שהיו פתוחות בהפעלת האפליקציה</string>
 </resources>
