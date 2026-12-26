@@ -28,7 +28,7 @@ class TerminalSession(
             "cd" to "cd <folder>  –  go to a folder (.. goes up)",
             "ls" to "ls [-l] [-t] [-S] [-r] [folder]  –  list a folder; -l adds size and date, -t newest first, -S biggest first, -r reverses",
             "pwd" to "pwd  –  show the current folder",
-            "find" to "find <text|*> [folder] [-size +10m|-1k] [-days N] [-type f|d]  –  names containing the text (* = any), in the folder and below, optionally only bigger/smaller, changed in the last N days, files or folders (at most $MAX_FIND)",
+            "find" to "find <text|*> [folder] [-size +10m|-1k] [-days N] [-type f|d] [-empty]  –  names containing the text (* = any), in the folder and below, optionally only bigger/smaller, changed in the last N days, files or folders, only empty ones with -empty (at most $MAX_FIND)",
             "cp" to "cp <from> <to>  –  copy a file or folder; never overwrites",
             "mv" to "mv <from> <to>  –  move or rename; never overwrites",
             "grep" to "grep [-c] [-l] [-s] [-v] <text> [folder]  –  lines containing the text in text files, in the folder and below (at most $MAX_GREP); -c counts per file, -l lists file names only, -s matches letter case, -v shows the lines without the text",
@@ -167,7 +167,7 @@ class TerminalSession(
             }.ifEmpty { listOf("(empty)") }
         }
         "find" -> {
-            val pos = ArrayList<String>(); var minSize = -1L; var maxSize = Long.MAX_VALUE; var days = -1; var type = ' '
+            val pos = ArrayList<String>(); var minSize = -1L; var maxSize = Long.MAX_VALUE; var days = -1; var type = ' '; var empty = false
             var k = 0
             while (k < a.size) {
                 when (a[k]) {
@@ -178,12 +178,13 @@ class TerminalSession(
                         if (m.groupValues[1] == "+") minSize = bytes else maxSize = bytes
                         k += 2
                     }
+                    "-empty" -> { empty = true; k++ }
                     "-days" -> { days = a.getOrNull(k + 1)?.toIntOrNull()?.takeIf { it >= 0 } ?: return err("-days needs a number"); k += 2 }
                     "-type" -> { type = a.getOrNull(k + 1)?.singleOrNull()?.takeIf { it == 'f' || it == 'd' } ?: return err("-type needs f (files) or d (folders)"); k += 2 }
                     else -> { pos.add(a[k]); k++ }
                 }
             }
-            val text = pos.firstOrNull() ?: return err("usage: find <text|*> [folder] [-size +10m] [-days N] [-type f|d]")
+            val text = pos.firstOrNull() ?: return err("usage: find <text|*> [folder] [-size +10m] [-days N] [-type f|d] [-empty]")
             val root = resolve(pos.getOrNull(1) ?: cwd)
             if (!root.isDirectory) return err("not a folder: ${root.path}")
             val since = if (days >= 0) System.currentTimeMillis() - days * 86_400_000L else Long.MIN_VALUE
@@ -194,6 +195,7 @@ class TerminalSession(
                     val ok = (text == "*" || c.name.contains(text, ignoreCase = true)) &&
                         (type == ' ' || (type == 'd') == c.isDirectory) &&
                         c.lastModified() >= since &&
+                        (!empty || (if (c.isDirectory) c.list().isNullOrEmpty() else c.length() == 0L)) &&
                         (c.isDirectory && minSize < 0 && maxSize == Long.MAX_VALUE || !c.isDirectory && c.length() >= maxOf(minSize, 0) && c.length() <= maxSize)
                     if (ok) hits.add(c.path)
                     if (c.isDirectory && !java.nio.file.Files.isSymbolicLink(c.toPath())) queue.addLast(c)

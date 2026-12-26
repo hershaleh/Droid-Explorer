@@ -518,3 +518,17 @@ class TerminalDateFormatTest {
         assertTrue(t.exec("date +%Q").first().startsWith("error"))
     }
 }
+
+class TerminalFindEmptyTest {
+    @Test fun findEmptyListsEmptyThings() {
+        val root = Files.createTempDirectory("de-fe").toFile()
+        try {
+            File(root, "full.txt").writeText("x"); File(root, "none.txt").writeText("")
+            File(root, "hollow").mkdir(); File(root, "busy").mkdir(); File(root, "busy/a.txt").writeText("y")
+            val t = TerminalSession(root.path)
+            val r = t.exec("find * -empty").map { File(it).name }.sorted()
+            assertEquals(listOf("hollow", "none.txt"), r)
+            assertEquals(listOf("none.txt"), t.exec("find * -empty -type f").map { File(it).name })
+        } finally { root.deleteRecursively() }
+    }
+}
