@@ -194,4 +194,9 @@ class TextEditorTest {
         val v = androidx.compose.ui.text.input.TextFieldValue("a\n\n  \nb\n")
         assertEquals("a\nb\n", TextTransforms.apply(TextTransforms.Kind.NOBLANK, v).text)
     }
+
+    @Test fun transformNumber() {
+        val v = androidx.compose.ui.text.input.TextFieldValue("a\nb\n")
+        assertEquals("1. a\n2. b\n", TextTransforms.apply(TextTransforms.Kind.NUMBER, v).text)
+    }
 }
