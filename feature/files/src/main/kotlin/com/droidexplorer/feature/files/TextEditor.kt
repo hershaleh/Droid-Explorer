@@ -380,7 +380,7 @@ object AutoIndent {
 /** Quick rewrites for the editor: upper/lower case, sort lines, remove repeated lines. They work on the selection, or on the whole text when nothing is selected. */
 object TextTransforms {
     enum class Kind(val label: Int) {
-        UPPER(R.string.tt_upper), LOWER(R.string.tt_lower), SORT(R.string.tt_sort), UNIQUE(R.string.tt_unique)
+        UPPER(R.string.tt_upper), LOWER(R.string.tt_lower), SORT(R.string.tt_sort), UNIQUE(R.string.tt_unique), TRIM(R.string.tt_trim)
     }
 
     fun apply(kind: Kind, v: TextFieldValue): TextFieldValue {
@@ -393,6 +393,7 @@ object TextTransforms {
             Kind.LOWER -> part.lowercase()
             Kind.SORT -> mapLines(part) { it.sortedWith(compareBy(String.CASE_INSENSITIVE_ORDER) { l -> l }) }
             Kind.UNIQUE -> mapLines(part) { it.distinct() }
+            Kind.TRIM -> mapLines(part) { it.map { l -> l.trimEnd() } }
         }
         return TextFieldValue(v.text.substring(0, a) + out + v.text.substring(b), TextRange(a + out.length))
     }
