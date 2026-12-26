@@ -197,6 +197,7 @@ none of it has yet been verified on a physical device.
 - Terminal: "wc -L" shows the longest line — simulation-tested only.
 - Terminal: "date +%F %T" custom formats — simulation-tested only.
 - Terminal: "find -empty" lists empty files and folders — simulation-tested only.
+- Terminal: "tail -n +N" shows a file from line N — simulation-tested only.
 - Text editor "Aa" menu: capitalise each word — simulation-tested only.
 - Text editor "Aa" menu: join lines into one — simulation-tested only.
 - Text editor "Aa" menu: swap letter case — simulation-tested only.

@@ -35,7 +35,7 @@ class TerminalSession(
             "du" to "du [-s] [folder]  –  the biggest items directly inside a folder; -s gives one total instead",
             "cat" to "cat [-n] <file>  –  the first $MAX_CAT lines of a text file; -n numbers them",
             "head" to "head [-n N] <file>  –  the first N lines of a text file (10 by default)",
-            "tail" to "tail [-n N] <file>  –  the last N lines of a text file (10 by default)",
+            "tail" to "tail [-n N] <file>  –  the last N lines of a text file (10 by default); tail -n +N starts from line N",
             "hexdump" to "hexdump [-n BYTES] <file>  –  the bytes of any file in hex and text (the first 256 bytes by default, at most 4096)",
             "basename" to "basename <path>  –  the last part of a path",
             "dirname" to "dirname <path>  –  a path without its last part",
@@ -257,12 +257,13 @@ class TerminalSession(
             lines.take(MAX_CAT).let { l -> if (numbered) l.mapIndexed { i, x -> "%6d  %s".format(i + 1, x) } else l } + if (lines.size > MAX_CAT) listOf("… only the first $MAX_CAT lines are shown") else emptyList()
         }
         "head", "tail" -> {
-            var n = 10; var rest = a
-            if (rest.size >= 2 && rest[0] == "-n") { n = rest[1].toIntOrNull()?.takeIf { it in 1..MAX_CAT } ?: return err("-n needs a number from 1 to $MAX_CAT"); rest = rest.drop(2) }
+            var n = 10; var rest = a; var from = 0
+            if (cmd == "tail" && rest.size >= 2 && rest[0] == "-n" && rest[1].startsWith("+")) { from = rest[1].drop(1).toIntOrNull()?.takeIf { it >= 1 } ?: return err("-n +N needs a line number from 1"); rest = rest.drop(2) }
+            else if (rest.size >= 2 && rest[0] == "-n") { n = rest[1].toIntOrNull()?.takeIf { it in 1..MAX_CAT } ?: return err("-n needs a number from 1 to $MAX_CAT"); rest = rest.drop(2) }
             val f = resolve(rest.firstOrNull() ?: return err("usage: $cmd [-n N] <file>"))
             if (!f.isFile) return err("not a file: ${f.path}")
             if (f.length() > MAX_TEXT_BYTES || looksBinary(f)) return err("not a text file")
-            if (cmd == "head") f.bufferedReader().useLines { it.take(n).toList() } else f.readLines().takeLast(n)
+            if (cmd == "head") f.bufferedReader().useLines { it.take(n).toList() } else if (from > 0) f.readLines().drop(from - 1).take(MAX_CAT) else f.readLines().takeLast(n)
         }
         "hexdump" -> {
             var n = 256; var rest = a
