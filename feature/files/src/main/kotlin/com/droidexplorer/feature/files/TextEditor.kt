@@ -393,7 +393,7 @@ object TextTransforms {
             Kind.LOWER -> part.lowercase()
             Kind.SORT -> mapLines(part) { it.sortedWith(compareBy(String.CASE_INSENSITIVE_ORDER) { l -> l }) }
             Kind.UNIQUE -> mapLines(part) { it.distinct() }
-            Kind.TITLE -> part.split(" ").joinToString(" ") { w -> w.replaceFirstChar { c -> c.uppercase() } }
+            Kind.TITLE -> Regex("(^|\\s)(\\p{L})").replace(part) { m -> m.groupValues[1] + m.groupValues[2].uppercase() }
             Kind.TRIMLINES -> mapLines(part) { it.map { l -> l.trim() } }
             Kind.TABS -> part.replace("\t", "    ")
             Kind.NUMBER -> mapLines(part) { it.mapIndexed { i, l -> "${i + 1}. $l" } }
