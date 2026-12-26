@@ -188,6 +188,7 @@ none of it has yet been verified on a physical device.
 - Terminal: "strings [-n N] <file>" finds readable text inside any file — simulation-tested only.
 - Terminal: "calc 2+3*4" quick calculator — simulation-tested only.
 - Terminal: "sort -u" drops repeated lines — simulation-tested only.
+- Terminal: "uniq -d" shows only repeated lines — simulation-tested only.
 - Text editor "Aa" menu: capitalise each word — simulation-tested only.
 - Text editor "Aa" menu: join lines into one — simulation-tested only.
 - Text editor "Aa" menu: swap letter case — simulation-tested only.
