@@ -39,7 +39,7 @@ class TerminalSession(
             "hexdump" to "hexdump [-n BYTES] <file>  –  the bytes of any file in hex and text (the first 256 bytes by default, at most 4096)",
             "basename" to "basename <path>  –  the last part of a path",
             "dirname" to "dirname <path>  –  a path without its last part",
-            "date" to "date  –  today's date and time",
+            "date" to "date [+format]  –  today's date and time; a format such as +%F %T uses %Y %m %d %H %M %S %F %T %A %a %B %b %y",
             "fold" to "fold [-w N] <file>  –  wrap long lines of a text file at N characters (80 by default)",
             "cmp" to "cmp <file1> <file2>  –  say whether two files are identical, or where they first differ",
             "paste" to "paste <file1> <file2>  –  join the lines of two text files side by side, separated by a tab",
@@ -273,7 +273,26 @@ class TerminalSession(
         }
         "basename" -> listOf(File(a.firstOrNull() ?: return err("usage: basename <path>")).name)
         "dirname" -> listOf(File(a.firstOrNull() ?: return err("usage: dirname <path>")).parent ?: ".")
-        "date" -> listOf(java.text.SimpleDateFormat("EEE yyyy-MM-dd HH:mm:ss", java.util.Locale.US).format(java.util.Date()))
+        "date" -> {
+            val now = java.util.Date()
+            val fmt = a.firstOrNull()?.takeIf { it.startsWith("+") }
+            if (fmt == null) listOf(java.text.SimpleDateFormat("EEE yyyy-MM-dd HH:mm:ss", java.util.Locale.US).format(now))
+            else {
+                val map = mapOf('Y' to "yyyy", 'm' to "MM", 'd' to "dd", 'H' to "HH", 'M' to "mm", 'S' to "ss", 'F' to "yyyy-MM-dd", 'T' to "HH:mm:ss", 'A' to "EEEE", 'a' to "EEE", 'B' to "MMMM", 'b' to "MMM", 'y' to "yy")
+                val sb = StringBuilder(); val lit = StringBuilder(); var i = 1
+                fun flushLit() { if (lit.isNotEmpty()) { sb.append('\'').append(lit.toString().replace("'", "''")).append('\''); lit.setLength(0) } }
+                while (i < fmt.length) {
+                    val c = fmt[i]
+                    if (c == '%' && i + 1 < fmt.length) {
+                        val k = fmt[i + 1]
+                        if (k == '%') lit.append('%') else { flushLit(); sb.append(map[k] ?: return err("date: unknown %$k")) }
+                        i += 2
+                    } else { lit.append(c); i++ }
+                }
+                flushLit()
+                listOf(java.text.SimpleDateFormat(sb.toString(), java.util.Locale.US).format(now))
+            }
+        }
         "tac", "nl" -> {
             val f = resolve(a.firstOrNull() ?: return err("usage: $cmd <file>"))
             if (!f.isFile) return err("not a file: ${f.path}")
