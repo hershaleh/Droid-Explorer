@@ -224,4 +224,9 @@ class TextEditorTest {
         val v = androidx.compose.ui.text.input.TextFieldValue("aBc 1")
         assertEquals("AbC 1", TextTransforms.apply(TextTransforms.Kind.SWAP, v).text)
     }
+
+    @Test fun transformSortdesc() {
+        val v = androidx.compose.ui.text.input.TextFieldValue("a\nC\nb\n")
+        assertEquals("C\nb\na\n", TextTransforms.apply(TextTransforms.Kind.SORTDESC, v).text)
+    }
 }
