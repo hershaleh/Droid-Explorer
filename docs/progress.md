@@ -181,6 +181,7 @@ none of it has yet been verified on a physical device.
 - Terminal: "fold [-w N] <file>" wraps long lines — simulation-tested only.
 - Terminal: "cmp <a> <b>" tells whether two files are identical — simulation-tested only.
 - Terminal: "paste <a> <b>" joins two files line by line — simulation-tested only.
+- Terminal: "seq" and "realpath" — simulation-tested only.
 - Terminal: `mkdir -p` and several names at once (before, `-p` made a folder called "-p") — simulation-tested only.
 
 ## Not done
