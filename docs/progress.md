@@ -191,6 +191,7 @@ none of it has yet been verified on a physical device.
 - Terminal: "uniq -d" shows only repeated lines — simulation-tested only.
 - Terminal: "comm <a> <b>" lists the lines found in both files — simulation-tested only.
 - Terminal: "grep -v" shows lines without the text — simulation-tested only.
+- Terminal: "nproc" shows the number of processor cores — simulation-tested only.
 - Text editor "Aa" menu: capitalise each word — simulation-tested only.
 - Text editor "Aa" menu: join lines into one — simulation-tested only.
 - Text editor "Aa" menu: swap letter case — simulation-tested only.

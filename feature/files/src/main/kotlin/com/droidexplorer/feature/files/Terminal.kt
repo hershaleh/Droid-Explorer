@@ -19,7 +19,7 @@ class TerminalSession(
     val history = ArrayList<String>()
 
     companion object {
-        val COMMANDS = listOf("basename", "cat", "calc", "cd", "clear", "cmp", "comm", "cp", "cut", "date", "df", "diff", "dirname", "du", "echo", "expand", "file", "find", "fold", "free", "grep", "hash", "head", "help", "hexdump", "history", "join", "ls", "mkdir", "mv", "nl", "open", "paste", "pwd", "realpath", "rev", "rm", "rule", "sed", "seq", "size", "sort", "split", "strings", "tag", "stat", "tags", "tac", "tail", "topdf", "touch", "tr", "tree", "uniq", "unzip", "untag", "uptime", "wc", "which", "zip")
+        val COMMANDS = listOf("basename", "cat", "calc", "cd", "clear", "cmp", "comm", "cp", "cut", "date", "df", "diff", "dirname", "du", "echo", "expand", "file", "find", "fold", "free", "grep", "hash", "head", "help", "hexdump", "history", "join", "ls", "mkdir", "mv", "nl", "nproc", "open", "paste", "pwd", "realpath", "rev", "rm", "rule", "sed", "seq", "size", "sort", "split", "strings", "tag", "stat", "tags", "tac", "tail", "topdf", "touch", "tr", "tree", "uniq", "unzip", "untag", "uptime", "wc", "which", "zip")
         const val MAX_FIND = 200
         const val MAX_GREP = 100
         const val MAX_CAT = 200
@@ -52,6 +52,7 @@ class TerminalSession(
             "strings" to "strings [-n N] <file>  –  readable text inside any file, such as a program or a picture (runs of at least N characters, 4 by default)",
             "calc" to "calc <sum>  –  a quick calculation, e.g. calc 2+3*4 (numbers, + - * / and brackets)",
             "comm" to "comm <file1> <file2>  –  the lines that appear in both text files",
+            "nproc" to "nproc  –  how many processor cores the phone has",
             "tac" to "tac <file>  –  the lines of a text file, last first",
             "nl" to "nl <file>  –  the lines of a text file with numbers",
             "split" to "split <file> <size>  –  cut a file into parts of that size (for example 10m, 500k) named file.001, file.002 …",
@@ -440,6 +441,7 @@ class TerminalSession(
             val rows = fs[0].readLines().filter { it in other }.distinct()
             rows.take(MAX_CAT) + if (rows.size > MAX_CAT) listOf("… only the first $MAX_CAT lines are shown") else emptyList()
         }
+        "nproc" -> listOf(Runtime.getRuntime().availableProcessors().toString())
         "rev" -> {
             val f = resolve(a.firstOrNull() ?: return err("usage: rev <file>"))
             if (!f.isFile) return err("not a file: ${f.path}")

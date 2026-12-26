@@ -458,3 +458,11 @@ class TerminalGrepInvertTest {
         } finally { root.deleteRecursively() }
     }
 }
+
+class TerminalNprocTest {
+    @Test fun nprocShowsCores() {
+        val t = TerminalSession(Files.createTempDirectory("de-nproc").toFile().path)
+        val n = t.exec("nproc").single().toInt()
+        assertTrue(n >= 1)
+    }
+}
