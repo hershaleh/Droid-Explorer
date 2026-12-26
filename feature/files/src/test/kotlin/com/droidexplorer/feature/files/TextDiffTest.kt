@@ -18,7 +18,7 @@ class TextDiffTest {
     }
 
     @Test fun identicalAndEmptyInputs() {
-        assertEquals(emptyList<DiffLine>(), TextDiff.compute(emptyList(), emptyList()))
+        assertEquals(emptyList<TextDiffLine>(), TextDiff.compute(emptyList(), emptyList()))
         assertEquals(3, TextDiff.compute(listOf("a", "b", "c"), listOf("a", "b", "c"))!!.size)
         assertEquals(2, TextDiff.compute(emptyList(), listOf("a", "b"))!!.count { it.kind == LineKind.ADDED })
     }

@@ -34,7 +34,7 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.withContext
 
 private sealed interface CompareResult {
-    data class OfFiles(val d: FileDiff, val text: List<DiffLine>?) : CompareResult
+    data class OfFiles(val d: FileDiff, val text: List<TextDiffLine>?) : CompareResult
     data class OfFolders(val d: FolderDiff) : CompareResult
 }
 
