@@ -329,3 +329,16 @@ class TerminalSeqRealpathTest {
         } finally { root.deleteRecursively() }
     }
 }
+
+class TerminalExpandTest {
+    @Test fun expandTurnsTabsIntoSpaces() {
+        val root = Files.createTempDirectory("de-exp").toFile()
+        try {
+            File(root, "t.txt").writeText("a\tb\n\tc\n")
+            val t = TerminalSession(root.path)
+            assertEquals(listOf("a   b", "    c"), t.exec("expand -t 4 t.txt"))
+            assertEquals(listOf("a       b", "        c"), t.exec("expand t.txt"))
+            assertTrue(t.exec("expand -t 0 t.txt").first().startsWith("error"))
+        } finally { root.deleteRecursively() }
+    }
+}
