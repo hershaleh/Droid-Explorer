@@ -1192,4 +1192,11 @@
     <string name="options_compact">ריווח קומפקטי (שורות נמוכות יותר)</string>
     <string name="sch_edit">עריכה</string>
     <string name="sch_duplicate">שכפול</string>
+    <string name="sck_menu">בדיקת קיצורי דרך</string>
+    <string name="sck_title">קיצורי דרך</string>
+    <string name="sck_none">אין קיצורי דרך של Droid Explorer במסך הבית.</string>
+    <string name="sck_all_ok">כל %1$d קיצורי הדרך מובילים לתיקיות קיימות.</string>
+    <string name="sck_broken">%1$d מתוך %2$d קיצורי דרך מובילים לתיקייה שכבר לא קיימת:</string>
+    <string name="sck_disable">כיבוי הקיצורים</string>
+    <string name="sck_gone_message">התיקייה הזאת כבר לא קיימת.</string>
 </resources>

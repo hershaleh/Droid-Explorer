@@ -31,4 +31,19 @@ object Shortcuts {
             .setIntent(launch).build()
         return ShortcutManagerCompat.requestPinShortcut(context, info, null)
     }
+
+    /** The shortcuts of this app that are pinned on the home screen: shortcut id to the folder it opens. */
+    fun pinned(context: Context): Map<String, String> = runCatching {
+        ShortcutManagerCompat.getShortcuts(context, ShortcutManagerCompat.FLAG_MATCH_PINNED)
+            .filter { it.id.startsWith("open:") }.associate { it.id to it.id.removePrefix("open:") }
+    }.getOrDefault(emptyMap())
+
+    /** Ids of the shortcuts whose folder is gone. [exists] says whether a folder is still there. */
+    fun broken(shortcuts: Map<String, String>, exists: (String) -> Boolean): List<String> =
+        shortcuts.filter { (_, folder) -> !exists(folder) }.keys.sorted()
+
+    /** Turns off shortcuts that lead nowhere; Android greys them out and shows the message when they are tapped. */
+    fun disable(context: Context, ids: List<String>, message: String) {
+        runCatching { ShortcutManagerCompat.disableShortcuts(context, ids, message) }
+    }
 }

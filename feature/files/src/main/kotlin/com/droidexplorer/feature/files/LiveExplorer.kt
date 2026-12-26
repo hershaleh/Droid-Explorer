@@ -94,6 +94,7 @@ private sealed interface Dialog {
     object Scheduled : Dialog
     object Activity : Dialog
     object Shortcuts : Dialog
+    object ShortcutCheck : Dialog
     object UpdatesCenter : Dialog
     data class Analyze(val root: String) : Dialog
     data object Diagnostics : Dialog
@@ -747,6 +748,7 @@ fun LiveExplorerScreen(
                 HomeTool(stringResource(R.string.sch_menu)) { dialog = Dialog.Scheduled },
                 HomeTool(stringResource(R.string.ac_menu)) { dialog = Dialog.Activity },
                 HomeTool(stringResource(R.string.kb_menu)) { dialog = Dialog.Shortcuts },
+                HomeTool(stringResource(R.string.sck_menu)) { dialog = Dialog.ShortcutCheck },
                 HomeTool(stringResource(R.string.di_menu)) { dialog = Dialog.DeviceInfo },
                 HomeTool(stringResource(R.string.nav_recycle_bin)) { controller.navigate(RECYCLE_BIN) },
             ) + (if (MusicService.isRunning) listOf(HomeTool(stringResource(R.string.music_stop_tool)) { MusicService.stop(context) }) else emptyList()),
@@ -1185,6 +1187,12 @@ fun LiveExplorerScreen(
         )
         is Dialog.Activity -> ActivityDialog(activity, settings) { dialog = null }
         is Dialog.Shortcuts -> ShortcutsDialog { dialog = null }
+        is Dialog.ShortcutCheck -> {
+            val pinned = remember { Shortcuts.pinned(appContext) }
+            val gone = Shortcuts.broken(pinned) { File(it).isDirectory }
+            val note = stringResource(R.string.sck_gone_message)
+            ShortcutCheckDialog(pinned.size, gone.map { pinned.getValue(it) }, onDisable = { Shortcuts.disable(appContext, gone, note); dialog = null }, onClose = { dialog = null })
+        }
         is Dialog.UpdatesCenter -> UpdatesCenterDialog(
             history = updateHistory, settings = settings, version = updater?.currentVersionName ?: "",
             saveInto = controller.currentPath.takeIf { p -> !controller.inBin && p != THIS_DEVICE && p != HOME && !NetPath.isNet(p) && !Archives.isInside(p) && File(p).isDirectory },
