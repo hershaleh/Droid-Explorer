@@ -30,6 +30,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.input.key.isAltPressed
 import androidx.compose.ui.input.key.isCtrlPressed
 import androidx.compose.ui.input.key.isShiftPressed
 import androidx.compose.ui.input.key.key
@@ -229,6 +230,9 @@ fun TextEditor(path: String, onClose: () -> Unit) {
                                 if (ev.type == androidx.compose.ui.input.key.KeyEventType.KeyDown && ev.key == androidx.compose.ui.input.key.Key.Tab && !ev.isCtrlPressed) {
                                     edit(if (ev.isShiftPressed) LineOps.outdent(value) else LineOps.indent(value)); return@onPreviewKeyEvent true
                                 }
+                                if (ev.type == androidx.compose.ui.input.key.KeyEventType.KeyDown && ev.isAltPressed && !ev.isCtrlPressed && (ev.key == androidx.compose.ui.input.key.Key.DirectionUp || ev.key == androidx.compose.ui.input.key.Key.DirectionDown)) {
+                                    edit(LineOps.moveLine(value, ev.key == androidx.compose.ui.input.key.Key.DirectionUp)); return@onPreviewKeyEvent true
+                                }
                                 if (ev.type != androidx.compose.ui.input.key.KeyEventType.KeyDown || !ev.isCtrlPressed) return@onPreviewKeyEvent false
                                 when {
                                     ev.key == androidx.compose.ui.input.key.Key.Z && !ev.isShiftPressed -> { doUndo(); true }
@@ -351,6 +355,22 @@ object LineOps {
         val cut = if (lead.startsWith("\t")) 1 else lead.takeWhile { it == ' ' }.length.coerceAtMost(4)
         if (cut == 0) return v
         return androidx.compose.ui.text.input.TextFieldValue(v.text.removeRange(start, start + cut), TextRange((v.selection.start - cut).coerceAtLeast(start)))
+    }
+
+    /** Alt+Up / Alt+Down: swaps the current line with its neighbour; the caret stays on the moved line. */
+    fun moveLine(v: androidx.compose.ui.text.input.TextFieldValue, up: Boolean): androidx.compose.ui.text.input.TextFieldValue {
+        val (start, end) = bounds(v.text, v.selection.start)
+        val col = v.selection.start - start
+        if (up) {
+            if (start == 0) return v
+            val (ps, pe) = bounds(v.text, start - 1)
+            val text = v.text.substring(0, ps) + v.text.substring(start, end) + "\n" + v.text.substring(ps, pe) + v.text.substring(end)
+            return androidx.compose.ui.text.input.TextFieldValue(text, TextRange(ps + col))
+        }
+        if (end >= v.text.length) return v
+        val (ns, ne) = bounds(v.text, end + 1)
+        val text = v.text.substring(0, start) + v.text.substring(ns, ne) + "\n" + v.text.substring(start, end) + v.text.substring(ne)
+        return androidx.compose.ui.text.input.TextFieldValue(text, TextRange(start + (ne - ns) + 1 + col))
     }
 
     fun delete(v: androidx.compose.ui.text.input.TextFieldValue): androidx.compose.ui.text.input.TextFieldValue {

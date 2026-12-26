@@ -229,4 +229,14 @@ class TextEditorTest {
         val v = androidx.compose.ui.text.input.TextFieldValue("a\nC\nb\n")
         assertEquals("C\nb\na\n", TextTransforms.apply(TextTransforms.Kind.SORTDESC, v).text)
     }
+
+    @Test fun moveLineSwapsWithItsNeighbour() {
+        fun v(t: String, at: Int) = androidx.compose.ui.text.input.TextFieldValue(t, androidx.compose.ui.text.TextRange(at))
+        assertEquals("b\na\nc", LineOps.moveLine(v("a\nb\nc", 2), true).text)
+        assertEquals(0, LineOps.moveLine(v("a\nb\nc", 2), true).selection.start)
+        assertEquals("a\nc\nb", LineOps.moveLine(v("a\nb\nc", 2), false).text)
+        assertEquals(4, LineOps.moveLine(v("a\nb\nc", 2), false).selection.start)
+        assertEquals("a\nb", LineOps.moveLine(v("a\nb", 0), true).text)
+        assertEquals("a\nb", LineOps.moveLine(v("a\nb", 2), false).text)
+    }
 }
