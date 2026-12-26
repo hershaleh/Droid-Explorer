@@ -1190,4 +1190,6 @@
     <string name="cmp_gap">… %1$d שורות ללא שינוי</string>
     <string name="options_restore_tabs">פתיחה מחדש של הלשוניות שהיו פתוחות בהפעלת האפליקציה</string>
     <string name="options_compact">ריווח קומפקטי (שורות נמוכות יותר)</string>
+    <string name="sch_edit">עריכה</string>
+    <string name="sch_duplicate">שכפול</string>
 </resources>
