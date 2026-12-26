@@ -1177,4 +1177,5 @@
     <string name="tt_reverse">Reverse the order of lines</string>
     <string name="tt_noblank">Remove blank lines</string>
     <string name="tt_number">Number the lines</string>
+    <string name="tt_tabs">Tabs to spaces</string>
 </resources>
