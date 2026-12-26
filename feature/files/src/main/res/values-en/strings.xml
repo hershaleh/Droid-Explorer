@@ -1199,4 +1199,6 @@
     <string name="sck_broken">%1$d of %2$d shortcuts lead to a folder that no longer exists:</string>
     <string name="sck_disable">Switch them off</string>
     <string name="sck_gone_message">This folder no longer exists.</string>
+    <string name="mus_genres">Genres</string>
+    <string name="mus_folders">Folders</string>
 </resources>
