@@ -242,6 +242,7 @@ fun TextEditor(path: String, onClose: () -> Unit) {
                                     ev.key == androidx.compose.ui.input.key.Key.G -> { gotoOpen = !gotoOpen; true }
                                     ev.key == androidx.compose.ui.input.key.Key.D && !ev.isShiftPressed -> { edit(LineOps.duplicate(value)); true }
                                     ev.key == androidx.compose.ui.input.key.Key.K && ev.isShiftPressed -> { edit(LineOps.delete(value)); true }
+                                    ev.key == androidx.compose.ui.input.key.Key.L -> { edit(LineOps.selectLine(value)); true }
                                     else -> false
                                 }
                             }
@@ -371,6 +372,12 @@ object LineOps {
         val (ns, ne) = bounds(v.text, end + 1)
         val text = v.text.substring(0, start) + v.text.substring(ns, ne) + "\n" + v.text.substring(start, end) + v.text.substring(ne)
         return androidx.compose.ui.text.input.TextFieldValue(text, TextRange(start + (ne - ns) + 1 + col))
+    }
+
+    /** Ctrl+L: selects the whole current line. */
+    fun selectLine(v: androidx.compose.ui.text.input.TextFieldValue): androidx.compose.ui.text.input.TextFieldValue {
+        val (start, end) = bounds(v.text, v.selection.start)
+        return androidx.compose.ui.text.input.TextFieldValue(v.text, TextRange(start, end))
     }
 
     fun delete(v: androidx.compose.ui.text.input.TextFieldValue): androidx.compose.ui.text.input.TextFieldValue {
