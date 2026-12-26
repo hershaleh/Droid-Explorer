@@ -179,4 +179,9 @@ class TextEditorTest {
         assertEquals(null, TextFile.replaceSelected("abc", 0, 2, "A", "x"))
         assertEquals(null, TextFile.replaceSelected("abc", 1, 2, "a", "x"))
     }
+
+    @Test fun transformTrim() {
+        val v = androidx.compose.ui.text.input.TextFieldValue("a  \\nb\\t\\n c ")
+        assertEquals("a\\nb\\n c", TextTransforms.apply(TextTransforms.Kind.TRIM, v).text)
+    }
 }

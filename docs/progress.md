@@ -176,6 +176,7 @@ none of it has yet been verified on a physical device.
 - Text editor: an "Aa" menu: UPPERCASE, lowercase, sort lines, remove repeated lines (on the selection, or everything) — simulation-tested only.
 - Terminal: `open <file>` opens a file with the app Android chooses — simulation-tested only.
 - Text editor find: a match count and a "Replace" button that replaces one match at a time — simulation-tested only.
+- Text editor "Aa" menu: trim trailing spaces — simulation-tested only.
 - Terminal: "fold [-w N] <file>" wraps long lines — simulation-tested only.
 - Long-press a folder → "Open in new tab" — simulation-tested only.
 - Terminal: "fold [-w N] <file>" wraps long lines — simulation-tested only.

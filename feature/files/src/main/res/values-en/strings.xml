@@ -1173,4 +1173,5 @@
     <string name="editor_matches">%1$d matches</string>
     <string name="editor_replace_one">Replace</string>
     <string name="ctx_open_new_tab">Open in new tab</string>
+    <string name="tt_trim">Trim trailing spaces</string>
 </resources>
