@@ -1181,4 +1181,5 @@
     <string name="tt_trimlines">Trim spaces at both ends of lines</string>
     <string name="tt_title">Capitalise Each Word</string>
     <string name="tt_join">Join lines into one</string>
+    <string name="tt_swap">Swap letter case</string>
 </resources>
