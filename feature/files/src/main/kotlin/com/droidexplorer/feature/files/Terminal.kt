@@ -19,7 +19,7 @@ class TerminalSession(
     val history = ArrayList<String>()
 
     companion object {
-        val COMMANDS = listOf("basename", "cat", "cd", "clear", "cmp", "cp", "cut", "date", "df", "diff", "dirname", "du", "echo", "expand", "file", "find", "fold", "free", "grep", "hash", "head", "help", "hexdump", "history", "join", "ls", "mkdir", "mv", "nl", "open", "paste", "pwd", "realpath", "rev", "rm", "rule", "seq", "size", "sort", "split", "tag", "stat", "tags", "tac", "tail", "topdf", "touch", "tree", "uniq", "unzip", "untag", "uptime", "wc", "zip")
+        val COMMANDS = listOf("basename", "cat", "cd", "clear", "cmp", "cp", "cut", "date", "df", "diff", "dirname", "du", "echo", "expand", "file", "find", "fold", "free", "grep", "hash", "head", "help", "hexdump", "history", "join", "ls", "mkdir", "mv", "nl", "open", "paste", "pwd", "realpath", "rev", "rm", "rule", "seq", "size", "sort", "split", "tag", "stat", "tags", "tac", "tail", "topdf", "touch", "tr", "tree", "uniq", "unzip", "untag", "uptime", "wc", "zip")
         const val MAX_FIND = 200
         const val MAX_GREP = 100
         const val MAX_CAT = 200
@@ -46,6 +46,7 @@ class TerminalSession(
             "seq" to "seq <last>  or  seq <first> <last>  –  print a range of numbers (at most 1000)",
             "realpath" to "realpath <path>  –  the full path of a file or folder",
             "expand" to "expand [-t N] <file>  –  show a text file with tabs turned into spaces (8 by default)",
+            "tr" to "tr <from> <to> <file>  –  show a text file with each character in <from> replaced by the same-place character in <to>",
             "tac" to "tac <file>  –  the lines of a text file, last first",
             "nl" to "nl <file>  –  the lines of a text file with numbers",
             "split" to "split <file> <size>  –  cut a file into parts of that size (for example 10m, 500k) named file.001, file.002 …",
@@ -368,6 +369,16 @@ class TerminalSession(
                 for (c in l) if (c == '\t') repeat(w - sb.length % w) { sb.append(' ') } else sb.append(c)
                 sb.toString()
             }
+            rows.take(MAX_CAT) + if (rows.size > MAX_CAT) listOf("… only the first $MAX_CAT lines are shown") else emptyList()
+        }
+        "tr" -> {
+            if (a.size != 3) return err("usage: tr <from> <to> <file>")
+            val from = a[0]; val to = a[1]
+            if (from.isEmpty() || from.length != to.length) return err("<from> and <to> must have the same length")
+            val f = resolve(a[2])
+            if (!f.isFile) return err("not a file: ${f.path}")
+            if (f.length() > MAX_TEXT_BYTES || looksBinary(f)) return err("not a text file")
+            val rows = f.readLines().map { l -> l.map { c -> from.indexOf(c).let { i -> if (i >= 0) to[i] else c } }.joinToString("") }
             rows.take(MAX_CAT) + if (rows.size > MAX_CAT) listOf("… only the first $MAX_CAT lines are shown") else emptyList()
         }
         "rev" -> {
