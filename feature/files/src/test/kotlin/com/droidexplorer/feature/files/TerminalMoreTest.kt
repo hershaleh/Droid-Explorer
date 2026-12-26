@@ -433,3 +433,15 @@ class TerminalUniqDupTest {
         } finally { root.deleteRecursively() }
     }
 }
+
+class TerminalCommTest {
+    @Test fun commListsSharedLines() {
+        val root = Files.createTempDirectory("de-comm").toFile()
+        try {
+            File(root, "a").writeText("x\ny\nz\ny\n"); File(root, "b").writeText("z\nq\ny\n")
+            val t = TerminalSession(root.path)
+            assertEquals(listOf("y", "z"), t.exec("comm a b"))
+            assertTrue(t.exec("comm a").first().startsWith("error"))
+        } finally { root.deleteRecursively() }
+    }
+}
