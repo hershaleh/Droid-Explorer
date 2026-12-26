@@ -313,3 +313,19 @@ class TerminalPasteTest {
         } finally { root.deleteRecursively() }
     }
 }
+
+class TerminalSeqRealpathTest {
+    @Test fun seqAndRealpath() {
+        val root = Files.createTempDirectory("de-seq").toFile()
+        try {
+            File(root, "sub").mkdir()
+            val t = TerminalSession(root.path)
+            assertEquals(listOf("1", "2", "3"), t.exec("seq 3"))
+            assertEquals(listOf("5", "6"), t.exec("seq 5 6"))
+            assertTrue(t.exec("seq 1 5000").first().startsWith("error"))
+            assertTrue(t.exec("seq x").first().startsWith("error"))
+            assertEquals(listOf(File(root, "sub").canonicalPath), t.exec("realpath sub/../sub"))
+            assertTrue(t.exec("realpath nope").first().startsWith("error"))
+        } finally { root.deleteRecursively() }
+    }
+}
