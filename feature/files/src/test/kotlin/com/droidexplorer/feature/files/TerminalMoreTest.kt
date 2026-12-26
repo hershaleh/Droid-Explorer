@@ -396,3 +396,16 @@ class TerminalStringsTest {
         } finally { root.deleteRecursively() }
     }
 }
+
+class TerminalCalcTest {
+    @Test fun calcDoesSums() {
+        val t = TerminalSession(Files.createTempDirectory("de-calc").toFile().path)
+        assertEquals(listOf("14"), t.exec("calc 2+3*4"))
+        assertEquals(listOf("20"), t.exec("calc (2+3) * 4"))
+        assertEquals(listOf("2.5"), t.exec("calc 5/2"))
+        assertEquals(listOf("-3"), t.exec("calc -1-2"))
+        assertTrue(t.exec("calc 1/0").first().startsWith("error"))
+        assertTrue(t.exec("calc 2+").first().startsWith("error"))
+        assertTrue(t.exec("calc").first().startsWith("error"))
+    }
+}

@@ -19,7 +19,7 @@ class TerminalSession(
     val history = ArrayList<String>()
 
     companion object {
-        val COMMANDS = listOf("basename", "cat", "cd", "clear", "cmp", "cp", "cut", "date", "df", "diff", "dirname", "du", "echo", "expand", "file", "find", "fold", "free", "grep", "hash", "head", "help", "hexdump", "history", "join", "ls", "mkdir", "mv", "nl", "open", "paste", "pwd", "realpath", "rev", "rm", "rule", "sed", "seq", "size", "sort", "split", "strings", "tag", "stat", "tags", "tac", "tail", "topdf", "touch", "tr", "tree", "uniq", "unzip", "untag", "uptime", "wc", "which", "zip")
+        val COMMANDS = listOf("basename", "cat", "calc", "cd", "clear", "cmp", "cp", "cut", "date", "df", "diff", "dirname", "du", "echo", "expand", "file", "find", "fold", "free", "grep", "hash", "head", "help", "hexdump", "history", "join", "ls", "mkdir", "mv", "nl", "open", "paste", "pwd", "realpath", "rev", "rm", "rule", "sed", "seq", "size", "sort", "split", "strings", "tag", "stat", "tags", "tac", "tail", "topdf", "touch", "tr", "tree", "uniq", "unzip", "untag", "uptime", "wc", "which", "zip")
         const val MAX_FIND = 200
         const val MAX_GREP = 100
         const val MAX_CAT = 200
@@ -50,6 +50,7 @@ class TerminalSession(
             "which" to "which <command>  –  tell whether a command exists and what it does",
             "sed" to "sed s/old/new/[g] <file>  –  show a text file with text replaced (the file itself is not changed)",
             "strings" to "strings [-n N] <file>  –  readable text inside any file, such as a program or a picture (runs of at least N characters, 4 by default)",
+            "calc" to "calc <sum>  –  a quick calculation, e.g. calc 2+3*4 (numbers, + - * / and brackets)",
             "tac" to "tac <file>  –  the lines of a text file, last first",
             "nl" to "nl <file>  –  the lines of a text file with numbers",
             "split" to "split <file> <size>  –  cut a file into parts of that size (for example 10m, 500k) named file.001, file.002 …",
@@ -423,6 +424,12 @@ class TerminalSession(
             }
             out.take(MAX_CAT) + if (out.size > MAX_CAT) listOf("… only the first $MAX_CAT lines are shown") else emptyList()
         }
+        "calc" -> {
+            val src = a.joinToString("").replace(" ", "")
+            if (src.isEmpty()) return err("usage: calc <sum>")
+            val v = try { Calc(src).run() } catch (e: IllegalArgumentException) { return err(e.message ?: "bad sum") }
+            listOf(if (v == Math.floor(v) && Math.abs(v) < 1e15) v.toLong().toString() else v.toString())
+        }
         "rev" -> {
             val f = resolve(a.firstOrNull() ?: return err("usage: rev <file>"))
             if (!f.isFile) return err("not a file: ${f.path}")
@@ -682,5 +689,42 @@ class TerminalSession(
         val head = if (endsSpace) line else line.substringBeforeLast(' ', "").let { if (it.isEmpty() && !line.contains(' ')) "" else "$it " }
         val word = if (completion.contains(' ')) "\"$completion\"" else completion
         return head + word
+    }
+}
+
+/** A tiny recursive-descent calculator for the terminal's "calc". */
+internal class Calc(private val s: String) {
+    private var i = 0
+    fun run(): Double {
+        val v = expr()
+        if (i != s.length) throw IllegalArgumentException("unexpected '${s[i]}'")
+        if (v.isNaN() || v.isInfinite()) throw IllegalArgumentException("cannot divide by zero")
+        return v
+    }
+    private fun expr(): Double {
+        var v = term()
+        while (i < s.length && (s[i] == '+' || s[i] == '-')) { val op = s[i++]; val r = term(); v = if (op == '+') v + r else v - r }
+        return v
+    }
+    private fun term(): Double {
+        var v = unary()
+        while (i < s.length && (s[i] == '*' || s[i] == '/')) { val op = s[i++]; val r = unary(); v = if (op == '*') v * r else v / r }
+        return v
+    }
+    private fun unary(): Double {
+        if (i < s.length && s[i] == '-') { i++; return -unary() }
+        return atom()
+    }
+    private fun atom(): Double {
+        if (i < s.length && s[i] == '(') {
+            i++
+            val v = expr()
+            if (i >= s.length || s[i] != ')') throw IllegalArgumentException("missing )")
+            i++
+            return v
+        }
+        val st = i
+        while (i < s.length && (s[i].isDigit() || s[i] == '.')) i++
+        return s.substring(st, i).toDoubleOrNull() ?: throw IllegalArgumentException("not a number at position ${st + 1}")
     }
 }
