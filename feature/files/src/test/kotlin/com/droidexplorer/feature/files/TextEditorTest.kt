@@ -184,4 +184,9 @@ class TextEditorTest {
         val v = androidx.compose.ui.text.input.TextFieldValue("a  \nb\t\n c ")
         assertEquals("a\nb\n c", TextTransforms.apply(TextTransforms.Kind.TRIM, v).text)
     }
+
+    @Test fun transformReverse() {
+        val v = androidx.compose.ui.text.input.TextFieldValue("a\nb\nc\n")
+        assertEquals("c\nb\na\n", TextTransforms.apply(TextTransforms.Kind.REVERSE, v).text)
+    }
 }
