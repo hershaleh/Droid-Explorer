@@ -1174,4 +1174,5 @@
     <string name="editor_replace_one">החלף</string>
     <string name="ctx_open_new_tab">פתיחה בלשונית חדשה</string>
     <string name="tt_trim">הסרת רווחים בסוף שורות</string>
+    <string name="tt_reverse">היפוך סדר השורות</string>
 </resources>
