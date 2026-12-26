@@ -1177,4 +1177,5 @@
     <string name="tt_reverse">היפוך סדר השורות</string>
     <string name="tt_noblank">הסרת שורות ריקות</string>
     <string name="tt_number">מספור שורות</string>
+    <string name="tt_tabs">טאבים לרווחים</string>
 </resources>
