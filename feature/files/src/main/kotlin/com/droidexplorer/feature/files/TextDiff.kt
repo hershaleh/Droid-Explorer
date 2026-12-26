@@ -39,7 +39,7 @@ object TextDiff {
         while (i < ma || j < mb) {
             when {
                 i < ma && j < mb && a[start + i] == b[start + j] -> { out += TextDiffLine(LineKind.SAME, a[start + i], start + i + 1, start + j + 1); i++; j++ }
-                j < mb && (i == ma || lcs[i][j + 1] >= lcs[i + 1][j]) -> { out += TextDiffLine(LineKind.ADDED, b[start + j], 0, start + j + 1); j++ }
+                j < mb && (i == ma || lcs[i][j + 1] > lcs[i + 1][j]) -> { out += TextDiffLine(LineKind.ADDED, b[start + j], 0, start + j + 1); j++ }
                 else -> { out += TextDiffLine(LineKind.REMOVED, a[start + i], start + i + 1, 0); i++ }
             }
         }
