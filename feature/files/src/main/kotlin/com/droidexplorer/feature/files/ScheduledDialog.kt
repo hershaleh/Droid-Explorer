@@ -40,6 +40,7 @@ fun ScheduledDialog(store: ScheduledStore, startFolder: String?, rules: Automati
     var tick by remember { mutableIntStateOf(0) }
     val tasks = remember(tick) { store.all() }
     var adding by remember { mutableStateOf(false) }
+    var editing by remember { mutableStateOf<String?>(null) }
     var kind by remember { mutableStateOf(TaskKind.SYNC) }
     var left by remember { mutableStateOf(startFolder.orEmpty()) }
     var right by remember { mutableStateOf("") }
@@ -84,10 +85,12 @@ fun ScheduledDialog(store: ScheduledStore, startFolder: String?, rules: Automati
                     val before = store.all().map { it.id }
                     val rule = if (kind == TaskKind.RULE) ruleList.getOrNull(ruleIdx) else null
                     val n = if (rule != null) rule.name.ifBlank { rule.id } else if (kind == TaskKind.SYNC) "${left.substringAfterLast('/')} → ${right.substringAfterLast('/')}" else left.substringAfterLast('/')
-                    store.put(ScheduledTask(store.newId(), kind, n, rule?.id ?: left.trim(), if (kind == TaskKind.SYNC) right.trim() else "", modes[mode].first, EVERY[every], true, System.currentTimeMillis()))
-                    adding = false; changed(before)
+                    val old = editing?.let { store.get(it) }
+                    val fresh = ScheduledTask(old?.id ?: store.newId(), kind, n, rule?.id ?: left.trim(), if (kind == TaskKind.SYNC) right.trim() else "", modes[mode].first, EVERY[every], old?.enabled ?: true, old?.created ?: System.currentTimeMillis())
+                    store.put(if (old != null) fresh.copy(lastRun = old.lastRun, lastOk = old.lastOk, lastResult = old.lastResult) else fresh)
+                    adding = false; editing = null; changed(before)
                 }, enabled = valid)
-                ExplorerDialogButton(stringResource(R.string.dlg_cancel), { adding = false })
+                ExplorerDialogButton(stringResource(R.string.dlg_cancel), { adding = false; editing = null })
             }
         } else {
             if (tasks.isEmpty()) Text(stringResource(R.string.sch_empty), color = c.textPrimary, modifier = Modifier.testTag("sch-empty"))
@@ -110,6 +113,16 @@ fun ScheduledDialog(store: ScheduledStore, startFolder: String?, rules: Automati
                                 } }
                             })
                             ExplorerDialogButton(stringResource(if (t.enabled) R.string.sch_disable else R.string.sch_enable), { val b = store.all().map { it.id }; store.put(t.copy(enabled = !t.enabled)); changed(b) })
+                            ExplorerDialogButton(stringResource(R.string.sch_edit), {
+                                editing = t.id; kind = t.kind; left = if (t.kind == TaskKind.RULE) "" else t.left; right = t.right
+                                mode = modes.indexOfFirst { it.first == t.mode }.coerceAtLeast(0); every = EVERY.indexOf(t.everyHours).coerceAtLeast(0)
+                                ruleIdx = ruleList.indexOfFirst { it.id == t.left }.coerceAtLeast(0); adding = true
+                            })
+                            ExplorerDialogButton(stringResource(R.string.sch_duplicate), {
+                                val b = store.all().map { it.id }
+                                store.put(t.copy(id = store.newId(), created = System.currentTimeMillis(), lastRun = 0, lastOk = true, lastResult = ""))
+                                changed(b)
+                            })
                             ExplorerDialogButton(stringResource(R.string.sch_delete), { val b = store.all().map { it.id }; store.remove(t.id); changed(b) })
                         }
                     }
