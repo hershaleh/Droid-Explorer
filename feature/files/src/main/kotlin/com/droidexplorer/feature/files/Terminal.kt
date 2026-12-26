@@ -19,7 +19,7 @@ class TerminalSession(
     val history = ArrayList<String>()
 
     companion object {
-        val COMMANDS = listOf("basename", "cat", "cal", "calc", "cd", "clear", "cmp", "comm", "cp", "cut", "date", "df", "diff", "dirname", "du", "echo", "expand", "file", "find", "fold", "free", "grep", "hash", "head", "help", "hexdump", "history", "join", "ls", "mkdir", "mv", "nl", "nproc", "open", "paste", "pwd", "realpath", "rev", "rm", "rule", "sed", "seq", "size", "sort", "split", "strings", "tag", "stat", "tags", "tac", "tail", "topdf", "touch", "tr", "tree", "uniq", "unzip", "untag", "uptime", "wc", "which", "zip")
+        val COMMANDS = listOf("base64", "basename", "cat", "cal", "calc", "cd", "clear", "cmp", "comm", "cp", "cut", "date", "df", "diff", "dirname", "du", "echo", "expand", "file", "find", "fold", "free", "grep", "hash", "head", "help", "hexdump", "history", "join", "ls", "mkdir", "mv", "nl", "nproc", "open", "paste", "pwd", "realpath", "rev", "rm", "rule", "sed", "seq", "size", "sort", "split", "strings", "tag", "stat", "tags", "tac", "tail", "topdf", "touch", "tr", "tree", "uniq", "unzip", "untag", "uptime", "wc", "which", "zip")
         const val MAX_FIND = 200
         const val MAX_GREP = 100
         const val MAX_CAT = 200
@@ -54,6 +54,7 @@ class TerminalSession(
             "comm" to "comm <file1> <file2>  –  the lines that appear in both text files",
             "nproc" to "nproc  –  how many processor cores the phone has",
             "cal" to "cal [month year]  –  a calendar of the month (this month by default)",
+            "base64" to "base64 [-d] <file>  –  show a file (up to 1 MB) as base64 text; -d decodes a base64 text file",
             "tac" to "tac <file>  –  the lines of a text file, last first",
             "nl" to "nl <file>  –  the lines of a text file with numbers",
             "split" to "split <file> <size>  –  cut a file into parts of that size (for example 10m, 500k) named file.001, file.002 …",
@@ -463,6 +464,19 @@ class TerminalSession(
             if (sb.isNotBlank()) rows.add(sb.toString().trimEnd())
             rows
         }
+        "base64" -> {
+            val dec = a.contains("-d")
+            val f = resolve(a.firstOrNull { !it.startsWith("-") } ?: return err("usage: base64 [-d] <file>"))
+            if (!f.isFile) return err("not a file: ${f.path}")
+            if (f.length() > 1024 * 1024) return err("the file is too big (1 MB at most)")
+            if (dec) {
+                val bytes = try { java.util.Base64.getMimeDecoder().decode(f.readText().trim()) } catch (e: IllegalArgumentException) { return err("not valid base64") }
+                if (looksBinaryBytes(bytes)) return err("the decoded data is not text")
+                bytes.toString(Charsets.UTF_8).lines().take(MAX_CAT)
+            } else {
+                java.util.Base64.getEncoder().encodeToString(f.readBytes()).chunked(76).take(MAX_CAT)
+            }
+        }
         "rev" -> {
             val f = resolve(a.firstOrNull() ?: return err("usage: rev <file>"))
             if (!f.isFile) return err("not a file: ${f.path}")
@@ -762,3 +776,5 @@ internal class Calc(private val s: String) {
         return s.substring(st, i).toDoubleOrNull() ?: throw IllegalArgumentException("not a number at position ${st + 1}")
     }
 }
+
+private fun looksBinaryBytes(b: ByteArray): Boolean = b.take(4096).any { it.toInt() == 0 }
