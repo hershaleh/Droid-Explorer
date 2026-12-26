@@ -1192,4 +1192,11 @@
     <string name="options_compact">Use compact spacing (smaller rows)</string>
     <string name="sch_edit">Edit</string>
     <string name="sch_duplicate">Duplicate</string>
+    <string name="sck_menu">Check shortcuts</string>
+    <string name="sck_title">Shortcuts</string>
+    <string name="sck_none">No Droid Explorer shortcuts are pinned to the home screen.</string>
+    <string name="sck_all_ok">All %1$d shortcuts lead to folders that exist.</string>
+    <string name="sck_broken">%1$d of %2$d shortcuts lead to a folder that no longer exists:</string>
+    <string name="sck_disable">Switch them off</string>
+    <string name="sck_gone_message">This folder no longer exists.</string>
 </resources>
