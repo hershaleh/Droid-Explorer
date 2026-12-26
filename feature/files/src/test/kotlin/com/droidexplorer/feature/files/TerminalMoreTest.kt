@@ -546,3 +546,14 @@ class TerminalTailFromTest {
         } finally { root.deleteRecursively() }
     }
 }
+
+class TerminalLsFoldersTest {
+    @Test fun lsDShowsOnlyFolders() {
+        val root = Files.createTempDirectory("de-lsd").toFile()
+        try {
+            File(root, "f.txt").writeText("x"); File(root, "sub").mkdir()
+            val t = TerminalSession(root.path)
+            assertEquals(listOf("sub/"), t.exec("ls -d"))
+        } finally { root.deleteRecursively() }
+    }
+}

@@ -26,7 +26,7 @@ class TerminalSession(
         private const val MAX_TEXT_BYTES = 2L * 1024 * 1024
         private val HELP = mapOf(
             "cd" to "cd <folder>  –  go to a folder (.. goes up)",
-            "ls" to "ls [-l] [-t] [-S] [-r] [folder]  –  list a folder; -l adds size and date, -t newest first, -S biggest first, -r reverses",
+            "ls" to "ls [-l] [-t] [-S] [-r] [-d] [folder]  –  list a folder; -d shows only folders, -l adds size and date, -t newest first, -S biggest first, -r reverses",
             "pwd" to "pwd  –  show the current folder",
             "find" to "find <text|*> [folder] [-size +10m|-1k] [-days N] [-type f|d] [-empty]  –  names containing the text (* = any), in the folder and below, optionally only bigger/smaller, changed in the last N days, files or folders, only empty ones with -empty (at most $MAX_FIND)",
             "cp" to "cp <from> <to>  –  copy a file or folder; never overwrites",
@@ -161,7 +161,7 @@ class TerminalSession(
                 a.contains("-S") -> compareBy<File>({ !it.isDirectory }, { -it.length() }).then(byName)
                 else -> byName
             }
-            list.sortedWith(if (a.contains("-r")) order.reversed() else order).map { f ->
+            list.filter { !a.contains("-d") || it.isDirectory }.sortedWith(if (a.contains("-r")) order.reversed() else order).map { f ->
                 val n = f.name + if (f.isDirectory) "/" else ""
                 if (long) "%10s  %s  %s".format(if (f.isDirectory) "<dir>" else formatBytes(f.length()), java.text.SimpleDateFormat("yyyy-MM-dd HH:mm", java.util.Locale.US).format(java.util.Date(f.lastModified())), n) else n
             }.ifEmpty { listOf("(empty)") }
