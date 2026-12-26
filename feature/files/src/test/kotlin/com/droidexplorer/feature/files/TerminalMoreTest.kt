@@ -479,3 +479,18 @@ class TerminalCalTest {
         assertTrue(t.exec("cal").size >= 4)
     }
 }
+
+class TerminalBase64Test {
+    @Test fun base64EncodesAndDecodes() {
+        val root = Files.createTempDirectory("de-b64").toFile()
+        try {
+            File(root, "t.txt").writeText("hello")
+            File(root, "e.txt").writeText("aGVsbG8=\n")
+            val t = TerminalSession(root.path)
+            assertEquals(listOf("aGVsbG8="), t.exec("base64 t.txt"))
+            assertEquals(listOf("hello"), t.exec("base64 -d e.txt"))
+            File(root, "bad.txt").writeText("***")
+            assertTrue(t.exec("base64 -d bad.txt").first().startsWith("error"))
+        } finally { root.deleteRecursively() }
+    }
+}
