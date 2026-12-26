@@ -279,15 +279,17 @@ class TerminalSession(
             if (fmt == null) listOf(java.text.SimpleDateFormat("EEE yyyy-MM-dd HH:mm:ss", java.util.Locale.US).format(now))
             else {
                 val map = mapOf('Y' to "yyyy", 'm' to "MM", 'd' to "dd", 'H' to "HH", 'M' to "mm", 'S' to "ss", 'F' to "yyyy-MM-dd", 'T' to "HH:mm:ss", 'A' to "EEEE", 'a' to "EEE", 'B' to "MMMM", 'b' to "MMM", 'y' to "yy")
-                val sb = StringBuilder(); var i = 1
+                val sb = StringBuilder(); val lit = StringBuilder(); var i = 1
+                fun flushLit() { if (lit.isNotEmpty()) { sb.append('\'').append(lit.toString().replace("'", "''")).append('\''); lit.setLength(0) } }
                 while (i < fmt.length) {
                     val c = fmt[i]
                     if (c == '%' && i + 1 < fmt.length) {
                         val k = fmt[i + 1]
-                        if (k == '%') sb.append("'%'") else sb.append(map[k]?.let { it } ?: return err("date: unknown %$k"))
+                        if (k == '%') lit.append('%') else { flushLit(); sb.append(map[k] ?: return err("date: unknown %$k")) }
                         i += 2
-                    } else { sb.append(if (c.isLetter()) "'$c'" else if (c == '\'') "''" else c.toString()); i++ }
+                    } else { lit.append(c); i++ }
                 }
+                flushLit()
                 listOf(java.text.SimpleDateFormat(sb.toString(), java.util.Locale.US).format(now))
             }
         }
