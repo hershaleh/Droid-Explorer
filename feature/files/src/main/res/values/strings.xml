@@ -1181,4 +1181,5 @@
     <string name="tt_trimlines">הסרת רווחים בתחילת ובסוף שורות</string>
     <string name="tt_title">אות ראשונה גדולה בכל מילה</string>
     <string name="tt_join">חיבור השורות לשורה אחת</string>
+    <string name="tt_swap">החלפת אותיות גדולות וקטנות</string>
 </resources>
