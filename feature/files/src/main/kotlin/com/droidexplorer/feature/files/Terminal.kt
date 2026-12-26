@@ -31,7 +31,7 @@ class TerminalSession(
             "find" to "find <text|*> [folder] [-size +10m|-1k] [-days N] [-type f|d]  –  names containing the text (* = any), in the folder and below, optionally only bigger/smaller, changed in the last N days, files or folders (at most $MAX_FIND)",
             "cp" to "cp <from> <to>  –  copy a file or folder; never overwrites",
             "mv" to "mv <from> <to>  –  move or rename; never overwrites",
-            "grep" to "grep [-c] [-l] [-s] <text> [folder]  –  lines containing the text in text files, in the folder and below (at most $MAX_GREP); -c counts per file, -l lists file names only, -s matches letter case",
+            "grep" to "grep [-c] [-l] [-s] [-v] <text> [folder]  –  lines containing the text in text files, in the folder and below (at most $MAX_GREP); -c counts per file, -l lists file names only, -s matches letter case, -v shows the lines without the text",
             "du" to "du [-s] [folder]  –  the biggest items directly inside a folder; -s gives one total instead",
             "cat" to "cat [-n] <file>  –  the first $MAX_CAT lines of a text file; -n numbers them",
             "head" to "head [-n N] <file>  –  the first N lines of a text file (10 by default)",
@@ -201,9 +201,9 @@ class TerminalSession(
         }
         "grep" -> {
             val flags = a.takeWhile { it.length == 2 && it[0] == '-' }.map { it[1] }.toSet()
-            if (flags.any { it !in "cls" }) return err("grep options: -c (count per file), -l (file names only), -s (match case)")
+            if (flags.any { it !in "clsv" }) return err("grep options: -c (count per file), -l (file names only), -s (match case), -v (lines without the text)")
             val rest = a.drop(a.takeWhile { it.length == 2 && it[0] == '-' }.size)
-            val text = rest.firstOrNull() ?: return err("usage: grep [-c] [-l] [-s] <text> [folder]")
+            val text = rest.firstOrNull() ?: return err("usage: grep [-c] [-l] [-s] [-v] <text> [folder]")
             val root = resolve(rest.getOrNull(1) ?: cwd)
             if (!root.exists()) return err("not found: ${root.path}")
             val ignore = 's' !in flags
@@ -217,7 +217,7 @@ class TerminalSession(
                     f.bufferedReader().useLines { lines ->
                         for (l in lines) {
                             n++
-                            if (!l.contains(text, ignoreCase = ignore)) continue
+                            if (l.contains(text, ignoreCase = ignore) == ('v' in flags)) continue
                             count++
                             if ('c' in flags || 'l' in flags) { if ('l' in flags) break else continue }
                             hits.add("${f.path}:$n: ${l.trim().take(160)}"); if (hits.size >= MAX_GREP) break

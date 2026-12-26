@@ -445,3 +445,16 @@ class TerminalCommTest {
         } finally { root.deleteRecursively() }
     }
 }
+
+class TerminalGrepInvertTest {
+    @Test fun grepVShowsTheOtherLines() {
+        val root = Files.createTempDirectory("de-grepv").toFile()
+        try {
+            File(root, "t.txt").writeText("apple\nbanana\ncherry\n")
+            val t = TerminalSession(root.path)
+            val r = t.exec("grep -v an t.txt")
+            assertEquals(2, r.size)
+            assertTrue(r[0].endsWith(":1: apple") && r[1].endsWith(":3: cherry"))
+        } finally { root.deleteRecursively() }
+    }
+}
