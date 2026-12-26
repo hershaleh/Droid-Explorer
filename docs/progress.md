@@ -178,6 +178,7 @@ none of it has yet been verified on a physical device.
 - Text editor find: a match count and a "Replace" button that replaces one match at a time — simulation-tested only.
 - Text editor "Aa" menu: trim trailing spaces — simulation-tested only.
 - Text editor "Aa" menu: reverse the order of lines — simulation-tested only.
+- Text editor "Aa" menu: remove blank lines — simulation-tested only.
 - Terminal: "fold [-w N] <file>" wraps long lines — simulation-tested only.
 - Long-press a folder → "Open in new tab" — simulation-tested only.
 - Terminal: "fold [-w N] <file>" wraps long lines — simulation-tested only.
