@@ -532,3 +532,17 @@ class TerminalFindEmptyTest {
         } finally { root.deleteRecursively() }
     }
 }
+
+class TerminalTailFromTest {
+    @Test fun tailPlusStartsFromALine() {
+        val root = Files.createTempDirectory("de-tailp").toFile()
+        try {
+            File(root, "t.txt").writeText("1\n2\n3\n4\n")
+            val t = TerminalSession(root.path)
+            assertEquals(listOf("3", "4"), t.exec("tail -n +3 t.txt"))
+            assertEquals(listOf("1", "2", "3", "4"), t.exec("tail -n +1 t.txt"))
+            assertEquals(listOf("4"), t.exec("tail -n 1 t.txt"))
+            assertTrue(t.exec("tail -n +0 t.txt").first().startsWith("error"))
+        } finally { root.deleteRecursively() }
+    }
+}
