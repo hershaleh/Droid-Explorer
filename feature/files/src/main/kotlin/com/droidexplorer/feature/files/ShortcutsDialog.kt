@@ -30,7 +30,7 @@ object ShortcutList {
     )
     val editor = listOf(
         Entry("Ctrl+S", R.string.sc_ed_save), Entry("Ctrl+F", R.string.sc_ed_find), Entry("Ctrl+G", R.string.sc_ed_goto),
-        Entry("Ctrl+Z / Ctrl+Shift+Z", R.string.sc_ed_undo), Entry("Ctrl+D", R.string.sc_ed_dup), Entry("Ctrl+Shift+K", R.string.sc_ed_del), Entry("Ctrl+L", R.string.sc_ed_selline), Entry("Alt+↑ / ↓", R.string.sc_ed_move),
+        Entry("Ctrl+Z / Ctrl+Shift+Z", R.string.sc_ed_undo), Entry("Ctrl+D", R.string.sc_ed_dup), Entry("Ctrl+Shift+K", R.string.sc_ed_del), Entry("Ctrl+/", R.string.sc_ed_comment), Entry("Ctrl+L", R.string.sc_ed_selline), Entry("Alt+↑ / ↓", R.string.sc_ed_move),
     )
     val player = listOf(
         Entry("Space / K", R.string.sc_pl_toggle), Entry("← / →", R.string.sc_pl_seek), Entry("Shift+← / → , P / N", R.string.sc_pl_track),
