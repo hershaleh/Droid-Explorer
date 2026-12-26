@@ -409,3 +409,15 @@ class TerminalCalcTest {
         assertTrue(t.exec("calc").first().startsWith("error"))
     }
 }
+
+class TerminalSortUniqueTest {
+    @Test fun sortUDropsRepeats() {
+        val root = Files.createTempDirectory("de-sortu").toFile()
+        try {
+            File(root, "t.txt").writeText("b\na\nb\nc\na\n")
+            val t = TerminalSession(root.path)
+            assertEquals(listOf("a", "b", "c"), t.exec("sort -u t.txt"))
+            assertEquals(listOf("c", "b", "a"), t.exec("sort -u -r t.txt"))
+        } finally { root.deleteRecursively() }
+    }
+}
