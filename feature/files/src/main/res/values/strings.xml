@@ -1175,4 +1175,5 @@
     <string name="ctx_open_new_tab">פתיחה בלשונית חדשה</string>
     <string name="tt_trim">הסרת רווחים בסוף שורות</string>
     <string name="tt_reverse">היפוך סדר השורות</string>
+    <string name="tt_noblank">הסרת שורות ריקות</string>
 </resources>
