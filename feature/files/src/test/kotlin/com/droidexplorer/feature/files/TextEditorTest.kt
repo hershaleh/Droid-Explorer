@@ -181,7 +181,7 @@ class TextEditorTest {
     }
 
     @Test fun transformTrim() {
-        val v = androidx.compose.ui.text.input.TextFieldValue("a  \\nb\\t\\n c ")
-        assertEquals("a\\nb\\n c", TextTransforms.apply(TextTransforms.Kind.TRIM, v).text)
+        val v = androidx.compose.ui.text.input.TextFieldValue("a  \nb\t\n c ")
+        assertEquals("a\nb\n c", TextTransforms.apply(TextTransforms.Kind.TRIM, v).text)
     }
 }
