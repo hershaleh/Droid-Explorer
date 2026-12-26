@@ -182,6 +182,22 @@ fun LiveExplorerScreen(
     val tabs = remember(provider, rootPath, volumes) { androidx.compose.runtime.mutableStateListOf(newController()) }
     var tabIndex by remember(tabs) { mutableStateOf(0) }
     val controller = tabs[tabIndex.coerceIn(0, tabs.lastIndex)]
+    var tabsRestored by remember(tabs) { mutableStateOf(false) }
+    LaunchedEffect(tabs) {
+        if (TabRestore.enabled(settings)) {
+            val (saved, index) = TabRestore.load(settings) { p -> p == THIS_DEVICE || p == HOME || (!NetPath.isNet(p) && !Archives.isInside(p) && File(p).isDirectory) }
+            if (saved.isNotEmpty()) {
+                tabs[0].navigate(saved[0])
+                saved.drop(1).forEach { p -> val c2 = newController(); tabs.add(c2); c2.navigate(p) }
+                tabIndex = index.coerceAtMost(tabs.lastIndex)
+            }
+        }
+        tabsRestored = true
+    }
+    val openTabPaths = tabs.map { it.currentPath }
+    LaunchedEffect(openTabPaths, tabIndex, tabsRestored) {
+        if (tabsRestored && TabRestore.enabled(settings)) TabRestore.save(settings, openTabPaths, tabIndex)
+    }
     // Saved network locations behave like drives; every tab follows the saved list.
     val netVolumes = connections?.connections.orEmpty().map { VolumeInfo(it.label, it.rootPath) }
     LaunchedEffect(netVolumes, tabs.size) { tabs.forEach { it.networkVolumes = netVolumes } }
@@ -995,7 +1011,7 @@ fun LiveExplorerScreen(
             onClose = { dialog = null },
         )
         Dialog.Options -> FolderOptionsDialog(
-            current = FolderOptions(controller.startPage, controller.showHidden, controller.hideExtensions, controller.showStatusBar, controller.useIndex),
+            current = FolderOptions(controller.startPage, controller.showHidden, controller.hideExtensions, controller.showStatusBar, controller.useIndex, TabRestore.enabled(settings)),
             indexCount = remember { controller.indexSize() },
             indexCoverage = remember { controller.indexCoverage() },
             onClearIndex = controller::clearIndex,
@@ -1004,6 +1020,8 @@ fun LiveExplorerScreen(
                 controller.changeStartPage(o.startPage); controller.changeShowHidden(o.showHidden)
                 controller.changeHideExtensions(o.hideExtensions); controller.changeShowStatusBar(o.showStatusBar)
                 controller.changeUseIndex(o.useIndex)
+                settings.putBool(TabRestore.ENABLED, o.restoreTabs)
+                if (o.restoreTabs) TabRestore.save(settings, tabs.map { it.currentPath }, tabIndex)
             },
             onClose = { dialog = null },
         )

@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.platform.testTag
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -28,6 +29,7 @@ data class FolderOptions(
     val hideExtensions: Boolean = false,
     val showStatusBar: Boolean = true,
     val useIndex: Boolean = true,
+    val restoreTabs: Boolean = false,
 )
 
 /**
@@ -78,6 +80,7 @@ fun FolderOptionsDialog(
                     modifier = Modifier.fillMaxWidth(),
                 )
                 Text(stringResource(R.string.options_open_to_note), style = FluentTheme.typography.caption, color = c.textSecondary)
+                FluentCheckBox(o.restoreTabs, { o = o.copy(restoreTabs = it) }, label = stringResource(R.string.options_restore_tabs), modifier = Modifier.padding(top = 8.dp).testTag("options-restore-tabs"))
             } else if (tab == 2) {
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     FluentCheckBox(o.useIndex, { o = o.copy(useIndex = it) }, label = stringResource(R.string.options_use_index))
@@ -109,7 +112,7 @@ fun FolderOptionsDialog(
         ExplorerDialogButton(
             stringResource(R.string.options_restore),
             {
-                o = if (tab == 0) o.copy(startPage = "internal")
+                o = if (tab == 0) o.copy(startPage = "internal", restoreTabs = false)
                 else if (tab == 2) o.copy(useIndex = true)
                 else o.copy(showHidden = false, hideExtensions = false, showStatusBar = true)
             },
