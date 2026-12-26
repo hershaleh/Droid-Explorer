@@ -421,3 +421,15 @@ class TerminalSortUniqueTest {
         } finally { root.deleteRecursively() }
     }
 }
+
+class TerminalUniqDupTest {
+    @Test fun uniqDShowsOnlyRepeats() {
+        val root = Files.createTempDirectory("de-uniqd").toFile()
+        try {
+            File(root, "t.txt").writeText("a\na\nb\nc\nc\nc\n")
+            val t = TerminalSession(root.path)
+            assertEquals(listOf("a", "c"), t.exec("uniq -d t.txt"))
+            assertEquals(listOf("    2 a", "    3 c"), t.exec("uniq -c -d t.txt"))
+        } finally { root.deleteRecursively() }
+    }
+}

@@ -76,7 +76,7 @@ class TerminalSession(
             "tags" to "tags [label]  –  all labels, or the items with a label",
             "rule" to "rule list | rule run <name>  –  automation rules",
             "sort" to "sort [-r] [-n] [-u] <file>  –  the lines of a text file in order; -r reverses, -n sorts by number, -u drops repeated lines",
-            "uniq" to "uniq [-c] <file>  –  removes repeated lines that follow each other; -c counts them",
+            "uniq" to "uniq [-c] [-d] <file>  –  removes repeated lines that follow each other; -c counts them, -d shows only the repeated ones",
             "zip" to "zip <archive.zip> <item>...  –  put files and folders into a new ZIP; never overwrites",
             "unzip" to "unzip <archive> [folder]  –  extract an archive (zip, 7z, rar, tar, iso) into a folder (a folder named after it by default)",
             "file" to "file <path>  –  what kind of file it is, judged by its content",
@@ -586,12 +586,12 @@ class TerminalSession(
             sorted.take(MAX_CAT) + if (sorted.size > MAX_CAT) listOf("… only the first $MAX_CAT lines are shown") else emptyList()
         }
         "uniq" -> {
-            val count = a.contains("-c")
-            val f = resolve(a.firstOrNull { !it.startsWith("-") } ?: return err("usage: uniq [-c] <file>"))
+            val count = a.contains("-c"); val dupOnly = a.contains("-d")
+            val f = resolve(a.firstOrNull { !it.startsWith("-") } ?: return err("usage: uniq [-c] [-d] <file>"))
             if (!f.isFile) return err("not a file: ${f.path}")
             if (f.length() > MAX_TEXT_BYTES || looksBinary(f)) return err("not a text file")
             val out = ArrayList<String>(); var prev: String? = null; var n = 0
-            fun flush() { prev?.let { out += if (count) "%5d %s".format(n, it) else it } }
+            fun flush() { prev?.let { if (!dupOnly || n > 1) out += if (count) "%5d %s".format(n, it) else it } }
             for (l in f.readLines()) { if (l == prev) n++ else { flush(); prev = l; n = 1 } }
             flush()
             out.take(MAX_CAT) + if (out.size > MAX_CAT) listOf("… only the first $MAX_CAT lines are shown") else emptyList()
