@@ -186,6 +186,7 @@ none of it has yet been verified on a physical device.
 - Terminal: "which <command>" describes a command — simulation-tested only.
 - Terminal: "sed s/old/new/[g] <file>" shows a file with text replaced — simulation-tested only.
 - Text editor "Aa" menu: capitalise each word — simulation-tested only.
+- Text editor "Aa" menu: join lines into one — simulation-tested only.
 - Terminal: "fold [-w N] <file>" wraps long lines — simulation-tested only.
 - Long-press a folder → "Open in new tab" — simulation-tested only.
 - Terminal: "fold [-w N] <file>" wraps long lines — simulation-tested only.
