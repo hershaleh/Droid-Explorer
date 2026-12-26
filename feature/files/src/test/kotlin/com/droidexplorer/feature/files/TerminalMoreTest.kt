@@ -383,3 +383,16 @@ class TerminalSedTest {
         } finally { root.deleteRecursively() }
     }
 }
+
+class TerminalStringsTest {
+    @Test fun stringsFindsReadableText() {
+        val root = Files.createTempDirectory("de-str").toFile()
+        try {
+            File(root, "b.bin").writeBytes(byteArrayOf(0, 1) + "hello".toByteArray() + byteArrayOf(0, 2, 3) + "ab".toByteArray() + byteArrayOf(0) + "world!".toByteArray())
+            val t = TerminalSession(root.path)
+            assertEquals(listOf("hello", "world!"), t.exec("strings b.bin"))
+            assertEquals(listOf("hello", "ab", "world!"), t.exec("strings -n 2 b.bin"))
+            assertTrue(t.exec("strings nope").first().startsWith("error"))
+        } finally { root.deleteRecursively() }
+    }
+}

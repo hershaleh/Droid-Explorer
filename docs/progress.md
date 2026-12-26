@@ -185,6 +185,7 @@ none of it has yet been verified on a physical device.
 - Terminal: "tr <from> <to> <file>" replaces characters — simulation-tested only.
 - Terminal: "which <command>" describes a command — simulation-tested only.
 - Terminal: "sed s/old/new/[g] <file>" shows a file with text replaced — simulation-tested only.
+- Terminal: "strings [-n N] <file>" finds readable text inside any file — simulation-tested only.
 - Text editor "Aa" menu: capitalise each word — simulation-tested only.
 - Text editor "Aa" menu: join lines into one — simulation-tested only.
 - Text editor "Aa" menu: swap letter case — simulation-tested only.
