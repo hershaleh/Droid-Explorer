@@ -355,3 +355,17 @@ class TerminalTrTest {
         } finally { root.deleteRecursively() }
     }
 }
+
+class TerminalWhichTest {
+    @Test fun whichDescribesACommand() {
+        val root = Files.createTempDirectory("de-which").toFile()
+        try {
+            val t = TerminalSession(root.path)
+            val r = t.exec("which cd")
+            assertEquals("cd: built-in", r.first())
+            assertTrue(r[1].startsWith("cd <folder>"))
+            assertTrue(t.exec("which nope").first().startsWith("error"))
+            assertTrue(t.exec("which").first().startsWith("error"))
+        } finally { root.deleteRecursively() }
+    }
+}
