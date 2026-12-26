@@ -214,6 +214,7 @@ none of it has yet been verified on a physical device.
 - Terminal: "seq" and "realpath" — simulation-tested only.
 - Terminal: "expand [-t N] <file>" turns tabs into spaces — simulation-tested only.
 - Terminal: `mkdir -p` and several names at once (before, `-p` made a folder called "-p") — simulation-tested only.
+- Compare: two text files are also compared line by line (added / removed lines with a little context) — simulation-tested only.
 
 ## Not done
 - PDF text selection (search is done: find in the viewer and `content:` search).
