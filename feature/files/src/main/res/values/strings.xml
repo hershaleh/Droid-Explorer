@@ -1183,4 +1183,5 @@
     <string name="tt_join">חיבור השורות לשורה אחת</string>
     <string name="tt_swap">החלפת אותיות גדולות וקטנות</string>
     <string name="tt_sortdesc">מיון שורות מ-Z ל-A</string>
+    <string name="sc_ed_move">עורך: הזזת שורה למעלה או למטה</string>
 </resources>
