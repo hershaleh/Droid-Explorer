@@ -88,4 +88,30 @@ class MusicLibraryTest {
         assertEquals(4, played!!.first.size)
         assertEquals(0, played!!.second)
     }
+
+    @Test fun tracksGroupByGenreAndByFolder() {
+        val t = listOf(
+            Track("/m/rock/a.mp3", "A", "x", "y", 1, "Rock"),
+            Track("/m/rock/b.mp3", "B", "x", "y", 1, "rock"),
+            Track("/m/jazz/c.mp3", "C", "x", "y", 1, "Jazz"),
+            Track("/m/jazz/d.mp3", "D", "x", "y", 1),
+        )
+        val g = MusicLibrary.groups(t, MusicLibrary.By.GENRE)
+        assertEquals(listOf("Jazz", "Rock", ""), g.map { it.first })
+        assertEquals(2, g[1].second.size)
+        val f = MusicLibrary.groups(t, MusicLibrary.By.FOLDER)
+        assertEquals(listOf("/m/jazz", "/m/rock"), f.map { it.first })
+    }
+
+    @Test fun aPlaylistTrackMovesUpAndDownButNotOffTheEnds() {
+        val p = Playlists(InMemorySettings())
+        p.create("mix"); p.add("mix", listOf("/1", "/2", "/3"))
+        assertEquals(true, p.move("mix", "/3", -1))
+        assertEquals(listOf("/1", "/3", "/2"), p.tracks("mix"))
+        assertEquals(true, p.move("mix", "/1", 1))
+        assertEquals(listOf("/3", "/1", "/2"), p.tracks("mix"))
+        assertEquals(false, p.move("mix", "/3", -1))
+        assertEquals(false, p.move("mix", "/2", 1))
+        assertEquals(false, p.move("mix", "/nope", 1))
+    }
 }

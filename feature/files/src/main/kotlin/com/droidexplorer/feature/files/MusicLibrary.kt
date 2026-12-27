@@ -4,23 +4,25 @@ import android.content.ContentResolver
 import android.provider.MediaStore
 import java.io.File
 
-data class Track(val path: String, val title: String, val artist: String, val album: String, val durationMs: Long)
+data class Track(val path: String, val title: String, val artist: String, val album: String, val durationMs: Long, val genre: String = "")
 
 /** The phone's music, grouped by artist or album, plus simple playlists kept in the app's settings. */
 object MusicLibrary {
-    enum class By { ARTIST, ALBUM }
+    enum class By { ARTIST, ALBUM, GENRE, FOLDER }
 
     /** Every music file Android has indexed (needs the storage permission the app already asks for). */
     fun load(resolver: ContentResolver): List<Track> {
         val out = ArrayList<Track>()
         @Suppress("DEPRECATION")
-        val cols = arrayOf(MediaStore.Audio.Media.DATA, MediaStore.Audio.Media.TITLE, MediaStore.Audio.Media.ARTIST, MediaStore.Audio.Media.ALBUM, MediaStore.Audio.Media.DURATION)
+        val withGenre = android.os.Build.VERSION.SDK_INT >= 30
+        val cols = arrayOf(MediaStore.Audio.Media.DATA, MediaStore.Audio.Media.TITLE, MediaStore.Audio.Media.ARTIST, MediaStore.Audio.Media.ALBUM, MediaStore.Audio.Media.DURATION) +
+            if (withGenre) arrayOf(MediaStore.Audio.Media.GENRE) else emptyArray()
         runCatching {
             resolver.query(MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, cols, "${MediaStore.Audio.Media.IS_MUSIC} != 0", null, MediaStore.Audio.Media.TITLE + " COLLATE NOCASE")?.use { c ->
                 while (c.moveToNext()) {
                     val path = c.getString(0) ?: continue
                     fun s(i: Int) = c.getString(i)?.takeUnless { it == "<unknown>" }.orEmpty()
-                    out.add(Track(path, s(1).ifBlank { File(path).nameWithoutExtension }, s(2), s(3), c.getLong(4)))
+                    out.add(Track(path, s(1).ifBlank { File(path).nameWithoutExtension }, s(2), s(3), c.getLong(4), if (withGenre) s(5) else ""))
                 }
             }
         }
@@ -29,7 +31,7 @@ object MusicLibrary {
 
     /** Groups sorted by name ignoring case; tracks without that tag are collected under the empty name, last. */
     fun groups(tracks: List<Track>, by: By): List<Pair<String, List<Track>>> {
-        val key: (Track) -> String = { if (by == By.ARTIST) it.artist else it.album }
+        val key: (Track) -> String = { when (by) { By.ARTIST -> it.artist; By.ALBUM -> it.album; By.GENRE -> it.genre; By.FOLDER -> File(it.path).parent.orEmpty() } }
         val map = tracks.groupBy { key(it).trim().lowercase() }
         fun name(list: List<Track>) = key(list.first()).trim()
         val named = map.filterKeys { it.isNotEmpty() }.values.sortedBy { it.let(::name).lowercase() }.map { name(it) to it.sortedBy { t -> t.title.lowercase() } }
@@ -78,6 +80,17 @@ class Playlists(private val settings: ExplorerSettings) {
         settings.putList(key(name), have + fresh)
         return fresh.size
     }
+    /** Moves [path] one place up ([delta] = -1) or down (+1) in the playlist; false when it cannot move. */
+    fun move(name: String, path: String, delta: Int): Boolean {
+        val l = tracks(name).toMutableList()
+        val i = l.indexOf(path)
+        val j = i + delta
+        if (i < 0 || j !in l.indices) return false
+        l[i] = l[j].also { l[j] = l[i] }
+        settings.putList(key(name), l)
+        return true
+    }
+
     fun remove(name: String, path: String) { settings.putList(key(name), tracks(name).filter { it != path }) }
 
     companion object { const val NAMES = "playlistNames" }

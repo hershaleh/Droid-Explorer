@@ -60,14 +60,18 @@ fun MusicLibraryDialog(
     var note by remember { mutableStateOf<String?>(null) }
     val unknown = stringResource(R.string.mus_unknown)
     val saveFailed = stringResource(R.string.mus_save_failed)
-    val labels = listOf(R.string.mus_artists, R.string.mus_albums, R.string.mus_songs, R.string.mus_playlists).map { stringResource(it) }
+    val labels = listOf(R.string.mus_artists, R.string.mus_albums, R.string.mus_songs, R.string.mus_playlists, R.string.mus_genres, R.string.mus_folders).map { stringResource(it) }
 
     fun reset() { open = null; openPlaylist = null; adding = null; note = null }
-    @Composable fun TrackRows(list: List<Track>, onRemove: ((Track) -> Unit)? = null) {
+    @Composable fun TrackRows(list: List<Track>, onRemove: ((Track) -> Unit)? = null, onMove: ((Track, Int) -> Unit)? = null) {
         list.forEachIndexed { i, t ->
             Row(Modifier.fillMaxWidth().clickable { onPlay(list.map { it.path }, i) }.padding(vertical = 6.dp).testTag("mus-track"), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(t.title + if (t.artist.isNotEmpty()) " — " + t.artist else "", color = c.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
                 Text(MediaKinds.clock(t.durationMs.toInt()), color = c.textSecondary)
+                if (onMove != null) {
+                    Text("▲", color = c.textSecondary, modifier = Modifier.clickable { onMove(t, -1) }.testTag("mus-up"))
+                    Text("▼", color = c.textSecondary, modifier = Modifier.clickable { onMove(t, 1) }.testTag("mus-down"))
+                }
                 if (onRemove != null) Text("✕", color = c.textSecondary, modifier = Modifier.clickable { onRemove(t) }.testTag("mus-remove"))
             }
         }
@@ -124,7 +128,7 @@ fun MusicLibraryDialog(
                         val items = playlists.tracks(pl).map { p -> all.firstOrNull { it.path == p } ?: Track(p, File(p).nameWithoutExtension, "", "", 0L) }
                         Text(pl, color = c.textPrimary)
                         if (items.isEmpty()) Text(stringResource(R.string.mus_empty_playlist), color = c.textSecondary)
-                        TrackRows(items, onRemove = { t -> playlists.remove(pl, t.path); rev++; note = null })
+                        TrackRows(items, onRemove = { t -> playlists.remove(pl, t.path); rev++; note = null }, onMove = { t, dlt -> if (playlists.move(pl, t.path, dlt)) rev++ })
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             if (saveInto != null && items.isNotEmpty()) Box(Modifier.testTag("mus-save-m3u")) {
                                 ExplorerDialogButton(stringResource(R.string.mus_save_m3u), {
@@ -137,7 +141,7 @@ fun MusicLibraryDialog(
                     }
                 } else if (open != null) {
                     val (name, list) = open!!
-                    Text(name.ifEmpty { unknown }, color = c.textPrimary)
+                    Text((if (tab == 5) name.substringAfterLast('/') else name).ifEmpty { unknown }, color = c.textPrimary)
                     TrackRows(list)
                     AddRow(list)
                 } else if (tab == 2) {
@@ -147,11 +151,11 @@ fun MusicLibraryDialog(
                     TrackRows(shown)
                     AddRow(shown)
                 } else {
-                    val groups = MusicLibrary.groups(all, if (tab == 0) MusicLibrary.By.ARTIST else MusicLibrary.By.ALBUM)
+                    val groups = MusicLibrary.groups(all, when (tab) { 0 -> MusicLibrary.By.ARTIST; 1 -> MusicLibrary.By.ALBUM; 4 -> MusicLibrary.By.GENRE; else -> MusicLibrary.By.FOLDER })
                     if (groups.isEmpty()) Text(stringResource(R.string.mus_none), color = c.textSecondary)
                     groups.forEach { (n, list) ->
                         Row(Modifier.fillMaxWidth().clickable { open = n to list }.padding(vertical = 8.dp).testTag("mus-group"), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Text(n.ifEmpty { unknown }, color = c.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                            Text((if (tab == 5) n.substringAfterLast('/') else n).ifEmpty { unknown }, color = c.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
                             Text("${list.size}", color = c.textSecondary)
                         }
                     }
