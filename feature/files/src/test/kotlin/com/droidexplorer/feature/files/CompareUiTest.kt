@@ -42,8 +42,9 @@ class CompareUiTest {
         rule.waitUntil(5000) { rule.onAllNodesWithText("b.txt").fetchSemanticsNodes().isNotEmpty() }
         rule.waitUntil(10000) { rule.onAllNodesWithText("a.txt").fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithText("a.txt").performTouchInput { longClick() }
+        rule.waitUntil(10000) { rule.onAllNodesWithText("1 item selected", substring = true).fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithText("b.txt").performClick()
-        rule.waitForIdle()
+        rule.waitUntil(10000) { rule.onAllNodesWithText("2 items selected", substring = true).fetchSemanticsNodes().isNotEmpty() }
         rule.waitUntil(10000) { rule.onAllNodesWithContentDescription("See more").fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithContentDescription("See more").performClick()
         rule.waitUntil(10000) { rule.onAllNodesWithText("Tools").fetchSemanticsNodes().isNotEmpty() }
