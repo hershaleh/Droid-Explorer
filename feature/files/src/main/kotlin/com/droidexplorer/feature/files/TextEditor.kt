@@ -83,7 +83,9 @@ fun TextEditor(path: String, onClose: () -> Unit) {
     var layout by remember { mutableStateOf<androidx.compose.ui.text.TextLayoutResult?>(null) }
     val vScroll = rememberScrollState()
     val scope = androidx.compose.runtime.rememberCoroutineScope()
-    val lang = remember(path) { ConfigTools.langOf(file.name) }
+    val autoLang = remember(path) { ConfigTools.langOf(file.name) }
+    var langPick by remember(path) { mutableStateOf<Lang?>(null) }
+    val lang = langPick ?: autoLang
     val config = remember(path) { ConfigTools.isConfig(file.name) }
     var problem by remember(path) { mutableStateOf<String?>(null) }
     var charset by remember(path) { mutableStateOf(doc?.charsetName ?: "UTF-8") }
@@ -292,6 +294,7 @@ fun TextEditor(path: String, onClose: () -> Unit) {
                     }
                     Text(stringResource(R.string.editor_trim), color = c.accent, style = FluentTheme.typography.caption, modifier = Modifier.clickable { edit(TextFieldValue(TextCleanup.tidy(value.text), TextRange(0))) }.padding(end = 8.dp).testTag("editor-trim"))
                     Text("A $fontSize", color = c.accent, style = FluentTheme.typography.caption, modifier = Modifier.clickable { fontSize = EditorFont.next(fontSize) }.padding(end = 8.dp).testTag("editor-fontsize"))
+                    Text(lang.name.lowercase().replaceFirstChar { it.uppercase() }, color = c.accent, style = FluentTheme.typography.caption, modifier = Modifier.clickable { langPick = Lang.values()[(lang.ordinal + 1) % Lang.values().size] }.padding(end = 8.dp).testTag("editor-lang"))
                     Text(if (crlf) "CRLF" else "LF", color = c.accent, style = FluentTheme.typography.caption, modifier = Modifier.clickable { crlf = !crlf }.padding(end = 8.dp).testTag("editor-eol"))
                     Text("$lines  ·  $words words  ·  Ln $ln, Col $col", color = c.textSecondary, style = FluentTheme.typography.caption, modifier = Modifier.testTag("editor-position"))
                     Text(
