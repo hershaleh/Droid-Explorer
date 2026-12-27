@@ -82,4 +82,16 @@ class DiagnosticsTest {
         rule.onNodeWithText("Diagnostics and support…").performClick()
         rule.waitUntil(10000) { rule.onAllNodesWithText("Diagnostics").fetchSemanticsNodes().isNotEmpty() }
     }
+
+    @Test fun theLogCanBeCutToATimeRange() {
+        val fmt = java.text.SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss", java.util.Locale.US)
+        val old = fmt.format(java.util.Date(1_000_000_000_000L))
+        val recent = fmt.format(java.util.Date(1_000_000_000_000L + 3600_000L))
+        val text = "$old\tE\ttag\told one\n    at old.Stack\n$recent\tE\ttag\tnew one\n    at new.Stack\n"
+        val cut = AppLog.since(text, 1_000_000_000_000L + 1800_000L)
+        org.junit.Assert.assertTrue("new one" in cut && "new.Stack" in cut)
+        org.junit.Assert.assertFalse("old one" in cut || "old.Stack" in cut)
+        org.junit.Assert.assertEquals(text, AppLog.since(text, 0))
+        org.junit.Assert.assertEquals("", AppLog.since(text, 2_000_000_000_000L))
+    }
 }

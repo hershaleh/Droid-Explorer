@@ -1204,4 +1204,7 @@
     <string name="editor_external">This file was changed by another app.</string>
     <string name="editor_reload">Reload</string>
     <string name="editor_keep_mine">Keep mine</string>
+    <string name="dg_range_all">Whole error history</string>
+    <string name="dg_range_day">Last 24 hours</string>
+    <string name="dg_range_week">Last 7 days</string>
 </resources>

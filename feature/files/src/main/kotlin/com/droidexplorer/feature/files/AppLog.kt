@@ -57,6 +57,19 @@ object AppLog {
 
     fun rawText(): String = file?.takeIf { it.isFile }?.let { synchronized(lock) { it.readText() } }.orEmpty()
 
+    /** The log text keeping only entries stamped at or after [sinceMillis]; stack lines follow their entry. 0 keeps everything. */
+    fun since(text: String, sinceMillis: Long): String {
+        if (sinceMillis <= 0) return text
+        val fmt = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss", Locale.US)
+        var keep = true
+        return text.lineSequence().filter { line ->
+            if (line.isNotEmpty() && !line.startsWith(" ")) {
+                keep = runCatching { fmt.parse(line.substringBefore('\t'))!!.time >= sinceMillis }.getOrDefault(true)
+            }
+            keep && line.isNotEmpty()
+        }.joinToString("\n", postfix = "\n").let { if (it == "\n") "" else it }
+    }
+
     fun clear() { synchronized(lock) { file?.delete() } }
 
     /** Records an unexpected crash, then lets the previous handler (Android's own) carry on. */

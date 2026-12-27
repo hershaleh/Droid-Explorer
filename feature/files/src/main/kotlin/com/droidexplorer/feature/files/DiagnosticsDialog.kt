@@ -40,6 +40,9 @@ fun DiagnosticsDialog(versionName: String, saveInto: String?, onSaved: () -> Uni
     var includeDevice by remember { mutableStateOf(true) }
     var includeLog by remember { mutableStateOf(true) }
     var redact by remember { mutableStateOf(true) }
+    var rangeIdx by remember { mutableStateOf(0) }
+    val rangeLabels = listOf(stringResource(R.string.dg_range_all), stringResource(R.string.dg_range_day), stringResource(R.string.dg_range_week))
+    val since = when (rangeIdx) { 1 -> System.currentTimeMillis() - 86_400_000L; 2 -> System.currentTimeMillis() - 7 * 86_400_000L; else -> 0L }
     var preview by remember { mutableStateOf(false) }
     var message by remember { mutableStateOf<String?>(null) }
     var refresh by remember { mutableStateOf(0) }
@@ -57,7 +60,7 @@ fun DiagnosticsDialog(versionName: String, saveInto: String?, onSaved: () -> Uni
         onDismissRequest = onClose,
         buttons = {
             if (saveInto != null) ExplorerDialogButton(stringResource(R.string.dg_export), {
-                val text = Diagnostics.report(context, versionName, checks.orEmpty(), includeDevice, includeLog, redact, label)
+                val text = Diagnostics.report(context, versionName, checks.orEmpty(), includeDevice, includeLog, redact, label, since)
                 val f = Diagnostics.exportZip(File(saveInto), text)
                 message = if (f != null) { onSaved(); saved.format(f.name) } else failed
             }, enabled = checks != null)
@@ -82,9 +85,10 @@ fun DiagnosticsDialog(versionName: String, saveInto: String?, onSaved: () -> Uni
             Text(stringResource(R.string.dg_report_note), color = c.textSecondary)
             FluentCheckBox(includeDevice, { includeDevice = it }, label = stringResource(R.string.dg_include_device))
             FluentCheckBox(includeLog, { includeLog = it }, label = stringResource(R.string.dg_include_log))
+            if (includeLog) com.droidexplorer.ui.design.controls.ExplorerComboBox(rangeLabels[rangeIdx], rangeLabels, { rangeIdx = it }, Modifier.fillMaxWidth().testTag("dg-range"))
             FluentCheckBox(redact, { redact = it }, label = stringResource(R.string.dg_redact), modifier = Modifier.testTag("dg-redact"))
             ExplorerDialogButton(stringResource(if (preview) R.string.dg_hide_preview else R.string.dg_preview), { preview = !preview })
-            if (preview) Text(Diagnostics.report(context, versionName, list, includeDevice, includeLog, redact, label), style = FluentTheme.typography.caption, color = c.textPrimary, modifier = Modifier.testTag("dg-preview"))
+            if (preview) Text(Diagnostics.report(context, versionName, list, includeDevice, includeLog, redact, label, since), style = FluentTheme.typography.caption, color = c.textPrimary, modifier = Modifier.testTag("dg-preview"))
             ExplorerDialogButton(stringResource(R.string.dg_clear), { AppLog.clear(); refresh++ })
         }
     }
