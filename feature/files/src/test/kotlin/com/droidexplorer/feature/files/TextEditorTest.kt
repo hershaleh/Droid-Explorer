@@ -264,4 +264,10 @@ class TextEditorTest {
         rule.waitUntil(5000) { rule.onAllNodesWithTag("editor-external").fetchSemanticsNodes().isEmpty() }
         rule.onNodeWithTag("editor-text").assertTextContains("changed outside", substring = true)
     }
+
+    @Test fun theSyntaxCanBePickedByHand() {
+        rule.onNodeWithTag("editor-lang").assertTextContains("Plain")
+        rule.onNodeWithTag("editor-lang").performClick()
+        rule.onNodeWithTag("editor-lang").assertTextContains("Json")
+    }
 }

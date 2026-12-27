@@ -207,6 +207,7 @@ none of it has yet been verified on a physical device.
 - Text editor: Ctrl+L selects the current line — simulation-tested only.
 - Text editor: Ctrl+/ comments or uncomments the current line — simulation-tested only.
 - Text editor: when another app changes the open file, a bar offers "Reload" or "Keep mine" (checked every 2 seconds) — simulation-tested only.
+- Text editor: the status bar shows the syntax (Plain, Json, Xml …); tapping it picks the next one by hand — simulation-tested only.
 - Terminal: "fold [-w N] <file>" wraps long lines — simulation-tested only.
 - Long-press a folder → "Open in new tab" — simulation-tested only.
 - Terminal: "fold [-w N] <file>" wraps long lines — simulation-tested only.
