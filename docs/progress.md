@@ -216,6 +216,7 @@ none of it has yet been verified on a physical device.
 - Terminal: "seq" and "realpath" — simulation-tested only.
 - Terminal: "expand [-t N] <file>" turns tabs into spaces — simulation-tested only.
 - Terminal: `mkdir -p` and several names at once (before, `-p` made a folder called "-p") — simulation-tested only.
+- Picture viewer: a ▦ button shows a strip of small pictures to jump to any picture in the folder — simulation-tested only.
 - Music: tabs by genre (Android 11+) and by folder, and ▲ / ▼ to reorder a playlist — simulation-tested only.
 - Home tool "Check shortcuts": finds pinned home-screen shortcuts whose folder is gone and switches them off — logic and dialog tested; the real launcher not tried.
 - Scheduled tasks: "Edit" (changes folders, mode, interval; keeps the history) and "Duplicate" — simulation-tested only.

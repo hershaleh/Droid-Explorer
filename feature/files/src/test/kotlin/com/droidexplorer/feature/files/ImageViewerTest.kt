@@ -6,6 +6,7 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -154,5 +155,16 @@ class ImageViewerTest {
         val saved = ImageLoading.load(File(root, "a - Edited.png").path)!!
         assertEquals(20, saved.width); assertEquals(20, saved.height)
         assertEquals(40, ImageLoading.load(File(root, "a.png").path)!!.width)
+    }
+
+    @Test fun theStripOfSmallPicturesJumpsToAPicture() {
+        content(withBin = false)
+        rule.waitUntil(5000) { count("a.png") > 0 }
+        rule.onNodeWithText("a.png").performClick()
+        rule.waitUntil(5000) { count("1 / 3") > 0 }
+        rule.onNodeWithTag("viewer-strip-button").performClick()
+        rule.waitUntil(5000) { rule.onAllNodesWithTag("viewer-strip-item").fetchSemanticsNodes().size == 3 }
+        rule.onAllNodesWithTag("viewer-strip-item")[1].performClick()
+        rule.waitUntil(5000) { count("2 / 3") > 0 }
     }
 }

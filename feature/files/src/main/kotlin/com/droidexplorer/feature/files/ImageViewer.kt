@@ -2,6 +2,8 @@ package com.droidexplorer.feature.files
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
@@ -123,6 +125,7 @@ fun ImageViewer(
     var slideshow by remember { mutableStateOf(false) }
     var slideSeconds by remember { mutableIntStateOf(SlideshowSpeeds.DEFAULT) }
     var infoOpen by remember { mutableStateOf(false) }
+    var stripOpen by remember { mutableStateOf(false) }
     val rtl = androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl
 
     fun go(delta: Int) { if (list.size > 1) index = (index + delta + list.size) % list.size }
@@ -223,6 +226,26 @@ fun ImageViewer(
                 if (note != null) Text(note, color = Color(0xFF9FE0A0), maxLines = 1, modifier = Modifier.testTag("viewer-note"))
                 Text("${index + 1} / ${list.size}  ·  $info", color = Color(0xFFCCCCCC), maxLines = 1)
             }
+            if (bars && stripOpen && list.size > 1) {
+                val listState = androidx.compose.foundation.lazy.rememberLazyListState()
+                LaunchedEffect(index) { listState.animateScrollToItem((index - 2).coerceAtLeast(0)) }
+                androidx.compose.foundation.lazy.LazyRow(
+                    state = listState,
+                    modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 60.dp).fillMaxWidth().background(Color(0x99000000)).padding(6.dp).testTag("viewer-strip"),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    items(list.size) { i ->
+                        val p = list[i]
+                        var bmp by remember(p) { mutableStateOf(Thumbnails.cached(p, 96)) }
+                        LaunchedEffect(p) { if (bmp == null) bmp = withContext(Dispatchers.IO) { Thumbnails.load(p, 96) } }
+                        Box(
+                            Modifier.size(56.dp).background(Color(0xFF303030))
+                                .then(if (i == index) Modifier.border(2.dp, Color(0xFF60CDFF)) else Modifier)
+                                .clickable { index = i }.testTag("viewer-strip-item"),
+                        ) { bmp?.let { Image(it.asImageBitmap(), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop) } }
+                    }
+                }
+            }
             if (bars && adjustOpen) ImageAdjustPanel(
                 value = adj, onLive = { adj = it }, onCommit = { commitAdjust(it) },
                 canUndo = adjPos > 0, canRedo = adjPos < adjHistory.lastIndex,
@@ -253,6 +276,7 @@ fun ImageViewer(
                 }
                 if (list.size > 1) ViewerButton(if (slideshow) FluentIcons.Pause else FluentIcons.Play, stringResource(R.string.vi_slideshow), { slideshow = !slideshow })
                 if (list.size > 1 && slideshow) androidx.compose.foundation.layout.Box(Modifier.size(44.dp).clickable { slideSeconds = SlideshowSpeeds.next(slideSeconds) }.testTag("viewer-slide-speed"), contentAlignment = Alignment.Center) { Text("${slideSeconds}s", color = Color.White) }
+                if (list.size > 1) androidx.compose.foundation.layout.Box(Modifier.size(44.dp).clickable { stripOpen = !stripOpen }.testTag("viewer-strip-button"), contentAlignment = Alignment.Center) { Text("▦", color = if (stripOpen) Color(0xFF60CDFF) else Color.White) }
                 androidx.compose.foundation.layout.Box(Modifier.size(44.dp).clickable { infoOpen = !infoOpen }.testTag("viewer-info-button"), contentAlignment = Alignment.Center) { Text("ⓘ", color = if (infoOpen) Color(0xFF60CDFF) else Color.White) }
                 ViewerButton(FluentIcons.View, stringResource(if (scale > 1f) R.string.viewer_fit else R.string.viewer_zoom), {
                     if (scale > 1f) { scale = 1f; offset = Offset.Zero } else scale = 2.5f
