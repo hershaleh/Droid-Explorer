@@ -44,7 +44,7 @@ object Diagnostics {
     }
 
     /** The readable report: app, device, self-tests and the error history, with sensitive details hidden when [redact]. */
-    fun report(context: Context, versionName: String, checks: List<Check>, includeDevice: Boolean, includeLog: Boolean, redact: Boolean, label: (String) -> String): String {
+    fun report(context: Context, versionName: String, checks: List<Check>, includeDevice: Boolean, includeLog: Boolean, redact: Boolean, sinceMillis: Long = 0, label: (String) -> String): String {
         val text = buildString {
             appendLine("Droid Explorer $versionName")
             appendLine("Created: " + java.text.SimpleDateFormat("yyyy-MM-dd HH:mm:ss", java.util.Locale.US).format(java.util.Date()))
@@ -52,7 +52,7 @@ object Diagnostics {
             appendLine("== Self-tests ==")
             checks.forEach { appendLine("${if (it.ok) "OK  " else "FAIL"} ${label(it.id)}${if (it.detail.isNotEmpty()) " (${it.detail})" else ""}") }
             if (includeDevice) { appendLine(); append(DeviceInfo.report(DeviceInfo.collect(context), { k -> k })) }
-            if (includeLog) { appendLine(); appendLine("== Error history =="); append(AppLog.rawText().ifBlank { "(empty)\n" }) }
+            if (includeLog) { appendLine(); appendLine("== Error history =="); append(AppLog.since(AppLog.rawText(), sinceMillis).ifBlank { "(empty)\n" }) }
         }
         return if (redact) Redactor.redact(text) else text
     }

@@ -1204,4 +1204,7 @@
     <string name="editor_external">הקובץ שונה על ידי אפליקציה אחרת.</string>
     <string name="editor_reload">טעינה מחדש</string>
     <string name="editor_keep_mine">להשאיר את שלי</string>
+    <string name="dg_range_all">כל היסטוריית השגיאות</string>
+    <string name="dg_range_day">24 השעות האחרונות</string>
+    <string name="dg_range_week">7 הימים האחרונים</string>
 </resources>
