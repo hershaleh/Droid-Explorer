@@ -44,7 +44,7 @@ object Diagnostics {
     }
 
     /** The readable report: app, device, self-tests and the error history, with sensitive details hidden when [redact]. */
-    fun report(context: Context, versionName: String, checks: List<Check>, includeDevice: Boolean, includeLog: Boolean, redact: Boolean, label: (String) -> String, sinceMillis: Long = 0): String {
+    fun report(context: Context, versionName: String, checks: List<Check>, includeDevice: Boolean, includeLog: Boolean, redact: Boolean, sinceMillis: Long = 0, label: (String) -> String): String {
         val text = buildString {
             appendLine("Droid Explorer $versionName")
             appendLine("Created: " + java.text.SimpleDateFormat("yyyy-MM-dd HH:mm:ss", java.util.Locale.US).format(java.util.Date()))

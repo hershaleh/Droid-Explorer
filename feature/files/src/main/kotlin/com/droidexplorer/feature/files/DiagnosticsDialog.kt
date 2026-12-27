@@ -60,7 +60,7 @@ fun DiagnosticsDialog(versionName: String, saveInto: String?, onSaved: () -> Uni
         onDismissRequest = onClose,
         buttons = {
             if (saveInto != null) ExplorerDialogButton(stringResource(R.string.dg_export), {
-                val text = Diagnostics.report(context, versionName, checks.orEmpty(), includeDevice, includeLog, redact, label, since)
+                val text = Diagnostics.report(context, versionName, checks.orEmpty(), includeDevice, includeLog, redact, since, label)
                 val f = Diagnostics.exportZip(File(saveInto), text)
                 message = if (f != null) { onSaved(); saved.format(f.name) } else failed
             }, enabled = checks != null)
@@ -88,7 +88,7 @@ fun DiagnosticsDialog(versionName: String, saveInto: String?, onSaved: () -> Uni
             if (includeLog) com.droidexplorer.ui.design.controls.ExplorerComboBox(rangeLabels[rangeIdx], rangeLabels, { rangeIdx = it }, Modifier.fillMaxWidth().testTag("dg-range"))
             FluentCheckBox(redact, { redact = it }, label = stringResource(R.string.dg_redact), modifier = Modifier.testTag("dg-redact"))
             ExplorerDialogButton(stringResource(if (preview) R.string.dg_hide_preview else R.string.dg_preview), { preview = !preview })
-            if (preview) Text(Diagnostics.report(context, versionName, list, includeDevice, includeLog, redact, label, since), style = FluentTheme.typography.caption, color = c.textPrimary, modifier = Modifier.testTag("dg-preview"))
+            if (preview) Text(Diagnostics.report(context, versionName, list, includeDevice, includeLog, redact, since, label), style = FluentTheme.typography.caption, color = c.textPrimary, modifier = Modifier.testTag("dg-preview"))
             ExplorerDialogButton(stringResource(R.string.dg_clear), { AppLog.clear(); refresh++ })
         }
     }
