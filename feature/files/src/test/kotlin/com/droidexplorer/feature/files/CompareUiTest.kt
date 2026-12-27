@@ -2,6 +2,7 @@ package com.droidexplorer.feature.files
 
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.longClick
+import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -39,10 +40,15 @@ class CompareUiTest {
             DroidExplorerTheme { SplitExplorerScreen(ArchiveAwareProvider(LocalStorageProvider()), dir.path, listOf(VolumeInfo("Internal", dir.path))) }
         }
         rule.waitUntil(5000) { rule.onAllNodesWithText("b.txt").fetchSemanticsNodes().isNotEmpty() }
+        rule.waitUntil(10000) { rule.onAllNodesWithText("a.txt").fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithText("a.txt").performTouchInput { longClick() }
         rule.onNodeWithText("b.txt").performClick()
+        rule.waitForIdle()
+        rule.waitUntil(10000) { rule.onAllNodesWithContentDescription("See more").fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithContentDescription("See more").performClick()
+        rule.waitUntil(10000) { rule.onAllNodesWithText("Tools").fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithText("Tools").performClick()
+        rule.waitUntil(10000) { rule.onAllNodesWithText("Compare…").fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithText("Compare…").performClick()
         rule.waitUntil(30000) { rule.onAllNodesWithTag("cmp-file-result").fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithText("The files are different").assertExists()
