@@ -95,6 +95,8 @@ fun TextEditor(path: String, onClose: () -> Unit) {
     val undo = remember(path) { mutableStateListOf<String>() }
     val redo = remember(path) { mutableStateListOf<String>() }
     var lastPush by remember { mutableStateOf(0L) }
+    var knownModified by remember(path) { mutableStateOf(file.lastModified()) }
+    var externalChange by remember(path) { mutableStateOf(false) }
     var crlf by remember(path) { mutableStateOf(doc?.crlf ?: false) }
     var savedCrlf by remember(path) { mutableStateOf(doc?.crlf ?: false) }
     val dirty = value.text != saved || crlf != savedCrlf
@@ -124,7 +126,14 @@ fun TextEditor(path: String, onClose: () -> Unit) {
         try {
             if (config && backedUp == null) backedUp = ConfigTools.backupFile(file)?.name ?: ""
             TextFile.write(file, value.text, TextDoc(d.text, charset, d.bom && charset == "UTF-8", crlf)); saved = value.text; savedCrlf = crlf; error = null
+            knownModified = file.lastModified(); externalChange = false
         } catch (_: Exception) { error = saveFailed }
+    }
+    LaunchedEffect(path) {
+        while (true) {
+            delay(2000)
+            if (file.exists() && file.lastModified() != knownModified) externalChange = true
+        }
     }
     LaunchedEffect(value.text, autoSave) {
         if (autoSave && dirty && doc != null) { delay(2000); save() }
@@ -188,6 +197,16 @@ fun TextEditor(path: String, onClose: () -> Unit) {
             }
             if (config) Text(stringResource(R.string.editor_config_warning), color = c.textSecondary, style = FluentTheme.typography.caption, modifier = Modifier.padding(horizontal = 12.dp, vertical = 2.dp).testTag("editor-config-warning"))
             error?.let { Text(it, color = c.textSecondary, modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp)) }
+            if (externalChange) Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp).testTag("editor-external"), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text(stringResource(R.string.editor_external), color = androidx.compose.ui.graphics.Color(0xFFD1242F), modifier = Modifier.weight(1f))
+                Text(stringResource(R.string.editor_reload), color = c.accent, modifier = Modifier.clickable {
+                    runCatching { TextFile.read(file) }.getOrNull()?.let { fresh ->
+                        value = TextFieldValue(fresh.text); saved = fresh.text; crlf = fresh.crlf; savedCrlf = fresh.crlf; undo.clear(); redo.clear()
+                    }
+                    knownModified = file.lastModified(); externalChange = false
+                }.testTag("editor-reload"))
+                Text(stringResource(R.string.editor_keep_mine), color = c.accent, modifier = Modifier.clickable { knownModified = file.lastModified(); externalChange = false }.testTag("editor-keep"))
+            }
             if (doc == null) {
                 Text(stringResource(R.string.editor_cannot_open), color = c.textPrimary, modifier = Modifier.padding(16.dp))
             } else if (preview) {

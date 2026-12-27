@@ -2,6 +2,7 @@ package com.droidexplorer.feature.files
 
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.assertTextContains
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -253,5 +254,14 @@ class TextEditorTest {
         assertEquals("  # x", LineOps.toggleComment(v("  x", 3), "# ").text)
         assertEquals("# ", LineOps.commentPrefix("run.sh"))
         assertEquals("// ", LineOps.commentPrefix("Main.kt"))
+    }
+
+    @Test fun anExternalChangeOffersToReload() {
+        file.writeText("changed outside")
+        file.setLastModified(file.lastModified() + 5000)
+        rule.waitUntil(10000) { rule.onAllNodesWithTag("editor-external").fetchSemanticsNodes().isNotEmpty() }
+        rule.onNodeWithTag("editor-reload").performClick()
+        rule.waitUntil(5000) { rule.onAllNodesWithTag("editor-external").fetchSemanticsNodes().isEmpty() }
+        rule.onNodeWithTag("editor-text").assertTextContains("changed outside", substring = true)
     }
 }
