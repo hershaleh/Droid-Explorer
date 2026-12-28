@@ -122,6 +122,9 @@ fun ExplorerContextMenu(kind: ContextKind, expanded: Boolean, onDismiss: () -> U
                         FluentMenuItem(stringResource(if (it) R.string.fav_remove else R.string.fav_add), run(actions.onToggleFavorite))
                     }
                     FluentMenuItem(stringResource(R.string.cmd_compress), run(actions.onCompress), enabled = !actions.readOnly)
+                    if (single && !actions.singleIsFolder) actions.onCrypto?.let {
+                        FluentMenuItem(stringResource(if (actions.cryptoDecrypts) R.string.fc_menu_decrypt else R.string.fc_menu_encrypt), run(it), enabled = !actions.readOnly)
+                    }
                     actions.onCompressOptions?.let { FluentMenuItem(stringResource(R.string.zp_menu), run(it), enabled = !actions.readOnly) }
                     if (actions.canExtract) FluentMenuItem(stringResource(R.string.cmd_extract), run(actions.onExtract))
                     if (actions.canExtract) actions.onExtractQuick?.let { q -> FluentMenuItem(stringResource(R.string.xq_here), run { q(true) }, enabled = !actions.readOnly); FluentMenuItem(stringResource(R.string.xq_folder), run { q(false) }, enabled = !actions.readOnly) }

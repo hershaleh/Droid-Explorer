@@ -239,3 +239,4 @@ none of it has yet been verified on a physical device.
 - Not possible or not offered: rolling an app update back (Android does not allow it), a Beta update channel (none exists).
 - Navigation pane: hide, show and reorder groups (customise button at the bottom; saved in settings; at least one group stays).
 - Text editor: Ctrl+B jumps to the matching bracket.
+- Encrypt / decrypt a single file with a password (AES-256-GCM, PBKDF2; right-click menu; the original stays; a wrong password leaves nothing behind).

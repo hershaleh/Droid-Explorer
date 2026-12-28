@@ -83,6 +83,7 @@ private sealed interface Dialog {
     object UndoHistory : Dialog
     object Accent : Dialog
     data class CompressOptions(val defaultName: String) : Dialog
+    data class Crypto(val path: String, val encrypting: Boolean) : Dialog
     data class ArchivePassword(val zip: String, val dest: String, val show: Boolean, val wrong: Boolean) : Dialog
     data class ArchiveTest(val path: String) : Dialog
     data class ImagePrivacy(val path: String) : Dialog
@@ -831,6 +832,8 @@ fun LiveExplorerScreen(
         searchLimited = controller.query.isNotBlank() && controller.items.size >= SEARCH_LIMIT,
         readOnly = controller.readOnlyHere,
         onCompress = { startCompress() },
+        onCrypto = { controller.selection.firstOrNull()?.let { f -> if (File(f).isFile) dialog = Dialog.Crypto(f, !FileCrypto.isEncrypted(f)) } },
+        cryptoDecrypts = controller.selection.singleOrNull()?.let { FileCrypto.isEncrypted(it) } == true,
         onCompressOptions = { controller.selection.firstOrNull()?.let { f -> File(f).let { dialog = Dialog.CompressOptions(if (it.isDirectory) it.name else it.nameWithoutExtension.ifEmpty { it.name }) } } },
         canExtract = controller.selection.singleOrNull()?.let { (Archives.isArchive(it) || FileSplit.isSplitArchive(File(it))) && File(it).isFile } == true,
         onExtract = { controller.selection.singleOrNull()?.let { dialog = Dialog.Extract(it) } },
@@ -1050,6 +1053,24 @@ fun LiveExplorerScreen(
             onOk = { name, level, pw, format -> dialog = null; startCompress(name, level, pw, format) },
             onClose = { dialog = null },
         )
+        is Dialog.Crypto -> {
+            val wrongText = stringResource(R.string.fc_wrong)
+            FileCryptoDialog(
+                name = File(d.path).name,
+                encrypting = d.encrypting,
+                onOk = { pw ->
+                    dialog = null
+                    scope.launch {
+                        val r = withContext(Dispatchers.IO) {
+                            try { Result.success(if (d.encrypting) FileCrypto.encrypt(File(d.path), pw) else FileCrypto.decrypt(File(d.path), pw)) } catch (e: WrongPasswordException) { Result.failure(e) } catch (e: Exception) { Result.failure(e) }
+                        }
+                        controller.refresh()
+                        r.onFailure { dialog = Dialog.Error(if (it is WrongPasswordException) wrongText else (it.message ?: wrongText)) }
+                    }
+                },
+                onClose = { dialog = null },
+            )
+        }
         is Dialog.Extract -> ExtractDialog(
             zipName = File(d.zipPath).name,
             defaultDestination = File(File(d.zipPath).parentFile, Archives.baseName(FileSplit.baseOf(File(d.zipPath)) ?: File(d.zipPath).name)).path,
