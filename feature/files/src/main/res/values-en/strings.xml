@@ -1209,4 +1209,5 @@
     <string name="dg_range_week">Last 7 days</string>
     <string name="nav_customize">Customize navigation</string>
     <string name="nav_customize_done">Done customizing</string>
+    <string name="sc_ed_bracket">Jump to the matching bracket</string>
 </resources>

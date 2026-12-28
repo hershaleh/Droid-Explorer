@@ -1209,4 +1209,5 @@
     <string name="dg_range_week">7 הימים האחרונים</string>
     <string name="nav_customize">התאמת חלונית הניווט</string>
     <string name="nav_customize_done">סיום התאמה</string>
+    <string name="sc_ed_bracket">קפיצה לסוגר התואם</string>
 </resources>

@@ -241,6 +241,24 @@ class TextEditorTest {
         assertEquals("a\nb", LineOps.moveLine(v("a\nb", 2), false).text)
     }
 
+    @Test fun bracketsMatchAcrossNesting() {
+        val t = "f(a[1], (b))"
+        assertEquals(11, LineOps.matchingBracket(t, 1))
+        assertEquals(1, LineOps.matchingBracket(t, 11))
+        assertEquals(5, LineOps.matchingBracket(t, 3))
+        assertEquals(-1, LineOps.matchingBracket("(a", 0))
+        assertEquals(-1, LineOps.matchingBracket("abc", 1))
+    }
+
+    @Test fun jumpToBracketMovesTheCaretNextToTheMatch() {
+        val v = androidx.compose.ui.text.input.TextFieldValue("x(ab)", androidx.compose.ui.text.TextRange(2))
+        assertEquals(5, LineOps.jumpToBracket(v).selection.start)
+        val w = androidx.compose.ui.text.input.TextFieldValue("x(ab)", androidx.compose.ui.text.TextRange(5))
+        assertEquals(1, LineOps.jumpToBracket(w).selection.start)
+        val n = androidx.compose.ui.text.input.TextFieldValue("abc", androidx.compose.ui.text.TextRange(1))
+        assertEquals(1, LineOps.jumpToBracket(n).selection.start)
+    }
+
     @Test fun selectLineSelectsTheCurrentLine() {
         val v = androidx.compose.ui.text.input.TextFieldValue("ab\ncde\nf", androidx.compose.ui.text.TextRange(5))
         val r = LineOps.selectLine(v)
