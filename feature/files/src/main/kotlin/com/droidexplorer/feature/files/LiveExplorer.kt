@@ -12,6 +12,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -165,6 +166,9 @@ fun LiveExplorerScreen(
     clipboard: ClipboardState? = null,
     onToggleSplit: (() -> Unit)? = null,
     splitOn: Boolean = false,
+    /** Present only in split view: lets selected files be dragged to the other pane. */
+    bridge: PaneBridge? = null,
+    paneId: String = "",
     /** Saved network locations; null in previews and tests that have none. */
     connections: ConnectionStore? = null,
 ) {
@@ -947,6 +951,11 @@ fun LiveExplorerScreen(
         onRenameCancel = controller::cancelRename,
     )
     androidx.compose.runtime.CompositionLocalProvider(LocalCompactRows provides compactRows) {
+    androidx.compose.runtime.DisposableEffect(bridge, paneId) {
+        bridge?.onDrop?.put(paneId) { paths -> sharedClipboard.paths = paths; sharedClipboard.isCut = false; startPaste() }
+        onDispose { bridge?.onDrop?.remove(paneId) }
+    }
+    androidx.compose.foundation.layout.Box(Modifier.fillMaxSize()) {
     ExplorerScreen(
         items = rows,
         actions = actions,
@@ -974,6 +983,14 @@ fun LiveExplorerScreen(
         emptyText = controller.error?.let { stringResource(R.string.folder_error) }
             ?: if (searching) searchEmpty else stringResource(R.string.folder_empty),
     )
+    if (bridge != null && controller.selection.isNotEmpty()) {
+        PaneDragChip(
+            count = controller.selection.size,
+            modifier = Modifier.align(androidx.compose.ui.Alignment.BottomCenter),
+            onDropAt = { point -> bridge.drop(controller.selection.toList(), point, paneId) },
+        )
+    }
+    }
     }
 
     transferUi?.let { ui ->

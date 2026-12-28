@@ -1220,4 +1220,5 @@
     <string name="fc_menu_decrypt">Decrypt…</string>
     <string name="fc_wrong">Wrong password, or the file is damaged.</string>
     <string name="fc_done">Done: %1$s</string>
+    <string name="pane_drag_chip">Drag %1$d items to the other pane</string>
 </resources>

@@ -240,3 +240,4 @@ none of it has yet been verified on a physical device.
 - Navigation pane: hide, show and reorder groups (customise button at the bottom; saved in settings; at least one group stays).
 - Text editor: Ctrl+B jumps to the matching bracket.
 - Encrypt / decrypt a single file with a password (AES-256-GCM, PBKDF2; right-click menu; the original stays; a wrong password leaves nothing behind).
+- Split view: a "drag N items" button appears when files are selected; dragging it onto the other pane copies them there (simulated only; real finger test at the end).

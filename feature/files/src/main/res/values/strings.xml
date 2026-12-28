@@ -1220,4 +1220,5 @@
     <string name="fc_menu_decrypt">פענח…</string>
     <string name="fc_wrong">הסיסמה שגויה או שהקובץ פגום.</string>
     <string name="fc_done">הפעולה הושלמה: %1$s</string>
+    <string name="pane_drag_chip">גרור %1$d פריטים לחלונית השנייה</string>
 </resources>
