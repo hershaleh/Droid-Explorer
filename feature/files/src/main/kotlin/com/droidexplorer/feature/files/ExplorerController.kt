@@ -551,6 +551,11 @@ class ExplorerController(
     /** Width of the navigation pane in dp; dragged by the person and remembered. */
     var navWidth by mutableStateOf(NavWidth.clamp(settings.text("navWidth")?.toIntOrNull() ?: NavWidth.DEFAULT)); private set
     fun resizeNav(deltaDp: Float, rtl: Boolean) { navWidth = NavWidth.after(navWidth, deltaDp, rtl) }
+    var navOrder by mutableStateOf(NavGroups.order(settings.list("navOrder"))); private set
+    var navHidden by mutableStateOf(settings.list("navHidden").filter { it in NavGroups.all }.toSet()); private set
+    fun moveNavGroup(id: String, delta: Int) { navOrder = NavGroups.move(navOrder, id, delta); settings.putList("navOrder", navOrder) }
+    fun hideNavGroup(id: String) { navHidden = NavGroups.hide(navHidden, id, navOrder); settings.putList("navHidden", navHidden.toList()) }
+    fun showNavGroup(id: String) { navHidden = NavGroups.show(navHidden, id); settings.putList("navHidden", navHidden.toList()) }
     fun saveNavWidth() { settings.putText("navWidth", navWidth.toString()) }
     var homeHidden by mutableStateOf(settings.list("homeHidden").toSet()); private set
     fun setHomeHidden(id: String, hidden: Boolean) {

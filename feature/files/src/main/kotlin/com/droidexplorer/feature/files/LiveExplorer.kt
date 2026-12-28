@@ -962,6 +962,11 @@ fun LiveExplorerScreen(
             width = controller.navWidth,
             onResize = { dp -> controller.resizeNav(dp, rtlNow) },
             onResizeDone = controller::saveNavWidth,
+            groupOrder = controller.navOrder,
+            hiddenGroups = controller.navHidden,
+            onMoveGroup = controller::moveNavGroup,
+            onHideGroup = controller::hideNavGroup,
+            onShowGroup = controller::showNavGroup,
         ),
         emptyText = controller.error?.let { stringResource(R.string.folder_error) }
             ?: if (searching) searchEmpty else stringResource(R.string.folder_empty),

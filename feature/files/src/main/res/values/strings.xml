@@ -1207,4 +1207,6 @@
     <string name="dg_range_all">כל היסטוריית השגיאות</string>
     <string name="dg_range_day">24 השעות האחרונות</string>
     <string name="dg_range_week">7 הימים האחרונים</string>
+    <string name="nav_customize">התאמת חלונית הניווט</string>
+    <string name="nav_customize_done">סיום התאמה</string>
 </resources>
