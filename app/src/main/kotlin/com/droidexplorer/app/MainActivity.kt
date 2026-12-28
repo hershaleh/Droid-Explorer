@@ -232,7 +232,17 @@ private fun GuideWithAccess(prefs: AppPrefs, onTheme: (String) -> Unit, onLangua
         onDispose { lifecycle.removeObserver(observer) }
     }
     val legacyLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { granted = hasStorageAccess(context) }
+    val backups = remember(granted) {
+        if (!granted) emptyList()
+        else {
+            val root = android.os.Environment.getExternalStorageDirectory()
+            (com.droidexplorer.feature.files.SettingsBackup.findIn(root) + com.droidexplorer.feature.files.SettingsBackup.findIn(java.io.File(root, "Download")))
+                .sortedByDescending { it.lastModified() }
+        }
+    }
     FirstRunWizard(
+        backups = backups.size,
+        onRestore = { backups.firstOrNull()?.let { com.droidexplorer.feature.files.SettingsBackup.restore(PrefsSettings(context), it) } ?: false },
         prefs = prefs, hasAccess = granted,
         onRequestAccess = { requestStorageAccess(context) { legacyLauncher.launch(arrayOf(Manifest.permission.READ_EXTERNAL_STORAGE, Manifest.permission.WRITE_EXTERNAL_STORAGE)) } },
         onLanguage = onLanguage, onTheme = onTheme, onFinish = onFinish,

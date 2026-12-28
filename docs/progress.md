@@ -216,6 +216,7 @@ none of it has yet been verified on a physical device.
 - Terminal: "seq" and "realpath" — simulation-tested only.
 - Terminal: "expand [-t N] <file>" turns tabs into spaces — simulation-tested only.
 - Terminal: `mkdir -p` and several names at once (before, `-p` made a folder called "-p") — simulation-tested only.
+- First-run guide: when a settings backup is found on the phone, the first page offers to restore it — simulation-tested only.
 - Support report: choose how far back the error history goes (all, 24 hours, 7 days) — simulation-tested only.
 - Picture viewer: a ▦ button shows a strip of small pictures to jump to any picture in the folder — simulation-tested only.
 - Music: tabs by genre (Android 11+) and by folder, and ▲ / ▼ to reorder a playlist — simulation-tested only.

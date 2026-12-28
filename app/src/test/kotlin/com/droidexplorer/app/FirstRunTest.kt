@@ -93,4 +93,17 @@ class FirstRunTest {
         repeat(3) { rule.onNodeWithTag("wz-next").performClick() }
         rule.onNodeWithTag("wz-access-ok").assertExists()
     }
+
+    @Test fun theGuideOffersToRestoreAFoundBackup() {
+        var restored = 0
+        rule.setContent { DroidExplorerTheme { FirstRunWizard(AppPrefs(context), hasAccess = true, onRequestAccess = {}, onLanguage = {}, onTheme = {}, onFinish = {}, backups = 2, onRestore = { restored++; true }) } }
+        rule.onNodeWithTag("wz-restore").performClick()
+        rule.onNodeWithTag("wz-restored").assertExists()
+        assertEquals(1, restored)
+    }
+
+    @Test fun noRestoreButtonWithoutABackup() {
+        rule.setContent { DroidExplorerTheme { FirstRunWizard(AppPrefs(context), hasAccess = true, onRequestAccess = {}, onLanguage = {}, onTheme = {}, onFinish = {}) } }
+        rule.onNodeWithTag("wz-restore").assertDoesNotExist()
+    }
 }

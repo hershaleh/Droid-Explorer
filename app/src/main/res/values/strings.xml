@@ -48,4 +48,7 @@
     <string name="share_failed">%1$d נכשלו</string>
     <string name="share_r_target">בחר תיקייה תקינה</string>
     <string name="share_r_system">אי אפשר לשמור בתיקיית מערכת</string>
+    <string name="wz_restore">שחזור ההגדרות שלי מגיבוי (נמצאו %1$d)</string>
+    <string name="wz_restored">ההגדרות שוחזרו. הן יחולו בפעם הבאה שהאפליקציה תיפתח.</string>
+    <string name="wz_restore_failed">לא ניתן לקרוא את הגיבוי.</string>
 </resources>
