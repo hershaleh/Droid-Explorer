@@ -1210,4 +1210,14 @@
     <string name="nav_customize">Customize navigation</string>
     <string name="nav_customize_done">Done customizing</string>
     <string name="sc_ed_bracket">Jump to the matching bracket</string>
+    <string name="fc_title_encrypt">Encrypt file</string>
+    <string name="fc_title_decrypt">Decrypt file</string>
+    <string name="fc_ask_encrypt">Enter a password to encrypt %1$s. An encrypted copy is created and the original stays.</string>
+    <string name="fc_ask_decrypt">Enter the password for %1$s</string>
+    <string name="fc_mismatch">The passwords do not match</string>
+    <string name="fc_warning">If you forget the password the file cannot be recovered.</string>
+    <string name="fc_menu_encrypt">Encrypt with password…</string>
+    <string name="fc_menu_decrypt">Decrypt…</string>
+    <string name="fc_wrong">Wrong password, or the file is damaged.</string>
+    <string name="fc_done">Done: %1$s</string>
 </resources>

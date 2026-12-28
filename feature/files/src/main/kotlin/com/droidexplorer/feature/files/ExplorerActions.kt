@@ -111,6 +111,9 @@ data class ExplorerActions(
     val readOnly: Boolean = false,
     val onCompress: () -> Unit = {},
     val onCompressOptions: (() -> Unit)? = null,
+    /** Encrypt or decrypt the single selected file; the label tells which. */
+    val onCrypto: (() -> Unit)? = null,
+    val cryptoDecrypts: Boolean = false,
     /** True when the single selected file is a .zip, which can be extracted. */
     val canExtract: Boolean = false,
     val onExtract: () -> Unit = {},

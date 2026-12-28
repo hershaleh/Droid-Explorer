@@ -1210,4 +1210,14 @@
     <string name="nav_customize">התאמת חלונית הניווט</string>
     <string name="nav_customize_done">סיום התאמה</string>
     <string name="sc_ed_bracket">קפיצה לסוגר התואם</string>
+    <string name="fc_title_encrypt">הצפנת קובץ</string>
+    <string name="fc_title_decrypt">פענוח קובץ</string>
+    <string name="fc_ask_encrypt">הזן סיסמה להצפנת %1$s. נוצר עותק מוצפן והמקור נשאר.</string>
+    <string name="fc_ask_decrypt">הזן את הסיסמה של %1$s</string>
+    <string name="fc_mismatch">הסיסמאות אינן זהות</string>
+    <string name="fc_warning">אם הסיסמה תישכח, אי אפשר לשחזר את הקובץ.</string>
+    <string name="fc_menu_encrypt">הצפן בסיסמה…</string>
+    <string name="fc_menu_decrypt">פענח…</string>
+    <string name="fc_wrong">הסיסמה שגויה או שהקובץ פגום.</string>
+    <string name="fc_done">הפעולה הושלמה: %1$s</string>
 </resources>
