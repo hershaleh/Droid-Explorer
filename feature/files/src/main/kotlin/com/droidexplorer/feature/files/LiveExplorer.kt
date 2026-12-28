@@ -183,6 +183,7 @@ fun LiveExplorerScreen(
     val tabs = remember(provider, rootPath, volumes) { androidx.compose.runtime.mutableStateListOf(newController()) }
     var tabIndex by remember(tabs) { mutableStateOf(0) }
     val controller = tabs[tabIndex.coerceIn(0, tabs.lastIndex)]
+    val rtlNow = androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl
     var compactRows by remember { mutableStateOf(settings.bool("compactRows", false)) }
     var tabsRestored by remember(tabs) { mutableStateOf(false) }
     LaunchedEffect(tabs) {
@@ -958,6 +959,9 @@ fun LiveExplorerScreen(
             currentPath = controller.currentPath,
             volumeFor = controller::volumeFor,
             onNavigate = controller::navigate,
+            width = controller.navWidth,
+            onResize = { dp -> controller.resizeNav(dp, rtlNow) },
+            onResizeDone = controller::saveNavWidth,
         ),
         emptyText = controller.error?.let { stringResource(R.string.folder_error) }
             ?: if (searching) searchEmpty else stringResource(R.string.folder_empty),

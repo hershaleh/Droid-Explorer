@@ -21,6 +21,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -157,6 +159,15 @@ class NavTreeState(private val provider: StorageProvider) {
 }
 
 /** What the live navigation pane shows and does. Only working destinations are listed. */
+object NavWidth {
+    const val DEFAULT = 260
+    const val MIN = 180
+    const val MAX = 420
+    fun clamp(w: Int) = w.coerceIn(MIN, MAX)
+    /** The width after a horizontal drag of [deltaDp]; in a right-to-left layout the pane is on the right, so dragging left widens it. */
+    fun after(width: Int, deltaDp: Float, rtl: Boolean): Int = clamp(width + (if (rtl) -deltaDp else deltaDp).toInt())
+}
+
 data class NavPaneModel(
     val tree: NavTreeState,
     val quick: List<QuickEntry>,
@@ -166,6 +177,9 @@ data class NavPaneModel(
     val currentPath: String,
     val volumeFor: (String) -> VolumeInfo?,
     val onNavigate: (String) -> Unit,
+    val width: Int = NavWidth.DEFAULT,
+    val onResize: (Float) -> Unit = {},
+    val onResizeDone: () -> Unit = {},
 )
 
 @Composable
@@ -203,9 +217,11 @@ private fun LiveNavPane(model: NavPaneModel, modifier: Modifier) {
             tree.expand(acc)
         }
     }
+    val density = androidx.compose.ui.platform.LocalDensity.current.density
+    Row(modifier.width(model.width.dp).fillMaxHeight()) {
     Column(
-        modifier = modifier
-            .width(260.dp)
+        modifier = Modifier
+            .weight(1f)
             .fillMaxHeight()
             .background(c.windowBackground)
             .verticalScroll(rememberScrollState())
@@ -253,6 +269,14 @@ private fun LiveNavPane(model: NavPaneModel, modifier: Modifier) {
                 FolderNode(v.path, v.label.ifEmpty { internal }, { FluentIcon(FluentIcons.Drive) }, 1, model)
             }
         }
+    }
+    Box(
+        Modifier.width(6.dp).fillMaxHeight().background(c.windowBackground)
+            .pointerInput(Unit) {
+                detectHorizontalDragGestures(onDragEnd = { model.onResizeDone() }, onDragCancel = { model.onResizeDone() }) { _, dx -> model.onResize(dx / density) }
+            }
+            .testTag("nav-resize"),
+    )
     }
 }
 
