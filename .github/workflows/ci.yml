@@ -40,6 +40,31 @@ jobs:
           path: ~/.m2/repository/org/robolectric
           key: robolectric-${{ hashFiles('gradle/libs.versions.toml') }}
 
+      # Only on main, and only when the secrets exist: sign with the private release key instead of the shared debug key.
+      - name: Prepare signing key
+        if: github.ref == 'refs/heads/main'
+        shell: bash
+        env:
+          KEYSTORE_B64: ${{ secrets.DX_KEYSTORE_B64 }}
+          STORE_PASSWORD: ${{ secrets.DX_STORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.DX_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.DX_KEY_PASSWORD }}
+        run: |
+          if [ -n "$KEYSTORE_B64" ] && [ -n "$STORE_PASSWORD" ] && [ -n "$KEY_ALIAS" ] && [ -n "$KEY_PASSWORD" ]; then
+            echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/release.jks"
+            {
+              echo "DX_KEYSTORE_FILE=$RUNNER_TEMP/release.jks"
+              echo "DX_STORE_PASSWORD=$STORE_PASSWORD"
+              echo "DX_KEY_ALIAS=$KEY_ALIAS"
+              echo "DX_KEY_PASSWORD=$KEY_PASSWORD"
+            } >> "$GITHUB_ENV"
+            echo "::add-mask::$STORE_PASSWORD"
+            echo "::add-mask::$KEY_PASSWORD"
+            echo "Signing with the private release key"
+          else
+            echo "No release key configured: signing with the shared debug key"
+          fi
+
       - name: Build, unit tests and lint
         shell: bash
         run: |
