@@ -3,6 +3,9 @@ package com.droidexplorer.feature.files
 import androidx.compose.foundation.background
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.ui.platform.testTag
 import com.droidexplorer.storage.api.SortOrder
@@ -114,6 +117,14 @@ private fun NavTreeItem(
 }
 
 @Composable
+private fun NavEditButton(text: String, tag: String, onClick: () -> Unit) {
+    Box(
+        Modifier.size(28.dp).clip(FluentShapes.control).clickable(onClick = onClick).testTag(tag),
+        contentAlignment = Alignment.Center,
+    ) { Text(text, style = FluentTheme.typography.caption, color = FluentTheme.colors.textPrimary) }
+}
+
+@Composable
 private fun NavDivider() {
     Box(
         Modifier
@@ -168,6 +179,24 @@ object NavWidth {
     fun after(width: Int, deltaDp: Float, rtl: Boolean): Int = clamp(width + (if (rtl) -deltaDp else deltaDp).toInt())
 }
 
+/** Which navigation-pane groups are shown and in what order. Ids are stable; unknown ids are ignored. */
+object NavGroups {
+    const val QUICK = "quick"
+    const val DEVICE = "device"
+    val all = listOf(QUICK, DEVICE)
+    fun order(saved: List<String>): List<String> = (saved.filter { it in all }.distinct() + all).distinct()
+    fun visible(order: List<String>, hidden: Collection<String>): List<String> = order.filter { it !in hidden }
+    fun move(order: List<String>, id: String, delta: Int): List<String> {
+        val i = order.indexOf(id)
+        val j = i + delta
+        if (i < 0 || j !in order.indices) return order
+        return order.toMutableList().also { val t = it[i]; it[i] = it[j]; it[j] = t }
+    }
+    fun hide(hidden: Set<String>, id: String, order: List<String>): Set<String> =
+        if (order.count { it !in hidden } <= 1) hidden else hidden + id
+    fun show(hidden: Set<String>, id: String): Set<String> = hidden - id
+}
+
 data class NavPaneModel(
     val tree: NavTreeState,
     val quick: List<QuickEntry>,
@@ -180,6 +209,11 @@ data class NavPaneModel(
     val width: Int = NavWidth.DEFAULT,
     val onResize: (Float) -> Unit = {},
     val onResizeDone: () -> Unit = {},
+    val groupOrder: List<String> = NavGroups.all,
+    val hiddenGroups: Set<String> = emptySet(),
+    val onMoveGroup: (String, Int) -> Unit = { _, _ -> },
+    val onHideGroup: (String) -> Unit = { _ -> },
+    val onShowGroup: (String) -> Unit = { _ -> },
 )
 
 @Composable
@@ -227,6 +261,27 @@ private fun LiveNavPane(model: NavPaneModel, modifier: Modifier) {
             .verticalScroll(rememberScrollState())
             .padding(vertical = 4.dp),
     ) {
+        var editing by remember { mutableStateOf(false) }
+        val shown = if (editing) model.groupOrder else NavGroups.visible(model.groupOrder, model.hiddenGroups)
+        shown.forEachIndexed { index, id ->
+            if (index > 0) NavDivider()
+            val hiddenNow = id in model.hiddenGroups
+            if (editing) {
+                Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        stringResource(if (id == NavGroups.QUICK) R.string.nav_quick_access else R.string.nav_this_device),
+                        style = FluentTheme.typography.caption,
+                        color = if (hiddenNow) c.textSecondary else c.textPrimary,
+                        modifier = Modifier.weight(1f),
+                    )
+                    NavEditButton("▲", "nav-up-$id") { model.onMoveGroup(id, -1) }
+                    NavEditButton("▼", "nav-down-$id") { model.onMoveGroup(id, 1) }
+                    if (hiddenNow) NavEditButton("+", "nav-show-$id") { model.onShowGroup(id) }
+                    else NavEditButton("✕", "nav-hide-$id") { model.onHideGroup(id) }
+                }
+            }
+            if (!hiddenNow) {
+                if (id == NavGroups.QUICK) {
         NavTreeItem(
             stringResource(R.string.nav_quick_access),
             { FluentIcon(FluentIcons.Home, tint = c.accent) },
@@ -255,7 +310,7 @@ private fun LiveNavPane(model: NavPaneModel, modifier: Modifier) {
                 )
             }
         }
-        NavDivider()
+                } else {
         NavTreeItem(
             stringResource(R.string.nav_this_device),
             { FluentIcon(FluentIcons.Network) },
@@ -269,6 +324,15 @@ private fun LiveNavPane(model: NavPaneModel, modifier: Modifier) {
                 FolderNode(v.path, v.label.ifEmpty { internal }, { FluentIcon(FluentIcons.Drive) }, 1, model)
             }
         }
+                }
+            }
+        }
+        NavDivider()
+        NavTreeItem(
+            if (editing) stringResource(R.string.nav_customize_done) else stringResource(R.string.nav_customize),
+            { Text("⚙", color = c.textSecondary) },
+            onClick = { editing = !editing },
+        )
     }
     Box(
         Modifier.width(6.dp).fillMaxHeight().background(c.windowBackground)

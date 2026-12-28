@@ -237,3 +237,4 @@ none of it has yet been verified on a physical device.
 - Measurements on weak devices (2GB RAM).
 - Not built yet: cloud services (Google Drive, OneDrive, Dropbox; need provider credentials and a decision), Shizuku, OCR. (Device backup, the internal terminal, automations, Wi-Fi sharing and the storage devices screen exist.)
 - Not possible or not offered: rolling an app update back (Android does not allow it), a Beta update channel (none exists).
+- Navigation pane: hide, show and reorder groups (customise button at the bottom; saved in settings; at least one group stays).

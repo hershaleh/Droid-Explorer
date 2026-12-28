@@ -1207,4 +1207,6 @@
     <string name="dg_range_all">Whole error history</string>
     <string name="dg_range_day">Last 24 hours</string>
     <string name="dg_range_week">Last 7 days</string>
+    <string name="nav_customize">Customize navigation</string>
+    <string name="nav_customize_done">Done customizing</string>
 </resources>
