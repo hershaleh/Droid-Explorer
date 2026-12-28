@@ -263,6 +263,7 @@ fun TextEditor(path: String, onClose: () -> Unit) {
                                     ev.key == androidx.compose.ui.input.key.Key.G -> { gotoOpen = !gotoOpen; true }
                                     ev.key == androidx.compose.ui.input.key.Key.D && !ev.isShiftPressed -> { edit(LineOps.duplicate(value)); true }
                                     ev.key == androidx.compose.ui.input.key.Key.K && ev.isShiftPressed -> { edit(LineOps.delete(value)); true }
+                                    ev.key == androidx.compose.ui.input.key.Key.B -> { edit(LineOps.jumpToBracket(value)); true }
                                     ev.key == androidx.compose.ui.input.key.Key.L -> { edit(LineOps.selectLine(value)); true }
                                     ev.key == androidx.compose.ui.input.key.Key.Slash -> { edit(LineOps.toggleComment(value, LineOps.commentPrefix(path))); true }
                                     else -> false
@@ -401,6 +402,37 @@ object LineOps {
     fun selectLine(v: androidx.compose.ui.text.input.TextFieldValue): androidx.compose.ui.text.input.TextFieldValue {
         val (start, end) = bounds(v.text, v.selection.start)
         return androidx.compose.ui.text.input.TextFieldValue(v.text, TextRange(start, end))
+    }
+
+    /** Index of the bracket matching the one at [pos], or -1 when there is none. */
+    fun matchingBracket(text: String, pos: Int): Int {
+        if (pos !in text.indices) return -1
+        val open = "([{"; val close = ")]}"
+        val c = text[pos]
+        val forward = open.indexOf(c)
+        val back = close.indexOf(c)
+        if (forward < 0 && back < 0) return -1
+        var depth = 0
+        if (forward >= 0) {
+            for (i in pos until text.length) {
+                if (text[i] == c) depth++ else if (text[i] == close[forward]) { depth--; if (depth == 0) return i }
+            }
+        } else {
+            for (i in pos downTo 0) {
+                if (text[i] == c) depth++ else if (text[i] == open[back]) { depth--; if (depth == 0) return i }
+            }
+        }
+        return -1
+    }
+
+    /** Ctrl+B: jumps the caret to the bracket matching the one at or just before it. */
+    fun jumpToBracket(v: androidx.compose.ui.text.input.TextFieldValue): androidx.compose.ui.text.input.TextFieldValue {
+        val at = v.selection.start
+        for (p in intArrayOf(at, at - 1)) {
+            val m = matchingBracket(v.text, p)
+            if (m >= 0) return androidx.compose.ui.text.input.TextFieldValue(v.text, TextRange(if (m > p) m + 1 else m))
+        }
+        return v
     }
 
     /** The comment marker for a file name: # for scripts and config files, // for everything else. */
