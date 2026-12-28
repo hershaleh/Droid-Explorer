@@ -47,4 +47,7 @@
     <string name="share_failed">%1$d failed</string>
     <string name="share_r_target">Choose a valid folder</string>
     <string name="share_r_system">Cannot save into a system folder</string>
+    <string name="wz_restore">Restore my settings from a backup (%1$d found)</string>
+    <string name="wz_restored">Your settings were restored. They apply the next time the app opens.</string>
+    <string name="wz_restore_failed">No backup could be read.</string>
 </resources>

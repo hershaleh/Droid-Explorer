@@ -39,12 +39,16 @@ fun FirstRunWizard(
     onLanguage: (String) -> Unit,
     onTheme: (String) -> Unit,
     onFinish: () -> Unit,
+    /** How many settings backups were found on the phone, and a way to restore the newest; hidden when there are none. */
+    backups: Int = 0,
+    onRestore: () -> Boolean = { false },
 ) {
     var step by rememberSaveable { mutableIntStateOf(0) }
     var language by rememberSaveable { mutableStateOf(prefs.language) }
     var theme by rememberSaveable { mutableStateOf(prefs.theme) }
     var start by rememberSaveable { mutableStateOf(prefs.startFolder) }
     val last = 5
+    var restoreResult by rememberSaveable { mutableStateOf<Boolean?>(null) }
     val c = FluentTheme.colors
 
     @Composable
@@ -59,6 +63,14 @@ fun FirstRunWizard(
                 0 -> {
                     Text(stringResource(R.string.wz_welcome_title), style = FluentTheme.typography.title, color = c.textPrimary, modifier = Modifier.testTag("wz-title-0"))
                     Text(stringResource(R.string.wz_welcome_body), color = c.textSecondary)
+                    if (backups > 0) {
+                        FluentButton(onClick = { restoreResult = onRestore() }, modifier = Modifier.fillMaxWidth().testTag("wz-restore")) { Text(stringResource(R.string.wz_restore, backups)) }
+                        when (restoreResult) {
+                            true -> Text(stringResource(R.string.wz_restored), color = c.textPrimary, modifier = Modifier.testTag("wz-restored"))
+                            false -> Text(stringResource(R.string.wz_restore_failed), color = c.textSecondary, modifier = Modifier.testTag("wz-restore-failed"))
+                            null -> {}
+                        }
+                    }
                 }
                 1 -> {
                     Text(stringResource(R.string.wz_language_title), style = FluentTheme.typography.subtitle, color = c.textPrimary, modifier = Modifier.testTag("wz-title-1"))
