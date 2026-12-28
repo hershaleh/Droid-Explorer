@@ -25,6 +25,14 @@ android {
             storePassword = "android"
             keyAlias = "androiddebugkey"
             keyPassword = "android"
+            // On the main branch CI provides the private key through environment variables (decoded from GitHub secrets).
+            val privateKey = System.getenv("DX_KEYSTORE_FILE")
+            if (!privateKey.isNullOrEmpty() && file(privateKey).isFile) {
+                storeFile = file(privateKey)
+                storePassword = System.getenv("DX_STORE_PASSWORD")
+                keyAlias = System.getenv("DX_KEY_ALIAS")
+                keyPassword = System.getenv("DX_KEY_PASSWORD")
+            }
         }
     }
 
