@@ -458,9 +458,11 @@ fun LiveExplorerScreen(
         }
     }
 
+    val extractConnector = remember { ServiceExtractConnector(appContext) }
+
     fun runExtract(zip: File, destination: File, showFiles: Boolean, password: String?) {
         val temp = zip.parentFile?.name == SPLIT_TEMP
-        startOp(OpKind.Extract, false, zip.name, destination.name, { l -> runCatching { Archives.extract(zip, destination, l, password = password) } }) { result ->
+        startOp(OpKind.Extract, false, zip.name, destination.name, { l -> runCatching { RemoteExtract.extract(extractConnector, zip, destination, l, password) } }) { result ->
             if (temp) zip.delete()
             if (result != null && !result.cancelled && showFiles) controller.navigate(destination.path)
             else controller.clearSelection()

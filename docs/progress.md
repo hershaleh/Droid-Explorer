@@ -245,3 +245,4 @@ none of it has yet been verified on a physical device.
 - Release key: private signing key installed in GitHub secrets; first APK signed with it.
 - Google Drive engine (step 1 of 2): sign-in with the user's own Desktop OAuth client (PKCE, local redirect) and a Drive client for list/read/write/rename/trash; not yet connected to the UI.
 - Google Drive (step 2 of 2): "Google Drive…" button in Add a network location; the user enters their own Client ID and secret (Desktop app), signs in through the browser, and Drive appears as a place. Real sign-in is tested only at the end, on a device.
+- Archives: unpacking now runs in a separate process (":extract" service); progress, name conflicts, errors, cancel and pause pass through; if the decoder crashes the app survives; if the service cannot be reached it unpacks in-process as before. Process split itself is verified only on a device.
