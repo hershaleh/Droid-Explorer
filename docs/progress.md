@@ -243,3 +243,4 @@ none of it has yet been verified on a physical device.
 - Split view: a "drag N items" button appears when files are selected; dragging it onto the other pane copies them there (simulated only; real finger test at the end).
 - Build: on main, CI signs the APK with the private release key from GitHub secrets (DX_KEYSTORE_B64, DX_STORE_PASSWORD, DX_KEY_ALIAS, DX_KEY_PASSWORD) when they exist; otherwise the shared debug key.
 - Release key: private signing key installed in GitHub secrets; first APK signed with it.
+- Google Drive engine (step 1 of 2): sign-in with the user's own Desktop OAuth client (PKCE, local redirect) and a Drive client for list/read/write/rename/trash; not yet connected to the UI.
