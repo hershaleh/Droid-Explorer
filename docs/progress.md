@@ -242,3 +242,4 @@ none of it has yet been verified on a physical device.
 - Encrypt / decrypt a single file with a password (AES-256-GCM, PBKDF2; right-click menu; the original stays; a wrong password leaves nothing behind).
 - Split view: a "drag N items" button appears when files are selected; dragging it onto the other pane copies them there (simulated only; real finger test at the end).
 - Build: on main, CI signs the APK with the private release key from GitHub secrets (DX_KEYSTORE_B64, DX_STORE_PASSWORD, DX_KEY_ALIAS, DX_KEY_PASSWORD) when they exist; otherwise the shared debug key.
+- Release key: private signing key installed in GitHub secrets; first APK signed with it.
