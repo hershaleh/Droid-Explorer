@@ -10,6 +10,7 @@ import org.junit.Assert.fail
 import org.junit.Test
 
 class GoogleOAuthTest {
+    @get:org.junit.Rule val timeout: org.junit.rules.Timeout = org.junit.rules.Timeout.seconds(60)
     @Test fun pkceChallengeMatchesTheRfcExample() {
         assertEquals("E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM", GoogleOAuth.challenge("dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk"))
     }

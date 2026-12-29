@@ -80,6 +80,7 @@ private class FakeDrive {
 }
 
 class GoogleDriveRemoteClientTest {
+    @get:org.junit.Rule val timeout: org.junit.rules.Timeout = org.junit.rules.Timeout.seconds(60)
     private lateinit var fake: FakeDrive
     private lateinit var client: GoogleDriveRemoteClient
 
