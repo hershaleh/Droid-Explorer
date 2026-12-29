@@ -61,10 +61,13 @@ class ServiceExtractConnector(private val context: Context, private val timeoutM
  * if the service process dies on the way, the unpacking fails with [ArchiveError.UNREADABLE] and the app stays alive.
  */
 object RemoteExtract {
+    /** Tests that run extraction inside Robolectric turn this off: its service binding needs the main thread. */
+    @Volatile var enabled = true
+
     private val ids = AtomicInteger(1)
 
     fun extract(connector: ExtractConnector, archive: File, dest: File, listener: TransferListener, password: String?): TransferResult {
-        val service = connector.connect() ?: return Archives.extract(archive, dest, listener, password = password)
+        val service = (if (enabled) connector.connect() else null) ?: return Archives.extract(archive, dest, listener, password = password)
         val id = ids.getAndIncrement()
         val done = CountDownLatch(1)
         var result: TransferResult? = null

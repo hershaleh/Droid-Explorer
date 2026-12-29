@@ -20,7 +20,6 @@ import org.junit.Assert.fail
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
-import org.junit.rules.Timeout
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
 import org.robolectric.annotation.Config
@@ -30,7 +29,6 @@ import org.robolectric.annotation.Config
 @Config(sdk = [34])
 class RemoteExtractTest {
     @get:Rule val tmp = TemporaryFolder()
-    @get:Rule val timeout: Timeout = Timeout.seconds(60)
     private val original = ExtractService.extractor
 
     @After fun restore() { ExtractService.extractor = original }

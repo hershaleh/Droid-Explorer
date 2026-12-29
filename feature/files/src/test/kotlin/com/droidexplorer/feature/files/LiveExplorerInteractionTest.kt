@@ -39,6 +39,9 @@ import org.robolectric.annotation.GraphicsMode
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [34], qualifiers = "en-w1280dp-h800dp-xhdpi")
 class LiveExplorerInteractionTest {
+    @org.junit.Before fun noRemoteExtract() { RemoteExtract.enabled = false }
+    @org.junit.After fun remoteExtractBack() { RemoteExtract.enabled = true }
+
     @get:Rule val rule = createComposeRule()
     private lateinit var root: File
     private lateinit var sd: File
