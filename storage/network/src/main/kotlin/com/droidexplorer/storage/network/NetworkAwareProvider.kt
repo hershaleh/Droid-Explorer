@@ -137,4 +137,5 @@ fun createRemoteClient(c: NetworkConnection): RemoteClient = when (c.protocol) {
     NetworkProtocol.SFTP -> SftpRemoteClient(c.host, c.port, c.user, c.password, SftpKnownHosts.file)
     NetworkProtocol.WEBDAV -> WebDavRemoteClient(false, c.host, c.port, c.user, c.password, c.startPath)
     NetworkProtocol.WEBDAVS -> WebDavRemoteClient(true, c.host, c.port, c.user, c.password, c.startPath)
+    NetworkProtocol.GDRIVE -> GoogleDriveRemoteClient(GoogleOAuth(c.host, DriveCredentials.clientSecret(c.password)), DriveCredentials.refreshToken(c.password))
 }

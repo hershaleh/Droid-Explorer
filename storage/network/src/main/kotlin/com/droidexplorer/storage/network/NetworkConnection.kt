@@ -1,7 +1,7 @@
 package com.droidexplorer.storage.network
 
-/** [SFTP] is file transfer over SSH. [WEBDAV] and [WEBDAVS] (https) are web folders such as Nextcloud or a router share. [ROOT] is the device's whole file system through the superuser (su) command; it needs a rooted phone. */
-enum class NetworkProtocol { FTP, FTPS, SMB, ROOT, WEBDAV, WEBDAVS, SFTP }
+/** [GDRIVE] is Google Drive with the user own OAuth client: [NetworkConnection.host] holds the client id and the password field holds [DriveCredentials]. [SFTP] is file transfer over SSH. [WEBDAV] and [WEBDAVS] (https) are web folders such as Nextcloud or a router share. [ROOT] is the device's whole file system through the superuser (su) command; it needs a rooted phone. */
+enum class NetworkProtocol { FTP, FTPS, SMB, ROOT, WEBDAV, WEBDAVS, SFTP, GDRIVE }
 
 /** A saved network location. [id] is short and URL-safe; it appears in paths as "net://id/folder/file". */
 data class NetworkConnection(
@@ -49,4 +49,11 @@ object NetPath {
     fun child(remote: String, name: String): String = if (remote == "/") "/$name" else "${remote.trimEnd('/')}/$name"
 
     fun name(remote: String): String = remote.trimEnd('/').substringAfterLast('/')
+}
+
+/** What a Google Drive connection keeps in its (encrypted) password field: the OAuth client secret and the refresh token. */
+object DriveCredentials {
+    fun encode(clientSecret: String, refreshToken: String) = clientSecret + "\u0000" + refreshToken
+    fun clientSecret(password: String) = password.substringBefore('\u0000')
+    fun refreshToken(password: String) = password.substringAfter('\u0000', "")
 }

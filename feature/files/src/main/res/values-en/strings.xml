@@ -1221,4 +1221,13 @@
     <string name="fc_wrong">Wrong password, or the file is damaged.</string>
     <string name="fc_done">Done: %1$s</string>
     <string name="pane_drag_chip">Drag %1$d items to the other pane</string>
+    <string name="gd_title">Connect Google Drive</string>
+    <string name="gd_heading">Sign in with your own OAuth client</string>
+    <string name="gd_steps">1. At console.cloud.google.com create a project and enable the Google Drive API. 2. On the consent screen choose External and add your account as a test user. 3. Create Credentials: OAuth client ID of type Desktop app. 4. Paste the Client ID and Client secret here and press Connect.</string>
+    <string name="gd_client_id">Client ID</string>
+    <string name="gd_client_secret">Client secret</string>
+    <string name="gd_connect">Connect</string>
+    <string name="gd_waiting">Waiting for sign-in in the browser…</string>
+    <string name="gd_no_refresh">Google did not return a long-lived sign-in. Remove the access of this app in your Google account and try again.</string>
+    <string name="net_google_drive">Google Drive…</string>
 </resources>
