@@ -1,5 +1,6 @@
 package com.droidexplorer.feature.files
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -28,7 +29,7 @@ import com.droidexplorer.ui.design.controls.FluentTextBox
 
 /** "Add a network location": where the server is and how to sign in. [initial] is set when editing a saved one. */
 @Composable
-fun NetworkDialog(initial: NetworkConnection?, newId: () -> String, onSave: (NetworkConnection) -> Unit, onClose: () -> Unit) {
+fun NetworkDialog(initial: NetworkConnection?, newId: () -> String, onSave: (NetworkConnection) -> Unit, onClose: () -> Unit, onGoogleDrive: (() -> Unit)? = null) {
     var label by remember { mutableStateOf(initial?.label.orEmpty()) }
     var host by remember { mutableStateOf(initial?.host.orEmpty()) }
     var secure by remember { mutableStateOf(initial?.protocol == NetworkProtocol.FTPS || initial?.protocol == NetworkProtocol.WEBDAVS) }
@@ -66,6 +67,9 @@ fun NetworkDialog(initial: NetworkConnection?, newId: () -> String, onSave: (Net
         },
     ) {
         ExplorerDialogHeading(stringResource(R.string.net_heading))
+        if (initial == null) onGoogleDrive?.let { go ->
+            Box(Modifier.testTag("net-gdrive")) { ExplorerDialogButton(stringResource(R.string.net_google_drive), go) }
+        }
         Field(R.string.net_name, label, { label = it }, "net-name")
         Row(Modifier.fillMaxWidth()) {
             FluentTextBox(host, { host = it }, Modifier.weight(1f).testTag("net-host"), placeholder = stringResource(R.string.net_host),

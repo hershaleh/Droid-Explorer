@@ -1221,4 +1221,13 @@
     <string name="fc_wrong">הסיסמה שגויה או שהקובץ פגום.</string>
     <string name="fc_done">הפעולה הושלמה: %1$s</string>
     <string name="pane_drag_chip">גרור %1$d פריטים לחלונית השנייה</string>
+    <string name="gd_title">חיבור Google Drive</string>
+    <string name="gd_heading">חיבור עם מזהה OAuth אישי</string>
+    <string name="gd_steps">1. ב־console.cloud.google.com צור פרויקט והפעל את Google Drive API. 2. במסך ההסכמה בחר External והוסף את החשבון שלך כמשתמש בדיקה. 3. צור Credentials מסוג OAuth client ID, סוג Desktop app. 4. הדבק כאן את ה־Client ID וה־Client secret ולחץ התחבר.</string>
+    <string name="gd_client_id">Client ID</string>
+    <string name="gd_client_secret">Client secret</string>
+    <string name="gd_connect">התחבר</string>
+    <string name="gd_waiting">ממתין להתחברות בדפדפן…</string>
+    <string name="gd_no_refresh">Google לא החזירה אישור לשימוש חוזר. הסר את הגישה של האפליקציה בחשבון Google ונסה שוב.</string>
+    <string name="net_google_drive">Google Drive…</string>
 </resources>

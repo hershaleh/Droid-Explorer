@@ -44,9 +44,11 @@ import java.io.File
 import java.util.concurrent.CompletableFuture
 import java.util.concurrent.atomic.AtomicBoolean
 import com.droidexplorer.storage.api.StorageProvider
+import com.droidexplorer.storage.network.DriveCredentials
 import com.droidexplorer.storage.network.NetPath
 import com.droidexplorer.storage.network.NetworkAwareProvider
 import com.droidexplorer.storage.network.NetworkConnection
+import com.droidexplorer.storage.network.NetworkProtocol
 import com.droidexplorer.ui.design.FluentTheme
 import com.droidexplorer.ui.design.controls.FluentContentDialog
 import com.droidexplorer.ui.design.controls.FluentTextBox
@@ -73,6 +75,7 @@ private sealed interface Dialog {
     data object Properties : Dialog
     data object Options : Dialog
     data class Network(val editId: String?) : Dialog
+    data object GoogleDrive : Dialog
     data class Resume(val entry: JournalEntry) : Dialog
     data class RemoveNetwork(val id: String) : Dialog
     data class Duplicates(val roots: List<String>, val similar: Boolean = false) : Dialog
@@ -821,7 +824,7 @@ fun LiveExplorerScreen(
         onAddNetwork = if (connections != null && atDevice) ({ dialog = Dialog.Network(null) }) else null,
         onAddRoot = if (connections != null && atDevice && connections.get(NetworkConnection.ROOT_ID) == null) ({ dialog = Dialog.Root(false) }) else null,
         selectedNetworkId = if (atDevice) controller.selection.singleOrNull()?.let { p -> connections?.connections?.firstOrNull { it.rootPath.trimEnd('/') == p.trimEnd('/') }?.id } else null,
-        onEditNetwork = { controller.selection.singleOrNull()?.let { p -> connections?.connections?.firstOrNull { it.rootPath.trimEnd('/') == p.trimEnd('/') }?.id }?.takeIf { it != NetworkConnection.ROOT_ID }?.let { dialog = Dialog.Network(it) } },
+        onEditNetwork = { controller.selection.singleOrNull()?.let { p -> connections?.connections?.firstOrNull { it.rootPath.trimEnd('/') == p.trimEnd('/') }?.id }?.takeIf { it != NetworkConnection.ROOT_ID && connections?.get(it)?.protocol != NetworkProtocol.GDRIVE }?.let { dialog = Dialog.Network(it) } },
         onRemoveNetwork = { controller.selection.singleOrNull()?.let { p -> connections?.connections?.firstOrNull { it.rootPath.trimEnd('/') == p.trimEnd('/') }?.id }?.let { dialog = Dialog.RemoveNetwork(it) } },
         showDetailsPane = controller.showDetailsPane,
         onShowDetailsPane = controller::changeShowDetailsPane,
@@ -1118,6 +1121,20 @@ fun LiveExplorerScreen(
                     store.save(saved)
                     dialog = null
                     if (isNew) controller.navigate(saved.rootPath.trimEnd('/') + saved.startPath.let { if (it == "/") "" else it })
+                    controller.refresh()
+                },
+                onClose = { dialog = null },
+                onGoogleDrive = { dialog = Dialog.GoogleDrive },
+            )
+        }
+        is Dialog.GoogleDrive -> connections?.let { store ->
+            GoogleDriveDialog(
+                openUrl = { url -> appContext.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(url)).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)) },
+                onConnected = { label, id, secret, refresh ->
+                    val saved = NetworkConnection(store.newId(), label, NetworkProtocol.GDRIVE, id, 443, "", DriveCredentials.encode(secret, refresh))
+                    store.save(saved)
+                    dialog = null
+                    controller.navigate(saved.rootPath)
                     controller.refresh()
                 },
                 onClose = { dialog = null },

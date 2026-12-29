@@ -12,7 +12,7 @@ dependencies {
     api(project(":storage:api"))
     implementation(libs.commons.net)
     implementation(libs.smbj)
-    implementation(libs.okhttp)
+    api(libs.okhttp)
     implementation(libs.sshj)
     testImplementation(libs.junit)
     testImplementation(libs.mockftpserver)
