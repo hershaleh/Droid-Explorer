@@ -13,5 +13,10 @@
             android:name="com.droidexplorer.feature.files.MusicService"
             android:exported="false"
             android:foregroundServiceType="mediaPlayback" />
+        <!-- Unpacks archives in a separate process, so a decoder crash on a damaged archive cannot take the app down. -->
+        <service
+            android:name="com.droidexplorer.feature.files.ExtractService"
+            android:exported="false"
+            android:process=":extract" />
     </application>
 </manifest>
