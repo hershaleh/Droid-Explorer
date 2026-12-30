@@ -4,7 +4,7 @@ import android.graphics.Bitmap
 import android.graphics.Color
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
-import androidx.compose.ui.test.assertTextContains
+import androidx.compose.ui.test.onNodeWithText
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.droidexplorer.ui.design.DroidExplorerTheme
 import java.io.File
@@ -42,7 +42,7 @@ class ImageCompareTest {
         val b = png("b.png", Color.RED, Color.GREEN)
         rule.setContent { DroidExplorerTheme { CompareDialog(a.path, b.path, {}, {}) } }
         rule.waitUntil(15_000) { rule.onAllNodes(androidx.compose.ui.test.hasTestTag("cmp-image-diff")).fetchSemanticsNodes().isNotEmpty() }
-        rule.onNodeWithTag("cmp-image-diff").assertTextContains("50%")
+        rule.onNodeWithText("50% of the pixels differ").assertExists()
         rule.onNodeWithTag("cmp-image-overlay").assertExists()
     }
 }
