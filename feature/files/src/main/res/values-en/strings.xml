@@ -1230,4 +1230,7 @@
     <string name="gd_waiting">Waiting for sign-in in the browser…</string>
     <string name="gd_no_refresh">Google did not return a long-lived sign-in. Remove the access of this app in your Google account and try again.</string>
     <string name="net_google_drive">Google Drive…</string>
+    <string name="cmp_image_diff">%1$d%% of the pixels differ</string>
+    <string name="cmp_image_hint">Drag on the picture to move the divider (first picture on the left, second on the right).</string>
+    <string name="cmp_image_failed">One of the pictures cannot be read.</string>
 </resources>

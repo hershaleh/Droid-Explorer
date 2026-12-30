@@ -68,6 +68,7 @@ fun CompareDialog(left: String, right: String, onReveal: (String) -> Unit, onClo
                 )
                 Text(stringResource(R.string.cmp_sizes, formatBytes(d.leftSize), formatBytes(d.rightSize)), color = c.textSecondary)
                 if (!d.identical) Text(stringResource(R.string.cmp_first_diff, d.firstDifference), color = c.textSecondary)
+                if (!d.identical && MediaTags.isImage(File(left)) && MediaTags.isImage(File(right))) ImageCompareView(File(left), File(right))
                 r.text?.let { all ->
                     val shown = TextDiff.hunks(all)
                     Text(stringResource(R.string.cmp_lines_summary, all.count { it.kind == LineKind.ADDED }, all.count { it.kind == LineKind.REMOVED }), style = FluentTheme.typography.bodyStrong, color = c.textPrimary, modifier = Modifier.testTag("cmp-lines-summary"))
