@@ -6,6 +6,7 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.droidexplorer.storage.archive.ArchiveAwareProvider
 import com.droidexplorer.storage.local.LocalStorageProvider
@@ -63,9 +64,8 @@ class CleanupTest {
             DroidExplorerTheme { SplitExplorerScreen(ArchiveAwareProvider(LocalStorageProvider()), dir.path, listOf(VolumeInfo("Internal", dir.path))) }
         }
         rule.waitUntil(5000) { rule.onAllNodesWithText("keep.txt").fetchSemanticsNodes().isNotEmpty() }
-        rule.onNodeWithContentDescription("See more").performClick()
         rule.onNodeWithText("Tools").performClick()
-        rule.onNodeWithText("Clean up…").performClick()
+        rule.onNodeWithText("Clean up…").performScrollTo().performClick()
         rule.waitUntil(8000) { rule.onAllNodesWithTag("cl-summary").fetchSemanticsNodes().isNotEmpty() }
         assertEquals(2, rule.onAllNodesWithTag("cl-item").fetchSemanticsNodes().size)
         rule.onNodeWithText("Delete 2", substring = true).performClick()

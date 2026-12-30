@@ -46,8 +46,6 @@ class CompareUiTest {
         rule.onNodeWithText("b.txt").performClick()
         rule.waitUntil(10000) { rule.onAllNodesWithText("2 items selected", substring = true).fetchSemanticsNodes().isNotEmpty() }
         rule.waitUntil(10000) { rule.onAllNodesWithContentDescription("See more").fetchSemanticsNodes().isNotEmpty() }
-        rule.onNodeWithContentDescription("See more").performClick()
-        rule.waitUntil(10000) { rule.onAllNodesWithText("Tools").fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithText("Tools").performClick()
         rule.waitUntil(10000) { rule.onAllNodesWithText("Compare…").fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithText("Compare…").performClick()

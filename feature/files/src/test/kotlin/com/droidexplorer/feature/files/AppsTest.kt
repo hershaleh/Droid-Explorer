@@ -6,6 +6,7 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.droidexplorer.storage.archive.ArchiveAwareProvider
@@ -73,9 +74,8 @@ class AppsTest {
             DroidExplorerTheme { SplitExplorerScreen(ArchiveAwareProvider(LocalStorageProvider()), dir.path, listOf(VolumeInfo("Internal", dir.path))) }
         }
         rule.waitUntil(5000) { rule.onAllNodesWithText("a.txt").fetchSemanticsNodes().isNotEmpty() }
-        rule.onNodeWithContentDescription("See more").performClick()
         rule.onNodeWithText("Tools").performClick()
-        rule.onNodeWithText("Apps…").performClick()
+        rule.onNodeWithText("Apps…").performScrollTo().performClick()
         rule.waitUntil(10000) { rule.onAllNodesWithText("Installed apps").fetchSemanticsNodes().isNotEmpty() }
     }
 }

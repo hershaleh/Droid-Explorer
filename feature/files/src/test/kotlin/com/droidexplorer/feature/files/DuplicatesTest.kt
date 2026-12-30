@@ -6,6 +6,7 @@ import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.droidexplorer.storage.archive.ArchiveAwareProvider
 import com.droidexplorer.storage.local.LocalStorageProvider
@@ -94,9 +95,8 @@ class DuplicatesTest {
             DroidExplorerTheme { SplitExplorerScreen(ArchiveAwareProvider(LocalStorageProvider()), dir.path, listOf(VolumeInfo("Internal", dir.path))) }
         }
         rule.waitUntil(5000) { rule.onAllNodesWithText("a.txt").fetchSemanticsNodes().isNotEmpty() }
-        rule.onNodeWithContentDescription("See more").performClick()
         rule.onNodeWithText("Tools").performClick()
-        rule.onNodeWithText("Find duplicate files…").performClick()
+        rule.onNodeWithText("Find duplicate files…").performScrollTo().performClick()
         rule.waitUntil(8000) { rule.onAllNodesWithTag("dup-summary").fetchSemanticsNodes().isNotEmpty() }
         // tick both copies by hand: the second tick is refused, one copy always stays
         rule.onNodeWithText("Clear selection").performClick()

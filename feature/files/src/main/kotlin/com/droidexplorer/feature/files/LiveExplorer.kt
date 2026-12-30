@@ -63,6 +63,7 @@ private sealed interface Dialog {
     /** [permanent]: the person chose to skip the recycle bin (Shift+Delete) or none applies here. */
     data class Delete(val permanent: Boolean) : Dialog
     data object EmptyBin : Dialog
+    data object Tools : Dialog
     data class Viewer(val images: List<String>, val start: Int) : Dialog
     data class Editor(val path: String) : Dialog
     data class Player(val items: List<String>, val start: Int) : Dialog
@@ -862,6 +863,7 @@ fun LiveExplorerScreen(
         },
         onCheckFile = controller.selection.singleOrNull()?.takeIf { File(it).isFile }?.let { p -> { dialog = Dialog.CheckFile(p) } },
         onImagePrivacy = controller.selection.singleOrNull()?.takeIf { com.droidexplorer.feature.files.ImagePrivacy.isJpeg(it) && File(it).isFile }?.let { p -> { dialog = Dialog.ImagePrivacy(p) } },
+        onTools = { dialog = Dialog.Tools },
         onAbout = updater?.let { { dialog = Dialog.Update(null) } },
         tabTitles = tabs.map { t ->
             when {
@@ -1287,6 +1289,12 @@ fun LiveExplorerScreen(
             queue = downloads,
             settings = settings,
             saveInto = controller.currentPath.takeIf { p -> !controller.inBin && p != THIS_DEVICE && !NetPath.isNet(p) && !Archives.isInside(p) && !controller.readOnlyHere && File(p).isDirectory },
+            onClose = { dialog = null },
+        )
+        Dialog.Tools -> ToolsDialog(
+            entries = toolEntries(actions),
+            recents = settings.list("toolRecents"),
+            onUsed = { id -> settings.putList("toolRecents", pushRecentTool(settings.list("toolRecents"), id)) },
             onClose = { dialog = null },
         )
         is Dialog.DeviceInfo -> DeviceInfoDialog(

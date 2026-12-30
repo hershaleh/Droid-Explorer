@@ -6,6 +6,7 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTouchInput
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -70,9 +71,8 @@ class ApkInfoTest {
         }
         rule.waitUntil(5000) { rule.onAllNodesWithText("junk.apk").fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithText("junk.apk").performTouchInput { longClick() }
-        rule.onNodeWithContentDescription("See more").performClick()
         rule.onNodeWithText("Tools").performClick()
-        rule.onNodeWithText("Package info / install…").performClick()
+        rule.onNodeWithText("Package info / install…").performScrollTo().performClick()
         rule.waitUntil(10000) { rule.onAllNodesWithText("Package info").fetchSemanticsNodes().isNotEmpty() }
     }
 }

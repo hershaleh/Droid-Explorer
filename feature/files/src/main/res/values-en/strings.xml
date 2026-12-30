@@ -1233,4 +1233,11 @@
     <string name="cmp_image_diff">%1$d%% of the pixels differ</string>
     <string name="cmp_image_hint">Drag on the picture to move the divider (first picture on the left, second on the right).</string>
     <string name="cmp_image_failed">One of the pictures cannot be read.</string>
+    <string name="tools_cat_files">Files</string>
+    <string name="tools_cat_media">Media</string>
+    <string name="tools_cat_system">System</string>
+    <string name="tools_cat_automation">Automation</string>
+    <string name="tools_cat_network">Network and cloud</string>
+    <string name="tools_recent">Recent</string>
+    <string name="tools_none">No tool matches</string>
 </resources>

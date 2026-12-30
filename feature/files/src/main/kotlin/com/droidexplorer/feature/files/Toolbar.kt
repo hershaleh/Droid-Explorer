@@ -431,6 +431,7 @@ fun ExplorerCommandBar(
         SortMenu(actions, showLabel = !compact)
         ViewMenu(actions, showLabel = !compact)
         CommandDivider()
+        actions.onTools?.let { CommandLabeled(FluentIcons.List, stringResource(R.string.menu_tools), showLabel = !compact, chevron = false, onClick = it) }
         MoreMenu(actions)
     }
 }
