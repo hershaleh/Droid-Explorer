@@ -81,7 +81,7 @@ class DownloadQueue(private val scope: CoroutineScope, var maxParallel: Int = 2,
                 onName = { item.name = it }, onProgress = { d, t -> item.done = d; item.total = t },
             )
             when {
-                out.ok -> { item.result = out.file!!.path; item.name = out.file.name; item.state = DownloadState.DONE }
+                out.ok -> { val saved = out.file!!; item.result = saved.path; item.name = saved.name; item.state = DownloadState.DONE }
                 out.error == Downloader.PAUSED -> item.state = DownloadState.PAUSED
                 out.error == Downloader.CANCELLED -> item.state = DownloadState.CANCELLED
                 else -> { item.error = out.error; item.state = DownloadState.FAILED }
