@@ -21,8 +21,8 @@ class ToolsDialogTest {
     @get:Rule val rule = createComposeRule()
 
     @Test fun onlyOfferedToolsAreListed() {
-        val ids = toolEntries(ExplorerActions(onFindDuplicates = {}, onApps = {}, onBackup = {})).map { it.id }
-        assertEquals(listOf("dup", "apps", "backup"), ids)
+        val ids = toolEntries(ExplorerActions(onFindDuplicates = {}, onApps = {}, onAutomations = {})).map { it.id }
+        assertEquals(listOf("dup", "apps", "auto"), ids)
     }
 
     @Test fun recentToolsAreKeptFirstWithoutRepeats() {

@@ -1240,4 +1240,18 @@
     <string name="tools_cat_network">רשת וענן</string>
     <string name="tools_recent">אחרונים</string>
     <string name="tools_none">לא נמצא כלי כזה</string>
+    <string name="set_title">הגדרות</string>
+    <string name="set_cat_general">כללי</string>
+    <string name="set_cat_appearance">מראה</string>
+    <string name="set_cat_files">קבצים ותיקיות</string>
+    <string name="set_cat_privacy">פרטיות ואבטחה</string>
+    <string name="set_cat_network">רשת וענן</string>
+    <string name="set_cat_notifications">התראות</string>
+    <string name="set_cat_backup">גיבוי</string>
+    <string name="set_cat_updates">עדכונים</string>
+    <string name="set_cat_about">אודות</string>
+    <string name="set_folder_options">אפשרויות תיקייה…</string>
+    <string name="set_show_hidden">הצג קבצים מוסתרים</string>
+    <string name="set_hide_extensions">הסתר סיומות קבצים</string>
+    <string name="set_empty">אין כאן הגדרות</string>
 </resources>

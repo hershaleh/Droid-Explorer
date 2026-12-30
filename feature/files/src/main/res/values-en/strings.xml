@@ -1240,4 +1240,18 @@
     <string name="tools_cat_network">Network and cloud</string>
     <string name="tools_recent">Recent</string>
     <string name="tools_none">No tool matches</string>
+    <string name="set_title">Settings</string>
+    <string name="set_cat_general">General</string>
+    <string name="set_cat_appearance">Appearance</string>
+    <string name="set_cat_files">Files and folders</string>
+    <string name="set_cat_privacy">Privacy and security</string>
+    <string name="set_cat_network">Network and cloud</string>
+    <string name="set_cat_notifications">Notifications</string>
+    <string name="set_cat_backup">Backup</string>
+    <string name="set_cat_updates">Updates</string>
+    <string name="set_cat_about">About</string>
+    <string name="set_folder_options">Folder options…</string>
+    <string name="set_show_hidden">Show hidden files</string>
+    <string name="set_hide_extensions">Hide file extensions</string>
+    <string name="set_empty">Nothing to set here</string>
 </resources>

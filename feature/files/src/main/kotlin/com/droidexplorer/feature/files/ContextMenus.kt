@@ -146,7 +146,8 @@ fun ExplorerContextMenu(kind: ContextKind, expanded: Boolean, onDismiss: () -> U
                     actions.onSelectPattern?.let { FluentMenuItem(stringResource(R.string.selpat_menu), run(it)) }
                     FluentMenuDivider()
                     FluentMenuItem(stringResource(R.string.ctx_properties), run(actions.onProperties))
-                    FluentMenuItem(stringResource(R.string.ctx_options), run(actions.onOptions), icon = FluentIcons.Settings)
+                    actions.onSettings?.let { FluentMenuItem(stringResource(R.string.set_title), run(it), icon = FluentIcons.Settings) }
+                    FluentMenuItem(stringResource(R.string.ctx_options), run(actions.onOptions))
                     actions.onAbout?.let { FluentMenuItem(stringResource(R.string.update_title), run(it)) }
                 }
             }
