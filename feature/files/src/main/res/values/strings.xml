@@ -1230,4 +1230,7 @@
     <string name="gd_waiting">ממתין להתחברות בדפדפן…</string>
     <string name="gd_no_refresh">Google לא החזירה אישור לשימוש חוזר. הסר את הגישה של האפליקציה בחשבון Google ונסה שוב.</string>
     <string name="net_google_drive">Google Drive…</string>
+    <string name="cmp_image_diff">%1$d%% מהפיקסלים שונים</string>
+    <string name="cmp_image_hint">גרור על התמונה כדי להזיז את קו ההשוואה (משמאל התמונה הראשונה, מימין השנייה).</string>
+    <string name="cmp_image_failed">לא ניתן לקרוא את אחת התמונות.</string>
 </resources>
