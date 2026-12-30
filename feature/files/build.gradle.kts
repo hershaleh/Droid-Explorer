@@ -37,6 +37,7 @@ dependencies {
     implementation(project(":ui:design"))
     implementation(project(":core:capabilities"))
     implementation(project(":storage:api"))
+    api(project(":feature:tools"))
     implementation(project(":storage:local"))
     implementation(project(":storage:archive"))
     implementation(project(":storage:network"))
