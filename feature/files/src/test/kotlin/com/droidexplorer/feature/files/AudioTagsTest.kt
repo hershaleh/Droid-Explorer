@@ -30,7 +30,7 @@ class AudioTagsTest {
         val after = AudioTags.parseFlac(f)!!
         assertEquals(audioBefore.toList(), f.readBytes().copyOfRange(after.audioStart.toInt(), f.length().toInt()).toList())
         val comments = AudioTags.parseComments(after.blocks.first { it.type == 4 }.data)!!.second
-        assertTrue(comments.contains("comment=keep me") || comments.any { it.equals("COMMENT=keep me", true) })
+        assertTrue(comments.contains("DESCRIPTION=keep me") && comments.any { it.startsWith("encoder=") })
         assertEquals(0, after.blocks.first().type) // STREAMINFO stays first
         assertTrue(File(tmp.root, "t (original).flac").exists())
     }
