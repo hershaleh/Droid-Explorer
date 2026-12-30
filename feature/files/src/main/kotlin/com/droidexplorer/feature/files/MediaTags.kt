@@ -50,7 +50,7 @@ object MediaTags {
                 }
             } catch (_: IOException) { } catch (_: RuntimeException) { }
         } else if (isMedia(file)) {
-            editable = Id3Tags.read(file)
+            editable = AudioTags.read(file)
             val r = MediaMetadataRetriever()
             try {
                 r.setDataSource(file.path)
@@ -69,7 +69,7 @@ object MediaTags {
     }
 
     /** Saves the edited fields: ID3 tags for an MP3, EXIF for a JPEG. */
-    fun write(file: File, values: Map<Field, String>): Boolean = if (Id3Tags.isMp3(file)) Id3Tags.write(file, values) else writeExif(file, values)
+    fun write(file: File, values: Map<Field, String>): Boolean = if (AudioTags.supports(file)) AudioTags.write(file, values) else writeExif(file, values)
 
     fun clock(ms: Long): String {
         val s = ms / 1000
