@@ -250,3 +250,4 @@ none of it has yet been verified on a physical device.
 - Structure: 14 plain-Kotlin tools (split/join, QR, Wi-Fi server, file encryption, bulk rename, hex dump, downloads, sleep timer and more) moved to their own module `:feature:tools` with their tests running on the plain JVM. Next candidates need interfaces first (see decisions).
 - Compare: two different pictures show an overlay with a draggable divider and the share of pixels that differ.
 - Tools screen: a "Tools" button on the command bar opens one page with every tool grouped (files, media, system, automation, network), a search box and a "recent" row.
+- Settings page: a separate page in Windows 11 style (General, Appearance, Files and folders, Privacy and security, Network and cloud, Notifications, Backup, Updates, About) opened from the More menu; Options stays for folder view only; appearance, lock, backup and updates moved out of the Tools screen into it.

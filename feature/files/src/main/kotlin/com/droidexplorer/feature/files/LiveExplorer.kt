@@ -64,6 +64,7 @@ private sealed interface Dialog {
     data class Delete(val permanent: Boolean) : Dialog
     data object EmptyBin : Dialog
     data object Tools : Dialog
+    data object Settings : Dialog
     data class Viewer(val images: List<String>, val start: Int) : Dialog
     data class Editor(val path: String) : Dialog
     data class Player(val items: List<String>, val start: Int) : Dialog
@@ -864,6 +865,7 @@ fun LiveExplorerScreen(
         onCheckFile = controller.selection.singleOrNull()?.takeIf { File(it).isFile }?.let { p -> { dialog = Dialog.CheckFile(p) } },
         onImagePrivacy = controller.selection.singleOrNull()?.takeIf { com.droidexplorer.feature.files.ImagePrivacy.isJpeg(it) && File(it).isFile }?.let { p -> { dialog = Dialog.ImagePrivacy(p) } },
         onTools = { dialog = Dialog.Tools },
+        onSettings = { dialog = Dialog.Settings },
         onAbout = updater?.let { { dialog = Dialog.Update(null) } },
         tabTitles = tabs.map { t ->
             when {
@@ -1291,6 +1293,7 @@ fun LiveExplorerScreen(
             saveInto = controller.currentPath.takeIf { p -> !controller.inBin && p != THIS_DEVICE && !NetPath.isNet(p) && !Archives.isInside(p) && !controller.readOnlyHere && File(p).isDirectory },
             onClose = { dialog = null },
         )
+        Dialog.Settings -> SettingsDialog(settingsItems(actions), onClose = { dialog = null })
         Dialog.Tools -> ToolsDialog(
             entries = toolEntries(actions),
             recents = settings.list("toolRecents"),

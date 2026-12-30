@@ -131,6 +131,8 @@ data class ExplorerActions(
     val onAbout: (() -> Unit)? = null,
     /** Non-null: shows the Tools button on the command bar and opens the Tools screen. */
     val onTools: (() -> Unit)? = null,
+    /** Non-null: shows "Settings" in the More menu and opens the Settings page. */
+    val onSettings: (() -> Unit)? = null,
     /** Tab titles of the window; null shows a single static tab (previews). */
     val tabTitles: List<String>? = null,
     val selectedTab: Int = 0,
