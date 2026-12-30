@@ -5,6 +5,7 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.droidexplorer.storage.archive.ArchiveAwareProvider
@@ -78,7 +79,7 @@ class DiagnosticsTest {
         }
         rule.waitUntil(5000) { rule.onAllNodesWithText("a.txt").fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithText("Tools").performClick()
-        rule.onNodeWithText("Diagnostics and support…").performClick()
+        rule.onNodeWithText("Diagnostics and support…").performScrollTo().performClick()
         rule.waitUntil(10000) { rule.onAllNodesWithText("Diagnostics").fetchSemanticsNodes().isNotEmpty() }
     }
 

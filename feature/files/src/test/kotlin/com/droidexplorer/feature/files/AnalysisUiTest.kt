@@ -6,6 +6,7 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.droidexplorer.storage.archive.ArchiveAwareProvider
 import com.droidexplorer.storage.local.LocalStorageProvider
@@ -40,7 +41,7 @@ class AnalysisUiTest {
         }
         rule.waitUntil(5000) { rule.onAllNodesWithText("b.txt").fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithText("Tools").performClick()
-        rule.onNodeWithText("Analyze storage…").performClick()
+        rule.onNodeWithText("Analyze storage…").performScrollTo().performClick()
         // The scan runs in the background; its result is checked by StorageAnalyzerTest. Here: the dialog opens.
         rule.waitUntil(10000) { rule.onAllNodesWithText("Storage analysis").fetchSemanticsNodes().isNotEmpty() }
     }

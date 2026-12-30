@@ -5,6 +5,7 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.droidexplorer.storage.archive.ArchiveAwareProvider
 import com.droidexplorer.storage.local.LocalStorageProvider
@@ -72,7 +73,7 @@ class TasksTest {
             }
             rule.waitUntil(5000) { rule.onAllNodesWithText("a.txt").fetchSemanticsNodes().isNotEmpty() }
             rule.onNodeWithText("Tools").performClick()
-            rule.onNodeWithText("Task manager…").performClick()
+            rule.onNodeWithText("Task manager…").performScrollTo().performClick()
             rule.waitUntil(10000) { rule.onAllNodesWithText("Recent apps").fetchSemanticsNodes().isNotEmpty() }
         } finally { dir.deleteRecursively() }
     }
