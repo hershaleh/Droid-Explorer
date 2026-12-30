@@ -249,3 +249,4 @@ none of it has yet been verified on a physical device.
 - Music tags: title, artist and album can now be edited in FLAC and M4A files too (not only MP3); other tags and the audio stay untouched; a copy of the original is kept. Tested on real small files; Ogg/Opus and fragmented MP4 are not supported.
 - Structure: 14 plain-Kotlin tools (split/join, QR, Wi-Fi server, file encryption, bulk rename, hex dump, downloads, sleep timer and more) moved to their own module `:feature:tools` with their tests running on the plain JVM. Next candidates need interfaces first (see decisions).
 - Compare: two different pictures show an overlay with a draggable divider and the share of pixels that differ.
+- Tools screen: a "Tools" button on the command bar opens one page with every tool grouped (files, media, system, automation, network), a search box and a "recent" row.

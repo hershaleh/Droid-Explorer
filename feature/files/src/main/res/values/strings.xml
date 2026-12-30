@@ -1233,4 +1233,11 @@
     <string name="cmp_image_diff">%1$d%% מהפיקסלים שונים</string>
     <string name="cmp_image_hint">גרור על התמונה כדי להזיז את קו ההשוואה (משמאל התמונה הראשונה, מימין השנייה).</string>
     <string name="cmp_image_failed">לא ניתן לקרוא את אחת התמונות.</string>
+    <string name="tools_cat_files">קבצים</string>
+    <string name="tools_cat_media">מדיה</string>
+    <string name="tools_cat_system">מערכת</string>
+    <string name="tools_cat_automation">אוטומציה</string>
+    <string name="tools_cat_network">רשת וענן</string>
+    <string name="tools_recent">אחרונים</string>
+    <string name="tools_none">לא נמצא כלי כזה</string>
 </resources>
