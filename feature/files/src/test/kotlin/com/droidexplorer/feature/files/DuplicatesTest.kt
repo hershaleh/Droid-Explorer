@@ -94,7 +94,6 @@ class DuplicatesTest {
             DroidExplorerTheme { SplitExplorerScreen(ArchiveAwareProvider(LocalStorageProvider()), dir.path, listOf(VolumeInfo("Internal", dir.path))) }
         }
         rule.waitUntil(5000) { rule.onAllNodesWithText("a.txt").fetchSemanticsNodes().isNotEmpty() }
-        rule.onNodeWithContentDescription("See more").performClick()
         rule.onNodeWithText("Tools").performClick()
         rule.onNodeWithText("Find duplicate files…").performClick()
         rule.waitUntil(8000) { rule.onAllNodesWithTag("dup-summary").fetchSemanticsNodes().isNotEmpty() }

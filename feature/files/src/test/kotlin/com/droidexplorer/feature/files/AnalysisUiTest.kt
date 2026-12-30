@@ -39,7 +39,6 @@ class AnalysisUiTest {
             DroidExplorerTheme { SplitExplorerScreen(ArchiveAwareProvider(LocalStorageProvider()), dir.path, listOf(VolumeInfo("Internal", dir.path))) }
         }
         rule.waitUntil(5000) { rule.onAllNodesWithText("b.txt").fetchSemanticsNodes().isNotEmpty() }
-        rule.onNodeWithContentDescription("See more").performClick()
         rule.onNodeWithText("Tools").performClick()
         rule.onNodeWithText("Analyze storage…").performClick()
         // The scan runs in the background; its result is checked by StorageAnalyzerTest. Here: the dialog opens.

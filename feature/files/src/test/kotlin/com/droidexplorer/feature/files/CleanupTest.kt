@@ -63,7 +63,6 @@ class CleanupTest {
             DroidExplorerTheme { SplitExplorerScreen(ArchiveAwareProvider(LocalStorageProvider()), dir.path, listOf(VolumeInfo("Internal", dir.path))) }
         }
         rule.waitUntil(5000) { rule.onAllNodesWithText("keep.txt").fetchSemanticsNodes().isNotEmpty() }
-        rule.onNodeWithContentDescription("See more").performClick()
         rule.onNodeWithText("Tools").performClick()
         rule.onNodeWithText("Clean up…").performClick()
         rule.waitUntil(8000) { rule.onAllNodesWithTag("cl-summary").fetchSemanticsNodes().isNotEmpty() }
