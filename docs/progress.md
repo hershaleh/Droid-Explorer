@@ -231,11 +231,11 @@ none of it has yet been verified on a physical device.
 - PDF text selection (search is done: find in the viewer and `content:` search).
 - Selawik font (the Windows 11 font; needs the font files added to the project).
 - Changing 7z/tar/RAR from the inside; creating RAR (licence); RAR 5 and password-protected archives.
-- Release signing with a private key; making the repository private (update hosting must move first).
+- Making the repository private (update hosting must move first). Release signing with a private key is done (GitHub secrets).
 - Root: built (browse and change through su, permissions editor with undo) but tested only with a normal shell, never with a real su on a rooted phone.
 - Testing on a real device: everything so far ran in simulated tests only. SMB and FTP were never run against a real server (FTP only against a fake one). The document provider was never used by another app.
 - Measurements on weak devices (2GB RAM).
-- Not built yet: cloud services (Google Drive, OneDrive, Dropbox; need provider credentials and a decision), Shizuku, OCR. (Device backup, the internal terminal, automations, Wi-Fi sharing and the storage devices screen exist.)
+- Not built yet: OneDrive and Dropbox (Google Drive is built: the user brings their own OAuth client), Shizuku, OCR, tag editing for Ogg/Opus. (Device backup, the internal terminal, automations, Wi-Fi sharing and the storage devices screen exist.)
 - Not possible or not offered: rolling an app update back (Android does not allow it), a Beta update channel (none exists).
 - Navigation pane: hide, show and reorder groups (customise button at the bottom; saved in settings; at least one group stays).
 - Text editor: Ctrl+B jumps to the matching bracket.
