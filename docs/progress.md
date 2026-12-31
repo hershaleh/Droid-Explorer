@@ -252,3 +252,4 @@ none of it has yet been verified on a physical device.
 - Tools screen: a "Tools" button on the command bar opens one page with every tool grouped (files, media, system, automation, network), a search box and a "recent" row.
 - Settings page: a separate page in Windows 11 style (General, Appearance, Files and folders, Privacy and security, Network and cloud, Notifications, Backup, Updates, About) opened from the More menu; Options stays for folder view only; appearance, lock, backup and updates moved out of the Tools screen into it.
 - OneDrive and Dropbox: connect with your own app registration (client id only, PKCE, no secret); list, read, write (big files in pieces), rename, move, delete to the service recycle bin; tested against fake servers, not against the real services yet.
+- Read text from a picture (OCR) on the device with ML Kit: English and other Latin-script languages; Hebrew is planned. Result can be copied. Not tested on a real device.
