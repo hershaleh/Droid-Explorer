@@ -235,7 +235,7 @@ none of it has yet been verified on a physical device.
 - Root: built (browse and change through su, permissions editor with undo) but tested only with a normal shell, never with a real su on a rooted phone.
 - Testing on a real device: everything so far ran in simulated tests only. SMB and FTP were never run against a real server (FTP only against a fake one). The document provider was never used by another app.
 - Measurements on weak devices (2GB RAM).
-- Not built yet: OneDrive and Dropbox (Google Drive is built: the user brings their own OAuth client), Shizuku, OCR, tag editing for Ogg/Opus. (Device backup, the internal terminal, automations, Wi-Fi sharing and the storage devices screen exist.)
+- Not built yet: Shizuku (needs a device to verify), and Hebrew OCR (planned as an optional download). Built since: OneDrive, Dropbox, Google Drive (user brings their own app registration), OCR for Latin-script text, tag editing for Ogg/Opus. (Device backup, the internal terminal, automations, Wi-Fi sharing and the storage devices screen exist.)
 - Not possible or not offered: rolling an app update back (Android does not allow it), a Beta update channel (none exists).
 - Navigation pane: hide, show and reorder groups (customise button at the bottom; saved in settings; at least one group stays).
 - Text editor: Ctrl+B jumps to the matching bracket.
