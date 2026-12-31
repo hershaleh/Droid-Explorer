@@ -1242,7 +1242,7 @@ fun LiveExplorerScreen(
         )
         is Dialog.SelectPattern -> SelectPatternDialog(count = { controller.matching(it).size }, onSelect = { f, add -> controller.selectMatching(f, add) }, onClose = { dialog = null })
         is Dialog.CheckFile -> FileSecurityDialog(d.path, onClose = { dialog = null })
-        is Dialog.ReadText -> ReadTextDialog(d.path, TextReader.default, onCopy = { text -> (appContext.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager).setPrimaryClip(android.content.ClipData.newPlainText("text", text)) }, onClose = { dialog = null })
+        is Dialog.ReadText -> ReadTextDialog(d.path, TextReader.default, alternate = TextReader.hebrew(java.io.File(appContext.filesDir, "ocr")), onCopy = { text -> (appContext.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager).setPrimaryClip(android.content.ClipData.newPlainText("text", text)) }, onClose = { dialog = null })
         is Dialog.ImagePrivacy -> ImagePrivacyDialog(d.path, onDone = { controller.refresh() }, onClose = { dialog = null })
         is Dialog.ArchiveTest -> ArchiveTestDialog(d.path, ::archiveText, { dialog = null })
         is Dialog.Accent -> AccentDialog(accent, onPick = { onAccent?.invoke(it) }, onClose = { dialog = null })

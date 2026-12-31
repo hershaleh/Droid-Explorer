@@ -1266,5 +1266,7 @@
     <string name="ocr_none">No text was found in the picture.</string>
     <string name="ocr_failed">Could not read the picture: %1$s</string>
     <string name="ocr_copy">Copy</string>
-    <string name="ocr_note">Reading happens on the device; the picture is not sent anywhere. English and other Latin-script languages are supported for now; Hebrew will be added later.</string>
+    <string name="ocr_note">Reading happens on the device; the picture is not sent anywhere. English and other Latin-script languages are built in; Hebrew needs a one-time language file download and is of medium quality.</string>
+    <string name="ocr_use_hebrew">Hebrew (downloads a language file the first time)</string>
+    <string name="ocr_use_latin">English and Latin languages</string>
 </resources>
