@@ -134,7 +134,7 @@ internal object OggTags {
         val parsed = AudioTags.parseComments(old.copyOfRange(pre.size, old.size)) ?: return false
         val body = ByteArrayOutputStream()
         body.write(pre)
-        val vendor = parsed.first.ifEmpty { vendorFallback }
+        val vendor = if (parsed.first.isEmpty()) vendorFallback else parsed.first
         val list = edit(parsed.second)
         fun le(v: Int) = byteArrayOf(v.toByte(), (v ushr 8).toByte(), (v ushr 16).toByte(), (v ushr 24).toByte())
         body.write(le(vendor.size)); body.write(vendor); body.write(le(list.size))
