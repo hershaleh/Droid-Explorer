@@ -25,7 +25,7 @@ class ReadTextDialogTest {
 
     @Test fun foundTextIsShownAndCanBeCopied() {
         var got = ""
-        show(TextReader { "  Hello world \n" }) { got = it }
+        show(TextReader { "  Hello world \n" }, copied = { got = it })
         rule.waitUntil(5000) { rule.onAllNodesWithTag("ocr-text").fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithTag("ocr-copy").performClick()
         assertEquals("Hello world", got)
