@@ -1254,4 +1254,10 @@
     <string name="set_show_hidden">הצג קבצים מוסתרים</string>
     <string name="set_hide_extensions">הסתר סיומות קבצים</string>
     <string name="set_empty">אין כאן הגדרות</string>
+    <string name="net_dropbox">Dropbox…</string>
+    <string name="net_onedrive">OneDrive…</string>
+    <string name="db_title">חיבור Dropbox</string>
+    <string name="db_steps">1. בכתובת dropbox.com/developers/apps צרו אפליקציה (Scoped access, Full Dropbox). 2. בלשונית Permissions סמנו files.metadata.read/write ו-files.content.read/write ושמרו. 3. בלשונית Settings הוסיפו Redirect URI: http://127.0.0.1 והעתיקו את App key. 4. הדביקו את ה-App key כאן ולחצו התחבר.</string>
+    <string name="od_title">חיבור OneDrive</string>
+    <string name="od_steps">1. בפורטל Microsoft Entra (entra.microsoft.com) ← App registrations ← New registration, חשבונות מכל ארגון וחשבונות אישיים. 2. הוסיפו Redirect URI מסוג Mobile and desktop: http://localhost. 3. ב-API permissions הוסיפו Microsoft Graph ← Delegated: Files.ReadWrite.All. 4. העתיקו את Application (client) ID, הדביקו כאן ולחצו התחבר.</string>
 </resources>

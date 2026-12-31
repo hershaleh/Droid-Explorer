@@ -34,6 +34,10 @@ fun GoogleDriveDialog(
     onClose: () -> Unit,
     signIn: (clientId: String, clientSecret: String, open: (String) -> Unit) -> GoogleTokens =
         { id, secret, open -> GoogleOAuth(id.trim(), secret.trim()).signIn(open = open) },
+    title: Int = R.string.gd_title,
+    steps: Int = R.string.gd_steps,
+    defaultLabel: String = "Google Drive",
+    withSecret: Boolean = true,
 ) {
     val c = FluentTheme.colors
     val scope = rememberCoroutineScope()
@@ -44,7 +48,7 @@ fun GoogleDriveDialog(
     var error by remember { mutableStateOf<String?>(null) }
     val noRefresh = stringResource(R.string.gd_no_refresh)
     ExplorerDialog(
-        title = stringResource(R.string.gd_title),
+        title = stringResource(title),
         onDismissRequest = onClose,
         buttons = {
             ExplorerDialogButton(stringResource(R.string.gd_connect), {
@@ -55,7 +59,7 @@ fun GoogleDriveDialog(
                     r.onSuccess { t ->
                         val refresh = t.refreshToken
                         if (refresh.isNullOrEmpty()) error = noRefresh
-                        else onConnected(label.trim().ifEmpty { "Google Drive" }, clientId.trim(), secret.trim(), refresh)
+                        else onConnected(label.trim().ifEmpty { defaultLabel }, clientId.trim(), secret.trim(), refresh)
                     }.onFailure { error = it.message ?: "?" }
                 }
             }, isDefault = true, enabled = clientId.isNotBlank() && !waiting)
@@ -63,13 +67,15 @@ fun GoogleDriveDialog(
         },
     ) {
         ExplorerDialogHeading(stringResource(R.string.gd_heading))
-        Text(stringResource(R.string.gd_steps), color = c.textSecondary)
+        Text(stringResource(steps), color = c.textSecondary)
         Text(stringResource(R.string.net_name), color = c.textPrimary)
         FluentTextBox(label, { label = it }, Modifier.fillMaxWidth().testTag("gd-name"))
         Text(stringResource(R.string.gd_client_id), color = c.textPrimary)
         FluentTextBox(clientId, { clientId = it }, Modifier.fillMaxWidth().testTag("gd-client-id"))
-        Text(stringResource(R.string.gd_client_secret), color = c.textPrimary)
-        FluentTextBox(secret, { secret = it }, Modifier.fillMaxWidth().testTag("gd-client-secret"), visualTransformation = PasswordVisualTransformation())
+        if (withSecret) {
+            Text(stringResource(R.string.gd_client_secret), color = c.textPrimary)
+            FluentTextBox(secret, { secret = it }, Modifier.fillMaxWidth().testTag("gd-client-secret"), visualTransformation = PasswordVisualTransformation())
+        }
         if (waiting) Text(stringResource(R.string.gd_waiting), color = c.textPrimary, modifier = Modifier.testTag("gd-waiting"))
         error?.let { Text(it, color = c.textPrimary, modifier = Modifier.testTag("gd-error")) }
     }

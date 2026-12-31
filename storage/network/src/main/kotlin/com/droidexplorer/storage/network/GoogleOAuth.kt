@@ -26,6 +26,14 @@ class GoogleOAuth(
     private val authEndpoint: String = "https://accounts.google.com/o/oauth2/v2/auth",
     private val tokenEndpoint: String = "https://oauth2.googleapis.com/token",
     private val http: OkHttpClient = OkHttpClient.Builder().connectTimeout(15, TimeUnit.SECONDS).readTimeout(30, TimeUnit.SECONDS).build(),
+    /** The scope asked for at sign-in. */
+    private val scope: String = DRIVE_SCOPE,
+    /** Extra query text for the sign-in address (starts with "&"); Google and Dropbox each need their own way to ask for a long-lived sign-in. */
+    private val extraAuthParams: String = "&access_type=offline&prompt=consent",
+    /** The host name used in the local return address. */
+    private val redirectHost: String = "127.0.0.1",
+    /** Shown in error messages. */
+    private val provider: String = "Google",
 ) {
     companion object {
         const val DRIVE_SCOPE = "https://www.googleapis.com/auth/drive"
@@ -46,10 +54,10 @@ class GoogleOAuth(
         }
     }
 
-    fun authUrl(redirectUri: String, challenge: String, state: String, scope: String = DRIVE_SCOPE): String =
+    fun authUrl(redirectUri: String, challenge: String, state: String, scope: String = this.scope): String =
         authEndpoint + "?response_type=code&client_id=" + enc(clientId) + "&redirect_uri=" + enc(redirectUri) +
             "&scope=" + enc(scope) + "&code_challenge=" + enc(challenge) + "&code_challenge_method=S256&state=" + enc(state) +
-            "&access_type=offline&prompt=consent"
+            extraAuthParams
 
     fun exchange(code: String, verifier: String, redirectUri: String): GoogleTokens =
         token(FormBody.Builder().add("grant_type", "authorization_code").add("code", code).add("code_verifier", verifier).add("redirect_uri", redirectUri))
@@ -65,9 +73,9 @@ class GoogleOAuth(
             val json = runCatching { MiniJson.obj(MiniJson.parse(body)) }.getOrDefault(emptyMap())
             if (!r.isSuccessful) {
                 val why = json["error_description"] ?: json["error"] ?: "HTTP ${r.code}"
-                throw IOException("Google sign-in failed: $why")
+                throw IOException("$provider sign-in failed: $why")
             }
-            val access = json["access_token"] as? String ?: throw IOException("Google sign-in failed: no access token")
+            val access = json["access_token"] as? String ?: throw IOException("$provider sign-in failed: no access token")
             return GoogleTokens(access, json["refresh_token"] as? String, (json["expires_in"] as? Number)?.toLong() ?: 3600)
         }
     }
@@ -81,7 +89,7 @@ class GoogleOAuth(
         val state = newState()
         ServerSocket(0, 1, InetAddress.getByName("127.0.0.1")).use { server ->
             server.soTimeout = timeoutSeconds * 1000
-            val redirect = "http://127.0.0.1:${server.localPort}"
+            val redirect = "http://$redirectHost:${server.localPort}"
             open(authUrl(redirect, challenge(verifier), state))
             while (true) {
                 val client = try { server.accept() } catch (e: java.net.SocketTimeoutException) { throw IOException("Sign-in timed out") }
@@ -93,7 +101,7 @@ class GoogleOAuth(
                     val html = "<html><meta charset=utf-8><body style=\"font-family:sans-serif;padding:2em\">$page</body></html>"
                     s.getOutputStream().write(("HTTP/1.1 200 OK\r\nContent-Type: text/html; charset=utf-8\r\nConnection: close\r\nContent-Length: ${html.toByteArray().size}\r\n\r\n$html").toByteArray())
                     s.getOutputStream().flush()
-                    if (params["error"] != null) throw IOException("Google sign-in refused: ${params["error"]}")
+                    if (params["error"] != null) throw IOException("$provider sign-in refused: ${params["error"]}")
                     if (ok) return exchange(params.getValue("code"), verifier, redirect)
                 }
             }

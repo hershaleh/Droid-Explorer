@@ -1254,4 +1254,10 @@
     <string name="set_show_hidden">Show hidden files</string>
     <string name="set_hide_extensions">Hide file extensions</string>
     <string name="set_empty">Nothing to set here</string>
+    <string name="net_dropbox">Dropbox…</string>
+    <string name="net_onedrive">OneDrive…</string>
+    <string name="db_title">Connect Dropbox</string>
+    <string name="db_steps">1. At dropbox.com/developers/apps create an app (Scoped access, Full Dropbox). 2. On the Permissions tab tick files.metadata.read/write and files.content.read/write, then submit. 3. On the Settings tab add the Redirect URI http://127.0.0.1 and copy the App key. 4. Paste the App key here and press Connect.</string>
+    <string name="od_title">Connect OneDrive</string>
+    <string name="od_steps">1. In the Microsoft Entra portal (entra.microsoft.com) go to App registrations, New registration, accounts in any organisation and personal Microsoft accounts. 2. Add a Redirect URI of type Mobile and desktop: http://localhost. 3. Under API permissions add Microsoft Graph, Delegated, Files.ReadWrite.All. 4. Copy the Application (client) ID, paste it here and press Connect.</string>
 </resources>

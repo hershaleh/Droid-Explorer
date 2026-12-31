@@ -29,7 +29,7 @@ import com.droidexplorer.ui.design.controls.FluentTextBox
 
 /** "Add a network location": where the server is and how to sign in. [initial] is set when editing a saved one. */
 @Composable
-fun NetworkDialog(initial: NetworkConnection?, newId: () -> String, onSave: (NetworkConnection) -> Unit, onClose: () -> Unit, onGoogleDrive: (() -> Unit)? = null) {
+fun NetworkDialog(initial: NetworkConnection?, newId: () -> String, onSave: (NetworkConnection) -> Unit, onClose: () -> Unit, onGoogleDrive: (() -> Unit)? = null, onDropbox: (() -> Unit)? = null, onOneDrive: (() -> Unit)? = null) {
     var label by remember { mutableStateOf(initial?.label.orEmpty()) }
     var host by remember { mutableStateOf(initial?.host.orEmpty()) }
     var secure by remember { mutableStateOf(initial?.protocol == NetworkProtocol.FTPS || initial?.protocol == NetworkProtocol.WEBDAVS) }
@@ -70,6 +70,8 @@ fun NetworkDialog(initial: NetworkConnection?, newId: () -> String, onSave: (Net
         if (initial == null) onGoogleDrive?.let { go ->
             Box(Modifier.testTag("net-gdrive")) { ExplorerDialogButton(stringResource(R.string.net_google_drive), go) }
         }
+        if (initial == null) onOneDrive?.let { go -> Box(Modifier.testTag("net-onedrive")) { ExplorerDialogButton(stringResource(R.string.net_onedrive), go) } }
+        if (initial == null) onDropbox?.let { go -> Box(Modifier.testTag("net-dropbox")) { ExplorerDialogButton(stringResource(R.string.net_dropbox), go) } }
         Field(R.string.net_name, label, { label = it }, "net-name")
         Row(Modifier.fillMaxWidth()) {
             FluentTextBox(host, { host = it }, Modifier.weight(1f).testTag("net-host"), placeholder = stringResource(R.string.net_host),
