@@ -6,7 +6,7 @@ import java.io.IOException
 import java.io.RandomAccessFile
 
 /**
- * Title, artist and album of FLAC and M4A files (MP3 goes through [Id3Tags]). Only these three fields are changed;
+ * Title, artist and album of FLAC, M4A and Ogg (Vorbis or Opus) files (MP3 goes through [Id3Tags]). Only these three fields are changed;
  * everything else in the file, including the audio bytes and other tags, is kept. The file is rewritten through a
  * temporary file, and a copy of the original is kept first ("name (original).ext") unless one exists.
  */
@@ -17,12 +17,14 @@ object AudioTags {
 
     fun isFlac(f: File) = f.extension.equals("flac", ignoreCase = true)
     fun isMp4Audio(f: File) = f.extension.lowercase() in setOf("m4a", "m4b")
-    fun supports(f: File) = Id3Tags.isMp3(f) || isFlac(f) || isMp4Audio(f)
+    fun isOgg(f: File) = f.extension.lowercase() in setOf("ogg", "oga", "opus")
+    fun supports(f: File) = Id3Tags.isMp3(f) || isFlac(f) || isMp4Audio(f) || isOgg(f)
 
     fun read(file: File): Map<MediaTags.Field, String>? = when {
         Id3Tags.isMp3(file) -> Id3Tags.read(file)
         isFlac(file) -> runCatching { readFlac(file) }.getOrNull()
         isMp4Audio(file) -> runCatching { readMp4(file) }.getOrNull()
+        isOgg(file) -> runCatching { readOgg(file) }.getOrNull()
         else -> null
     }
 
@@ -31,6 +33,7 @@ object AudioTags {
         !file.canWrite() -> false
         isFlac(file) -> guarded(file, backup) { writeFlac(file, values, it) }
         isMp4Audio(file) -> guarded(file, backup) { writeMp4(file, values, it) }
+        isOgg(file) -> guarded(file, backup) { writeOgg(file, values, it) }
         else -> false
     }
 
@@ -98,6 +101,22 @@ object AudioTags {
         out.write(le32(vendor.size)); out.write(vendor); out.write(le32(comments.size))
         for (c in comments) { val b = c.toByteArray(Charsets.UTF_8); out.write(le32(b.size)); out.write(b) }
         return out.toByteArray()
+    }
+
+    private fun readOgg(file: File): Map<MediaTags.Field, String>? {
+        val comments = OggTags.comments(file)?.second ?: return null
+        return fields.associateWith { fld ->
+            val key = vorbisKeys.getValue(fld)
+            comments.firstOrNull { it.substringBefore('=', "").equals(key, ignoreCase = true) }?.substringAfter('=').orEmpty()
+        }
+    }
+
+    private fun writeOgg(file: File, values: Map<MediaTags.Field, String>, tmp: File): Boolean {
+        val changed = values.keys.map { vorbisKeys.getValue(it) }
+        val added = fields.filter { it in values && values.getValue(it).isNotEmpty() }.map { vorbisKeys.getValue(it) + "=" + values.getValue(it) }
+        return OggTags.write(file, tmp, "Droid Explorer".toByteArray()) { old ->
+            old.filter { c -> changed.none { k -> c.substringBefore('=', "").equals(k, ignoreCase = true) } } + added
+        }
     }
 
     private fun readFlac(file: File): Map<MediaTags.Field, String>? {
