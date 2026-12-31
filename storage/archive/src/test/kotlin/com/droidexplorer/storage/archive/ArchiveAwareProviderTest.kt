@@ -48,8 +48,10 @@ class ArchiveAwareProviderTest {
     @Test fun readOnlyOnlyInsideAnArchive() {
         assertFalse(provider.isReadOnly(zip.path)) // a zip can be changed from the inside
         assertFalse(provider.isReadOnly(zip.path + "/pack/docs"))
-        val tar = File(dir, "x.tar").apply { writeText("t") }
+        val tar = File(dir, "x.rar").apply { writeText("t") }
         assertTrue(provider.isReadOnly(tar.path))
+        assertFalse(provider.isReadOnly(File(dir, "y.7z").path + "/inside"))
+        assertFalse(provider.isReadOnly(File(dir, "y.tar.gz").path + "/inside"))
         assertTrue(provider.isReadOnly(tar.path + "/inside"))
         assertFalse(provider.isReadOnly(dir.path))
         assertFalse(provider.isReadOnly(File(dir, "out").path))
@@ -94,7 +96,7 @@ class ArchiveAwareProviderTest {
     }
 
     @Test fun otherArchiveTypesStayReadOnlyInside() {
-        val tar = File(dir, "x.tar").apply { writeText("t") }
+        val tar = File(dir, "x.rar").apply { writeText("t") }
         readOnlyError { provider.rename(tar.path + "/a.txt", "b.txt") }
         readOnlyError { provider.createFolder(tar.path, "new") }
         readOnlyError { provider.delete(tar.path + "/a.txt") }

@@ -13,8 +13,8 @@ const val ARCHIVE_READ_ONLY = "Archive is read-only"
 
 /**
  * Lets a .zip (and read-only .7z / .tar / .tar.gz / .tar.bz2 / .tar.xz) file be opened like a folder, as Windows does: "/sdcard/a.zip/docs" lists the folder "docs" inside a.zip.
- * Browsing and copying out are supported. A .zip can also be changed from the inside (add files, new folder,
- * delete); other archive types fail with [ARCHIVE_READ_ONLY]. Everything outside archives goes to [base] unchanged.
+ * Browsing and copying out are supported. A .zip, .7z or .tar can also be changed from the inside (add files, new folder,
+ * delete); RAR and ISO fail with [ARCHIVE_READ_ONLY]. Everything outside archives goes to [base] unchanged.
  */
 class ArchiveAwareProvider(private val base: StorageProvider) : StorageProvider {
     override val capabilities: CapabilitySet get() = base.capabilities
@@ -34,8 +34,8 @@ class ArchiveAwareProvider(private val base: StorageProvider) : StorageProvider 
         return null
     }
 
-    /** A .zip can be changed from the inside (files added, folders made, items deleted); the other archive types cannot. */
-    private fun writableZip(loc: Location?) = loc != null && Archives.isZip(loc.zip.name)
+    /** A zip, 7z or tar can be changed from the inside (files added, folders made, items deleted); RAR and ISO cannot. */
+    private fun writableZip(loc: Location?) = loc != null && Archives.isEditable(loc.zip.name)
 
     override fun isReadOnly(path: String): Boolean { val loc = resolve(path); return loc != null && !writableZip(loc) }
 
@@ -58,7 +58,7 @@ class ArchiveAwareProvider(private val base: StorageProvider) : StorageProvider 
         if (!writableZip(loc)) readOnly()
         val inner = (if (loc.inner.isEmpty()) name else loc.inner + "/" + name)
         if (Archives.list(loc.zip, loc.inner).any { it.name.equals(name, ignoreCase = true) }) throw StorageException("Already exists: $name")
-        ZipArchive.modify(loc.zip, addFolders = listOf(inner))
+        Archives.modify(loc.zip, addFolders = listOf(inner))
         return StorageItem(parent.trimEnd('/') + "/" + name, name, true, 0, System.currentTimeMillis(), false)
     }
 
@@ -72,7 +72,7 @@ class ArchiveAwareProvider(private val base: StorageProvider) : StorageProvider 
         val siblings = Archives.list(loc.zip, parentInner)
         if (!newName.equals(oldName, ignoreCase = true) && siblings.any { it.name.equals(newName, ignoreCase = true) }) throw StorageException("Already exists: $newName")
         val isDir = siblings.firstOrNull { it.name == oldName }?.isDirectory ?: false
-        ZipArchive.modify(loc.zip, rename = loc.inner to (if (parentInner.isEmpty()) newName else "$parentInner/$newName"))
+        Archives.modify(loc.zip, rename = loc.inner to (if (parentInner.isEmpty()) newName else "$parentInner/$newName"))
         return StorageItem(path.substringBeforeLast('/') + "/" + newName, newName, isDir, 0, System.currentTimeMillis(), newName.startsWith("."))
     }
 
@@ -87,7 +87,7 @@ class ArchiveAwareProvider(private val base: StorageProvider) : StorageProvider 
         val loc = resolve(path)
         if (loc?.inner?.isNotEmpty() != true) return base.delete(path)
         if (!writableZip(loc)) readOnly()
-        ZipArchive.modify(loc.zip, remove = listOf(loc.inner))
+        Archives.modify(loc.zip, remove = listOf(loc.inner))
     }
 
     /** Adds ordinary files and folders to a zip. A move removes the sources only after the zip was rewritten. */
@@ -96,7 +96,7 @@ class ArchiveAwareProvider(private val base: StorageProvider) : StorageProvider 
         if (sources.any { resolve(it)?.inner?.isNotEmpty() == true }) readOnly() // archive to archive: extract first
         val files = sources.map { File(it) }
         if (files.any { it.canonicalPath == target.zip.canonicalPath }) throw StorageException("Cannot add an archive to itself")
-        val result = ZipArchive.modify(target.zip, add = files, into = target.inner, listener = listener)
+        val result = Archives.modify(target.zip, add = files, into = target.inner, listener = listener)
         if (move && !result.cancelled) files.forEach { base.delete(it.path) }
         return result
     }

@@ -25,7 +25,7 @@ import org.apache.commons.compress.compressors.xz.XZCompressorInputStream
 object StreamArchive {
     private const val BUFFER = 64 * 1024
 
-    private class Entry(val name: String, val isDirectory: Boolean, val size: Long, val time: Long)
+    private class Entry(val name: String, val isDirectory: Boolean, val size: Long, val time: Long, val mode: Int = 0)
 
     /** Walks the entries of an archive once; [input] reads the content of the entry returned last by [next]. */
     private abstract class Source : Closeable {
@@ -33,7 +33,8 @@ object StreamArchive {
         abstract fun input(): InputStream
     }
 
-    private class TarSource(file: File) : Source() {
+    /** [strict]: links and devices are an error instead of being skipped (used when the archive is rewritten, so nothing is lost silently). */
+    private class TarSource(file: File, private val strict: Boolean = false) : Source() {
         private val tar: TarArchiveInputStream
         init {
             val raw = file.inputStream().buffered(BUFFER)
@@ -54,8 +55,11 @@ object StreamArchive {
             while (true) {
                 val e = tar.nextEntry ?: return null
                 // Links and devices are skipped: they could point outside the destination folder.
-                if (e.isSymbolicLink || e.isLink || e.isCharacterDevice || e.isBlockDevice || e.isFIFO) continue
-                return Entry(e.name, e.isDirectory, e.size, e.lastModifiedDate?.time ?: 0L)
+                if (e.isSymbolicLink || e.isLink || e.isCharacterDevice || e.isBlockDevice || e.isFIFO) {
+                    if (strict) throw ArchiveException(ArchiveError.UNSUPPORTED, e.name)
+                    continue
+                }
+                return Entry(e.name, e.isDirectory, e.size, e.lastModifiedDate?.time ?: 0L, e.mode)
             }
         }
         override fun input(): InputStream = tar
@@ -117,12 +121,12 @@ object StreamArchive {
         override fun close() = iso.close()
     }
 
-    private fun open(file: File, password: String? = null): Source = try {
+    private fun open(file: File, password: String? = null, strict: Boolean = false): Source = try {
         when {
             file.name.endsWith(".iso", ignoreCase = true) -> IsoSource(file)
             file.name.endsWith(".7z", ignoreCase = true) -> SevenSource(file, password)
             file.name.endsWith(".rar", ignoreCase = true) -> RarSource(file)
-            else -> TarSource(file)
+            else -> TarSource(file, strict)
         }
     } catch (e: ArchiveException) {
         throw e
@@ -349,5 +353,146 @@ object StreamArchive {
         }
         tick("", force = true)
         return TransferResult(tops, skipped, false)
+    }
+
+    /** Archives that can be rewritten: 7z and tar (plain, gz, bz2, xz). RAR and ISO cannot (RAR may not be written; ISO is a disc image). */
+    fun canModify(name: String) = name.endsWith(".7z", true) || listOf(".tar", ".tar.gz", ".tgz", ".tar.bz2", ".tbz2", ".tar.xz", ".txz").any { name.endsWith(it, true) }
+
+    private interface Sink : Closeable {
+        fun begin(name: String, isDirectory: Boolean, size: Long, time: Long, mode: Int)
+        fun write(b: ByteArray, n: Int)
+        fun end()
+    }
+
+    private class TarSink(part: File, original: String) : Sink {
+        private val tar: org.apache.commons.compress.archivers.tar.TarArchiveOutputStream
+        init {
+            val raw = part.outputStream().buffered(BUFFER)
+            val n = original.lowercase()
+            val s: java.io.OutputStream = when {
+                n.endsWith(".tar.gz") || n.endsWith(".tgz") -> org.apache.commons.compress.compressors.gzip.GzipCompressorOutputStream(raw)
+                n.endsWith(".tar.bz2") || n.endsWith(".tbz2") -> org.apache.commons.compress.compressors.bzip2.BZip2CompressorOutputStream(raw)
+                n.endsWith(".tar.xz") || n.endsWith(".txz") -> org.apache.commons.compress.compressors.xz.XZCompressorOutputStream(raw)
+                else -> raw
+            }
+            tar = org.apache.commons.compress.archivers.tar.TarArchiveOutputStream(s)
+            tar.setLongFileMode(org.apache.commons.compress.archivers.tar.TarArchiveOutputStream.LONGFILE_POSIX)
+            tar.setBigNumberMode(org.apache.commons.compress.archivers.tar.TarArchiveOutputStream.BIGNUMBER_POSIX)
+        }
+        override fun begin(name: String, isDirectory: Boolean, size: Long, time: Long, mode: Int) {
+            val e = org.apache.commons.compress.archivers.tar.TarArchiveEntry(if (isDirectory && !name.endsWith("/")) "$name/" else name)
+            if (!isDirectory) e.size = size
+            e.modTime = java.util.Date(if (time > 0) time else System.currentTimeMillis())
+            if (mode != 0) e.mode = mode
+            tar.putArchiveEntry(e)
+        }
+        override fun write(b: ByteArray, n: Int) = tar.write(b, 0, n)
+        override fun end() = tar.closeArchiveEntry()
+        override fun close() = tar.close()
+    }
+
+    private class SevenSink(part: File, password: String?) : Sink {
+        private val z = if (password.isNullOrEmpty()) org.apache.commons.compress.archivers.sevenz.SevenZOutputFile(part) else org.apache.commons.compress.archivers.sevenz.SevenZOutputFile(part, password.toCharArray())
+        override fun begin(name: String, isDirectory: Boolean, size: Long, time: Long, mode: Int) {
+            val e = org.apache.commons.compress.archivers.sevenz.SevenZArchiveEntry()
+            e.name = name.trimEnd('/')
+            e.isDirectory = isDirectory
+            e.setHasStream(!isDirectory)
+            e.size = if (isDirectory) 0 else size
+            e.lastModifiedDate = java.util.Date(if (time > 0) time else System.currentTimeMillis())
+            z.putArchiveEntry(e)
+        }
+        override fun write(b: ByteArray, n: Int) = z.write(b, 0, n)
+        override fun end() = z.closeArchiveEntry()
+        override fun close() = z.close()
+    }
+
+    private class Cancelled : RuntimeException()
+
+    /**
+     * Changes a 7z or tar archive the way [ZipArchive.modify] changes a zip: removes [remove], adds empty folders and
+     * [add] under [into], renames one item. These formats cannot be changed in place, so the whole archive is rewritten
+     * into a temporary file that is checked and then put in place of the original; a failed or cancelled run leaves the
+     * archive as it was. A 7z with a password stays encrypted with the same [password]. Tar files holding links or devices are refused.
+     */
+    fun modify(
+        archive: File,
+        remove: List<String> = emptyList(),
+        addFolders: List<String> = emptyList(),
+        add: List<File> = emptyList(),
+        into: String = "",
+        rename: Pair<String, String>? = null,
+        listener: TransferListener = object : TransferListener {},
+        password: String? = null,
+    ): TransferResult {
+        if (!canModify(archive.name)) throw ArchiveException(ArchiveError.UNSUPPORTED, archive.name)
+        add.firstOrNull { !it.exists() }?.let { throw ArchiveException(ArchiveError.MISSING_SOURCE, it.name) }
+        val dir = into.trim('/')
+        fun inner(rel: String) = if (dir.isEmpty()) rel else "$dir/$rel"
+        val planned = ArrayList<Pair<String, File?>>()
+        for (source in add) {
+            for (f in source.walkTopDown().onEnter { it.canonicalPath != archive.canonicalPath }) {
+                if (f.canonicalPath == archive.canonicalPath) continue
+                val rel = if (f == source) source.name else source.name + "/" + f.relativeTo(source).invariantSeparatorsPath
+                planned += (if (f.isDirectory) inner(rel) + "/" else inner(rel)) to (if (f.isDirectory) null else f)
+            }
+        }
+        for (name in addFolders) planned += name.trim('/') + "/" to null
+        val replaced = planned.map { it.first.trimEnd('/') }.toSet()
+        val removed = remove.map { it.trim('/') }.filter { it.isNotEmpty() }
+        val meter = ZipArchive.Meter(listener, planned.sumOf { it.second?.length() ?: 0L }, add.size.coerceAtLeast(1))
+        val part = File(archive.parentFile, ".part-" + archive.name) // keeps the extension, so it can be read back
+        val buf = ByteArray(BUFFER)
+        try {
+            open(archive, password, strict = true).use { src ->
+                val sink: Sink = if (archive.name.endsWith(".7z", true)) SevenSink(part, password) else TarSink(part, archive.name)
+                sink.use { out ->
+                    while (true) {
+                        val e = src.next() ?: break
+                        val n = e.name.replace('\\', '/').trimStart('/')
+                        val bare = n.trimEnd('/')
+                        var target = bare
+                        val moved = rename?.let { (from, to) ->
+                            val f = from.trim('/')
+                            if (bare == f || bare.startsWith("$f/")) to.trim('/') + bare.substring(f.length) else null
+                        }
+                        if (moved != null) target = moved
+                        else if (bare in replaced || removed.any { bare == it || bare.startsWith("$it/") }) continue
+                        out.begin(target, e.isDirectory, e.size, e.time, e.mode)
+                        if (!e.isDirectory) {
+                            val input = src.input()
+                            while (true) { val c = input.read(buf); if (c < 0) break; out.write(buf, c) }
+                        }
+                        out.end()
+                    }
+                    for ((name, file) in planned) {
+                        meter.name = name.trimEnd('/').substringAfterLast('/')
+                        out.begin(name.trimEnd('/'), file == null, file?.length() ?: 0L, file?.lastModified() ?: System.currentTimeMillis(), 0)
+                        if (file != null) file.inputStream().use { input ->
+                            while (true) {
+                                val c = input.read(buf); if (c < 0) break
+                                out.write(buf, c); meter.doneBytes += c
+                                if (!meter.tick()) throw Cancelled()
+                            }
+                        }
+                        out.end()
+                    }
+                    meter.doneItems = add.size
+                }
+            }
+            // The new file must read back completely before it replaces the old one.
+            if (verify(part, { true }, {}, password).bad.isNotEmpty()) throw ArchiveException(ArchiveError.UNREADABLE, archive.name)
+            meter.tick(force = true)
+            java.nio.file.Files.move(part.toPath(), archive.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING)
+            return TransferResult(add.map { if (dir.isEmpty()) archive.path + "/" + it.name else archive.path + "/" + dir + "/" + it.name }, 0, false)
+        } catch (e: Cancelled) {
+            return TransferResult(emptyList(), 0, true)
+        } catch (e: ArchiveException) {
+            throw e
+        } catch (e: IOException) {
+            throw ArchiveException(ArchiveError.UNREADABLE, archive.name, e)
+        } finally {
+            part.delete()
+        }
     }
 }
