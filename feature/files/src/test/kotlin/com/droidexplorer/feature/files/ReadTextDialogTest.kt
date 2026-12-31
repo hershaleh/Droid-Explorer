@@ -24,19 +24,19 @@ class ReadTextDialogTest {
 
     @Test fun foundTextIsShownAndCanBeCopied() {
         var got = ""
-        show({ "  Hello world \n" }, { got = it })
+        show(TextReader { "  Hello world \n" }) { got = it }
         rule.waitUntil(5000) { rule.onAllNodesWithTag("ocr-text").fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithTag("ocr-copy").performClick()
         assertEquals("Hello world", got)
     }
 
     @Test fun aPictureWithoutTextSaysSo() {
-        show { "" }
+        show(TextReader { "" })
         rule.waitUntil(5000) { rule.onAllNodesWithTag("ocr-none").fetchSemanticsNodes().isNotEmpty() }
     }
 
     @Test fun aFailureIsShown() {
-        show { throw java.io.IOException("boom") }
+        show(TextReader { throw java.io.IOException("boom") })
         rule.waitUntil(5000) { rule.onAllNodesWithTag("ocr-error").fetchSemanticsNodes().isNotEmpty() }
     }
 }
