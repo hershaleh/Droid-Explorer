@@ -99,6 +99,7 @@ fun ExplorerContextMenu(kind: ContextKind, expanded: Boolean, onDismiss: () -> U
                     if (actions.canExtract) FluentMenuItem(stringResource(R.string.cmd_extract), run(actions.onExtract))
                     if (actions.canExtract) actions.onExtractQuick?.let { q -> FluentMenuItem(stringResource(R.string.xq_here), run { q(true) }, enabled = !actions.readOnly); FluentMenuItem(stringResource(R.string.xq_folder), run { q(false) }, enabled = !actions.readOnly) }
                     if (actions.canExtract) actions.onTestArchive?.let { FluentMenuItem(stringResource(R.string.ach_menu), run(it)) }
+                    actions.onReadText?.let { FluentMenuItem(stringResource(R.string.ocr_menu), run(it)) }
                     actions.onImagePrivacy?.let { FluentMenuItem(stringResource(R.string.ip_menu), run(it)) }
                     actions.onCheckFile?.let { FluentMenuItem(stringResource(R.string.fsec_menu), run(it)) }
                     actions.onPinShortcut?.let { FluentMenuItem(stringResource(R.string.sc_menu), run(it)) }

@@ -96,6 +96,7 @@ private sealed interface Dialog {
     data class ArchivePassword(val zip: String, val dest: String, val show: Boolean, val wrong: Boolean) : Dialog
     data class ArchiveTest(val path: String) : Dialog
     data class ImagePrivacy(val path: String) : Dialog
+    data class ReadText(val path: String) : Dialog
     data class CheckFile(val path: String) : Dialog
     data object SelectPattern : Dialog
     data class Terminal(val start: String) : Dialog
@@ -866,6 +867,7 @@ fun LiveExplorerScreen(
             }
         },
         onCheckFile = controller.selection.singleOrNull()?.takeIf { File(it).isFile }?.let { p -> { dialog = Dialog.CheckFile(p) } },
+        onReadText = controller.selection.singleOrNull()?.takeIf { MediaTags.isImage(File(it)) && File(it).isFile }?.let { p -> { dialog = Dialog.ReadText(p) } },
         onImagePrivacy = controller.selection.singleOrNull()?.takeIf { com.droidexplorer.feature.files.ImagePrivacy.isJpeg(it) && File(it).isFile }?.let { p -> { dialog = Dialog.ImagePrivacy(p) } },
         onTools = { dialog = Dialog.Tools },
         onSettings = { dialog = Dialog.Settings },
@@ -1240,6 +1242,7 @@ fun LiveExplorerScreen(
         )
         is Dialog.SelectPattern -> SelectPatternDialog(count = { controller.matching(it).size }, onSelect = { f, add -> controller.selectMatching(f, add) }, onClose = { dialog = null })
         is Dialog.CheckFile -> FileSecurityDialog(d.path, onClose = { dialog = null })
+        is Dialog.ReadText -> ReadTextDialog(d.path, TextReader.default, onCopy = { text -> (appContext.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager).setPrimaryClip(android.content.ClipData.newPlainText("text", text)) }, onClose = { dialog = null })
         is Dialog.ImagePrivacy -> ImagePrivacyDialog(d.path, onDone = { controller.refresh() }, onClose = { dialog = null })
         is Dialog.ArchiveTest -> ArchiveTestDialog(d.path, ::archiveText, { dialog = null })
         is Dialog.Accent -> AccentDialog(accent, onPick = { onAccent?.invoke(it) }, onClose = { dialog = null })

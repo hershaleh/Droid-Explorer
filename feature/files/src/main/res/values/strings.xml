@@ -1260,4 +1260,11 @@
     <string name="db_steps">1. בכתובת dropbox.com/developers/apps צרו אפליקציה (Scoped access, Full Dropbox). 2. בלשונית Permissions סמנו files.metadata.read/write ו-files.content.read/write ושמרו. 3. בלשונית Settings הוסיפו Redirect URI: http://127.0.0.1 והעתיקו את App key. 4. הדביקו את ה-App key כאן ולחצו התחבר.</string>
     <string name="od_title">חיבור OneDrive</string>
     <string name="od_steps">1. בפורטל Microsoft Entra (entra.microsoft.com) ← App registrations ← New registration, חשבונות מכל ארגון וחשבונות אישיים. 2. הוסיפו Redirect URI מסוג Mobile and desktop: http://localhost. 3. ב-API permissions הוסיפו Microsoft Graph ← Delegated: Files.ReadWrite.All. 4. העתיקו את Application (client) ID, הדביקו כאן ולחצו התחבר.</string>
+    <string name="ocr_menu">קרא טקסט מהתמונה…</string>
+    <string name="ocr_title">טקסט מהתמונה</string>
+    <string name="ocr_working">קורא את הטקסט…</string>
+    <string name="ocr_none">לא נמצא טקסט בתמונה.</string>
+    <string name="ocr_failed">לא הצלחתי לקרוא את התמונה: %1$s</string>
+    <string name="ocr_copy">העתק</string>
+    <string name="ocr_note">הקריאה מתבצעת במכשיר, בלי לשלוח את התמונה לשום מקום. כרגע נתמכת אנגלית ושפות לטיניות; עברית תתווסף בהמשך.</string>
 </resources>

@@ -38,6 +38,7 @@ dependencies {
     implementation(project(":core:capabilities"))
     implementation(project(":storage:api"))
     api(project(":feature:tools"))
+    implementation(libs.mlkit.text)
     implementation(project(":storage:local"))
     implementation(project(":storage:archive"))
     implementation(project(":storage:network"))

@@ -122,6 +122,8 @@ data class ExplorerActions(
     val onTestArchive: (() -> Unit)? = null,
     /** Set when the one selected file is a JPEG: opens "remove private info". */
     val onImagePrivacy: (() -> Unit)? = null,
+    /** Non-null when one picture is selected: reads the text in it. */
+    val onReadText: (() -> Unit)? = null,
     val onCheckFile: (() -> Unit)? = null,
     val onPinShortcut: (() -> Unit)? = null,
     val showStatusBar: Boolean = true,
