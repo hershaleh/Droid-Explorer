@@ -1,0 +1,556 @@
+status=success
+sha=acf16b2d3cbb60b0f3fb549b6a9f17f9c8b6d969
+----- test summary (suite tests failures errors skipped) -----
+<testsuite name="com.droidexplorer.app.ExplorerDocumentsProviderTest" tests="7" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.app.FirstRunTest" tests="7" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.ui.design.GalleryScreenshotTest" tests="3" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.core.capabilities.CapabilitySetTest" tests="4" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.storage.local.LocalStorageProviderTest" tests="8" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.storage.local.LocalRecycleBinTest" tests="4" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.storage.local.FileTransferTest" tests="24" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.storage.archive.RarArchiveTest" tests="5" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.storage.archive.ZipArchiveTest" tests="11" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.storage.archive.ArchiveAwareProviderTest" tests="14" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.storage.archive.SevenZipPasswordTest" tests="4" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.storage.archive.StreamArchiveEditTest" tests="8" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.storage.archive.ArchiveWriterTest" tests="6" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.storage.archive.StreamArchiveTest" tests="9" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.storage.archive.ZipPasswordTest" tests="6" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.storage.archive.ArchiveCheckTest" tests="5" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.storage.archive.IsoArchiveTest" tests="4" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.storage.api.StorageApiTest" tests="6" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.storage.network.FtpRemoteClientTest" tests="5" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.storage.network.WebDavRemoteClientTest" tests="6" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.storage.network.SftpRemoteClientTest" tests="5" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.storage.network.GoogleOAuthTest" tests="6" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.storage.network.DropboxRemoteClientTest" tests="4" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.storage.network.GoogleDriveRemoteClientTest" tests="6" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.storage.network.OneDriveRemoteClientTest" tests="4" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.storage.network.RootRemoteClientTest" tests="10" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.storage.network.ShizukuClientTest" tests="4" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.storage.network.NetworkAwareProviderTest" tests="9" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.feature.files.CompareUiTest" tests="1" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.feature.files.ExplorerControllerTest" tests="24" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.feature.files.AnalysisUiTest" tests="1" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.feature.files.TerminalUniqDupTest" tests="1" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.feature.files.MusicServiceTest" tests="2" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.feature.files.DetailsPaneTest" tests="1" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.feature.files.SimilarImagesTest" tests="5" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.feature.files.TerminalStringsTest" tests="1" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.feature.files.KeepAliveTest" tests="3" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.feature.files.ChooseColumnsTest" tests="1" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.feature.files.SystemFilesTest" tests="4" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.feature.files.DeviceBackupTest" tests="4" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.feature.files.SearchMatchingTest" tests="7" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.feature.files.TerminalSeqRealpathTest" tests="1" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.feature.files.UsageHistoryTest" tests="4" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.feature.files.SyncUiTest" tests="1" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.feature.files.FileCryptoDialogTest" tests="2" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.feature.files.TerminalWcLongestTest" tests="1" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.feature.files.ExplorerKeysTest" tests="1" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.feature.files.ViewerSupportTest" tests="7" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.feature.files.TerminalSedTest" tests="1" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.feature.files.TabMenuTest" tests="1" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.feature.files.ImageEditingTest" tests="7" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.feature.files.MediaTagsTest" tests="3" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.feature.files.GoogleDriveDialogTest" tests="3" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.feature.files.TerminalExpandTest" tests="1" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.feature.files.Id3TagsTest" tests="4" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.feature.files.ImagesToPdfTest" tests="1" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.feature.files.TerminalReadTest" tests="9" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.feature.files.AudioTagsTest" tests="6" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.feature.files.NetworkLocationsTest" tests="6" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.feature.files.TerminalHistoryRunTest" tests="1" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.feature.files.DeviceInfoTest" tests="3" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.feature.files.TerminalNprocTest" tests="1" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.feature.files.TerminalLsSortTest" tests="1" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.feature.files.TerminalTest" tests="7" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.feature.files.DuplicatesTest" tests="7" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.feature.files.TagsTest" tests="3" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.feature.files.FolderOptionsNewTest" tests="1" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.feature.files.TransferMinimiseTest" tests="2" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.feature.files.TerminalMoreTest" tests="7" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.feature.files.LyricsTest" tests="3" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.feature.files.LockTest" tests="4" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.feature.files.TerminalBase64Test" tests="1" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.feature.files.NavGroupsTest" tests="3" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.feature.files.FolderSyncTest" tests="5" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.feature.files.WallpaperTest" tests="2" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.feature.files.SvgLoadingTest" tests="3" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.feature.files.ItemCheckboxesTest" tests="2" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.feature.files.FontTest" tests="7" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.feature.files.LiveBinInteractionTest" tests="1" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.feature.files.PlayQueueTest" tests="3" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.feature.files.HexDumpTest" tests="2" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.feature.files.TerminalSortUniqueTest" tests="1" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.feature.files.TypeAheadTest" tests="2" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.feature.files.TextDiffTest" tests="4" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.feature.files.AddressMenuTest" tests="1" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.feature.files.SearchQueryTest" tests="12" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.feature.files.PermissionsTest" tests="9" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.feature.files.TextEditorTest" tests="33" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.feature.files.UpdateTest" tests="4" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.feature.files.TasksTest" tests="6" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.feature.files.CleanupIgnoreTest" tests="3" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.feature.files.AppLeftoversTest" tests="2" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.feature.files.WifiShareDialogTest" tests="3" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.feature.files.TerminalCmpTest" tests="1" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.feature.files.CompareTest" tests="3" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.feature.files.PdfViewerTest" tests="1" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.feature.files.ImagePrivacyTest" tests="4" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.feature.files.PdfKeysTest" tests="1" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.feature.files.NavWidthTest" tests="3" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.feature.files.PlayOrderTest" tests="4" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.feature.files.AppsTest" tests="5" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.feature.files.ImageFormatsTest" tests="2" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.feature.files.MediaPlayerTest" tests="5" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.feature.files.TerminalFindFiltersTest" tests="1" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.feature.files.SizeGroupTest" tests="3" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.feature.files.PreviewPaneTest" tests="1" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.feature.files.CopyNameTest" tests="1" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.feature.files.UndoHistoryTest" tests="3" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.feature.files.PaneDragTest" tests="2" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.feature.files.EqualizerTest" tests="4" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.feature.files.AutomationsTest" tests="7" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.feature.files.ApkInfoTest" tests="5" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.feature.files.TerminalCutRevTest" tests="1" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.feature.files.ToolsDialogTest" tests="4" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.feature.files.NameIndexTest" tests="4" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.feature.files.TextFileTest" tests="4" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.feature.files.OggTagsTest" tests="6" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.feature.files.ScheduledTest" tests="7" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.feature.files.FileHashTest" tests="5" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.feature.files.MarkdownTest" tests="3" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.feature.files.StorageDevicesTest" tests="4" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.feature.files.SettingsDialogTest" tests="3" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.feature.files.FileSecurityTest" tests="6" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.feature.files.AppListTest" tests="2" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.feature.files.AccentTest" tests="3" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.feature.files.CleanupTest" tests="5" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.feature.files.UpdatesCenterTest" tests="6" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.feature.files.TerminalFindEmptyTest" tests="1" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.feature.files.TerminalOpenTest" tests="1" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.feature.files.TerminalTailFromTest" tests="1" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.feature.files.TerminalTrTest" tests="1" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.feature.files.TabRestoreTest" tests="2" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.feature.files.BundleInstallTest" tests="3" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.feature.files.TerminalCalcTest" tests="1" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.feature.files.PlayerSupportTest" tests="6" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.feature.files.PdfExtrasTest" tests="2" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.feature.files.StorageAnalyzerTest" tests="6" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.feature.files.PlayerKeysTest" tests="1" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.feature.files.PdfTextTest" tests="4" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.feature.files.TerminalWhichTest" tests="1" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.feature.files.TerminalLsFoldersTest" tests="1" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.feature.files.ActivityTest" tests="6" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.feature.files.DownloadSettingsTest" tests="2" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.feature.files.DuplicateFolderTest" tests="2" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.feature.files.ShortcutsTest" tests="2" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.feature.files.ExplorerScreenshotTest" tests="7" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.feature.files.TerminalGrepOptionsTest" tests="1" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.feature.files.HomeTest" tests="8" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.feature.files.ShortcutCheckTest" tests="3" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.feature.files.DownloadListFileTest" tests="1" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.feature.files.FolderViewsTest" tests="4" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.feature.files.TerminalEchoToFileTest" tests="1" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.feature.files.TerminalGrepInvertTest" tests="1" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.feature.files.ReadTextDialogTest" tests="4" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.feature.files.ScheduledDialogTest" tests="1" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.feature.files.TerminalCommTest" tests="1" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.feature.files.LiveExplorerInteractionTest" tests="28" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.feature.files.TransferJournalTest" tests="4" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.feature.files.TerminalDateFormatTest" tests="1" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.feature.files.GalleryViewTest" tests="3" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.feature.files.ImageCompareTest" tests="2" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.feature.files.TagSearchTest" tests="3" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.feature.files.MusicLibraryTest" tests="7" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.feature.files.TerminalExtrasTest" tests="1" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.feature.files.RemoteExtractTest" tests="6" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.feature.files.ImageViewerTest" tests="9" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.feature.files.UpdateGuardTest" tests="5" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.feature.files.TerminalFoldTest" tests="1" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.feature.files.BulkRenameUiTest" tests="2" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.feature.files.TerminalCalTest" tests="1" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.feature.files.SearchPathTest" tests="2" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.feature.files.DiagnosticsTest" tests="6" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.feature.files.TerminalCatDuTest" tests="1" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.feature.files.ShortcutsDialogTest" tests="1" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.feature.files.TerminalTreeWcTest" tests="1" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.feature.files.TerminalMkdirTest" tests="1" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.feature.files.TerminalPasteTest" tests="1" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.feature.files.ConfigToolsTest" tests="10" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.feature.files.MediaRemoteTest" tests="2" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.feature.files.ContentSearchTest" tests="4" skipped="0" failures="0" errors="0"
+<testsuite name="com.droidexplorer.feature.files.SplitExplorerTest" tests="2" skipped="0" failures="0" errors="0"
+----- compiler errors -----
+----- test failures -----
+----- last 400 lines of build log -----
+Starting a Gradle Daemon (subsequent builds will be faster)
+> Task :app:preBuild UP-TO-DATE
+> Task :app:preDebugBuild UP-TO-DATE
+> Task :app:mergeDebugNativeDebugMetadata NO-SOURCE
+> Task :core:capabilities:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :core:capabilities:compileKotlin FROM-CACHE
+> Task :core:capabilities:compileJava NO-SOURCE
+> Task :core:capabilities:processResources NO-SOURCE
+> Task :core:capabilities:classes UP-TO-DATE
+> Task :core:capabilities:jar
+> Task :storage:api:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :storage:api:compileKotlin FROM-CACHE
+> Task :storage:api:compileJava NO-SOURCE
+> Task :storage:api:processResources NO-SOURCE
+> Task :storage:api:classes UP-TO-DATE
+> Task :storage:api:jar
+> Task :storage:local:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :storage:local:compileKotlin FROM-CACHE
+> Task :storage:local:compileJava NO-SOURCE
+> Task :storage:local:processResources NO-SOURCE
+> Task :storage:local:classes UP-TO-DATE
+> Task :storage:local:jar
+> Task :storage:archive:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :storage:archive:compileKotlin FROM-CACHE
+> Task :storage:archive:compileJava NO-SOURCE
+> Task :storage:archive:processResources NO-SOURCE
+> Task :storage:archive:classes UP-TO-DATE
+> Task :storage:archive:jar
+> Task :storage:network:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :storage:network:compileKotlin FROM-CACHE
+> Task :storage:network:compileJava NO-SOURCE
+> Task :storage:network:processResources NO-SOURCE
+> Task :storage:network:classes UP-TO-DATE
+> Task :storage:network:jar
+> Task :feature:tools:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :feature:tools:compileKotlin FROM-CACHE
+> Task :feature:tools:compileJava NO-SOURCE
+> Task :feature:tools:processResources NO-SOURCE
+> Task :feature:tools:classes UP-TO-DATE
+> Task :feature:tools:jar
+> Task :app:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :feature:files:preBuild UP-TO-DATE
+> Task :feature:files:preDebugBuild UP-TO-DATE
+> Task :ui:design:preBuild UP-TO-DATE
+> Task :ui:design:preDebugBuild UP-TO-DATE
+> Task :app:generateDebugResValues FROM-CACHE
+> Task :ui:design:writeDebugAarMetadata
+> Task :feature:files:writeDebugAarMetadata
+> Task :feature:files:generateDebugResValues FROM-CACHE
+> Task :app:checkDebugAarMetadata
+> Task :feature:files:generateDebugResources FROM-CACHE
+> Task :feature:files:packageDebugResources FROM-CACHE
+> Task :ui:design:generateDebugResValues FROM-CACHE
+> Task :ui:design:generateDebugResources
+> Task :ui:design:packageDebugResources
+> Task :app:mapDebugSourceSetPaths
+> Task :app:generateDebugResources FROM-CACHE
+> Task :app:packageDebugResources FROM-CACHE
+> Task :app:parseDebugLocalResources FROM-CACHE
+> Task :app:createDebugCompatibleScreenManifests
+> Task :app:extractDeepLinksDebug FROM-CACHE
+> Task :feature:files:extractDeepLinksDebug FROM-CACHE
+> Task :feature:files:processDebugManifest FROM-CACHE
+> Task :ui:design:extractDeepLinksDebug FROM-CACHE
+> Task :ui:design:processDebugManifest FROM-CACHE
+> Task :app:processDebugMainManifest
+> Task :app:processDebugManifest
+> Task :feature:files:compileDebugLibraryResources FROM-CACHE
+> Task :feature:files:parseDebugLocalResources FROM-CACHE
+> Task :feature:files:generateDebugRFile FROM-CACHE
+> Task :app:processDebugManifestForPackage
+> Task :feature:files:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :ui:design:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :ui:design:compileDebugLibraryResources
+> Task :ui:design:javaPreCompileDebug FROM-CACHE
+> Task :feature:files:javaPreCompileDebug FROM-CACHE
+> Task :app:javaPreCompileDebug FROM-CACHE
+> Task :app:mergeDebugResources
+> Task :app:mergeDebugShaders
+> Task :app:compileDebugShaders NO-SOURCE
+> Task :app:generateDebugAssets UP-TO-DATE
+> Task :feature:files:mergeDebugShaders
+> Task :feature:files:compileDebugShaders NO-SOURCE
+> Task :feature:files:generateDebugAssets UP-TO-DATE
+> Task :feature:files:packageDebugAssets
+> Task :ui:design:mergeDebugShaders
+> Task :ui:design:compileDebugShaders NO-SOURCE
+> Task :ui:design:generateDebugAssets UP-TO-DATE
+> Task :ui:design:packageDebugAssets
+> Task :ui:design:parseDebugLocalResources
+> Task :app:mergeDebugAssets
+> Task :ui:design:generateDebugRFile
+> Task :app:compressDebugAssets FROM-CACHE
+> Task :app:desugarDebugFileDependencies FROM-CACHE
+> Task :app:processDebugResources
+> Task :app:mergeDebugJniLibFolders
+> Task :feature:files:mergeDebugJniLibFolders
+> Task :feature:files:mergeDebugNativeLibs NO-SOURCE
+> Task :feature:files:copyDebugJniLibsProjectOnly
+> Task :ui:design:mergeDebugJniLibFolders
+> Task :ui:design:mergeDebugNativeLibs NO-SOURCE
+> Task :ui:design:copyDebugJniLibsProjectOnly
+> Task :app:checkDebugDuplicateClasses
+> Task :app:mergeDebugNativeLibs
+> Task :app:mergeExtDexDebug FROM-CACHE
+> Task :app:validateSigningDebug
+> Task :app:writeDebugAppMetadata
+> Task :app:writeDebugSigningConfigVersions
+> Task :feature:files:stripDebugDebugSymbols NO-SOURCE
+> Task :feature:files:copyDebugJniLibsProjectAndLocalJars
+> Task :feature:files:extractDeepLinksForAarDebug FROM-CACHE
+> Task :feature:files:prepareDebugArtProfile
+> Task :ui:design:stripDebugDebugSymbols NO-SOURCE
+> Task :feature:files:prepareLintJarForPublish
+> Task :ui:design:copyDebugJniLibsProjectAndLocalJars
+> Task :ui:design:extractDeepLinksForAarDebug FROM-CACHE
+> Task :ui:design:prepareDebugArtProfile
+> Task :app:preDebugUnitTestBuild UP-TO-DATE
+> Task :ui:design:prepareLintJarForPublish
+> Task :app:javaPreCompileDebugUnitTest FROM-CACHE
+> Task :app:packageDebugUnitTestForUnitTest
+> Task :feature:files:preDebugUnitTestBuild UP-TO-DATE
+
+> Task :app:stripDebugDebugSymbols
+Unable to strip the following libraries, packaging them as they are: libandroidx.graphics.path.so, libjpeg.so, libleptonica.so, libmlkit_google_ocr_pipeline.so, libpngx.so, libtesseract.so.
+
+> Task :app:generateDebugUnitTestConfig
+> Task :feature:files:checkDebugUnitTestAarMetadata
+> Task :feature:files:generateDebugUnitTestResValues FROM-CACHE
+> Task :feature:files:mapDebugUnitTestSourceSetPaths
+> Task :feature:files:generateDebugUnitTestResources FROM-CACHE
+> Task :feature:files:processDebugUnitTestManifest
+> Task :feature:files:javaPreCompileDebugUnitTest FROM-CACHE
+> Task :feature:files:mergeDebugAssets
+> Task :feature:files:generateDebugUnitTestAssets UP-TO-DATE
+> Task :feature:files:mergeDebugUnitTestResources
+> Task :feature:files:mergeDebugUnitTestAssets
+> Task :ui:design:preDebugUnitTestBuild UP-TO-DATE
+> Task :ui:design:checkDebugUnitTestAarMetadata
+> Task :ui:design:generateDebugUnitTestResValues FROM-CACHE
+> Task :ui:design:mapDebugUnitTestSourceSetPaths
+> Task :ui:design:generateDebugUnitTestResources FROM-CACHE
+> Task :ui:design:processDebugUnitTestManifest
+> Task :ui:design:javaPreCompileDebugUnitTest FROM-CACHE
+> Task :ui:design:mergeDebugAssets
+> Task :ui:design:generateDebugUnitTestAssets UP-TO-DATE
+> Task :ui:design:mergeDebugUnitTestAssets
+> Task :feature:files:processDebugUnitTestResources
+> Task :core:capabilities:compileTestKotlin FROM-CACHE
+> Task :ui:design:mergeDebugUnitTestResources
+> Task :feature:files:packageDebugUnitTestForUnitTest
+> Task :feature:files:generateDebugUnitTestConfig
+> Task :core:capabilities:compileTestJava NO-SOURCE
+> Task :core:capabilities:processTestResources NO-SOURCE
+> Task :core:capabilities:testClasses UP-TO-DATE
+> Task :core:capabilities:test FROM-CACHE
+> Task :storage:api:compileTestKotlin FROM-CACHE
+> Task :storage:api:compileTestJava NO-SOURCE
+> Task :storage:api:processTestResources NO-SOURCE
+> Task :storage:api:testClasses UP-TO-DATE
+> Task :storage:api:test FROM-CACHE
+> Task :storage:local:compileTestKotlin FROM-CACHE
+> Task :storage:local:compileTestJava NO-SOURCE
+> Task :storage:local:processTestResources NO-SOURCE
+> Task :storage:local:testClasses UP-TO-DATE
+> Task :storage:local:test FROM-CACHE
+> Task :storage:archive:compileTestKotlin FROM-CACHE
+> Task :storage:archive:compileTestJava NO-SOURCE
+> Task :storage:archive:processTestResources NO-SOURCE
+> Task :storage:archive:testClasses UP-TO-DATE
+> Task :storage:archive:test FROM-CACHE
+> Task :storage:network:compileTestKotlin FROM-CACHE
+> Task :storage:network:compileTestJava NO-SOURCE
+> Task :ui:design:processDebugUnitTestResources
+> Task :storage:network:processTestResources NO-SOURCE
+> Task :ui:design:packageDebugUnitTestForUnitTest
+> Task :storage:network:testClasses UP-TO-DATE
+> Task :ui:design:generateDebugUnitTestConfig
+> Task :storage:network:test FROM-CACHE
+> Task :app:preDebugAndroidTestBuild SKIPPED
+> Task :app:generateDebugAndroidTestResValues FROM-CACHE
+> Task :feature:files:writeDebugLintModelMetadata
+> Task :ui:design:writeDebugLintModelMetadata
+> Task :app:extractProguardFiles
+> Task :feature:files:extractProguardFiles
+> Task :ui:design:extractProguardFiles
+> Task :feature:files:preDebugAndroidTestBuild UP-TO-DATE
+> Task :feature:files:generateDebugAndroidTestResValues FROM-CACHE
+> Task :ui:design:preDebugAndroidTestBuild UP-TO-DATE
+> Task :ui:design:generateDebugAndroidTestResValues FROM-CACHE
+> Task :ui:design:compileDebugKotlin
+> Task :ui:design:compileDebugJavaWithJavac NO-SOURCE
+> Task :ui:design:processDebugJavaRes
+> Task :ui:design:bundleLibRuntimeToJarDebug
+> Task :ui:design:bundleLibCompileToJarDebug
+> Task :ui:design:bundleLibRuntimeToDirDebug
+> Task :ui:design:extractDebugAnnotations
+> Task :ui:design:mergeDebugGeneratedProguardFiles
+> Task :ui:design:mergeDebugConsumerProguardFiles
+> Task :ui:design:mergeDebugJavaResource
+> Task :ui:design:syncDebugLibJars
+> Task :ui:design:bundleDebugAar
+> Task :ui:design:assembleDebug
+> Task :ui:design:compileDebugUnitTestKotlin
+> Task :ui:design:compileDebugUnitTestJavaWithJavac NO-SOURCE
+> Task :ui:design:processDebugUnitTestJavaRes
+> Task :ui:design:testDebugUnitTest
+> Task :ui:design:finalizeTestRoborazziDebug SKIPPED
+> Task :ui:design:bundleDebugLocalLintAar
+> Task :ui:design:createFullJarDebug
+> Task :ui:design:generateDebugLintModel
+> Task :ui:design:generateDebugAndroidTestLintModel
+> Task :ui:design:generateDebugUnitTestLintModel
+> Task :ui:design:lintAnalyzeDebugAndroidTest
+> Task :ui:design:generateDebugLintReportModel
+> Task :feature:files:compileDebugKotlin
+> Task :ui:design:lintAnalyzeDebugUnitTest
+> Task :ui:design:lintAnalyzeDebug
+
+> Task :ui:design:lintReportDebug
+Wrote HTML report to file:///home/runner/work/Droid-Explorer/Droid-Explorer/ui/design/build/reports/lint-results-debug.html
+
+> Task :ui:design:lintDebug
+
+> Task :feature:files:compileDebugKotlin
+w: file:///home/runner/work/Droid-Explorer/Droid-Explorer/feature/files/src/main/kotlin/com/droidexplorer/feature/files/StorageAnalyzer.kt:80:96 Only safe (?.) or non-null asserted (!!.) calls are allowed on a nullable receiver of type 'com.droidexplorer.feature.files.LargeFile?'.
+w: file:///home/runner/work/Droid-Explorer/Droid-Explorer/feature/files/src/main/kotlin/com/droidexplorer/feature/files/StorageAnalyzer.kt:101:92 Only safe (?.) or non-null asserted (!!.) calls are allowed on a nullable receiver of type 'com.droidexplorer.feature.files.LargeFile?'.
+w: file:///home/runner/work/Droid-Explorer/Droid-Explorer/feature/files/src/main/kotlin/com/droidexplorer/feature/files/TextEditor.kt:261:101 Condition is always 'true'.
+
+> Task :feature:files:compileDebugJavaWithJavac NO-SOURCE
+> Task :feature:files:processDebugJavaRes
+> Task :feature:files:bundleLibRuntimeToJarDebug
+> Task :feature:files:bundleLibCompileToJarDebug
+> Task :feature:files:bundleLibRuntimeToDirDebug
+> Task :feature:files:extractDebugAnnotations
+> Task :feature:files:mergeDebugGeneratedProguardFiles
+> Task :feature:files:mergeDebugConsumerProguardFiles
+> Task :feature:files:mergeDebugJavaResource
+> Task :feature:files:syncDebugLibJars
+> Task :feature:files:bundleDebugAar
+> Task :feature:files:assembleDebug
+
+> Task :app:compileDebugKotlin
+w: file:///home/runner/work/Droid-Explorer/Droid-Explorer/app/src/main/kotlin/com/droidexplorer/app/AppLock.kt:57:39 'fun createConfirmDeviceCredentialIntent(p0: CharSequence!, p1: CharSequence!): Intent!' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Droid-Explorer/Droid-Explorer/app/src/main/kotlin/com/droidexplorer/app/AppLock.kt:67:21 'val LocalLifecycleOwner: ProvidableCompositionLocal<LifecycleOwner>' is deprecated. Moved to lifecycle-runtime-compose library in androidx.lifecycle.compose package.
+w: file:///home/runner/work/Droid-Explorer/Droid-Explorer/app/src/main/kotlin/com/droidexplorer/app/MainActivity.kt:228:21 'val LocalLifecycleOwner: ProvidableCompositionLocal<LifecycleOwner>' is deprecated. Moved to lifecycle-runtime-compose library in androidx.lifecycle.compose package.
+w: file:///home/runner/work/Droid-Explorer/Droid-Explorer/app/src/main/kotlin/com/droidexplorer/app/MainActivity.kt:267:21 'val LocalLifecycleOwner: ProvidableCompositionLocal<LifecycleOwner>' is deprecated. Moved to lifecycle-runtime-compose library in androidx.lifecycle.compose package.
+
+> Task :app:compileDebugJavaWithJavac NO-SOURCE
+> Task :app:dexBuilderDebug
+> Task :app:processDebugJavaRes
+> Task :app:mergeDebugJavaResource
+> Task :app:mergeProjectDexDebug
+> Task :app:bundleDebugClassesToRuntimeJar
+> Task :app:bundleDebugClassesToCompileJar
+> Task :app:compileDebugUnitTestKotlin
+> Task :app:compileDebugUnitTestJavaWithJavac NO-SOURCE
+> Task :app:processDebugUnitTestJavaRes
+
+> Task :feature:files:compileDebugUnitTestKotlin
+w: file:///home/runner/work/Droid-Explorer/Droid-Explorer/feature/files/src/test/kotlin/com/droidexplorer/feature/files/CleanupTest.kt:37:79 Only safe (?.) or non-null asserted (!!.) calls are allowed on a nullable receiver of type 'java.io.File?'.
+w: file:///home/runner/work/Droid-Explorer/Droid-Explorer/feature/files/src/test/kotlin/com/droidexplorer/feature/files/CompareTest.kt:17:76 Only safe (?.) or non-null asserted (!!.) calls are allowed on a nullable receiver of type 'java.io.File?'.
+w: file:///home/runner/work/Droid-Explorer/Droid-Explorer/feature/files/src/test/kotlin/com/droidexplorer/feature/files/DuplicatesTest.kt:39:32 Only safe (?.) or non-null asserted (!!.) calls are allowed on a nullable receiver of type 'java.io.File?'.
+w: file:///home/runner/work/Droid-Explorer/Droid-Explorer/feature/files/src/test/kotlin/com/droidexplorer/feature/files/FolderSyncTest.kt:19:108 Only safe (?.) or non-null asserted (!!.) calls are allowed on a nullable receiver of type 'java.io.File?'.
+w: file:///home/runner/work/Droid-Explorer/Droid-Explorer/feature/files/src/test/kotlin/com/droidexplorer/feature/files/StorageAnalyzerTest.kt:17:72 Only safe (?.) or non-null asserted (!!.) calls are allowed on a nullable receiver of type 'java.io.File?'.
+
+> Task :app:testDebugUnitTest
+> Task :feature:files:compileDebugUnitTestJavaWithJavac NO-SOURCE
+> Task :feature:files:processDebugUnitTestJavaRes
+--- Failed to create image decoder with message 'unimplemented'
+--- Failed to create image decoder with message 'unimplemented'
+--- Failed to create image decoder with message 'unimplemented'
+> Task :feature:files:testDebugUnitTest
+> Task :app:mergeDebugGlobalSynthetics FROM-CACHE
+> Task :feature:files:finalizeTestRoborazziDebug SKIPPED
+> Task :feature:files:bundleDebugLocalLintAar
+> Task :feature:files:createFullJarDebug
+> Task :feature:files:generateDebugLintModel
+> Task :app:generateDebugAndroidTestLintModel
+> Task :app:generateDebugLintReportModel
+> Task :app:generateDebugUnitTestLintModel
+> Task :app:mergeLibDexDebug
+> Task :app:packageDebug
+> Task :app:createDebugApkListingFileRedirect
+> Task :app:assembleDebug
+> Task :feature:files:generateDebugAndroidTestLintModel
+> Task :feature:files:generateDebugUnitTestLintModel
+> Task :app:lintAnalyzeDebugAndroidTest
+> Task :app:lintAnalyzeDebugUnitTest
+> Task :feature:files:generateDebugLintReportModel
+> Task :feature:files:lintAnalyzeDebugAndroidTest
+> Task :feature:files:lintAnalyzeDebug
+> Task :feature:files:lintAnalyzeDebugUnitTest
+
+> Task :feature:files:lintReportDebug
+Wrote HTML report to file:///home/runner/work/Droid-Explorer/Droid-Explorer/feature/files/build/reports/lint-results-debug.html
+
+> Task :feature:files:lintDebug
+> Task :app:lintAnalyzeDebug
+
+> Task :app:lintReportDebug
+Wrote HTML report to file:///home/runner/work/Droid-Explorer/Droid-Explorer/app/build/reports/lint-results-debug.html
+
+> Task :app:lintDebug
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1798746844476.json
+
+BUILD SUCCESSFUL in 4m 28s
+191 actionable tasks: 140 executed, 51 from cache
+----- screenshots step: success -----
+> Task :feature:files:mapDebugUnitTestSourceSetPaths UP-TO-DATE
+> Task :feature:files:generateDebugUnitTestResources UP-TO-DATE
+> Task :feature:files:mergeDebugUnitTestResources UP-TO-DATE
+> Task :feature:files:extractDeepLinksDebug UP-TO-DATE
+> Task :feature:files:processDebugManifest UP-TO-DATE
+> Task :ui:design:extractDeepLinksDebug UP-TO-DATE
+> Task :ui:design:processDebugManifest UP-TO-DATE
+> Task :feature:files:processDebugUnitTestManifest UP-TO-DATE
+> Task :ui:design:compileDebugLibraryResources UP-TO-DATE
+> Task :feature:files:processDebugUnitTestResources UP-TO-DATE
+> Task :feature:files:compileDebugUnitTestKotlin UP-TO-DATE
+> Task :feature:files:javaPreCompileDebugUnitTest UP-TO-DATE
+> Task :feature:files:compileDebugUnitTestJavaWithJavac NO-SOURCE
+> Task :feature:files:mergeDebugShaders UP-TO-DATE
+> Task :feature:files:compileDebugShaders NO-SOURCE
+> Task :feature:files:generateDebugAssets UP-TO-DATE
+> Task :ui:design:mergeDebugShaders UP-TO-DATE
+> Task :ui:design:compileDebugShaders NO-SOURCE
+> Task :ui:design:generateDebugAssets UP-TO-DATE
+> Task :ui:design:packageDebugAssets UP-TO-DATE
+> Task :feature:files:mergeDebugAssets UP-TO-DATE
+> Task :feature:files:generateDebugUnitTestAssets UP-TO-DATE
+> Task :feature:files:packageDebugAssets UP-TO-DATE
+> Task :feature:files:mergeDebugUnitTestAssets UP-TO-DATE
+> Task :feature:files:packageDebugUnitTestForUnitTest UP-TO-DATE
+> Task :feature:files:generateDebugUnitTestConfig UP-TO-DATE
+> Task :feature:files:processDebugJavaRes UP-TO-DATE
+> Task :feature:files:processDebugUnitTestJavaRes UP-TO-DATE
+> Task :ui:design:bundleLibRuntimeToJarDebug UP-TO-DATE
+> Task :ui:design:processDebugJavaRes UP-TO-DATE
+--- Failed to create image decoder with message 'unimplemented'
+--- Failed to create image decoder with message 'unimplemented'
+--- Failed to create image decoder with message 'unimplemented'
+> Task :feature:files:testDebugUnitTest
+> Task :feature:files:finalizeTestRoborazziDebug
+> Task :feature:files:recordRoborazziDebug
+> Task :ui:design:preDebugUnitTestBuild UP-TO-DATE
+> Task :ui:design:checkDebugUnitTestAarMetadata UP-TO-DATE
+> Task :ui:design:generateDebugUnitTestResValues UP-TO-DATE
+> Task :ui:design:mapDebugUnitTestSourceSetPaths UP-TO-DATE
+> Task :ui:design:generateDebugUnitTestResources UP-TO-DATE
+> Task :ui:design:mergeDebugUnitTestResources UP-TO-DATE
+> Task :ui:design:processDebugUnitTestManifest UP-TO-DATE
+> Task :ui:design:processDebugUnitTestResources UP-TO-DATE
+> Task :ui:design:compileDebugUnitTestKotlin UP-TO-DATE
+> Task :ui:design:javaPreCompileDebugUnitTest UP-TO-DATE
+> Task :ui:design:compileDebugUnitTestJavaWithJavac NO-SOURCE
+> Task :ui:design:mergeDebugAssets UP-TO-DATE
+> Task :ui:design:generateDebugUnitTestAssets UP-TO-DATE
+> Task :ui:design:mergeDebugUnitTestAssets UP-TO-DATE
+> Task :ui:design:packageDebugUnitTestForUnitTest UP-TO-DATE
+> Task :ui:design:generateDebugUnitTestConfig UP-TO-DATE
+> Task :ui:design:processDebugUnitTestJavaRes UP-TO-DATE
+> Task :ui:design:testDebugUnitTest
+> Task :ui:design:finalizeTestRoborazziDebug
+> Task :ui:design:recordRoborazziDebug
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/shots-1798747110584.json
+
+BUILD SUCCESSFUL in 47s
+76 actionable tasks: 4 executed, 72 up-to-date
