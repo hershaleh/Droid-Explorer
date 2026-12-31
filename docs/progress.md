@@ -230,7 +230,7 @@ none of it has yet been verified on a physical device.
 ## Not done
 - PDF text selection (search is done: find in the viewer and `content:` search).
 - Selawik font (the Windows 11 font; needs the font files added to the project).
-- Changing 7z/tar/RAR from the inside; creating RAR (licence); RAR 5 and password-protected archives.
+- Creating or changing RAR (licence); RAR 5 reading (library limit).
 - Making the repository private (update hosting must move first). Release signing with a private key is done (GitHub secrets).
 - Root: built (browse and change through su, permissions editor with undo) but tested only with a normal shell, never with a real su on a rooted phone.
 - Testing on a real device: everything so far ran in simulated tests only. SMB and FTP were never run against a real server (FTP only against a fake one). The document provider was never used by another app.
@@ -256,3 +256,4 @@ none of it has yet been verified on a physical device.
 - Tag editing for Ogg Vorbis and Opus files (title, artist, album): the header pages are rebuilt, the audio pages are copied with new numbers and checksums; tested on real files made with ffmpeg.
 - Hebrew OCR with Tesseract: a button in the text-reading window switches to Hebrew and English; the language files (about 5 MB) are downloaded once on first use. Quality is medium. Not tested on a real device.
 - Shizuku: connect the whole file system (including Android/data) through the Shizuku app with shell permissions, no root. It reuses the root client's shell commands; only the way a command is started differs. Tested with a local shell standing in for Shizuku; the real Shizuku (permission, process start) needs a device.
+- Changing 7z and tar archives from the inside (add, delete, rename, new folder; tar, tar.gz, tar.bz2, tar.xz): the archive is rewritten into a temporary file, checked and then put in place. A password-protected 7z keeps its password; tar files with links are refused. RAR and ISO stay read-only.

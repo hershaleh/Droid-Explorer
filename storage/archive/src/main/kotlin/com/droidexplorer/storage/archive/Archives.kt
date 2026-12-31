@@ -2,13 +2,28 @@ package com.droidexplorer.storage.archive
 
 import java.io.File
 
-/** Which files are archives that can be browsed and extracted. Only ZIP can also be created (and changed from the inside); RAR and ISO are read-only because its format may not be written. */
+/** Which files are archives that can be browsed and extracted. ZIP, 7z and tar can also be changed from the inside; RAR and ISO are read-only (RAR may not be written). */
 object Archives {
     private val STREAM = listOf(".tar.gz", ".tgz", ".tar.bz2", ".tbz2", ".tar.xz", ".txz", ".tar", ".7z", ".rar", ".iso")
 
     fun isZip(name: String) = name.endsWith(".zip", ignoreCase = true)
     fun isStream(name: String) = STREAM.any { name.endsWith(it, ignoreCase = true) }
     fun isArchive(name: String) = isZip(name) || isStream(name)
+
+    /** Zip, 7z and tar archives can be changed from the inside (7z and tar by rewriting them); RAR and ISO cannot. */
+    fun isEditable(name: String) = isZip(name) || StreamArchive.canModify(name)
+
+    /** Changes [archive] (see [ZipArchive.modify]); a zip is changed in a copy, a 7z or tar is rewritten. */
+    fun modify(
+        archive: File,
+        remove: List<String> = emptyList(),
+        addFolders: List<String> = emptyList(),
+        add: List<File> = emptyList(),
+        into: String = "",
+        rename: Pair<String, String>? = null,
+        listener: com.droidexplorer.storage.api.TransferListener = object : com.droidexplorer.storage.api.TransferListener {},
+    ) = if (isZip(archive.name)) ZipArchive.modify(archive, remove, addFolders, add, into, rename, listener)
+    else StreamArchive.modify(archive, remove, addFolders, add, into, rename, listener)
 
     /** True when [path] is a place inside an archive file (the archive itself is an ordinary file, so it is not). */
     fun isInside(path: String): Boolean {
