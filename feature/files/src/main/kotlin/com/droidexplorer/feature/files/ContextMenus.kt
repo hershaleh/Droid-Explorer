@@ -73,6 +73,7 @@ fun ExplorerContextMenu(kind: ContextKind, expanded: Boolean, onDismiss: () -> U
                     actions.onNewFile?.let { nf -> FluentMenuItem(stringResource(R.string.new_text_item), run { nf("txt") }, enabled = !actions.readOnly); FluentMenuItem(stringResource(R.string.new_md_item), run { nf("md") }, enabled = !actions.readOnly); FluentMenuItem(stringResource(R.string.new_json_item), run { nf("json") }, enabled = !actions.readOnly) }
                     actions.onAddNetwork?.let { FluentMenuItem(stringResource(R.string.net_add), run(it), icon = FluentIcons.Add) }
                     actions.onAddRoot?.let { FluentMenuItem(stringResource(R.string.root_add), run(it), icon = FluentIcons.Add) }
+                    actions.onAddShizuku?.let { FluentMenuItem(stringResource(R.string.shz_add), run(it), icon = FluentIcons.Add) }
                     FluentMenuDivider()
                     FluentMenuItem(stringResource(R.string.ctx_properties), run(actions.onProperties))
                 }
@@ -139,6 +140,7 @@ fun ExplorerContextMenu(kind: ContextKind, expanded: Boolean, onDismiss: () -> U
                         actions.onNewFile?.let { nf -> FluentMenuItem(stringResource(R.string.new_text_item), run { nf("txt") }, enabled = !actions.readOnly); FluentMenuItem(stringResource(R.string.new_md_item), run { nf("md") }, enabled = !actions.readOnly); FluentMenuItem(stringResource(R.string.new_json_item), run { nf("json") }, enabled = !actions.readOnly) }
                         actions.onAddNetwork?.let { FluentMenuItem(stringResource(R.string.net_add), run(it), icon = FluentIcons.Add) }
                         actions.onAddRoot?.let { FluentMenuItem(stringResource(R.string.root_add), run(it), icon = FluentIcons.Add) }
+                        actions.onAddShizuku?.let { FluentMenuItem(stringResource(R.string.shz_add), run(it), icon = FluentIcons.Add) }
                         FluentMenuDivider()
                     }
                     FluentMenuItem(stringResource(R.string.select_all), run(actions.onSelectAll), icon = FluentIcons.Check)

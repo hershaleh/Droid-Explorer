@@ -1269,4 +1269,12 @@
     <string name="ocr_note">Reading happens on the device; the picture is not sent anywhere. English and other Latin-script languages are built in; Hebrew needs a one-time language file download and is of medium quality.</string>
     <string name="ocr_use_hebrew">Hebrew (downloads a language file the first time)</string>
     <string name="ocr_use_latin">English and Latin languages</string>
+    <string name="shz_add">Add access through Shizuku…</string>
+    <string name="shz_title">Shizuku</string>
+    <string name="shz_label">File system (Shizuku)</string>
+    <string name="shz_ready">Shizuku is running and permission was given. Add access to the file system (including Android/data) through Shizuku? It has shell permissions, not root.</string>
+    <string name="shz_needs">This app needs permission from Shizuku. Ask now?</string>
+    <string name="shz_denied">Permission was refused. You can allow it again in the Shizuku app, under authorized apps.</string>
+    <string name="shz_old">The Shizuku version is too old. Please update the app.</string>
+    <string name="shz_not_running">Shizuku is not running. Install the Shizuku app, start it (usually through wireless debugging) and come back.</string>
 </resources>

@@ -10,20 +10,26 @@ import java.util.concurrent.TimeUnit
  * Every operation is one short shell command, so nothing stays open between operations, and a file is streamed through
  * `cat`. Paths are quoted, so names with spaces or quotes are safe.
  */
-class RootRemoteClient(private val su: List<String> = listOf("su", "-c")) : RemoteClient {
+class RootRemoteClient(private val launcher: (String) -> Process) : RemoteClient {
+    constructor(su: List<String> = listOf("su", "-c")) : this({ script -> ProcessBuilder(su + script).start() })
+
+    /** Starts [script] in the shell, with its error output drained on a thread of its own so it can never block. */
+    private fun launch(script: String): Process {
+        val p = try { launcher(script) } catch (e: IOException) { throw e } catch (e: Exception) { throw IOException(e.message ?: "Cannot start the shell", e) }
+        Thread { runCatching { p.errorStream.readBytes() } }.apply { isDaemon = true; start() }
+        return p
+    }
+
 
     private class Done(val code: Int, val out: String)
 
     private fun quote(s: String) = "'" + s.replace("'", "'\\''") + "'"
 
     private fun run(script: String): Done {
-        val p = ProcessBuilder(su + script).redirectErrorStream(false).start()
+        val p = launch(script)
         p.outputStream.close()
-        // Standard error is drained on its own thread so a chatty command can never block.
-        val err = Thread { runCatching { p.errorStream.readBytes() } }.apply { isDaemon = true; start() }
         val out = p.inputStream.readBytes().toString(Charsets.UTF_8)
         val code = p.waitFor()
-        err.join(1000)
         return Done(code, out)
     }
 
@@ -70,7 +76,7 @@ class RootRemoteClient(private val su: List<String> = listOf("su", "-c")) : Remo
         must("if [ -L ${quote(path)} ]; then rm -f ${quote(path)}; elif [ -d ${quote(path)} ]; then rmdir ${quote(path)}; else rm -f ${quote(path)}; fi", "Cannot delete: $path")
 
     override fun openRead(path: String): InputStream {
-        val p = ProcessBuilder(su + "cat ${quote(path)}").redirectError(ProcessBuilder.Redirect.DISCARD).start()
+        val p = launch("cat ${quote(path)}")
         p.outputStream.close()
         return object : InputStream() {
             private val s = p.inputStream
@@ -87,7 +93,8 @@ class RootRemoteClient(private val su: List<String> = listOf("su", "-c")) : Remo
     }
 
     override fun openWrite(path: String): OutputStream {
-        val p = ProcessBuilder(su + "cat > ${quote(path)}").redirectError(ProcessBuilder.Redirect.DISCARD).redirectOutput(ProcessBuilder.Redirect.DISCARD).start()
+        val p = launch("cat > ${quote(path)}")
+        Thread { runCatching { p.inputStream.readBytes() } }.apply { isDaemon = true; start() }
         return object : OutputStream() {
             private val s = p.outputStream
             override fun write(b: Int) = s.write(b)
