@@ -25,7 +25,7 @@ fun interface TextReader {
             try {
                 if (!api.init(dir.path, "heb+eng")) throw IOException("Could not start the Hebrew reader")
                 api.setImage(bmp)
-                api.utf8Text.orEmpty()
+                api.getUTF8Text().orEmpty()
             } finally { api.recycle(); bmp.recycle() }
         }
 
