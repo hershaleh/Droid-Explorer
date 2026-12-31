@@ -32,7 +32,7 @@ class StreamArchiveEditTest {
         return target
     }
 
-    private fun names(a: File, password: String? = null) = Archives.list(a, "", password).map { it.name }.sorted()
+    private fun names(a: File, password: String? = null) = StreamArchive.list(a, "", password).map { it.name }.sorted()
 
     private fun read(a: File, inner: String, password: String? = null): String {
         val out = File(dir, "out-" + System.nanoTime()).apply { mkdirs() }
