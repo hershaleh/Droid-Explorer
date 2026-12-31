@@ -13,6 +13,7 @@ import org.apache.commons.compress.archivers.tar.TarArchiveOutputStream
 import org.apache.commons.compress.compressors.gzip.GzipCompressorOutputStream
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -106,7 +107,7 @@ class StreamArchiveTest {
         val archive = tarGz()
         val provider = ArchiveAwareProvider(LocalStorageProvider())
         assertEquals(setOf("a.txt", "docs"), provider.list(archive.path, true).map { it.name }.toSet())
-        assertTrue(provider.isReadOnly(archive.path + "/docs"))
+        assertFalse(provider.isReadOnly(archive.path + "/docs")) // tar can be changed from the inside now
         val out = File(dir, "copied").apply { mkdirs() }
         provider.transfer(listOf(archive.path + "/docs/b.txt"), out.path, false, object : TransferListener {})
         assertEquals("bravo", File(out, "b.txt").readText())
