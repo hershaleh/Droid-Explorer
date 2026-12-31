@@ -397,7 +397,7 @@ object StreamArchive {
             val e = org.apache.commons.compress.archivers.sevenz.SevenZArchiveEntry()
             e.name = name.trimEnd('/')
             e.isDirectory = isDirectory
-            e.hasStream = !isDirectory
+            e.setHasStream(!isDirectory)
             e.size = if (isDirectory) 0 else size
             e.lastModifiedDate = java.util.Date(if (time > 0) time else System.currentTimeMillis())
             z.putArchiveEntry(e)
