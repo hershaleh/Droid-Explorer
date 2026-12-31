@@ -1,7 +1,7 @@
 package com.droidexplorer.storage.network
 
-/** [GDRIVE] is Google Drive with the user own OAuth client: [NetworkConnection.host] holds the client id and the password field holds [DriveCredentials]. [DROPBOX] and [ONEDRIVE] work the same way (the client id in host, the refresh token in the password field). [SFTP] is file transfer over SSH. [WEBDAV] and [WEBDAVS] (https) are web folders such as Nextcloud or a router share. [ROOT] is the device's whole file system through the superuser (su) command; it needs a rooted phone. */
-enum class NetworkProtocol { FTP, FTPS, SMB, ROOT, WEBDAV, WEBDAVS, SFTP, GDRIVE, DROPBOX, ONEDRIVE }
+/** [GDRIVE] is Google Drive with the user own OAuth client: [NetworkConnection.host] holds the client id and the password field holds [DriveCredentials]. [DROPBOX] and [ONEDRIVE] work the same way (the client id in host, the refresh token in the password field). [SFTP] is file transfer over SSH. [WEBDAV] and [WEBDAVS] (https) are web folders such as Nextcloud or a router share. [SHIZUKU] is the same kind of access through the Shizuku app (shell permissions, no root needed). [ROOT] is the device's whole file system through the superuser (su) command; it needs a rooted phone. */
+enum class NetworkProtocol { FTP, FTPS, SMB, ROOT, WEBDAV, WEBDAVS, SFTP, GDRIVE, DROPBOX, ONEDRIVE, SHIZUKU }
 
 /** A saved network location. [id] is short and URL-safe; it appears in paths as "net://id/folder/file". */
 data class NetworkConnection(
@@ -21,6 +21,8 @@ data class NetworkConnection(
 
     companion object {
         const val ROOT_ID = "root"
+        const val SHIZUKU_ID = "shizuku"
+        fun shizuku(label: String) = NetworkConnection(SHIZUKU_ID, label, NetworkProtocol.SHIZUKU, "", 0, "", "")
         fun root(label: String) = NetworkConnection(ROOT_ID, label, NetworkProtocol.ROOT, "", 0, "", "")
     }
 }

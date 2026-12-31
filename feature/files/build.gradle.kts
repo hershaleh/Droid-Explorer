@@ -40,6 +40,8 @@ dependencies {
     api(project(":feature:tools"))
     implementation(libs.mlkit.text)
     implementation(libs.tesseract)
+    implementation(libs.shizuku.api)
+    implementation(libs.shizuku.provider)
     implementation(project(":storage:local"))
     implementation(project(":storage:archive"))
     implementation(project(":storage:network"))

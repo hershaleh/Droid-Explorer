@@ -94,6 +94,8 @@ data class ExplorerActions(
     val onAddNetwork: (() -> Unit)? = null,
     /** Non-null on "This device" when the phone may have root access and it is not switched on yet. */
     val onAddRoot: (() -> Unit)? = null,
+    /** Non-null: offers connecting the whole file system through the Shizuku app. */
+    val onAddShizuku: (() -> Unit)? = null,
     /** Set when exactly one saved network location is selected. */
     val selectedNetworkId: String? = null,
     val onEditNetwork: () -> Unit = {},

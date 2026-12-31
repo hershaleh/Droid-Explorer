@@ -1269,4 +1269,12 @@
     <string name="ocr_note">הקריאה מתבצעת במכשיר, בלי לשלוח את התמונה לשום מקום. אנגלית ושפות לטיניות מובנות; עברית דורשת הורדה חד-פעמית של קובץ שפה, והאיכות בה בינונית.</string>
     <string name="ocr_use_hebrew">עברית (מוריד קובץ שפה בפעם הראשונה)</string>
     <string name="ocr_use_latin">אנגלית ושפות לטיניות</string>
+    <string name="shz_add">הוסף גישה דרך Shizuku…</string>
+    <string name="shz_title">Shizuku</string>
+    <string name="shz_label">מערכת הקבצים (Shizuku)</string>
+    <string name="shz_ready">Shizuku פעיל והרשאה ניתנה. להוסיף גישה למערכת הקבצים (כולל Android/data) דרך Shizuku? הגישה היא בהרשאות מעטפת (shell), לא root.</string>
+    <string name="shz_needs">האפליקציה צריכה הרשאה מ-Shizuku. לבקש עכשיו?</string>
+    <string name="shz_denied">ההרשאה ל-Shizuku נדחתה. אפשר לאשר אותה מחדש באפליקציית Shizuku, בחלק של האפליקציות המורשות.</string>
+    <string name="shz_old">הגרסה של Shizuku ישנה מדי. עדכנו את האפליקציה.</string>
+    <string name="shz_not_running">Shizuku לא פעיל. התקינו את אפליקציית Shizuku, הפעילו אותה (בדרך כלל דרך ניפוי באגים אלחוטי) וחזרו לכאן.</string>
 </resources>

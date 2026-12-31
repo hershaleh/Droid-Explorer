@@ -64,6 +64,7 @@ private sealed interface Dialog {
     /** [permanent]: the person chose to skip the recycle bin (Shift+Delete) or none applies here. */
     data class Delete(val permanent: Boolean) : Dialog
     data object EmptyBin : Dialog
+    data class Shizuku(val status: ShizukuSupport.Status) : Dialog
     data object Tools : Dialog
     data object Settings : Dialog
     data class Viewer(val images: List<String>, val start: Int) : Dialog
@@ -354,6 +355,8 @@ fun LiveExplorerScreen(
     val archUnreadable = stringResource(R.string.arch_err_unreadable)
     val archReadOnly = stringResource(R.string.arch_err_readonly)
     val rootLabel = stringResource(R.string.root_label)
+    val shizukuLabel = stringResource(R.string.shz_label)
+    androidx.compose.runtime.LaunchedEffect(Unit) { com.droidexplorer.storage.network.ShellBridge.shizuku = ShizukuSupport.launcher }
     val rootDenied = stringResource(R.string.root_denied)
     val archEncrypted = stringResource(R.string.arch_err_encrypted)
     val archWrongPassword = stringResource(R.string.arch_err_wrong_password)
@@ -830,9 +833,10 @@ fun LiveExplorerScreen(
             }
         }) else null,
         onAddNetwork = if (connections != null && atDevice) ({ dialog = Dialog.Network(null) }) else null,
+        onAddShizuku = if (connections != null && atDevice && connections.get(NetworkConnection.SHIZUKU_ID) == null) ({ dialog = Dialog.Shizuku(ShizukuSupport.status()) }) else null,
         onAddRoot = if (connections != null && atDevice && connections.get(NetworkConnection.ROOT_ID) == null) ({ dialog = Dialog.Root(false) }) else null,
         selectedNetworkId = if (atDevice) controller.selection.singleOrNull()?.let { p -> connections?.connections?.firstOrNull { it.rootPath.trimEnd('/') == p.trimEnd('/') }?.id } else null,
-        onEditNetwork = { controller.selection.singleOrNull()?.let { p -> connections?.connections?.firstOrNull { it.rootPath.trimEnd('/') == p.trimEnd('/') }?.id }?.takeIf { it != NetworkConnection.ROOT_ID && connections?.get(it)?.protocol !in setOf(NetworkProtocol.GDRIVE, NetworkProtocol.DROPBOX, NetworkProtocol.ONEDRIVE) }?.let { dialog = Dialog.Network(it) } },
+        onEditNetwork = { controller.selection.singleOrNull()?.let { p -> connections?.connections?.firstOrNull { it.rootPath.trimEnd('/') == p.trimEnd('/') }?.id }?.takeIf { it != NetworkConnection.ROOT_ID && it != NetworkConnection.SHIZUKU_ID && connections?.get(it)?.protocol !in setOf(NetworkProtocol.GDRIVE, NetworkProtocol.DROPBOX, NetworkProtocol.ONEDRIVE) }?.let { dialog = Dialog.Network(it) } },
         onRemoveNetwork = { controller.selection.singleOrNull()?.let { p -> connections?.connections?.firstOrNull { it.rootPath.trimEnd('/') == p.trimEnd('/') }?.id }?.let { dialog = Dialog.RemoveNetwork(it) } },
         showDetailsPane = controller.showDetailsPane,
         onShowDetailsPane = controller::changeShowDetailsPane,
@@ -1176,6 +1180,19 @@ fun LiveExplorerScreen(
                 signIn = { id, _, open -> CloudAuth.oneDrive(id.trim()).signIn(open = open) },
                 title = R.string.od_title, steps = R.string.od_steps, defaultLabel = "OneDrive", withSecret = false,
             )
+        }
+        is Dialog.Shizuku -> when (d.status) {
+            ShizukuSupport.Status.READY -> ClassicQuestionDialog(
+                stringResource(R.string.shz_title), stringResource(R.string.shz_ready),
+                { connections?.save(NetworkConnection.shizuku(shizukuLabel)); dialog = null; controller.refresh() }, { dialog = null },
+            )
+            ShizukuSupport.Status.NEEDS_PERMISSION -> ClassicQuestionDialog(
+                stringResource(R.string.shz_title), stringResource(R.string.shz_needs),
+                { ShizukuSupport.request { dialog = Dialog.Shizuku(ShizukuSupport.status()) } }, { dialog = null },
+            )
+            ShizukuSupport.Status.DENIED -> ClassicMessageDialog(stringResource(R.string.shz_title), stringResource(R.string.shz_denied)) { dialog = null }
+            ShizukuSupport.Status.OLD_VERSION -> ClassicMessageDialog(stringResource(R.string.shz_title), stringResource(R.string.shz_old)) { dialog = null }
+            ShizukuSupport.Status.NOT_RUNNING -> ClassicMessageDialog(stringResource(R.string.shz_title), stringResource(R.string.shz_not_running)) { dialog = null }
         }
         is Dialog.Root -> if (d.checking) {
             ClassicMessageDialog(stringResource(R.string.root_title), stringResource(R.string.root_checking)) { dialog = null }
