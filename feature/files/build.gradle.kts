@@ -39,6 +39,7 @@ dependencies {
     implementation(project(":storage:api"))
     api(project(":feature:tools"))
     implementation(libs.mlkit.text)
+    implementation(libs.tesseract)
     implementation(project(":storage:local"))
     implementation(project(":storage:archive"))
     implementation(project(":storage:network"))

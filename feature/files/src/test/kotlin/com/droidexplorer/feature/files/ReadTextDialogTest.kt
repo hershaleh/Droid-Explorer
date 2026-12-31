@@ -2,6 +2,7 @@ package com.droidexplorer.feature.files
 
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -19,12 +20,12 @@ import org.robolectric.annotation.GraphicsMode
 class ReadTextDialogTest {
     @get:Rule val rule = createComposeRule()
 
-    private fun show(reader: TextReader, copied: (String) -> Unit = {}) =
-        rule.setContent { DroidExplorerTheme { ReadTextDialog("/x.png", reader, copied, {}) } }
+    private fun show(reader: TextReader, copied: (String) -> Unit = {}, alternate: TextReader? = null) =
+        rule.setContent { DroidExplorerTheme { ReadTextDialog("/x.png", reader, copied, {}, alternate) } }
 
     @Test fun foundTextIsShownAndCanBeCopied() {
         var got = ""
-        show(TextReader { "  Hello world \n" }) { got = it }
+        show(TextReader { "  Hello world \n" }, copied = { got = it })
         rule.waitUntil(5000) { rule.onAllNodesWithTag("ocr-text").fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithTag("ocr-copy").performClick()
         assertEquals("Hello world", got)
@@ -38,5 +39,12 @@ class ReadTextDialogTest {
     @Test fun aFailureIsShown() {
         show(TextReader { throw java.io.IOException("boom") })
         rule.waitUntil(5000) { rule.onAllNodesWithTag("ocr-error").fetchSemanticsNodes().isNotEmpty() }
+    }
+
+    @Test fun theHebrewReaderIsUsedWhenSwitched() {
+        show(TextReader { "latin" }, alternate = TextReader { "\u05e9\u05dc\u05d5\u05dd" })
+        rule.waitUntil(5000) { rule.onAllNodesWithTag("ocr-text").fetchSemanticsNodes().isNotEmpty() }
+        rule.onNodeWithTag("ocr-switch").performClick()
+        rule.waitUntil(5000) { rule.onAllNodesWithText("\u05e9\u05dc\u05d5\u05dd").fetchSemanticsNodes().isNotEmpty() }
     }
 }

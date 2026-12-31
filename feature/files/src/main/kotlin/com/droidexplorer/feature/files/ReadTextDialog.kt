@@ -25,18 +25,21 @@ import kotlinx.coroutines.withContext
 
 /** Shows the text found in a picture, with a button that copies it. */
 @Composable
-fun ReadTextDialog(path: String, reader: TextReader, onCopy: (String) -> Unit, onClose: () -> Unit) {
+fun ReadTextDialog(path: String, reader: TextReader, onCopy: (String) -> Unit, onClose: () -> Unit, alternate: TextReader? = null) {
     val c = FluentTheme.colors
     var text by remember { mutableStateOf<String?>(null) }
     var error by remember { mutableStateOf<String?>(null) }
-    LaunchedEffect(path) {
-        val r = withContext(Dispatchers.IO) { runCatching { reader.read(File(path)).trim() } }
+    var useAlternate by remember { mutableStateOf(false) }
+    LaunchedEffect(path, useAlternate) {
+        text = null; error = null
+        val r = withContext(Dispatchers.IO) { runCatching { (if (useAlternate && alternate != null) alternate else reader).read(File(path)).trim() } }
         r.onSuccess { text = it }.onFailure { error = it.message ?: "?" }
     }
     ExplorerDialog(
         title = stringResource(R.string.ocr_title),
         onDismissRequest = onClose,
         buttons = {
+            if (alternate != null) Box(Modifier.testTag("ocr-switch")) { ExplorerDialogButton(stringResource(if (useAlternate) R.string.ocr_use_latin else R.string.ocr_use_hebrew), { useAlternate = !useAlternate }) }
             Box(Modifier.testTag("ocr-copy")) { ExplorerDialogButton(stringResource(R.string.ocr_copy), { text?.let(onCopy) }, enabled = !text.isNullOrEmpty()) }
             ExplorerDialogButton(stringResource(R.string.dlg_cancel), onClose)
         },

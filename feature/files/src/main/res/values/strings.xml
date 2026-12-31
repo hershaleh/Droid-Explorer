@@ -1266,5 +1266,7 @@
     <string name="ocr_none">לא נמצא טקסט בתמונה.</string>
     <string name="ocr_failed">לא הצלחתי לקרוא את התמונה: %1$s</string>
     <string name="ocr_copy">העתק</string>
-    <string name="ocr_note">הקריאה מתבצעת במכשיר, בלי לשלוח את התמונה לשום מקום. כרגע נתמכת אנגלית ושפות לטיניות; עברית תתווסף בהמשך.</string>
+    <string name="ocr_note">הקריאה מתבצעת במכשיר, בלי לשלוח את התמונה לשום מקום. אנגלית ושפות לטיניות מובנות; עברית דורשת הורדה חד-פעמית של קובץ שפה, והאיכות בה בינונית.</string>
+    <string name="ocr_use_hebrew">עברית (מוריד קובץ שפה בפעם הראשונה)</string>
+    <string name="ocr_use_latin">אנגלית ושפות לטיניות</string>
 </resources>
