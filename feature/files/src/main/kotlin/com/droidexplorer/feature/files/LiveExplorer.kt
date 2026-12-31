@@ -44,6 +44,7 @@ import java.io.File
 import java.util.concurrent.CompletableFuture
 import java.util.concurrent.atomic.AtomicBoolean
 import com.droidexplorer.storage.api.StorageProvider
+import com.droidexplorer.storage.network.CloudAuth
 import com.droidexplorer.storage.network.DriveCredentials
 import com.droidexplorer.storage.network.NetPath
 import com.droidexplorer.storage.network.NetworkAwareProvider
@@ -78,6 +79,8 @@ private sealed interface Dialog {
     data object Options : Dialog
     data class Network(val editId: String?) : Dialog
     data object GoogleDrive : Dialog
+    data object Dropbox : Dialog
+    data object OneDrive : Dialog
     data class Resume(val entry: JournalEntry) : Dialog
     data class RemoveNetwork(val id: String) : Dialog
     data class Duplicates(val roots: List<String>, val similar: Boolean = false) : Dialog
@@ -828,7 +831,7 @@ fun LiveExplorerScreen(
         onAddNetwork = if (connections != null && atDevice) ({ dialog = Dialog.Network(null) }) else null,
         onAddRoot = if (connections != null && atDevice && connections.get(NetworkConnection.ROOT_ID) == null) ({ dialog = Dialog.Root(false) }) else null,
         selectedNetworkId = if (atDevice) controller.selection.singleOrNull()?.let { p -> connections?.connections?.firstOrNull { it.rootPath.trimEnd('/') == p.trimEnd('/') }?.id } else null,
-        onEditNetwork = { controller.selection.singleOrNull()?.let { p -> connections?.connections?.firstOrNull { it.rootPath.trimEnd('/') == p.trimEnd('/') }?.id }?.takeIf { it != NetworkConnection.ROOT_ID && connections?.get(it)?.protocol != NetworkProtocol.GDRIVE }?.let { dialog = Dialog.Network(it) } },
+        onEditNetwork = { controller.selection.singleOrNull()?.let { p -> connections?.connections?.firstOrNull { it.rootPath.trimEnd('/') == p.trimEnd('/') }?.id }?.takeIf { it != NetworkConnection.ROOT_ID && connections?.get(it)?.protocol !in setOf(NetworkProtocol.GDRIVE, NetworkProtocol.DROPBOX, NetworkProtocol.ONEDRIVE) }?.let { dialog = Dialog.Network(it) } },
         onRemoveNetwork = { controller.selection.singleOrNull()?.let { p -> connections?.connections?.firstOrNull { it.rootPath.trimEnd('/') == p.trimEnd('/') }?.id }?.let { dialog = Dialog.RemoveNetwork(it) } },
         showDetailsPane = controller.showDetailsPane,
         onShowDetailsPane = controller::changeShowDetailsPane,
@@ -1131,6 +1134,8 @@ fun LiveExplorerScreen(
                 },
                 onClose = { dialog = null },
                 onGoogleDrive = { dialog = Dialog.GoogleDrive },
+                onDropbox = { dialog = Dialog.Dropbox },
+                onOneDrive = { dialog = Dialog.OneDrive },
             )
         }
         is Dialog.GoogleDrive -> connections?.let { store ->
@@ -1144,6 +1149,30 @@ fun LiveExplorerScreen(
                     controller.refresh()
                 },
                 onClose = { dialog = null },
+            )
+        }
+        is Dialog.Dropbox -> connections?.let { store ->
+            GoogleDriveDialog(
+                openUrl = { url -> appContext.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(url)).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)) },
+                onConnected = { label, id, _, refresh ->
+                    val saved = NetworkConnection(store.newId(), label, NetworkProtocol.DROPBOX, id, 443, "", DriveCredentials.encode("", refresh))
+                    store.save(saved); dialog = null; controller.navigate(saved.rootPath); controller.refresh()
+                },
+                onClose = { dialog = null },
+                signIn = { id, _, open -> CloudAuth.dropbox(id.trim()).signIn(open = open) },
+                title = R.string.db_title, steps = R.string.db_steps, defaultLabel = "Dropbox", withSecret = false,
+            )
+        }
+        is Dialog.OneDrive -> connections?.let { store ->
+            GoogleDriveDialog(
+                openUrl = { url -> appContext.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(url)).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)) },
+                onConnected = { label, id, _, refresh ->
+                    val saved = NetworkConnection(store.newId(), label, NetworkProtocol.ONEDRIVE, id, 443, "", DriveCredentials.encode("", refresh))
+                    store.save(saved); dialog = null; controller.navigate(saved.rootPath); controller.refresh()
+                },
+                onClose = { dialog = null },
+                signIn = { id, _, open -> CloudAuth.oneDrive(id.trim()).signIn(open = open) },
+                title = R.string.od_title, steps = R.string.od_steps, defaultLabel = "OneDrive", withSecret = false,
             )
         }
         is Dialog.Root -> if (d.checking) {

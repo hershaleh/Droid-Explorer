@@ -1,7 +1,7 @@
 package com.droidexplorer.storage.network
 
-/** [GDRIVE] is Google Drive with the user own OAuth client: [NetworkConnection.host] holds the client id and the password field holds [DriveCredentials]. [SFTP] is file transfer over SSH. [WEBDAV] and [WEBDAVS] (https) are web folders such as Nextcloud or a router share. [ROOT] is the device's whole file system through the superuser (su) command; it needs a rooted phone. */
-enum class NetworkProtocol { FTP, FTPS, SMB, ROOT, WEBDAV, WEBDAVS, SFTP, GDRIVE }
+/** [GDRIVE] is Google Drive with the user own OAuth client: [NetworkConnection.host] holds the client id and the password field holds [DriveCredentials]. [DROPBOX] and [ONEDRIVE] work the same way (the client id in host, the refresh token in the password field). [SFTP] is file transfer over SSH. [WEBDAV] and [WEBDAVS] (https) are web folders such as Nextcloud or a router share. [ROOT] is the device's whole file system through the superuser (su) command; it needs a rooted phone. */
+enum class NetworkProtocol { FTP, FTPS, SMB, ROOT, WEBDAV, WEBDAVS, SFTP, GDRIVE, DROPBOX, ONEDRIVE }
 
 /** A saved network location. [id] is short and URL-safe; it appears in paths as "net://id/folder/file". */
 data class NetworkConnection(
