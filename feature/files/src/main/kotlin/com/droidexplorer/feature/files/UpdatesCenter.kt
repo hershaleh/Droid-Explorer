@@ -18,6 +18,7 @@ object OpenSource {
         Component("SLF4J (with SSHJ)", "bundled", "MIT", "Logging interface"),
         Component("OkHttp", "4.12.0", "Apache 2.0", "WebDAV and downloads"),
         Component("Apache Commons Compress", "1.27.1", "Apache 2.0", "7z, TAR and other archives"),
+        Component("Selawik", "1.01", "SIL Open Font License 1.1", "The text font (Latin letters)"),
         Component("Junrar", "7.5.5", "UnRAR license (read only)", "Opening RAR archives"),
         Component("XZ for Java", "1.10", "Public domain", "XZ and 7z compression"),
         Component("PdfBox Android", "2.0.27.0", "Apache 2.0", "PDF text and search"),
